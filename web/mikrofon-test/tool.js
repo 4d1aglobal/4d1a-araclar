@@ -34,7 +34,7 @@ let restartQueued = false;       // açılış sürerken gelen cihaz/işleme de�
 const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 if (!hasMedia) {
   els.support.textContent = window.isSecureContext === false
-    ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.bilisimajans.com adresinden açın.'
+    ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.4d1a.com adresinden açın.'
     : 'Bu tarayıcı mikrofon erişimini desteklemiyor. Güncel Chrome, Edge, Firefox veya Safari kullanın.';
   els.support.hidden = false;
   els.start.disabled = true;
@@ -101,7 +101,7 @@ function drawMeter(level, peak) {
     ctx.fillRect(i * (bw + gap), 4, bw, h - 8);
   }
   const px = Math.min(bars - 1, Math.round(peak * bars)) * (bw + gap);
-  ctx.fillStyle = '#7b2331';
+  ctx.fillStyle = '#1e3a8a';
   ctx.fillRect(px, 0, 3, h);
 }
 

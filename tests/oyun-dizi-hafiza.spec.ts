@@ -352,7 +352,7 @@ test.describe('Dizi Hafıza Oyunu', () => {
     const graph = JSON.parse(ld!)['@graph'];
     expect(graph.find((g: { '@type': string }) => g['@type'] === 'FAQPage').mainEntity.length).toBeGreaterThanOrEqual(6);
     expect(graph.find((g: { '@type': string }) => g['@type'] === 'SoftwareApplication').applicationCategory).toBe('Game');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/dizi-hafiza/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/dizi-hafiza/');
     await expect(page.locator('.ba-related a[href="../bilgi-yarismasi/"]')).toBeVisible();
     await expect(page.locator('.ba-badges')).toContainText('Kayıt yok');
   });

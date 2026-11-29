@@ -9,7 +9,7 @@ const DRAFT_KEY = 'ba-ders-programi-taslak';
 const PW = 841.89, PH = 595.28; // A4 yatay (pt)
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const THEMES = {
-  bordo: { accent: '#7b2331', tint: '#f8eaec', headText: '#ffffff' },
+  bordo: { accent: '#1e3a8a', tint: '#f8eaec', headText: '#ffffff' },
   mavi: { accent: '#1d4e89', tint: '#e6eef8', headText: '#ffffff' },
   yesil: { accent: '#1f6b46', tint: '#e5f3ec', headText: '#ffffff' },
   bw: { accent: '#000000', tint: '#e6e6e6', headText: '#000000', plainHead: true },
@@ -190,11 +190,11 @@ function setCellColor(color) {
 
 function serialize() {
   readControls();
-  return { surum: 1, uygulama: 'bilisimajans-ders-programi', ...state };
+  return { surum: 1, uygulama: '4d1a-ders-programi', ...state };
 }
 
 function sanitize(raw) {
-  if (!raw || typeof raw !== 'object' || raw.uygulama !== 'bilisimajans-ders-programi') throw new Error('BAD');
+  if (!raw || typeof raw !== 'object' || raw.uygulama !== '4d1a-ders-programi') throw new Error('BAD');
   const s = { ...state, cells: {} };
   const num = (v, a, b, dflt) => (Number.isInteger(v) && v >= a && v <= b ? v : dflt);
   s.days = [5, 6, 7].includes(raw.days) ? raw.days : 5;
@@ -308,7 +308,7 @@ function buildOps(measure) {
       }
     }
   });
-  ops.push({ t: 'text', s: 'araclar.bilisimajans.com · Ücretsiz ders programı oluşturucu', x: M, y: PH - 18, size: 7, bold: false, color: '#666666' });
+  ops.push({ t: 'text', s: 'araclar.4d1a.com · Ücretsiz ders programı oluşturucu', x: M, y: PH - 18, size: 7, bold: false, color: '#666666' });
   return ops;
 }
 
@@ -327,8 +327,8 @@ async function buildPdf() {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(state.title || 'Ders Programı');
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });

@@ -74,7 +74,7 @@ export default {
       h: "Rastgele karıştırma gerçekten adil midir?",
       p: [
         "Bir karıştırmanın adil olması, listenin olası tüm sıralamalarının eşit olasılıkla ortaya çıkması demektir. 10 kişilik bir listenin 3.628.800 farklı sıralaması vardır ve iyi bir karıştırma algoritması bunların her birini aynı olasılıkla üretir. Bu özelliği garanti eden yöntemlerin en bilineni <strong>Fisher–Yates</strong> (Knuth) karıştırmasıdır: listenin sonundan başlanır, her adımda kalan elemanlar arasından rastgele biri seçilip o konuma yerleştirilir.",
-        "Sık yapılan bir hata, listeyi \"rastgele bir karşılaştırmayla sıralamak\"tır. Bu yöntem bazı sıralamaları diğerlerinden daha olası kılar ve listenin başındaki isimlerin belirli takımlara düşme eğilimi yaratabilir. Bir başka zayıf nokta da rastgele sayı kaynağıdır: tahmin edilebilir sayılar üreten basit üreteçler yerine tarayıcıların kriptografik rastgele sayı üreteci daha güvenilirdir. Bilişim Ajans'ın karıştırma, çekiliş ve [[arac:rastgele-sayi|Rastgele Sayı]] araçları bu güvenli kaynağı kullanır.",
+        "Sık yapılan bir hata, listeyi \"rastgele bir karşılaştırmayla sıralamak\"tır. Bu yöntem bazı sıralamaları diğerlerinden daha olası kılar ve listenin başındaki isimlerin belirli takımlara düşme eğilimi yaratabilir. Bir başka zayıf nokta da rastgele sayı kaynağıdır: tahmin edilebilir sayılar üreten basit üreteçler yerine tarayıcıların kriptografik rastgele sayı üreteci daha güvenilirdir. 4D1A'nın karıştırma, çekiliş ve [[arac:rastgele-sayi|Rastgele Sayı]] araçları bu güvenli kaynağı kullanır.",
         "Adil bir kuranın sonucunda bile şans eseri dengesiz takımlar çıkabilir. Rastgelelik herkesin eşit şansa sahip olmasını sağlar, sonucun dengeli olmasını değil. Seviye dengesi istiyorsanız bir sonraki bölümdeki yöntemi kullanın. Olasılığın temelleri için [[bilgi:olasilik-nasil-hesaplanir|olasılık nasıl hesaplanır]] yazısına bakabilirsiniz."
       ],
       table: {
@@ -120,7 +120,7 @@ export default {
       p: [
         "Öğretmenler için rastgele grup kurmanın iki faydası vardır: öğrenciler her zaman aynı arkadaşlarıyla çalışmaz ve kimse \"seçilmeyen kişi\" olmaz. Öğrenci listesini bir kez karıştırıp sırayla gruplara dağıtmak, birkaç saniyede adil bir sonuç verir.",
         "Belirli öğrencilerin aynı gruba düşmemesi gerekiyorsa (örneğin ayrı tutulması gereken iki öğrenci) bu kişileri önce farklı gruplara elle yerleştirip kalanları rastgele dağıtabilirsiniz. Cinsiyet ya da başarı dengesi isteniyorsa halı saha bölümündeki katmanlı kura aynen uygulanır: listeyi önce alt gruplara ayırın, her alt grubu karıştırın, sonra yılan sırasıyla dağıtın.",
-        "Öğrenci isimleri kişisel veri olduğu için listeyi yalnızca tarayıcıda çalışan araçlarda işlemek iyi bir alışkanlıktır. Bilişim Ajans'ın karıştırma ve çekiliş araçları listeyi hiçbir sunucuya göndermez."
+        "Öğrenci isimleri kişisel veri olduğu için listeyi yalnızca tarayıcıda çalışan araçlarda işlemek iyi bir alışkanlıktır. 4D1A'nın karıştırma ve çekiliş araçları listeyi hiçbir sunucuya göndermez."
       ]
     },
     {

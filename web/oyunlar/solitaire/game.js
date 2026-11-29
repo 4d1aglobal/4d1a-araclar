@@ -1,4 +1,4 @@
-// Solitaire (Klondike) — Bilişim Ajans.
+// Solitaire (Klondike) — 4D1A.
 // Tamamen istemci tarafı: kartlar HTML/CSS ile çizilir, dış görsel/istek/çerez yoktur.
 // Kalıcı veri: yalnızca bu cihazdaki localStorage (oynanan, kazanılan, en iyi süre, en az hamle, ayarlar).
 //

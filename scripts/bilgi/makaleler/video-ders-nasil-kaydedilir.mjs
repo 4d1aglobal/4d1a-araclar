@@ -179,7 +179,7 @@ export default {
     ["Kayıt dosyası neden çok büyük olur?", "Dosya boyutunu bit hızı belirler: boyut yaklaşık bit hızı çarpı süre bölü sekizdir. 5 Mbps ile kaydedilen 10 dakikalık ders yaklaşık 375 MB tutar; daha düşük bit hızı dosyayı küçültür."],
     ["Sunum ve ekran kaydı birlikte nasıl yapılır?", "Sunumu pencere içinde oynatıp yalnızca o pencereyi kaydedin ya da iki ekran varsa slaydı kayıt ekranına, notları diğer ekrana alın. Slaytları sade ve büyük yazılı tutmak dikkat dağınıklığını önler."],
     ["Öğrenci ödevinde video teslimi nasıl hazırlanır?", "Süre ve dosya biçimi sınırlarına uyun, dosyaya ad, sınıf ve ödev adını yazın, gerekiyorsa daha düşük bit hızıyla yeniden kaydedin. Teslimden önce videonun tamamını sesle birlikte izleyin."],
-    ["Ekran kaydım bir sunucuya yükleniyor mu?", "Hayır. Bilişim Ajans'ın ekran kaydedicisi kaydı tarayıcınızda oluşturur ve doğrudan bilgisayarınıza indirir; görüntü ve ses hiçbir sunucuya gönderilmez."]
+    ["Ekran kaydım bir sunucuya yükleniyor mu?", "Hayır. 4D1A'nın ekran kaydedicisi kaydı tarayıcınızda oluşturur ve doğrudan bilgisayarınıza indirir; görüntü ve ses hiçbir sunucuya gönderilmez."]
   ],
   tools: ["ekran-kaydedici", "ses-kaydedici", "mikrofon-test", "kamera-test"],
   related: ["kamera-ve-mikrofon-testi", "video-dosya-boyutu-ve-bitrate", "sunum-kac-slayt-olmali-konusma-suresi", "fps-nedir-kac-fps-olmali"]

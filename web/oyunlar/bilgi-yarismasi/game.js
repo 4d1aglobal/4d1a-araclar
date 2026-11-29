@@ -1,4 +1,4 @@
-// Bilgi Yarışması (Genel Kültür) — Bilişim Ajans
+// Bilgi Yarışması (Genel Kültür) — 4D1A
 // Sorular aynı klasördeki sorular.json dosyasından yüklenir (aynı origin; dış istek yok).
 // Puan, seri ve istatistik yalnızca bu tarayıcının localStorage alanında tutulur; sunucuya hiçbir şey gitmez.
 

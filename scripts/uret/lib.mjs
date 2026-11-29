@@ -8,7 +8,7 @@ export const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, '..', '..');
 export const WEB = join(ROOT, 'web');
 export const SPECS = join(HERE, 'specs');
-const SITE = 'https://araclar.bilisimajans.com';
+const SITE = 'https://araclar.4d1a.com';
 
 export const CATS = {
   matematik: { ad: 'Matematik ve Geometri', alt: 'kesir, istatistik, alan, hacim, trigonometri', crumb: 'Matematik', icon: '<path d="M4 6h6M7 3v6M14 6h6M5 15l5 5M10 15l-5 5M14 16h6M14 19h6"/>' },
@@ -196,7 +196,7 @@ function section(s) {
 export function renderPage(spec, titles) {
   const { top, foot } = shell(), cat = CATS[spec.category], slug = spec.slug;
   const header = top.replace('<a href="../#hesapla" class="ba-nav-optional">Hesapla</a>', `<a href="../#${spec.category}" class="ba-nav-optional">${esc(cat.crumb)}</a>`);
-  const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `${spec.title} – Bilişim Ajans`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', inLanguage: 'tr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }, url: `${SITE}/${slug}/` };
+  const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `${spec.title} – 4D1A`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', inLanguage: 'tr', offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }, url: `${SITE}/${slug}/` };
   const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: spec.faq.map(([q, a]) => ({ '@type': 'Question', name: plain(q), acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) };
   // Kırıntı yapısal verisi: Araçlar → kategori → sayfa (scripts/seo-uygula.mjs ile aynı biçim)
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -242,12 +242,12 @@ ${spec.pdf ? `        <div id="plan-wrap" class="ar-plan" hidden>
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <meta property="og:title" content="${esc(spec.pageTitle)}">
   <meta property="og:description" content="${esc(spec.description)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE}/${slug}/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:image" content="${SITE}/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -285,7 +285,7 @@ ${spec.sections.slice(0, half).map(section).join('\n')}
       <div class="ba-ad" data-slot="${slug}-b" aria-label="Reklam"></div>
 
 ${spec.sections.slice(half).map(section).join('\n')}
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -302,7 +302,7 @@ ${spec.faq.map(([q, a]) => `        <details><summary>${rich(q)}</summary><p>${r
       <ul class="ba-related">
 ${related.map((r) => `        <li><a href="../${r}/">${esc(titles.get(r))}</a></li>`).join('\n')}
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="${slug}-c" aria-label="Reklam"></div>

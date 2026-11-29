@@ -98,7 +98,7 @@ const slug = (s) => s.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g,
 function eventLines(h, stamp) {
   const lines = [];
   const ev = (uid, start, endExcl, name, desc) => {
-    lines.push('BEGIN:VEVENT', `UID:${uid}@araclar.bilisimajans.com`, `DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT', `UID:${uid}@araclar.4d1a.com`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(start)}`, `DTEND;VALUE=DATE:${compact(endExcl)}`,
       `SUMMARY:${icsEscape(name)}`, `DESCRIPTION:${icsEscape(desc)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
   };
@@ -111,7 +111,7 @@ function buildICS(list) {
   const now = new Date();
   const p = (n) => String(n).padStart(2, '0');
   const stamp = `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bilisim Ajans//Resmi Tatiller//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Resmî Tatiller'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//4D1A//Resmi Tatiller//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Resmî Tatiller'];
   for (const h of list) lines.push(...eventLines(h, stamp));
   lines.push('END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';

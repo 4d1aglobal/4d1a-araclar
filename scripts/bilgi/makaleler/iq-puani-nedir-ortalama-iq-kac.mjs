@@ -103,7 +103,7 @@ export default {
       h: "Online IQ testleri ne kadar güvenilirdir?",
       p: [
         "İnternetteki testlerin büyük çoğunluğu standartlaştırılmamıştır: soruların temsilî bir örneklemle denenip denenmediği, puanların hangi norm grubuna göre hesaplandığı bilinmez. Ayrıca test koşulları kontrol edilemez; dikkat dağınıklığı, tekrar çözme ve süre farkları sonucu büyük ölçüde değiştirir. Bu yüzden online bir testten alınan puan, gerçek bir IQ ölçümü sayılmamalıdır.",
-        "Bilişim Ajans'ın [[arac:iq-testi|IQ Testi]], [[arac:hizli-iq-testi|Hızlı IQ Testi]] ve [[arac:gorsel-iq-testi|Görsel IQ Testi]] gibi araçları bu nedenle <strong>alıştırma ve eğlence</strong> amacıyla hazırlanmıştır. Şekil, sayı, sözel ve mantık sorularıyla akıl yürütme pratiği yapmanızı, cevap anahtarı ve açıklamalarla nerede hata yaptığınızı görmenizi sağlar; ancak teşhis koymaz ve resmî bir puan vermez."
+        "4D1A'nın [[arac:iq-testi|IQ Testi]], [[arac:hizli-iq-testi|Hızlı IQ Testi]] ve [[arac:gorsel-iq-testi|Görsel IQ Testi]] gibi araçları bu nedenle <strong>alıştırma ve eğlence</strong> amacıyla hazırlanmıştır. Şekil, sayı, sözel ve mantık sorularıyla akıl yürütme pratiği yapmanızı, cevap anahtarı ve açıklamalarla nerede hata yaptığınızı görmenizi sağlar; ancak teşhis koymaz ve resmî bir puan vermez."
       ],
       ul: [
         "Puanı bir başvuru, okul ya da iş kararında kullanmayın.",

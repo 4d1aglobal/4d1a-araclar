@@ -8,7 +8,7 @@ const MAX_LAYERS = 5;
 
 // Hazır gradient paleti (20 adet): ad, tür, açı, duraklar.
 const PRESETS = [
-  { n: 'Bordo gün batımı', a: 135, c: ['#7b2331', '#e8a04c'] },
+  { n: 'Bordo gün batımı', a: 135, c: ['#1e3a8a', '#e8a04c'] },
   { n: 'Okyanus', a: 90, c: ['#2193b0', '#6dd5ed'] },
   { n: 'Orman', a: 160, c: ['#134e5e', '#71b280'] },
   { n: 'Şafak', a: 45, c: ['#ff9a9e', '#fad0c4'] },
@@ -56,7 +56,7 @@ TABS.forEach((t, i) => {
 
 /* ---------- Durum ---------- */
 const state = {
-  stops: [{ color: '#7b2331', pos: 0 }, { color: '#ffffff', pos: 100 }],
+  stops: [{ color: '#1e3a8a', pos: 0 }, { color: '#ffffff', pos: 100 }],
   layers: [],
 };
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

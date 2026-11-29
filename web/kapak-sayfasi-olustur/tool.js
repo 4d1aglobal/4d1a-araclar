@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const VENDOR = new URL('../vendor/', import.meta.url).href;
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const PW = 595.28, PH = 841.89; // A4 dikey (pt)
-const ACCENT = '#7b2331';
+const ACCENT = '#1e3a8a';
 const SCALES = { kucuk: 0.9, orta: 1, buyuk: 1.12 };
 const MAX_LOGO_BYTES = 10 * 1024 * 1024;
 
@@ -268,8 +268,8 @@ async function buildPdf(d) {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(d.title);
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });
@@ -349,9 +349,9 @@ async function buildDocx(d) {
   if (where) children.push(para(where, { size: 12, color: '222222', before: 1500, after: 0 }));
   const borderSide = { style: BorderStyle.SINGLE, size: 18, color: '111111', space: 24 };
   const doc = new Document({
-    creator: 'Bilişim Ajans Ücretsiz Araçlar',
+    creator: '4D1A Ücretsiz Araçlar',
     title: d.title,
-    description: 'araclar.bilisimajans.com ile hazırlandı',
+    description: 'araclar.4d1a.com ile hazırlandı',
     styles: { default: { document: { run: { font: FONT, size: 24 } } } },
     sections: [{
       properties: {

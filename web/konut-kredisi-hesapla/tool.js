@@ -50,7 +50,7 @@ function calc() {
   $('r-ymo-masraf').textContent = pctFmt(annualFromMonthly(irrCost));
   renderPlan($('plan-body'), plan.rows, ['payment', 'principal', 'interest', 'balance']);
 
-  lastText = `Konut kredisi: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, toplam faiz ${fmt(plan.total - amount)}, masraflar ${fmt(costTotal)}. (Bilişim Ajans – matematiksel hesap; bankanızın teklifi esastır.)`;
+  lastText = `Konut kredisi: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, toplam faiz ${fmt(plan.total - amount)}, masraflar ${fmt(costTotal)}. (4D1A – matematiksel hesap; bankanızın teklifi esastır.)`;
   const res = $('result');
   res.hidden = false;
   res.classList.add('is-active');

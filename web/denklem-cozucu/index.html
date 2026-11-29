@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Denklem Çözücü – 1. ve 2. Derece, İki Bilinmeyenli Denklem Çözümü (Adım Adım)</title>
   <meta name="description" content="Birinci derece, ikinci derece (diskriminant, kökler, karmaşık kökler, tepe noktası, grafik) ve iki bilinmeyenli denklem sistemlerini adım adım çözün. Türkçe ondalık girişi, ücretsiz, dosya yüklenmez.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/denklem-cozucu/">
+  <link rel="canonical" href="https://araclar.4d1a.com/denklem-cozucu/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Sayfaya özel küçük düzen; tema token'ları ba.css'ten gelir. */
     .dc-modes { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -51,7 +51,7 @@
     .ba-content th { background: var(--ba-surface-2); }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Denklem Çözücü – Bilişim Ajans","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/denklem-cozucu/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Denklem Çözücü – 4D1A","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/denklem-cozucu/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"İkinci derece denklem nasıl çözülür?","acceptedAnswer":{"@type":"Answer","text":"Önce diskriminantı hesaplayın: Δ = b² − 4ac. Δ pozitifse iki farklı gerçek kök, sıfırsa tek (çift katlı) kök, negatifse gerçek kök yoktur. Kökler x = (−b ± √Δ) / (2a) formülüyle bulunur. x² − 5x + 6 = 0 için Δ = 1 ve kökler 2 ile 3'tür."}},{"@type":"Question","name":"Diskriminant negatif çıkarsa ne olur?","acceptedAnswer":{"@type":"Answer","text":"Gerçek sayılarda çözüm yoktur ama karmaşık sayılarda iki kök vardır; bunlar birbirinin eşleniğidir. x² + 2x + 5 = 0 için Δ = −16, √Δ = 4i ve kökler −1 + 2i ile −1 − 2i'dir. Araç bu durumda kökleri p ± qi biçiminde gösterir; grafikte parabolün x eksenini kesmediğini görürsünüz."}},{"@type":"Question","name":"Köklerin toplamı ve çarpımı nasıl bulunur?","acceptedAnswer":{"@type":"Answer","text":"Kökleri bulmadan da hesaplanır: toplam −b/a, çarpım c/a'dır (Vieta bağıntıları). x² − 5x + 6 = 0 için toplam 5, çarpım 6'dır. Araç bu iki değeri her çözümde ayrıca gösterir; kökleri doğrulamak için de kullanabilirsiniz."}},{"@type":"Question","name":"Parabolün tepe noktası nasıl bulunur?","acceptedAnswer":{"@type":"Answer","text":"Tepe noktasının apsisi r = −b / (2a), ordinatı k = f(r) = −Δ / (4a)'dır. a pozitifse kollar yukarı bakar ve k en küçük değerdir; a negatifse kollar aşağı bakar ve k en büyük değerdir. x² − 5x + 6 için tepe noktası (2,5; −0,25)'tir."}},{"@type":"Question","name":"İki bilinmeyenli denklem sistemi nasıl çözülür?","acceptedAnswer":{"@type":"Answer","text":"Yok etme, yerine koyma ya da Cramer yöntemiyle çözülür. Cramer'de D = a₁b₂ − a₂b₁, Dx = c₁b₂ − c₂b₁, Dy = a₁c₂ − a₂c₁ hesaplanır; D sıfırdan farklıysa x = Dx/D, y = Dy/D olur. 2x + 3y = 12 ve x − y = 1 için D = −5, Dx = −15, Dy = −10; çözüm x = 3, y = 2'dir."}},{"@type":"Question","name":"Sistemin çözümü yok ya da sonsuz çıkması ne demek?","acceptedAnswer":{"@type":"Answer","text":"D = 0 ise iki doğru ya paraleldir ya da üst üste biner. Dx veya Dy sıfırdan farklıysa doğrular paraleldir ve çözüm yoktur; D, Dx ve Dy üçü de sıfırsa doğrular çakışıktır ve sonsuz çözüm vardır. Araç hangi durumda olduğunuzu açıkça yazar ve grafikte iki doğruyu çizer."}},{"@type":"Question","name":"Ondalık ve kesirli katsayı girebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Ondalık için virgül (2,5), kesir için a/b biçimi (3/4) ve negatif için eksi işareti kullanın; nokta binlik ayırıcı sayılır (1.250). Hesap tam kesirlerle yapıldığı için 0,1 + 0,2 türü yuvarlama hataları oluşmaz; sonuç hem kesir hem ondalık olarak verilir."}},{"@type":"Question","name":"a katsayısına sıfır yazarsam ne olur?","acceptedAnswer":{"@type":"Answer","text":"İkinci derece denklemde a sıfır olamaz; sıfır olursa denklem birinci dereceye düşer ve araç sizi 1. derece seçeneğine yönlendirir. Birinci derece denklemde a = 0 ise sonuç ya sonsuz çözüm ya da çözümsüzlüktür; araç hangisi olduğunu açıkça söyler."}},{"@type":"Question","name":"Girdiğim değerler sunucuya gönderiliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Hesap tamamen tarayıcınızda JavaScript ile yapılır; yazdığınız katsayılar sunucuya gönderilmez, saklanmaz ve izlenmez. Sayfa bir kez yüklendikten sonra çevrimdışı da çalışır."}}]}
@@ -59,18 +59,18 @@
   <meta property="og:title" content="Denklem Çözücü – 1. ve 2. Derece, İki Bilinmeyenli Denklem Çözümü (Adım Adım)">
   <meta property="og:description" content="Birinci derece, ikinci derece (diskriminant, kökler, karmaşık kökler, tepe noktası, grafik) ve iki bilinmeyenli denklem sistemlerini adım adım çözün. Türkçe ondalık girişi, ücretsiz, dosya yüklenmez.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/denklem-cozucu/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/denklem-cozucu/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.bilisimajans.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Denklem Çözücü : 1. Derece, 2. Derece ve İki Bilinmeyenli Denklemler","item":"https://araclar.bilisimajans.com/denklem-cozucu/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.4d1a.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Denklem Çözücü : 1. Derece, 2. Derece ve İki Bilinmeyenli Denklemler","item":"https://araclar.4d1a.com/denklem-cozucu/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#hesapla">Hesaplama</a></li></ol>
@@ -186,7 +186,7 @@
         <li><strong>Sistemde denklemleri hizalamamak.</strong> Her denklemde x'in katsayısı birinci, y'ninki ikinci sütunda olmalıdır; terimlerin yerini değiştirdiyseniz işaretleriyle birlikte taşıyın.</li>
       </ul>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Gizlilik.</strong> Katsayılarınız yalnızca tarayıcınızda işlenir; hiçbir sunucuya gönderilmez ve saklanmaz.</li>
         <li><strong>Çözüm yolu açık.</strong> Yalnızca sonucu değil, formülde sayıların yerine konduğu her satırı ve doğrulamayı görürsünüz.</li>
@@ -214,7 +214,7 @@
         <li><a href="../oran-oranti-hesapla/">Oran Orantı Hesaplama</a> — doğru ve ters orantı problemleri</li>
         <li><a href="../grafik-olustur/">Grafik Oluştur</a> — verilerinizden çubuk, çizgi ve pasta grafiği</li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Özel hesaplama aracı, eğitim yazılımı ya da kurumsal web projesi ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Özel hesaplama aracı, eğitim yazılımı ya da kurumsal web projesi ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="denklem-cozucu-c" aria-label="Reklam"></div>
@@ -225,11 +225,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

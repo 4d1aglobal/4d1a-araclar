@@ -1,4 +1,4 @@
-// Özel karakter ve sembol listesi: Bilişim Ajans tarafından derlenmiş 817 karakter.
+// Özel karakter ve sembol listesi: 4D1A tarafından derlenmiş 817 karakter.
 // Alanlar: char, ad (Türkçe ad), cat (kategori), kw (ek arama sözcükleri), ent (adlandırılmış HTML varlığı, varsa).
 // Bu dosya betikle üretilir; ent değerleri tarayıcıda doğrulanmıştır.
 export default [

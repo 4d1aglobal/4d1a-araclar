@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const WEB = join(ROOT, 'web');
 export const DIR = join(ROOT, 'scripts', 'bilgi', 'makaleler');
-export const SITE = 'https://araclar.bilisimajans.com';
+export const SITE = 'https://araclar.4d1a.com';
 export const BOLUM = 'bilgi-bankasi';
 export const TARIH = '2026-11-15';
 
@@ -209,7 +209,7 @@ function head({ title, description, canonical, ld, keywords, depth }) {
   ${keywords ? `<meta name="keywords" content="${esc(keywords.join(', '))}">\n  ` : ''}<link rel="canonical" href="${canonical}">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${canonical}">
@@ -217,7 +217,7 @@ function head({ title, description, canonical, ld, keywords, depth }) {
   <link rel="icon" href="${up}assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${up}assets/css/ba.css">
   <link rel="manifest" href="${up}manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>${REHBER_CSS}${CSS}
   </style>
   <script type="application/ld+json">
@@ -259,7 +259,7 @@ export function renderArticle(sp, ctx) {
   const wc = words([sp.lead, ...sp.kisaCevap, ...sp.sections.map((s) => [s.h, ...(s.p || []), ...(s.ul || []), ...(s.ol || [])].join(' ')), ...sp.faq.flat()].join(' '));
   const dk = Math.max(3, Math.round(wc / 200));
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Article', headline: clean(sp.title), description: sp.description, inLanguage: 'tr', mainEntityOfPage: url, datePublished: sp.tarih || TARIH, dateModified: sp.guncelleme || sp.tarih || TARIH, wordCount: wc, keywords: sp.keywords.join(', '), articleSection: kat.ad, author: { '@type': 'Organization', name: 'Bilişim Ajans', url: 'https://bilisimajans.com/' }, publisher: { '@type': 'Organization', name: 'Bilişim Ajans', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo.png` } } },
+    { '@type': 'Article', headline: clean(sp.title), description: sp.description, inLanguage: 'tr', mainEntityOfPage: url, datePublished: sp.tarih || TARIH, dateModified: sp.guncelleme || sp.tarih || TARIH, wordCount: wc, keywords: sp.keywords.join(', '), articleSection: kat.ad, author: { '@type': 'Organization', name: '4D1A', url: 'https://4d1a.com/' }, publisher: { '@type': 'Organization', name: '4D1A', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo.png` } } },
     crumbLd([['Araçlar', `${SITE}/`], ['Bilgi Bankası', `${SITE}/${BOLUM}/`], [kat.ad, `${SITE}/${BOLUM}/#${sp.kategori}`], [clean(sp.title)]]),
     { '@type': 'FAQPage', mainEntity: sp.faq.map(([q, a]) => ({ '@type': 'Question', name: clean(q), acceptedAnswer: { '@type': 'Answer', text: clean(a) } })) },
   ] };
@@ -269,7 +269,7 @@ export function renderArticle(sp, ctx) {
   const rel = [...new Set([...(sp.related || []), ...ctx.peers(sp)])].filter((r) => r !== sp.slug && ctx.ready.has(r)).slice(0, 6);
   const relCards = rel.map((r) => { const o = ctx.ready.get(r); return `          <li><a href="../${r}/"><strong>${esc(clean(o.title))}</strong><span>${esc(o.description)}</span></a></li>`; }).join('\n');
   let h = head({ title: sp.pageTitle, description: sp.description, canonical: url, ld, keywords: sp.keywords, depth: d });
-  h += `    <section class="ba-hero"><div class="ba-container ba-narrow"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li><a href="../">Bilgi Bankası</a></li><li><a href="../#${sp.kategori}">${esc(kat.ad)}</a></li></ol><h1>${inline(sp.title, d)}</h1><p class="lead">${inline(sp.lead, d)}</p><p class="bb-meta">Güncelleme: <time datetime="${sp.guncelleme || TARIH}">${(sp.guncelleme || TARIH).split('-').reverse().join('.')}</time> · ${dk} dk okuma · Bilişim Ajans Bilgi Bankası</p></div></section>
+  h += `    <section class="ba-hero"><div class="ba-container ba-narrow"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li><a href="../">Bilgi Bankası</a></li><li><a href="../#${sp.kategori}">${esc(kat.ad)}</a></li></ol><h1>${inline(sp.title, d)}</h1><p class="lead">${inline(sp.lead, d)}</p><p class="bb-meta">Güncelleme: <time datetime="${sp.guncelleme || TARIH}">${(sp.guncelleme || TARIH).split('-').reverse().join('.')}</time> · ${dk} dk okuma · 4D1A Bilgi Bankası</p></div></section>
     <div class="ba-container ba-narrow">
 
     <section class="bb-kisa" aria-labelledby="h-kisa">
@@ -320,7 +320,7 @@ export function renderHub(list, ctx) {
   const description = 'Maaş, vergi, kredi, sınav, sağlık göstergeleri, dosya formatları ve günlük hesaplarda en çok sorulan sorular; formüller, örnekler ve ücretsiz araçlarla.';
   const used = Object.keys(KATEGORI).filter((k) => list.some((s) => s.kategori === k));
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'CollectionPage', name: 'Bilişim Ajans Bilgi Bankası', description, inLanguage: 'tr', url, publisher: { '@type': 'Organization', name: 'Bilişim Ajans' }, hasPart: list.map((s) => ({ '@type': 'Article', headline: clean(s.title), url: `${url}${s.slug}/` })) },
+    { '@type': 'CollectionPage', name: '4D1A Bilgi Bankası', description, inLanguage: 'tr', url, publisher: { '@type': 'Organization', name: '4D1A' }, hasPart: list.map((s) => ({ '@type': 'Article', headline: clean(s.title), url: `${url}${s.slug}/` })) },
     crumbLd([['Araçlar', `${SITE}/`], ['Bilgi Bankası']]),
   ] };
   const d = 1;
@@ -349,7 +349,7 @@ ${list.filter((s) => s.kategori === k).map((s) => `        <li><a href="${s.slug
     <section class="ba-content" aria-labelledby="h-nasil">
       <h2 id="h-nasil">Bilgi Bankası nasıl hazırlanıyor?</h2>
       <p>Konular, Türkiye'de arama motorlarında ve yapay zekâ asistanlarında en sık sorulan sorulardan seçilir. Her makale önce soruya kısa ve doğrudan bir cevap verir, ardından hesabın mantığını, adım adım çözümlü örnekleri, karşılaştırma tablolarını ve sık yapılan hataları anlatır. Sayılar örnek amaçlıdır; vergi, prim, harç ve faiz gibi değişen değerler için makalelerde resmî kaynak gösterilir ve araçlarda bu değerleri kendiniz girebilirsiniz.</p>
-      <p>Bilgi Bankası makaleleri genel bilgilendirme içindir; hukuki, mali veya tıbbi danışmanlığın yerine geçmez. Kendi durumunuza özel karar vermeden önce ilgili kurumun güncel duyurusunu kontrol edin ya da bir uzmana danışın. Bir hata görürseniz <a href="https://bilisimajans.com/iletisim">iletişim</a> sayfasından bize yazabilirsiniz; düzeltmeler makalenin güncelleme tarihine yansıtılır.</p>
+      <p>Bilgi Bankası makaleleri genel bilgilendirme içindir; hukuki, mali veya tıbbi danışmanlığın yerine geçmez. Kendi durumunuza özel karar vermeden önce ilgili kurumun güncel duyurusunu kontrol edin ya da bir uzmana danışın. Bir hata görürseniz <a href="https://4d1a.com/#iletisim">iletişim</a> sayfasından bize yazabilirsiniz; düzeltmeler makalenin güncelleme tarihine yansıtılır.</p>
     </section>
 
     <div class="ba-ad" data-slot="bilgi-hub-c" aria-label="Reklam"></div>

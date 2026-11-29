@@ -60,7 +60,7 @@ test.describe('Çizgi Bağla', () => {
     await expect(page.locator('h1')).toContainText('Çizgi Bağla');
     await expect(page.locator('.ba-hero .ba-badges')).toContainText(/dosya yüklenmez/i);
     await expect(page.locator('.ba-topbar')).toContainText('%100 ücretsiz');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/cizgi-bagla/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/cizgi-bagla/');
 
     const words = (await page.locator('.ba-content').innerText()).split(/\s+/).filter(Boolean).length;
     expect(words, 'kelime sayısı').toBeGreaterThanOrEqual(900);

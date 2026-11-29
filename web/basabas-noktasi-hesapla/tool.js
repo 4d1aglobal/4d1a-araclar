@@ -196,7 +196,7 @@ function drawChart() {
   const grid = cssVar('--ba-border', '#e3e1df');
   const revenueColor = cssVar('--ba-success', '#1f7a4d');
   const costColor = cssVar('--ba-danger', '#a3271f');
-  const accent = cssVar('--ba-primary', '#7b2331');
+  const accent = cssVar('--ba-primary', '#1e3a8a');
 
   const maxX = Math.max(base.beUnits * 2, (current || 0) * 1.15, (base.targetUnits || 0) * 1.1, 10);
   const maxY = Math.max(price * maxX, base.fixed + variable * maxX);

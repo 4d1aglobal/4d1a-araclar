@@ -88,8 +88,8 @@ test.describe('Unlock PDF (EN)', () => {
   test('page structure: honest wording, legal note, hreflang, 3 ads away from buttons, FAQ, 800+ words, working related links', async ({ page }) => {
     await page.goto('/en/unlock-pdf/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/unlock-pdf/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/pdf-sifre-kaldir/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/unlock-pdf/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/pdf-sifre-kaldir/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     await expect(page.locator('.ba-hero')).toContainText('cannot crack a password you do not know');
     await expect(page.locator('.pw-legal')).toContainText('Legal note');

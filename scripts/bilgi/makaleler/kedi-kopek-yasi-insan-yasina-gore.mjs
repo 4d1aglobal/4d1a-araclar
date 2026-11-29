@@ -139,7 +139,7 @@ export default {
           ["Yavru (4 aya kadar)", "2,5", "3,0"],
           ["Yavru (4 aydan yetişkinliğe)", "2,0", "2,0"]
         ],
-        caption: "Çarpanlar Bilişim Ajans mama araçlarında kullanılan genel değerlerdir; gebelik, emzirme, hastalık ve çalışan köpekler için veteriner hekiminize danışın."
+        caption: "Çarpanlar 4D1A mama araçlarında kullanılan genel değerlerdir; gebelik, emzirme, hastalık ve çalışan köpekler için veteriner hekiminize danışın."
       },
       after: [
         "<strong>Örnek, kedi:</strong> 4 kg kısırlaştırılmış bir kedi için 4<sup>0,75</sup> ≈ 2,83; RER = 70 × 2,83 ≈ 198 kcal. Çarpan 1,2 ile günlük ihtiyaç ≈ 238 kcal. Mama 100 g'da 380 kcal içeriyorsa 238 ÷ 380 × 100 ≈ 63 g kuru mama verilir; iki öğüne bölündüğünde öğün başına yaklaşık 31 g.",

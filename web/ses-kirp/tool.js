@@ -253,7 +253,7 @@ function drawWave() {
   const c = $('wave'), g = c.getContext('2d');
   const w = c.width, h = c.height;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = '#7b2331';
+  g.fillStyle = '#1e3a8a';
   const cols = cut.peaks.length / 2;
   for (let x = 0; x < w; x++) {
     const i = Math.min(cols - 1, Math.floor((x / w) * cols));

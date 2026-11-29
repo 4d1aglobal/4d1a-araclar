@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Solitaire Oyna – Ücretsiz Online Solitaire (kurulumsuz)</title>
   <meta name="description" content="Solitaire (Klondike) oyununu tarayıcınızda ücretsiz oynayın: 1 veya 3 kart çekme, sürükle-bırak, çift tıkla temele gönder, sınırsız geri al, ipucu ve otomatik tamamla. Kurulum ve kayıt yok, dosya yüklenmez.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/oyunlar/solitaire/">
+  <link rel="canonical" href="https://araclar.4d1a.com/oyunlar/solitaire/">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Sayfaya özel oyun düzeni; tema token'ları ba.css'ten gelir. Kart ölçüleri cqw ile
        (kart genişliğinin yüzdesi) verilir; böylece 360 px'te kartlar kendiliğinden daralır. */
@@ -47,9 +47,9 @@
     .sl-card .m { position: absolute; left: 0; right: 0; top: 26cqw; bottom: 0; display: grid; place-items: center; font-size: 58cqw; line-height: 1; }
     .sl-card .m.f { font-size: 52cqw; font-weight: 700; bottom: 22cqw; }
     .sl-card .m2 { position: absolute; left: 0; right: 0; bottom: 8cqw; text-align: center; font-size: 30cqw; line-height: 1; }
-    .sl-card.down { background: repeating-linear-gradient(45deg, #7b2331 0 6px, #8c2c3c 6px 12px); border-color: #5e1a25; box-shadow: inset 0 0 0 3px #fff, 0 1px 2px rgba(0, 0, 0, .3); }
-    .sl-card .cnt { position: absolute; left: 50%; bottom: 10cqw; transform: translateX(-50%); background: #fff; color: #5e1a25; font-size: 24cqw; font-weight: 700; line-height: 1.2; padding: 1px 7px; border-radius: 99px; font-variant-numeric: tabular-nums; }
-    .sl-card.sel { outline: 3px solid var(--ba-primary); outline-offset: 1px; box-shadow: 0 0 0 6px rgba(123, 35, 49, .22), 0 4px 10px rgba(0, 0, 0, .3); z-index: 3; }
+    .sl-card.down { background: repeating-linear-gradient(45deg, #1e3a8a 0 6px, #8c2c3c 6px 12px); border-color: #172e6e; box-shadow: inset 0 0 0 3px #fff, 0 1px 2px rgba(0, 0, 0, .3); }
+    .sl-card .cnt { position: absolute; left: 50%; bottom: 10cqw; transform: translateX(-50%); background: #fff; color: #172e6e; font-size: 24cqw; font-weight: 700; line-height: 1.2; padding: 1px 7px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+    .sl-card.sel { outline: 3px solid var(--ba-primary); outline-offset: 1px; box-shadow: 0 0 0 6px rgba(30, 58, 138, .22), 0 4px 10px rgba(0, 0, 0, .3); z-index: 3; }
     .sl-card:focus-visible, .sl-slot:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; z-index: 4; }
     .is-hint { outline: 3px dashed var(--ba-success); outline-offset: 2px; z-index: 4; animation: slPulse 1s ease-in-out infinite; }
     @keyframes slPulse { 50% { box-shadow: 0 0 0 7px rgba(31, 122, 77, .3); } }
@@ -64,7 +64,7 @@
     @media (prefers-reduced-motion: reduce) { .sl-fx { display: none; } .is-hint { animation: none; } }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Solitaire (Klondike) – Bilişim Ajans","description":"Tarayıcıda oynanan ücretsiz Klondike solitaire: 1 veya 3 kart çekme, sürükle-bırak, ipucu, sınırsız geri al ve otomatik tamamla.","applicationCategory":"GameApplication","operatingSystem":"Web","gamePlatform":"Web tarayıcısı","playMode":"SinglePlayer","genre":"Kart oyunu","inLanguage":"tr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/oyunlar/solitaire/","publisher":{"@type":"Organization","name":"Bilişim Ajans"}},{"@type":"FAQPage","mainEntity":[
+  {"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Solitaire (Klondike) – 4D1A","description":"Tarayıcıda oynanan ücretsiz Klondike solitaire: 1 veya 3 kart çekme, sürükle-bırak, ipucu, sınırsız geri al ve otomatik tamamla.","applicationCategory":"GameApplication","operatingSystem":"Web","gamePlatform":"Web tarayıcısı","playMode":"SinglePlayer","genre":"Kart oyunu","inLanguage":"tr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/oyunlar/solitaire/","publisher":{"@type":"Organization","name":"4D1A"}},{"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"Solitaire nasıl oynanır?","acceptedAnswer":{"@type":"Answer","text":"Amaç, tüm kartları As'tan Papaz'a doğru takımlarına göre dört temel yığınına taşımaktır. Sütunlarda kartlar azalan sırayla ve zıt renkli olarak dizilir; kapalı kartlar açıldıkça yeni hamleler ortaya çıkar. Hamle kalmayınca desteden kart çekilir."}},
   {"@type":"Question","name":"1 kart çekme ile 3 kart çekme arasındaki fark nedir?","acceptedAnswer":{"@type":"Answer","text":"1 kart çekmede desteden her seferinde tek kart gelir ve her atık kartına ulaşabilirsiniz. 3 kart çekmede üç kart gelir ama yalnızca en üstteki oynanabilir; bu yüzden oyun daha zordur ve daha fazla planlama gerektirir."}},
   {"@type":"Question","name":"Boş sütuna hangi kart konabilir?","acceptedAnswer":{"@type":"Answer","text":"Varsayılan kuralda yalnızca Papaz ya da Papaz ile başlayan açık bir dizi konabilir. Ayarlardan herhangi bir kartın konabildiği daha kolay seçeneği açabilirsiniz."}},
@@ -78,18 +78,18 @@
   <meta property="og:title" content="Solitaire Oyna – Ücretsiz Online Solitaire (kurulumsuz)">
   <meta property="og:description" content="Solitaire (Klondike) oyununu tarayıcınızda ücretsiz oynayın: 1 veya 3 kart çekme, sürükle-bırak, çift tıkla temele gönder, sınırsız geri al, ipucu ve otomatik tamamla. Kurulum ve kayıt yok, dosya yüklenmez.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/oyunlar/solitaire/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/oyunlar/solitaire/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Oyunlar"},{"@type":"ListItem","position":3,"name":"Solitaire Oyna – Ücretsiz Online Klondike","item":"https://araclar.bilisimajans.com/oyunlar/solitaire/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Oyunlar"},{"@type":"ListItem","position":3,"name":"Solitaire Oyna – Ücretsiz Online Klondike","item":"https://araclar.4d1a.com/oyunlar/solitaire/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li>Oyunlar</li></ol>
       <h1><span class="ba-grad">Solitaire</span> Oyna – Ücretsiz Online Klondike</h1>
@@ -217,7 +217,7 @@
       <p>Tek kişilik iskambil oyunlarının kökleri on sekizinci yüzyıl Avrupa'sına uzanır; İngilizcede "patience", Fransızcada "réussite" gibi adlarla anılan bu oyunlar zamanla yüzlerce çeşide ayrıldı. Klondike adının, on dokuzuncu yüzyılın sonundaki Klondike altın hücumuyla ilişkilendirildiği söylenir. Oyunun bugünkü yaygınlığı ise bilgisayar çağının eseridir: 1990'lı yılların başında masaüstü işletim sistemlerine eklenmesiyle milyonlarca insan fareyle kart sürüklemeyi ilk kez bu oyunla öğrendi. O günden bugüne solitaire, kuralları az ama derinliği bol bir klasik olarak her platformda yer alıyor.</p>
       <p>Bu sürüm, o klasik deneyimi modern tarayıcılara taşır. Kart çizimleri ve oyun mantığı sıfırdan yazılmıştır; hiçbir şirketin ya da markanın görseli ve adı kullanılmaz. Oyun bir eğlence ve zihin dinlendirme aracıdır; tıbbi bir test ya da tedavi yerine geçmez.</p>
 
-      <h2>Neden Bilişim Ajans'ta oynamalısınız?</h2>
+      <h2>Neden 4D1A'da oynamalısınız?</h2>
       <ul>
         <li><strong>Gizlilik:</strong> Oyun tarayıcınızda çalışır. Dosya yüklemez, hesap istemez, sizi izlemez. Tek kalıcı veri, istatistikleriniz ve ayarlarınızdır; bunlar yalnızca bu cihazın localStorage alanında durur.</li>
         <li><strong>Kurulum yok:</strong> Sayfayı açın ve oynayın. İsterseniz tarayıcıdan "uygulama olarak yükle" diyerek ana ekranınıza ekleyebilirsiniz.</li>
@@ -246,7 +246,7 @@
         <li><a href="../dama/">Dama</a></li>
         <li><a href="../../">Tüm araçlar ve oyunlar</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel oyun, web sitesi ya da yazılım ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel oyun, web sitesi ya da yazılım ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="oyun-solitaire-c" aria-label="Reklam"></div>
@@ -256,11 +256,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../pdf-bol/">PDF Böl</a></li><li><a href="../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../../resim-kucult/">Resim Küçült</a></li><li><a href="../../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
   <script src="../../assets/js/ads.js" defer></script>
   <script type="module" src="../../assets/js/pwa.js"></script>

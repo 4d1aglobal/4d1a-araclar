@@ -242,7 +242,7 @@ function drawStage() {
   ctx.closePath();
   ctx.fill('evenodd');
   ctx.restore();
-  ctx.strokeStyle = '#7b2331';
+  ctx.strokeStyle = '#1e3a8a';
   ctx.lineWidth = Math.max(2, src.width / 300);
   ctx.beginPath();
   p.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k)));
@@ -545,8 +545,8 @@ function scaled(cv, s) {
 async function buildPdf(scale, quality, label) {
   const PDFLib = await getPdfLib();
   const doc = await PDFLib.PDFDocument.create();
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   const sizeMode = $('opt-size').value;
   for (let i = 0; i < pages.length; i++) {
     const p = pages[i];

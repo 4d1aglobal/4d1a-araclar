@@ -180,11 +180,11 @@ function fold(line) {
 export function buildICS(r) {
   const now = new Date();
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bilisim Ajans//Safak Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Şafak sayacı'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//4D1A//Safak Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Şafak sayacı'];
   const note = ' Bilgilendirme amaçlı hesaptır; kesin terhis tarihi birlik ve askerlik şubesi kayıtlarıdır.';
   for (const m of r.milestones) {
     if (m.day < r.today && m.key !== 'terhis') continue; // geçmiş dönüm noktaları takvime eklenmez
-    lines.push('BEGIN:VEVENT', `UID:safak-${compact(r.sevk)}-${m.key}@araclar.bilisimajans.com`, `DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT', `UID:safak-${compact(r.sevk)}-${m.key}@araclar.4d1a.com`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(m.day)}`, `DTEND;VALUE=DATE:${compact(m.day + 1)}`,
       fold(`SUMMARY:${icsEscape(m.title)}`), fold(`DESCRIPTION:${icsEscape(m.desc + note)}`), 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
@@ -221,7 +221,7 @@ export function drawCard(canvas, r) {
   const font = '"IBM Plex Sans", "Segoe UI", Arial, sans-serif';
   const bg = g.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#1e2126');
-  bg.addColorStop(1, '#7b2331');
+  bg.addColorStop(1, '#1e3a8a');
   g.fillStyle = bg;
   g.fillRect(0, 0, W, H);
   g.strokeStyle = 'rgba(255,255,255,.22)';
@@ -252,7 +252,7 @@ export function drawCard(canvas, r) {
   g.fillText(`%${nfPct.format(r.percent)} tamamlandı · ${nfInt.format(r.elapsed)} / ${nfInt.format(r.total)} gün`, W / 2, 830);
   g.font = `400 30px ${font}`;
   g.fillStyle = 'rgba(255,255,255,.72)';
-  g.fillText('Bilişim Ajans · araclar.bilisimajans.com/safak-hesapla', W / 2, 970);
+  g.fillText('4D1A · araclar.4d1a.com/safak-hesapla', W / 2, 970);
 }
 
 /* ---------- Arayüz ---------- */

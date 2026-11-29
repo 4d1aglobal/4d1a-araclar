@@ -138,7 +138,7 @@ function calcCredit() {
   }
   body.replaceChildren(frag);
 
-  lastText = `${t.ad}: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, toplam faiz ${fmt(plan.sumInterest)}. (Bilişim Ajans – matematiksel hesap, dosya masrafı ve sigorta dahil değildir.)`;
+  lastText = `${t.ad}: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, toplam faiz ${fmt(plan.sumInterest)}. (4D1A – matematiksel hesap, dosya masrafı ve sigorta dahil değildir.)`;
   el.creditRes.hidden = false; el.depositRes.hidden = true;
 }
 
@@ -157,7 +157,7 @@ function calcDeposit() {
   setText('d-net', fmt(d.net));
   setText('d-total', fmt(d.total));
   setText('d-annual', pct(d.netAnnualPct));
-  lastText = `Mevduat: ${fmt(amount)}, yıllık %${rate}, ${days} gün, stopaj %${tax} → net getiri ${fmt(d.net)}, vade sonu ${fmt(d.total)}. (Bilişim Ajans – matematiksel hesap.)`;
+  lastText = `Mevduat: ${fmt(amount)}, yıllık %${rate}, ${days} gün, stopaj %${tax} → net getiri ${fmt(d.net)}, vade sonu ${fmt(d.total)}. (4D1A – matematiksel hesap.)`;
   el.depositRes.hidden = false; el.creditRes.hidden = true;
 }
 

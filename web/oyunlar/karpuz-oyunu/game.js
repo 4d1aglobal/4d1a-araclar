@@ -477,7 +477,7 @@ function draw() {
   if (live && ready) {
     ctx.save();
     ctx.setLineDash([4, 6]);
-    ctx.strokeStyle = 'rgba(123,35,49,.28)';
+    ctx.strokeStyle = 'rgba(30, 58, 138,.28)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(dx, DROP_Y + curR + 2);

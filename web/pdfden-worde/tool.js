@@ -227,9 +227,9 @@ $('run').addEventListener('click', async () => {
       if (first) children.push(new Paragraph({ pageBreakBefore: true, children: [] }));
     });
     const doc = new Document({
-      creator: 'Bilişim Ajans Ücretsiz Araçlar',
+      creator: '4D1A Ücretsiz Araçlar',
       title: baseName(file.name),
-      description: 'araclar.bilisimajans.com ile PDF\'den dönüştürüldü',
+      description: 'araclar.4d1a.com ile PDF\'den dönüştürüldü',
       sections: [{ children }],
     });
     resultBlob = await Packer.toBlob(doc);

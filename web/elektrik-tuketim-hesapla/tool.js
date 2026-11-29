@@ -19,7 +19,7 @@ let par = {
   ],
 };
 
-const COLORS = ['#7b2331', '#2f6f8f', '#c98a1b', '#4f7d3a', '#6a4c93', '#b5532a', '#3d8b8b', '#8a8a8a', '#a33b6b', '#556b2f'];
+const COLORS = ['#1e3a8a', '#2f6f8f', '#c98a1b', '#4f7d3a', '#6a4c93', '#b5532a', '#3d8b8b', '#8a8a8a', '#a33b6b', '#556b2f'];
 
 function currentMode() { return document.querySelector('input[name="mode"]:checked').value; }
 

@@ -378,8 +378,8 @@ test.describe('Yazı Tura', () => {
     expect(await page.locator('.ba-faq summary').allTextContents()).toEqual(names);
     const game = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'VideoGame');
     expect(game.applicationCategory).toMatch(/Game/);
-    expect(game.url).toBe('https://araclar.bilisimajans.com/oyunlar/yazi-tura/');
-    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.bilisimajans.com/oyunlar/yazi-tura/');
+    expect(game.url).toBe('https://araclar.4d1a.com/oyunlar/yazi-tura/');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.4d1a.com/oyunlar/yazi-tura/');
     const text = (await page.locator('.ba-content').textContent()) || '';
     expect(text).toMatch(/bahis aracı değildir/);
     expect(text).toContain('crypto.getRandomValues');

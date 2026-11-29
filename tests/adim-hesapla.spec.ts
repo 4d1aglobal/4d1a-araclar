@@ -295,7 +295,7 @@ test.describe('Adım Sayısı Hesaplama', () => {
     const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/adim-hesapla/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/adim-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     // Sağlık uyarısı notu içerikte de bulunur
     await expect(page.locator('.ba-content .ba-note').first()).toContainText(WARN);

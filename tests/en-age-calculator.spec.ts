@@ -82,8 +82,8 @@ test.describe('Age Calculator (EN)', () => {
   test('page integrity: English metadata, badge, 3 ads outside the tool box, 800+ words, 6+ FAQ, related links resolve', async ({ page }) => {
     await page.goto('/en/age-calculator/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/age-calculator/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/yas-hesapla/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/age-calculator/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/yas-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-ad').count()).toBe(3);

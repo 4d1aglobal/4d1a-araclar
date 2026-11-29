@@ -151,7 +151,7 @@ export default {
       p: [
         "Kamera ve mikrofon izinleri, bir siteye ya da uygulamaya verdiğiniz en hassas izinler arasındadır. İzni yalnızca güvendiğiniz ve gerçekten ihtiyaç duyduğunuz sitelere verin. Görüşme bittikten sonra kamera ışığının söndüğünü kontrol etmek, erişimin gerçekten kapandığını gösterir.",
         "Tarayıcınızın site izinleri bölümünde hangi sitelere kamera ve mikrofon izni verdiğinizi düzenli aralıklarla gözden geçirin; artık kullanmadığınız sitelerin izinlerini kaldırın. Fiziksel bir kamera kapağı ya da küçük bir yapışkan bant, yazılımsal ayarlardan bağımsız ek bir güvence sağlar.",
-        "Bilişim Ajans'ın test araçları görüntüyü ve sesi yalnızca cihazınızda işler; kayıt yapmadığınız sürece hiçbir şey saklanmaz ve sayfa kapandığında erişim sona erer."
+        "4D1A'nın test araçları görüntüyü ve sesi yalnızca cihazınızda işler; kayıt yapmadığınız sürece hiçbir şey saklanmaz ve sayfa kapandığında erişim sona erer."
       ]
     }
   ],
@@ -164,7 +164,7 @@ export default {
     ["Hoparlör sağ-sol kanal testi nasıl yapılır?", "Hoparlör test sayfasında sol ve sağ kanal seslerini ayrı ayrı çalın. Sol kanal yalnızca sol taraftan, sağ kanal yalnızca sağ taraftan gelmelidir; ters geliyorsa kulaklık ters takılmış ya da kablo bağlantısı yanlış olabilir."],
     ["Online sınav öncesi kamera nasıl kontrol edilir?", "Sınavdan en az 15 dakika önce sınavda kullanacağınız cihaz ve tarayıcıyla kamera, mikrofon ve hoparlör testini yapın. Işığı karşınıza alın, şarjı kontrol edin ve kamerayı kullanabilecek diğer uygulamaları kapatın."],
     ["Kamera kullanılırken gizlilik nasıl korunur?", "Kamera iznini yalnızca güvendiğiniz sitelere verin, tarayıcının site izinleri listesini düzenli gözden geçirin ve görüşme sonrasında kamera ışığının söndüğünü kontrol edin. Fiziksel kamera kapağı ek bir güvence sağlar."],
-    ["Test sırasında görüntüm ya da sesim kaydediliyor mu?", "Hayır. Bilişim Ajans test araçları görüntü ve sesi yalnızca tarayıcınızda işler ve sunucuya göndermez. Ses kaydı aldığınızda bile kayıt yalnızca sizin cihazınızda tutulur ve siz indirmedikçe saklanmaz."]
+    ["Test sırasında görüntüm ya da sesim kaydediliyor mu?", "Hayır. 4D1A test araçları görüntü ve sesi yalnızca tarayıcınızda işler ve sunucuya göndermez. Ses kaydı aldığınızda bile kayıt yalnızca sizin cihazınızda tutulur ve siz indirmedikçe saklanmaz."]
   ],
   tools: ["kamera-test", "mikrofon-test", "hoparlor-test", "ses-kaydedici"],
   related: ["internet-hizi-kac-mbps-olmali"]

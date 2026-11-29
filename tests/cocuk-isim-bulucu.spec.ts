@@ -289,7 +289,7 @@ test.describe('Bebek İsmi Bulucu', () => {
     const data = blocks.map((b) => JSON.parse(b));
     const app = data.find((d) => d['@type'] === 'SoftwareApplication');
     const faq = data.find((d) => d['@type'] === 'FAQPage');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/cocuk-isim-bulucu/');
+    expect(app.url).toBe('https://araclar.4d1a.com/cocuk-isim-bulucu/');
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
   });
 });

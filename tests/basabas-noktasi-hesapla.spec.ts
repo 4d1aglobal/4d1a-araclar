@@ -145,7 +145,7 @@ test.describe('Başabaş Noktası Hesaplama', () => {
     const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage');
     expect(data['@graph'].some((n: { '@type': string }) => n['@type'] === 'SoftwareApplication')).toBe(true);
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(await page.locator('.ba-faq summary').allTextContents());
-    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.bilisimajans.com/basabas-noktasi-hesapla/');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.4d1a.com/basabas-noktasi-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('.ba-tool')).toContainText('mali müşavir tavsiyesi değildir');
   });

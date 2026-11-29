@@ -217,8 +217,8 @@ $('run').addEventListener('click', async () => {
         setProgress($('progress'), ((i + Math.min(1, (start + CHUNK) / srcPages.length)) / items.length) * 100, `${file.name}: ${Math.min(srcPages.length, start + CHUNK)}/${srcPages.length} sayfa`);
         await tick();
       }
-      out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-      out.setCreator('araclar.bilisimajans.com');
+      out.setProducer('4D1A Ücretsiz Araçlar');
+      out.setCreator('araclar.4d1a.com');
       const data = await out.save();
       results.push({ name: `${baseName(file.name)}-boyutlu.pdf`, blob: new Blob([data], { type: 'application/pdf' }), pages: srcPages.length });
     }

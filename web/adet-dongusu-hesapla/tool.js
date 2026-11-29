@@ -203,11 +203,11 @@ const icsStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, 
  * Tüm gün etkinlikleri: DTEND hariç tutulan gündür (bitiş + 1).
  */
 export function buildICS(r, { fertile = false, alarm = false, now = new Date() } = {}) {
-  const NOTE = 'Bilgilendirme amaçlıdır, doğum kontrol yöntemi değildir, tıbbi tavsiye değildir. Bilişim Ajans Adet Döngüsü Hesaplama ile tarayıcıda oluşturuldu.';
+  const NOTE = 'Bilgilendirme amaçlıdır, doğum kontrol yöntemi değildir, tıbbi tavsiye değildir. 4D1A Adet Döngüsü Hesaplama ile tarayıcıda oluşturuldu.';
   const stamp = icsStamp(now);
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bilisim Ajans//Adet Dongusu Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsText('Tahmini adet takvimi')];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//4D1A//Adet Dongusu Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsText('Tahmini adet takvimi')];
   const ev = (uid, startN, endN, summary, desc, withAlarm) => {
-    L.push('BEGIN:VEVENT', `UID:${uid}@araclar.bilisimajans.com`, `DTSTAMP:${stamp}`,
+    L.push('BEGIN:VEVENT', `UID:${uid}@araclar.4d1a.com`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${toICSDate(startN)}`, `DTEND;VALUE=DATE:${toICSDate(endN + 1)}`,
       'SUMMARY:' + icsText(summary), 'DESCRIPTION:' + icsText(desc), 'TRANSP:TRANSPARENT');
     if (withAlarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText('Yarın tahmini adet başlangıcı'), 'TRIGGER:-P1D', 'END:VALARM');

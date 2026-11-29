@@ -96,8 +96,8 @@ $('convert').addEventListener('click', async () => {
     const [pdfjs, PDFLib] = await Promise.all([getPdfJs(), getPdfLib()]);
     pdf = await pdfjs.getDocument({ data: srcBytes.slice(0) }).promise;
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Ücretsiz Araçlar');
+    out.setCreator('araclar.4d1a.com');
     const canvas = document.createElement('canvas');
     for (let n = 1; n <= pdf.numPages; n++) {
       setProgress($('progress'), 5 + ((n - 1) / pdf.numPages) * 90, `Sayfa ${n} / ${pdf.numPages} işleniyor…`);

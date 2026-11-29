@@ -221,8 +221,8 @@ async function runForm(PDFLib, item) {
   let fields = 0, ann = { flattened: 0, skipped: 0 };
   if (o.form) fields = await flattenForm(PDFLib, doc);
   if (o.annots) ann = flattenAnnotations(PDFLib, doc);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   const out = await doc.save();
   const parts = [`${fields} form alanı`, `${ann.flattened} açıklama düzleştirildi`];
   if (ann.skipped) parts.push(`${ann.skipped} açıklamanın görünümü olmadığı için işlenemedi (olduğu gibi bırakıldı)`);
@@ -236,8 +236,8 @@ async function runRaster(PDFLib, pdfjs, item, onPage) {
   const pdf = await pdfjs.getDocument({ data: item.bytes.slice(0) }).promise;
   try {
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Ücretsiz Araçlar');
+    out.setCreator('araclar.4d1a.com');
     const canvas = document.createElement('canvas');
     for (let n = 1; n <= pdf.numPages; n++) {
       onPage(n, pdf.numPages);

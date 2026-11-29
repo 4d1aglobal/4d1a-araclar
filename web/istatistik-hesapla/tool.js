@@ -216,7 +216,7 @@ function drawHistogram(bins) {
   const bw = plotW / bins.length;
   bins.forEach((b, i) => {
     const h = (b.count / maxC) * plotH;
-    ctx.fillStyle = '#7b2331';
+    ctx.fillStyle = '#1e3a8a';
     ctx.fillRect(padL + i * bw + 1, padT + plotH - h, Math.max(1, bw - 2), h);
     if (b.count) { ctx.fillStyle = '#222'; ctx.textAlign = 'center'; ctx.fillText(String(b.count), padL + i * bw + bw / 2, padT + plotH - h - 3); }
   });

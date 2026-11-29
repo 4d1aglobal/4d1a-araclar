@@ -174,7 +174,7 @@ export default {
     ["Font gömülü değilse ne olur?", "Word özgün yazı tipini bulamazsa benzer bir fontla değiştirir; satır uzunlukları ve sayfa düzeni değişir. Harf eşleme tablosu eksik PDF'lerde ise kopyalanan Türkçe harfler anlamsız simgelere dönüşebilir."],
     ["PDF'ten yalnızca metni almak daha mı iyi?", "İçeriği yeni bir şablona taşıyacak, alıntı yapacak ya da çevirecekseniz evet. Düz metni alıp biçimi kendiniz vermek, dağılmış metin kutularını tek tek düzeltmekten genellikle daha hızlı ve temizdir."],
     ["Dönüşüm sonrası hangi kontroller yapılmalı?", "Sayfa sayısını, Türkçe karakterli kelimeleri, tutar ve tarih gibi sayıları, tablo satırlarını ve başlık yapısını kontrol edin. Özellikle OCR'dan geçmiş belgelerde rakam hataları kolay gözden kaçar."],
-    ["Dönüştürme sırasında dosyam bir sunucuya gönderiliyor mu?", "Bilişim Ajans araçlarında hayır. PDF'den Word'e, OCR ve metin çıkarma işlemleri tarayıcınızda çalışır; dosya bilgisayarınızdan çıkmaz ve sayfayı kapattığınızda bellekten silinir."]
+    ["Dönüştürme sırasında dosyam bir sunucuya gönderiliyor mu?", "4D1A araçlarında hayır. PDF'den Word'e, OCR ve metin çıkarma işlemleri tarayıcınızda çalışır; dosya bilgisayarınızdan çıkmaz ve sayfayı kapattığınızda bellekten silinir."]
   ],
   tools: ["pdfden-worde", "pdf-ocr", "resimden-yaziya", "pdf-metin-cikar"],
   related: ["pdf-tabloyu-excele-aktarma", "dpi-ve-cozunurluk-nedir", "pdf-kullanici-ve-sahip-sifresi-farki"]

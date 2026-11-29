@@ -200,7 +200,7 @@ test.describe('Kelime Bulmaca', () => {
     const share = (await page.locator('#share-text').textContent())!;
     expect(share.split('\n')[0]).toBe(`Kelime Bulmaca #${n + 1} 2/6`);
     expect(share).toContain('🟩🟩🟩🟩🟩');
-    expect(share).toContain('https://araclar.bilisimajans.com/oyunlar/kelime-bulmaca/');
+    expect(share).toContain('https://araclar.4d1a.com/oyunlar/kelime-bulmaca/');
     // Paylaşım metni harf sızdırmaz (cevap kelimesini içermez)
     expect(share.toLocaleLowerCase('tr')).not.toContain(answer);
     const wantRow = expected(wrong, answer).map((s) => ({ correct: '🟩', present: '🟨', absent: '⬛' }[s as 'correct'])).join('');

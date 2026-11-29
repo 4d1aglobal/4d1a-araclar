@@ -1,4 +1,4 @@
-// Hareket katmanı — bilisimajans.com ile aynı dil: başlık kelimeleri sırayla açılır,
+// Hareket katmanı — 4d1a.com ile aynı dil: başlık kelimeleri sırayla açılır,
 // daktilo satırı döner, bölümler kaydırıldıkça sahneye girer. Ağ isteği yok, veri toplanmaz.
 // prefers-reduced-motion: reduce → kelime ayırma ve daktilo kapalı, her şey anında görünür.
 
@@ -143,7 +143,7 @@ const ICON_PATHS = {
 /* Anahtar → ikon. Adreste veya metinde ilk eşleşen kazanır; sıra önemlidir. */
 const ICON_MAP = [
   ['#pdf', 'pdf'], ['#donustur', 'convert'], ['#dosya', 'file'], ['#hesapla', 'calc'], ['#rehber', 'book'], ['#oyun', 'game'], ['#tumu', 'grid'],
-  ['bilisimajans.com/iletisim', 'mail'], ['bilisimajans.com', 'globe'], ['github.com', 'github'],
+  ['4d1a.com/#iletisim', 'mail'], ['4d1a.com', 'globe'], ['github.com', 'github'],
   ['/indir/', 'desktop'], ['indir/', 'desktop'], ['hakkimizda', 'info'], ['gizlilik', 'shield'],
   ['pdf-kucult', 'shrink'], ['resim-kucult', 'shrink'], ['word', 'word'], ['pdf', 'pdf'], ['resim', 'image'], ['foto', 'image'], ['gorsel', 'image'],
   ['zip', 'zip'], ['qr', 'qr'], ['sifre', 'key'], ['parola', 'key'], ['metin', 'text'], ['yazi', 'text'], ['hesap', 'calc'], ['maas', 'calc'], ['rehber', 'book'], ['oyun', 'game'],

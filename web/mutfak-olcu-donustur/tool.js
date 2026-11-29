@@ -189,7 +189,7 @@ if (typeof document !== 'undefined' && $('amount')) {
       $('grp-vol').hidden = !$('rows-vol').children.length;
       $('grp-wt').hidden = !$('rows-wt').children.length;
       const pick = (k) => { const x = r.rows.find((y) => y.key === k); return x ? `${x.unit.name}: ${fmtNum(x.value)}` : null; };
-      lastText = [r.headline, ...['ml', 'sb', 'yk', 'tk', 'ck', 'g', 'oz'].map(pick).filter(Boolean), r.approx ? 'Gram değerleri yaklaşıktır.' : '', 'Bilişim Ajans – Mutfak Ölçü Dönüştürücü: https://araclar.bilisimajans.com/mutfak-olcu-donustur/']
+      lastText = [r.headline, ...['ml', 'sb', 'yk', 'tk', 'ck', 'g', 'oz'].map(pick).filter(Boolean), r.approx ? 'Gram değerleri yaklaşıktır.' : '', '4D1A – Mutfak Ölçü Dönüştürücü: https://araclar.4d1a.com/mutfak-olcu-donustur/']
         .filter(Boolean).join('\n');
       $('result').classList.add('is-active');
     } catch (e) {

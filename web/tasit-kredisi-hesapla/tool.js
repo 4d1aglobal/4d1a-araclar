@@ -69,7 +69,7 @@ function calc() {
   $('r-ymo').textContent = `%${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(annualFromMonthly(irr))}`;
   renderPlan($('plan-body'), plan.rows, ['payment', 'principal', 'interest', 'kkdf', 'bsmv', 'balance']);
 
-  lastText = `Taşıt kredisi: fatura ${fmt(price)}, peşinat ${fmt(down)}, kredi ${fmt(loan)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}. (Bilişim Ajans – matematiksel hesap; sigorta ve masraflar dahil değildir.)`;
+  lastText = `Taşıt kredisi: fatura ${fmt(price)}, peşinat ${fmt(down)}, kredi ${fmt(loan)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}. (4D1A – matematiksel hesap; sigorta ve masraflar dahil değildir.)`;
   const res = $('result');
   res.hidden = false;
   res.classList.add('is-active');

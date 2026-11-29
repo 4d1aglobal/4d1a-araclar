@@ -84,8 +84,8 @@ test.describe('Percentage Calculator (EN)', () => {
   test('page integrity: English metadata, badge, 3 ads outside the tool box, 800+ words, 6+ FAQ, related links resolve', async ({ page }) => {
     await page.goto('/en/percentage-calculator/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/percentage-calculator/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/yuzde-hesapla/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/percentage-calculator/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/yuzde-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-ad').count()).toBe(3);

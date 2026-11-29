@@ -7,7 +7,7 @@ import { createDropzone, setProgress, downloadBlob, formatBytes, showError, getP
 const $ = (id) => document.getElementById(id);
 const VENDOR = new URL('../vendor/', import.meta.url).href;
 const DRAFT_KEY = 'ba-vardiya-cizelgesi-taslak';
-const APP_ID = 'bilisimajans-vardiya-cizelgesi';
+const APP_ID = '4d1a-vardiya-cizelgesi';
 const PW = 841.89, PH = 595.28; // A4 yatay (pt)
 const MAX_EMP = 40;
 const CODES = ['S', 'A', 'G', 'İ'];
@@ -360,12 +360,12 @@ function buildPages(measure) {
   for (let p = 0; p < pageCount; p++) {
     const ops = [];
     const title = state.title || 'Vardiya Çizelgesi';
-    ops.push({ t: 'text', s: fit(`${title} – ${mi.name}`, 16, true, W - 80), x: M, y: M + 14, size: 16, bold: true, color: '#7b2331' });
+    ops.push({ t: 'text', s: fit(`${title} – ${mi.name}`, 16, true, W - 80), x: M, y: M + 14, size: 16, bold: true, color: '#1e3a8a' });
     if (pageCount > 1) ops.push({ t: 'text', s: `Sayfa ${p + 1} / ${pageCount}`, x: PW - M, y: M + 14, size: 9, bold: false, color: '#444444', align: 'r' });
-    ops.push({ t: 'text', s: 'Vardiya çizelgesi · araclar.bilisimajans.com', x: M, y: M + 27, size: 7.5, bold: false, color: '#666666' });
+    ops.push({ t: 'text', s: 'Vardiya çizelgesi · araclar.4d1a.com', x: M, y: M + 27, size: 7.5, bold: false, color: '#666666' });
     // Başlık satırı
     const top = top0;
-    ops.push({ t: 'rect', x: M, y: top, w: W, h: headH, fill: '#7b2331', stroke: '#7b2331', lw: 0.5 });
+    ops.push({ t: 'rect', x: M, y: top, w: W, h: headH, fill: '#1e3a8a', stroke: '#1e3a8a', lw: 0.5 });
     ops.push({ t: 'text', s: 'Çalışan', x: M + 5, y: top + 17, size: 8.5, bold: true, color: '#ffffff' });
     for (let d = 1; d <= mi.days; d++) {
       const x = M + nameW + dayW * (d - 1);
@@ -432,8 +432,8 @@ async function buildPdf() {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(state.title || 'Vardiya Çizelgesi');
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });

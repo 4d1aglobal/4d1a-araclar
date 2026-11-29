@@ -19,8 +19,8 @@ async function contentChecks(page) {
   const parsed = ld.map((t) => JSON.parse(t));
   expect(parsed.map((p) => p['@type'])).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage']));
   for (const p of parsed) expect(p.inLanguage).toBe('en');
-  await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/hacim-hesapla/');
-  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/volume-calculator/');
+  await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/hacim-hesapla/');
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/volume-calculator/');
   await expect(page.locator('link[hreflang="x-default"]')).toHaveCount(1);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 }

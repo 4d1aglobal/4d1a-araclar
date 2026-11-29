@@ -169,7 +169,7 @@ export default {
   ],
   faq: [
     ["Fotoğrafa yazı nasıl eklenir?", "Fotoğrafı bir yazı ekleme aracında açar, metninizi yazar, yazı tipi, boyut, renk, saydamlık ve konumu ayarlar, sonucu yeni bir dosya olarak indirirsiniz. Orijinal fotoğrafı ayrıca saklamanız önerilir."],
-    ["Uygulama indirmeden resme yazı yazılır mı?", "Evet. Tarayıcıda çalışan araçlarla uygulama kurmadan fotoğrafa yazı ekleyebilirsiniz. Bilişim Ajans'ın resme yazı ekleme aracı işlemi tarayıcınızda yapar; fotoğrafınız herhangi bir sunucuya yüklenmez."],
+    ["Uygulama indirmeden resme yazı yazılır mı?", "Evet. Tarayıcıda çalışan araçlarla uygulama kurmadan fotoğrafa yazı ekleyebilirsiniz. 4D1A'nın resme yazı ekleme aracı işlemi tarayıcınızda yapar; fotoğrafınız herhangi bir sunucuya yüklenmez."],
     ["Resme Türkçe karakterli yazı nasıl eklenir?", "Türkçe harfleri destekleyen bir yazı tipi seçmeniz yeterlidir. Harfler kutucuk ya da soru işareti olarak görünüyorsa yazı tipi ç, ğ, ı, İ, ö, ş, ü harflerini içermiyordur; başka bir yazı tipi deneyin."],
     ["Fotoğrafa tarih nasıl eklenir?", "Çekim tarihini dosya bilgilerinden öğrenip normal bir metin olarak yazarsınız. Tarihi sağ alt köşeye, görsel genişliğinin yaklaşık yüzde üçü büyüklüğünde ve yarı saydam yerleştirmek yaygın ve sade bir yöntemdir."],
     ["Yazı okunaklı olsun diye ne yapılmalı?", "Zeminle güçlü kontrast oluşturan bir renk seçin, karışık zeminlerde yarı saydam şerit ya da gölge kullanın, yazıyı görsel genişliğinin yüzde beş ile sekizi kadar büyük tutun ve metni kısa yazın."],

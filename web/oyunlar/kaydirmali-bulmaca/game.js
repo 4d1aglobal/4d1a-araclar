@@ -1,4 +1,4 @@
-// Kaydırmalı Sayı Bulmacası (15 bulmaca) — Bilişim Ajans.
+// Kaydırmalı Sayı Bulmacası (15 bulmaca) — 4D1A.
 // Tamamı istemci tarafıdır: ağ isteği yok, çerez yok. Resimli modda seçilen fotoğraf yalnızca
 // bu sayfanın belleğinde (blob: adresi) işlenir; cihazdan çıkmaz. Kalıcı veri: localStorage'daki en iyi süreler.
 
@@ -291,7 +291,7 @@ function drawSample(canvas) {
     for (let x = 0; x <= S; x += 8) g.lineTo(x, base - Math.abs(Math.sin(x / freq + phase)) * amp - Math.sin(x / (freq * 2.3)) * amp * 0.4);
     g.lineTo(S, S); g.closePath(); g.fill();
   };
-  ridge('#7b2331', 470, 120, 90, 1); ridge('#5e1a25', 540, 100, 70, 3); ridge('#3a0d18', 620, 80, 55, 5);
+  ridge('#1e3a8a', 470, 120, 90, 1); ridge('#172e6e', 540, 100, 70, 3); ridge('#3a0d18', 620, 80, 55, 5);
   // Ev ve ağaçlar
   g.fillStyle = '#ffd98a'; g.fillRect(120, 560, 70, 50);
   g.fillStyle = '#2a0810'; g.beginPath(); g.moveTo(110, 560); g.lineTo(155, 520); g.lineTo(200, 560); g.closePath(); g.fill();

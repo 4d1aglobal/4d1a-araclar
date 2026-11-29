@@ -181,7 +181,7 @@ $('download-all').addEventListener('click', async () => {
 });
 
 $('sample').addEventListener('click', () => {
-  const samples = { ean13: '5901234123457', ean8: '9638507', upca: '03600029145', itf14: '1234567890123', code128: 'Bilisim-Ajans-2026', code39: 'BILISIM 123' };
+  const samples = { ean13: '5901234123457', ean8: '9638507', upca: '03600029145', itf14: '1234567890123', code128: '4D1A-2026', code39: 'BILISIM 123' };
   $('input').value = samples[$('type').value];
   render();
 });

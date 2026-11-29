@@ -85,7 +85,7 @@ test.describe('Tepki Süresi ve Refleks Testi', () => {
     await expect(page.locator('#res-comment')).toContainText('yaklaşık %');
     await expect(page.locator('#res-note')).toContainText('250 ms');
     await expect(page.locator('#res-note')).toContainText('tıbbi');
-    await expect(page.locator('#res-share')).toContainText('araclar.bilisimajans.com/oyunlar/tepki-suresi-testi/');
+    await expect(page.locator('#res-share')).toContainText('araclar.4d1a.com/oyunlar/tepki-suresi-testi/');
     const best = await readBest(page);
     expect(best.reaction).toBeGreaterThanOrEqual(240);
     expect(best.reaction).toBeLessThan(1500);

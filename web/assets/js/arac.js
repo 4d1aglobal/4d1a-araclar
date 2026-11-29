@@ -134,7 +134,7 @@ async function buildPdf(pdf, notes = []) {
   const doc = await PDFDocument.create();
   doc.registerFontkit(window.fontkit);
   const reg = await doc.embedFont(fontData[0], { subset: true }), bold = await doc.embedFont(fontData[1], { subset: true });
-  doc.setTitle(pdf.baslik || pdf.ad || 'Planlayıcı'); doc.setProducer('Bilişim Ajans Ücretsiz Araçlar'); doc.setCreator('araclar.bilisimajans.com');
+  doc.setTitle(pdf.baslik || pdf.ad || 'Planlayıcı'); doc.setProducer('4D1A Ücretsiz Araçlar'); doc.setCreator('araclar.4d1a.com');
   const [w, h] = pageSize(pdf), col = (v, f) => rgb(...rgbOf(v, f));
   for (const [pi, base] of pdf.sayfalar.entries()) {
     const page = doc.addPage([w * MM, h * MM]), Y = (y) => (h - y) * MM;

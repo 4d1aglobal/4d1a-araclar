@@ -218,7 +218,7 @@ async function loadIcons() {
 
 /* ---------- Renk paletleri: [ad, vurgu, metin, zemin] ---------- */
 const PALETTES = [
-  ['Bordo', '#7b2331', '#2b2b2b', '#ffffff'],
+  ['Bordo', '#1e3a8a', '#2b2b2b', '#ffffff'],
   ['Gece mavisi', '#1d4ed8', '#0f172a', '#f8fafc'],
   ['Orman', '#15803d', '#14532d', '#f0fdf4'],
   ['Gün batımı', '#ea580c', '#431407', '#fff7ed'],

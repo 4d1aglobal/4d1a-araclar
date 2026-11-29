@@ -101,7 +101,7 @@ function wrapDocument(bodyHtml, src, name, o) {
   const m = src.match(/^\s{0,3}#\s+(.+?)\s*#*\s*$/m);
   const title = esc((m ? m[1].replace(/[*_`]/g, '') : name) || 'Belge');
   const css = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.7;color:#1e2126}'
-    + 'table{border-collapse:collapse}th,td{border:1px solid #e3e1df;padding:6px 10px}th{background:#f6f5f3}blockquote{margin:1em 0;padding:.1em 1em;border-left:4px solid #7b2331;color:#45484e}img{max-width:100%}'
+    + 'table{border-collapse:collapse}th,td{border:1px solid #e3e1df;padding:6px 10px}th{background:#f6f5f3}blockquote{margin:1em 0;padding:.1em 1em;border-left:4px solid #1e3a8a;color:#45484e}img{max-width:100%}'
     + (o.inline ? '' : 'pre{background:#f6f5f3;padding:12px;border-radius:6px;overflow:auto}code{background:#f6f5f3;padding:.1em .35em;border-radius:4px;font-family:ui-monospace,Consolas,monospace}pre code{background:none;padding:0}');
   return `<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>${css}</style>\n</head>\n<body>\n${bodyHtml}\n</body>\n</html>\n`;
 }

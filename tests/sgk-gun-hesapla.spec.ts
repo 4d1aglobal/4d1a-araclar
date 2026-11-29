@@ -204,7 +204,7 @@ test.describe('SGK Gün Hesaplama', () => {
     const data = blocks.map((b) => JSON.parse(b));
     const app = data.find((d) => d['@type'] === 'SoftwareApplication');
     const faq = data.find((d) => d['@type'] === 'FAQPage');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/sgk-gun-hesapla/');
+    expect(app.url).toBe('https://araclar.4d1a.com/sgk-gun-hesapla/');
     expect(faq.mainEntity.length).toBe(faqCount);
     // Hukuki sınır: bilgilendirme notu ve e-Devlet vurgusu sayfada yer alır.
     expect(text).toContain('e-Devlet');

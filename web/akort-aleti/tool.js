@@ -262,7 +262,7 @@ function readColors() {
   const g = (n, f) => cs.getPropertyValue(n).trim() || f;
   colors = {
     text: g('--ba-text', '#1e2126'), muted: g('--ba-text-muted', '#63666c'), line: g('--ba-border-hover', '#cbc7c4'),
-    ok: g('--ba-success', '#1f7a4d'), bad: g('--ba-primary', '#7b2331'), surface: g('--ba-surface-2', '#f6f5f3'),
+    ok: g('--ba-success', '#1f7a4d'), bad: g('--ba-primary', '#1e3a8a'), surface: g('--ba-surface-2', '#f6f5f3'),
   };
   colorsAt = now;
   return colors;
@@ -311,7 +311,7 @@ async function startMic() {
   showError(els.error, '');
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
     showError(els.error, window.isSecureContext === false
-      ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.bilisimajans.com adresinden açın.'
+      ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.4d1a.com adresinden açın.'
       : 'Bu tarayıcı mikrofon erişimini desteklemiyor. Güncel Chrome, Edge, Firefox veya Safari kullanın.');
     return;
   }

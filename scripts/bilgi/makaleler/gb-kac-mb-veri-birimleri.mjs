@@ -180,7 +180,7 @@ export default {
     {
       h: "Ücretsiz araçlarla birim çevirme",
       p: [
-        "Bilişim Ajans'ın çeviricileri tarayıcınızda çalışır; girdiğiniz değerler hiçbir sunucuya gönderilmez ve kayıt gerekmez. Hangi yönde çevireceğinize göre şu araçlardan birini seçebilirsiniz:"
+        "4D1A'nın çeviricileri tarayıcınızda çalışır; girdiğiniz değerler hiçbir sunucuya gönderilmez ve kayıt gerekmez. Hangi yönde çevireceğinize göre şu araçlardan birini seçebilirsiniz:"
       ],
       ul: [
         "[[arac:bit-bayt-cevir|Bit Bayt Çevirici]]: bit, bayt ve katları arasında çift yönlü dönüşüm.",
@@ -202,7 +202,7 @@ export default {
     ["100 Mbps internet saniyede kaç MB indirir?", "100 Mbps teorik olarak saniyede 12,5 MB eder, çünkü megabiti megabayta çevirmek için 8'e bölmek gerekir. Kablosuz bağlantı ve sunucu hızı nedeniyle pratikte 9–11 MB/s görmek normaldir."],
     ["KB, MB, GB, TB sıralaması nasıldır?", "Küçükten büyüğe sıralama bit, bayt, kilobayt (KB), megabayt (MB), gigabayt (GB), terabayt (TB), petabayt (PB) ve eksabayt (EB) şeklindedir. Her basamak bir öncekinin 1.000 katıdır."],
     ["128 GB telefonda neden daha az boş alan görünüyor?", "Birinci neden birim farkıdır: 128 GB yaklaşık 119 GiB eder. İkinci neden işletim sisteminin ve sistem uygulamalarının kapladığı alandır. İkisinin toplamı kullanılabilir alanı belirgin biçimde düşürür."],
-    ["Çevirme araçlarına girdiğim değerler bir yere kaydediliyor mu?", "Hayır. Bilişim Ajans çeviricileri tamamen tarayıcınızda çalışır; girdiğiniz sayılar sunucuya gönderilmez, çerez ya da hesapla saklanmaz ve sayfayı kapattığınızda silinir."]
+    ["Çevirme araçlarına girdiğim değerler bir yere kaydediliyor mu?", "Hayır. 4D1A çeviricileri tamamen tarayıcınızda çalışır; girdiğiniz sayılar sunucuya gönderilmez, çerez ya da hesapla saklanmaz ve sayfayı kapattığınızda silinir."]
   ],
   tools: ["bit-bayt-cevir", "mb-gb-cevir", "gb-tb-cevir", "gib-gb-cevir", "mbps-mbs-cevir", "indirme-suresi-hesapla"],
   sources: [

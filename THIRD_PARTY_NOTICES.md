@@ -17,7 +17,8 @@ Kopya `web/vendor/<paket>@<sürüm>/` altında; lisans dosyası yanında durur.
 | tesseract.js-core | 7.0.0 | Apache-2.0 | Resimden Yazıya (OCR) |
 | tessdata_fast (tur, eng) | 4.1.0 | Apache-2.0 | Resimden Yazıya (OCR) |
 | jsQR | 1.4.0 | Apache-2.0 | QR Kod Okuyucu |
-| IBM Plex Sans / Mono | 2023 (Google Fonts kopyası) | SIL OFL 1.1 | Tüm sayfalar (tema yazı tipi) |
+| Inter / Space Grotesk / JetBrains Mono | Fontsource değişken woff2 (4d1a.com kopyası) | SIL OFL 1.1 | Tüm sayfalar (tema yazı tipi) |
+| IBM Plex Sans / Mono | 2023 (Google Fonts kopyası) | SIL OFL 1.1 | Önceki tema; bazı araç çıktıları |
 | gifenc | 1.0.3 | MIT | GIF Oluşturucu |
 | @jspawn/qpdf-wasm | 0.0.2 | Apache-2.0 | PDF'e Şifre Ekle, PDF Şifre Kaldır |
 | jsbarcode | 3.12.1 | MIT | Barkod Oluşturucu |

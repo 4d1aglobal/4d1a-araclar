@@ -9,11 +9,11 @@ test.describe('HTML → Markdown Dönüştürücü', () => {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/html-markdown-donustur/');
     await expect(page.locator('#output-wrap')).toBeHidden();
-    await page.locator('#html-input').fill('<h2>Giriş</h2><ul><li>a</li></ul><p><a href="https://bilisimajans.com/">site</a> <img src="https://example.com/x.png" alt="x"></p>');
+    await page.locator('#html-input').fill('<h2>Giriş</h2><ul><li>a</li></ul><p><a href="https://4d1a.com/">site</a> <img src="https://example.com/x.png" alt="x"></p>');
     const out = page.locator('#md-out');
     await expect(out).toHaveValue(/## Giriş/);
     await expect(out).toHaveValue(/^- a$/m);
-    await expect(out).toHaveValue(/\[site\]\(https:\/\/bilisimajans\.com\/\)/);
+    await expect(out).toHaveValue(/\[site\]\(https:\/\/4d1a\.com\/\)/);
     // bağlantıları kapat
     await page.locator('#opt-links').uncheck();
     await expect(out).not.toHaveValue(/\[site\]/);

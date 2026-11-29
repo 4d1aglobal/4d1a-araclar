@@ -31,7 +31,7 @@ test.describe('Köstebek Vurma', () => {
     const errors = await open(page);
     await expect(page.locator('h1')).toContainText('Köstebek Vurma');
     await expect(page).toHaveTitle(/Köstebek Vurma Oyna/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/kostebek-vurma/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/kostebek-vurma/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
 
     const words = ((await page.locator('.ba-content').innerText()) || '').split(/\s+/).filter(Boolean).length;

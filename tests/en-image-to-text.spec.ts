@@ -309,14 +309,14 @@ test.describe('Image to Text OCR (EN)', () => {
     const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
     const app = ld.find((j) => j['@type'] === 'SoftwareApplication');
     expect(app?.inLanguage).toBe('en');
-    expect(app?.url).toBe('https://araclar.bilisimajans.com/en/image-to-text/');
+    expect(app?.url).toBe('https://araclar.4d1a.com/en/image-to-text/');
     const faq = ld.find((j) => j['@type'] === 'FAQPage');
     expect(faq?.mainEntity.length).toBe(faqCount);
 
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/image-to-text/');
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/resimden-yaziya/');
-    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/image-to-text/');
-    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/resimden-yaziya/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/image-to-text/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/resimden-yaziya/');
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/image-to-text/');
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/resimden-yaziya/');
     await expect(page.locator('.ba-badges')).toContainText('Your image never leaves your device');
     await expect(page.locator('h1')).toContainText('Image to Text');
     expect(external).toEqual([]);

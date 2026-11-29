@@ -139,7 +139,7 @@ export default {
     {
       h: "Dosyam sunucuya gönderilmeden bölme yapılabilir mi?",
       p: [
-        "Evet. Bilişim Ajans'ın PDF araçları işlemi tarayıcınızda yapar; belge internete yüklenmez, işlem bilgisayarınızın ya da telefonunuzun belleğinde gerçekleşir. Bu, kimlik fotokopisi, tapu, sağlık raporu ya da maaş bordrosu gibi kişisel veri içeren belgeler için önemlidir.",
+        "Evet. 4D1A'nın PDF araçları işlemi tarayıcınızda yapar; belge internete yüklenmez, işlem bilgisayarınızın ya da telefonunuzun belleğinde gerçekleşir. Bu, kimlik fotokopisi, tapu, sağlık raporu ya da maaş bordrosu gibi kişisel veri içeren belgeler için önemlidir.",
         "Bir aracın dosyanızı yükleyip yüklemediğini anlamanın basit bir yolu, sayfa açıldıktan sonra internet bağlantısını kesip işlemi denemektir. İşlem çevrimdışı tamamlanıyorsa belge cihazınızdan çıkmamıştır.",
         "Tarayıcıda çalışan araçların tek sınırı cihazın belleğidir. Yüzlerce sayfalık, yüksek çözünürlükle taranmış bir belge eski bir telefonda yavaş işlenebilir. Böyle bir durumda işlemi bilgisayarda yapmak ya da belgeyi önce iki büyük parçaya ayırıp sonra her parçayı ayrıca bölmek işi hızlandırır. İşlem bittikten sonra sekmeyi kapatmak, belleğe alınan belge verisini de temizler; geride yalnızca indirdiğiniz parçalar kalır."
       ]
@@ -166,7 +166,7 @@ export default {
     ["Şifreli PDF bölünebilir mi?", "Açılış parolası olan bir PDF parola bilinmeden açılamadığı için bölünemez. Parolayı biliyorsanız belgeyi okuyucunuzda açıp parolasız bir kopya kaydederek bölebilirsiniz; başkasına ait belgelerin kısıtlamalarına uyulmalıdır."],
     ["Bölünen sayfalar sonra tekrar birleştirilebilir mi?", "Evet. Parçalar orijinal sayfaları taşıdığı için birleştirme aracıyla istediğiniz sırada yeniden tek dosya hâline getirilebilir. Dosya adlarına sıra numarası vermek doğru sırayı korumayı kolaylaştırır."],
     ["E-Devlet yükleme sınırı için PDF nasıl parçalanır?", "Toplam boyutu sayfa sayısına bölerek ortalama sayfa boyutunu bulun, sınıra pay bırakarak sığacak sayfa sayısını belirleyin ve belgeyi o kadar sayfada bölün. Önce küçültmeyi denemek çoğu zaman daha iyi sonuç verir."],
-    ["Dosyam sunucuya gönderilmeden bölme yapılabilir mi?", "Evet. Bilişim Ajans PDF araçları belgeyi tarayıcınızda işler ve hiçbir sunucuya yüklemez. Sayfayı açtıktan sonra interneti kesip işlemi deneyerek dosyanın cihazınızdan çıkmadığını kendiniz doğrulayabilirsiniz."]
+    ["Dosyam sunucuya gönderilmeden bölme yapılabilir mi?", "Evet. 4D1A PDF araçları belgeyi tarayıcınızda işler ve hiçbir sunucuya yüklemez. Sayfayı açtıktan sonra interneti kesip işlemi deneyerek dosyanın cihazınızdan çıkmadığını kendiniz doğrulayabilirsiniz."]
   ],
   tools: ["pdf-bol", "pdf-sayfa-sil", "pdf-birlestir", "pdf-sayfa-duzenle"],
   related: ["pdf-sayfa-silme-ve-dondurme", "pdf-kullanici-ve-sahip-sifresi-farki"]

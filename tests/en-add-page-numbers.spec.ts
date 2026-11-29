@@ -104,8 +104,8 @@ test.describe('Add Page Numbers (EN)', () => {
   test('page structure: English, hreflang, 3 ads away from buttons, FAQ, 800+ words, working related links', async ({ page }) => {
     await page.goto('/en/add-page-numbers/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/add-page-numbers/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/pdf-sayfa-numarasi/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/add-page-numbers/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/pdf-sayfa-numarasi/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     await expect(page.locator('.ba-tool .ba-ad')).toHaveCount(0);
     await expect(page.locator('.ba-ad')).toHaveCount(3);

@@ -1,4 +1,4 @@
-// Yapboz — Bilişim Ajans.
+// Yapboz — 4D1A.
 // Tamamı istemci tarafıdır: ağ isteği yok, çerez yok. Örnek görseller canvas ile burada çizilir;
 // kullanıcının fotoğrafı yalnızca bu sayfanın belleğinde (blob: adresi) işlenir ve cihazdan çıkmaz.
 // Kalıcı veri: localStorage'daki seçimler ve en iyi süreler (anahtar: ba-oyun-yapboz).
@@ -118,7 +118,7 @@ function drawSunset(g, S) {
 
 function drawPattern(g, S) {
   const rnd = seeded(23);
-  const pal = ['#00aeef', '#ec008c', '#ffe000', '#7b2331', '#fff8f3', '#2a0810'];
+  const pal = ['#00aeef', '#ec008c', '#ffe000', '#1e3a8a', '#fff8f3', '#2a0810'];
   const N = 10; const c = S / N;
   for (let r = 0; r < N; r++) {
     for (let k = 0; k < N; k++) {
@@ -445,7 +445,7 @@ function init() {
     if (reducedMotion()) return;
     const box = $('confetti');
     box.textContent = '';
-    const colors = ['#ec008c', '#00aeef', '#ffe000', '#7b2331', '#6fcf97', '#fff'];
+    const colors = ['#ec008c', '#00aeef', '#ffe000', '#1e3a8a', '#6fcf97', '#fff'];
     for (let i = 0; i < 40; i++) {
       const s = document.createElement('i');
       s.style.left = `${Math.random() * 100}%`;

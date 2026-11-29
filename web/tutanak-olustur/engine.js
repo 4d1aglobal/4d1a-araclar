@@ -413,8 +413,8 @@ export function initDocTool(cfg) {
     const { rgb } = PDFLib;
     const doc = await PDFLib.PDFDocument.create();
     doc.registerFontkit(window.fontkit);
-    doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    doc.setCreator('araclar.bilisimajans.com');
+    doc.setProducer('4D1A Ücretsiz Araçlar');
+    doc.setCreator('araclar.4d1a.com');
     doc.setTitle(d.title);
     const reg = await doc.embedFont(fontData.regular, { subset: true });
     const bold = await doc.embedFont(fontData.bold, { subset: true });
@@ -597,7 +597,7 @@ export function initDocTool(cfg) {
       const t1 = T(GENERAL_NOTE);
       const w1 = reg.widthOfTextAtSize(t1, 7.5);
       pg.drawText(t1, { x: (PW - w1) / 2, y: 38, size: 7.5, font: reg, color: grey });
-      const t2 = T(`Bilişim Ajans Ücretsiz Araçlar · Sayfa ${i + 1} / ${total}`);
+      const t2 = T(`4D1A Ücretsiz Araçlar · Sayfa ${i + 1} / ${total}`);
       const w2 = reg.widthOfTextAtSize(t2, 7.5);
       pg.drawText(t2, { x: (PW - w2) / 2, y: 27, size: 7.5, font: reg, color: grey });
     });
@@ -719,13 +719,13 @@ export function initDocTool(cfg) {
     const footer = new Footer({
       children: [
         para(GENERAL_NOTE, { align: AlignmentType.CENTER, size: 15, color: '666666', after: 0 }),
-        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Bilişim Ajans Ücretsiz Araçlar · Sayfa ', font: FONT, size: 15, color: '666666' }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 15, color: '666666' })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '4D1A Ücretsiz Araçlar · Sayfa ', font: FONT, size: 15, color: '666666' }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 15, color: '666666' })] }),
       ],
     });
     const docx = new Document({
-      creator: 'Bilişim Ajans Ücretsiz Araçlar',
+      creator: '4D1A Ücretsiz Araçlar',
       title: d.title,
-      description: 'araclar.bilisimajans.com ile hazırlanan örnek şablon; hukuki tavsiye değildir',
+      description: 'araclar.4d1a.com ile hazırlanan örnek şablon; hukuki tavsiye değildir',
       styles: { default: { document: { run: { font: FONT, size: 22 } } } },
       sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1247, right: 1247 } } }, footers: { default: footer }, children }],
     });

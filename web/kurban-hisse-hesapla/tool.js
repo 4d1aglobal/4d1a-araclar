@@ -274,7 +274,7 @@ function render(r) {
 
 function summaryText(r) {
   const lines = [
-    'Kurban hisse hesabı (tahmini) – Bilişim Ajans',
+    'Kurban hisse hesabı (tahmini) – 4D1A',
     `Hayvan: ${r.A.ad} · Toplam fiyat: ${tl(r.priceC)} · Hisse sayısı: ${r.shares}`,
     `Hisse bedeli: ${tl(r.per.price)} · Kesim ve yüzme payı: ${tl(r.per.fee)} · Diğer gider payı: ${tl(r.per.other)}`,
     `Hisse başına toplam ödeme: ${tl(r.per.total)} · Toplam maliyet: ${tl(r.totalC)}`,

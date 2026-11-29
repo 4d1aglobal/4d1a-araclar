@@ -31,14 +31,14 @@ Tarih: 2026-11-04. Önceki tur: [`ARASTIRMA.md`](ARASTIRMA.md) (50 aday, rakip t
 ### 2.2 Sayfa kalite şablonu (AdSense + sıralama için)
 1. H1 = hedef sorgu doğal hali ("PDF Küçültme — Boyutu Online Düşür, Dosya Yüklenmez").
 2. İlk ekranda araç. Hemen altında 2 cümle değer önerisi.
-3. "Nasıl kullanılır" 3–5 adım. 4. Kullanım senaryoları (TR'ye özgü: e-Devlet, okul, iş başvurusu). 5. Ayar rehberi/tablo (ör. kalite % → boyut). 6. Sınırlar ve dürüst notlar. 7. SSS ≥6. 8. Gizlilik. 9. İlgili araçlar. 10. "Son güncelleme: tarih" + kim yaptı (Bilişim Ajans).
+3. "Nasıl kullanılır" 3–5 adım. 4. Kullanım senaryoları (TR'ye özgü: e-Devlet, okul, iş başvurusu). 5. Ayar rehberi/tablo (ör. kalite % → boyut). 6. Sınırlar ve dürüst notlar. 7. SSS ≥6. 8. Gizlilik. 9. İlgili araçlar. 10. "Son güncelleme: tarih" + kim yaptı (4D1A).
 - hemenhesap'ın yaptığı "Kısa Cevap" kutusu (araca inmeden cevap) iyi bir UX; yapılabilir.
 - Her araç sayfasının "kanıt" bölümü: "Ağ sekmesini açın, hiçbir dosya gönderilmediğini görün" (kısa talimat + GIF). Rakiplerin çoğu bunu kanıtlayamıyor.
 
 ### 2.3 Backlink / dağıtım (organik)
 | Kanal | Ne yapılır | Not |
 |---|---|---|
-| **Embed ("Sitende Kullan")** | Hesaplayıcı ve QR gibi araçlar için iframe/kod; çıkışta "Bilişim Ajans" linki (dofollow) | hemenhesap bunu yapıyor [R]; embed içi reklam *olmaz*; link metni zorunlu |
+| **Embed ("Sitende Kullan")** | Hesaplayıcı ve QR gibi araçlar için iframe/kod; çıkışta "4D1A" linki (dofollow) | hemenhesap bunu yapıyor [R]; embed içi reklam *olmaz*; link metni zorunlu |
 | **Masaüstü indirme portalları** | Tamindir, Gezginler, Softpedia, Uptodown, AlternativeTo, winget, Homebrew | PLAN §7.5; her liste bir backlink |
 | **GitHub açık kaynak** | README TR+EN, "kod görülebilir" güveni | PLAN §7.6 |
 | **TR forum/topluluk** | Technopat, DonanımHaber, Reddit r/Turkey, Ekşi Sözlük başlıkları | Spam değil: gerçek sorulara cevap + link. Moderatör kurallarına uyun [?] |

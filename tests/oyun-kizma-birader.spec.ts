@@ -488,7 +488,7 @@ test.describe('Oyun: Kızma Birader', () => {
     const types = data['@graph'].map((x: { '@type': string }) => x['@type']);
     expect(types).toEqual(expect.arrayContaining(['VideoGame', 'FAQPage']));
     expect(data['@graph'].find((x: { '@type': string }) => x['@type'] === 'FAQPage').mainEntity.length).toBe(faq);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/kizma-birader/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/kizma-birader/');
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/ludo king/i);
     expect(text).toMatch(/bahis/);

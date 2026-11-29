@@ -6,32 +6,32 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Ses Şiddeti Düzeyi Hesaplama – Desibel (dB) ve W/m² Dönüşümü</title>
   <meta name="description" content="Ses şiddetini (W/m²) desibele, desibeli ses şiddetine çevirin; birden çok ses kaynağının toplam desibel düzeyini logaritmik olarak doğru biçimde hesaplayın.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/ses-siddeti-hesapla/">
+  <link rel="canonical" href="https://araclar.4d1a.com/ses-siddeti-hesapla/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <meta property="og:title" content="Ses Şiddeti Düzeyi Hesaplama – Desibel (dB) ve W/m² Dönüşümü">
   <meta property="og:description" content="Ses şiddetini (W/m²) desibele, desibeli ses şiddetine çevirin; birden çok ses kaynağının toplam desibel düzeyini logaritmik olarak doğru biçimde hesaplayın.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/ses-siddeti-hesapla/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/ses-siddeti-hesapla/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Fizik ve Kimya","item":"https://araclar.bilisimajans.com/#bilim"},{"@type":"ListItem","position":3,"name":"Ses Şiddeti Düzeyi (Desibel) Hesaplama – W/m² ↔ dB","item":"https://araclar.bilisimajans.com/ses-siddeti-hesapla/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Fizik ve Kimya","item":"https://araclar.4d1a.com/#bilim"},{"@type":"ListItem","position":3,"name":"Ses Şiddeti Düzeyi (Desibel) Hesaplama – W/m² ↔ dB","item":"https://araclar.4d1a.com/ses-siddeti-hesapla/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ses Şiddeti Düzeyi (Desibel) Hesaplama – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/ses-siddeti-hesapla/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ses Şiddeti Düzeyi (Desibel) Hesaplama – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/ses-siddeti-hesapla/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Desibel nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Ses şiddeti W/m² olarak biliniyorsa L = 10·log(I/I₀) formülü kullanılır; I₀ = 10^-12 W/m² işitme eşiğidir. Örneğin 10^-5 W/m² şiddetindeki ses 70 dB eder."}},{"@type":"Question","name":"İki 60 dB'lik ses birlikte kaç desibel eder?","acceptedAnswer":{"@type":"Answer","text":"Yaklaşık 63 dB eder. Desibeller toplanmaz, şiddetler toplanır; şiddetin iki katına çıkması düzeyi 10·log 2 ≈ 3,01 dB artırır."}},{"@type":"Question","name":"0 dB sessizlik anlamına mı gelir?","acceptedAnswer":{"@type":"Answer","text":"Hayır. 0 dB, şiddetin referans değere eşit olduğunu, yani sesin tam işitme eşiğinde olduğunu gösterir. Bu eşiğin altındaki sesler negatif desibel değerleriyle ifade edilir ve fiziksel olarak vardır."}},{"@type":"Question","name":"Ses 10 dB artınca şiddet kaç kat artar?","acceptedAnswer":{"@type":"Answer","text":"On kat artar. 20 dB artış 100 kat, 30 dB artış 1000 kat şiddet demektir. Algılanan yükseklik ise her 10 dB'de kabaca iki katına çıkar."}},{"@type":"Question","name":"Ses şiddeti mesafeyle nasıl değişir?","acceptedAnswer":{"@type":"Answer","text":"Açık alanda noktasal bir kaynaktan uzaklaştıkça şiddet mesafenin karesiyle ters orantılı azalır. Mesafe iki katına çıktığında şiddet dörtte bire, düzey ise yaklaşık 6 dB aşağı düşer."}},{"@type":"Question","name":"dB ile dB(A) aynı şey midir?","acceptedAnswer":{"@type":"Answer","text":"Hayır. dB(A), insan kulağının frekansa göre duyarlılığını hesaba katan ağırlıklandırılmış bir ölçümdür. Bu araç ağırlıklandırma yapmaz; yalnızca şiddet ile düzey arasındaki fiziksel tanımı uygular."}},{"@type":"Question","name":"Negatif desibel olabilir mi?","acceptedAnswer":{"@type":"Answer","text":"Evet. Şiddet 10^-12 W/m² değerinden küçükse oran 1'in altına düşer ve logaritma negatif çıkar. Örneğin 10^-13 W/m² şiddetindeki ses -10 dB düzeyindedir."}},{"@type":"Question","name":"Girdiğim değerler bir yere gönderiliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Tüm hesap tarayıcınızda yapılır; yazdığınız değerler sunucuya iletilmez ve saklanmaz."}}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#bilim" class="ba-nav-optional">Fizik ve Kimya</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#bilim" class="ba-nav-optional">Fizik ve Kimya</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#bilim">Fizik ve Kimya</a></li></ol>
@@ -111,7 +111,7 @@
       <p>Bu araç saf fiziksel tanımı kullanır ve frekans ağırlıklandırması yapmaz. Gürültü ölçüm cihazlarında görülen dB(A) değeri, kulağın alçak ve çok yüksek frekanslara daha az duyarlı olmasını hesaba katan bir düzeltme içerir; burada hesaplanan değerle aynı olmayabilir. Ses basıncı düzeyi (20 mikropaskal referanslı) havada şiddet düzeyine sayısal olarak çok yakındır, ancak tanımı farklıdır.</p>
       <p>Sonuçlar eğitim ve bilgilendirme amaçlıdır. İşyeri gürültüsü, işitme sağlığı ya da yasal gürültü sınırlarıyla ilgili kararlar kalibre edilmiş cihazlarla yapılan ölçümlere ve ilgili uzmanların değerlendirmesine dayanmalıdır; güncel mevzuat sınır değerlerini ayrıca kontrol edin.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -139,7 +139,7 @@
         <li><a href="../doppler-etkisi-hesapla/">Doppler Etkisi Hesaplama</a></li>
         <li><a href="../bilimsel-gosterim-cevir/">Bilimsel Gösterim Çevirici</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="ses-siddeti-hesapla-c" aria-label="Reklam"></div>
@@ -149,11 +149,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

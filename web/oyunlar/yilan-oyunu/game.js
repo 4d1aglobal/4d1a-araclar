@@ -33,7 +33,7 @@ const COLOR = {
   head: '#f0b6c4',
   eye: '#24272c',
   food: '#f3f4f6',
-  foodCore: '#7b2331',
+  foodCore: '#1e3a8a',
   wall: '#c25a72',
   wrapLine: '#8e9096',
 };

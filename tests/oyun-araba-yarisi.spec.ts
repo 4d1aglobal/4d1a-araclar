@@ -32,7 +32,7 @@ test.describe('Araba Yarışı', () => {
     const errors = await open(page);
     await expect(page.locator('h1')).toContainText('Araba Yarışı');
     await expect(page).toHaveTitle(/Araba Yarışı Oyna/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/araba-yarisi/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/araba-yarisi/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
 
     const words = ((await page.locator('.ba-content').innerText()) || '').split(/\s+/).filter(Boolean).length;

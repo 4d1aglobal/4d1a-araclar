@@ -65,7 +65,7 @@ test.describe('Akort Aleti', () => {
     await expect(page.locator('h1')).toContainText('Akort Aleti');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('main')).toContainText('Ses cihazınızdan çıkmaz');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     for (const s of ['a', 'b', 'c']) expect(await page.locator(`.ba-ad[data-slot="akort-aleti-${s}"]`).count()).toBe(1);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
@@ -73,7 +73,7 @@ test.describe('Akort Aleti', () => {
     expect(words).toBeGreaterThanOrEqual(900);
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent() as string);
     expect(ld['@type']).toBe('SoftwareApplication');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/akort-aleti/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/akort-aleti/');
     // Varsayılan: gitar, 6 tel + Otomatik
     await expect(page.locator('#ak-strings .ak-str')).toHaveCount(7);
     expect(external).toEqual([]);

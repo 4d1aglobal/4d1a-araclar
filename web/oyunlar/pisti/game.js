@@ -1,4 +1,4 @@
-// Pişti arayüzü — Bilişim Ajans. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
+// Pişti arayüzü — 4D1A. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
 // Kalıcı veri: yalnızca bu cihazda localStorage 'ba-oyun-pisti' (galibiyet/yenilgi, pişti sayısı, ayarlar).
 import * as E from './engine.js';
 

@@ -319,7 +319,7 @@ test.describe('Online Kronometre', () => {
     const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/kronometre/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/kronometre/');
     await expect(page.locator('h1')).toContainText('Online Kronometre');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     for (const slug of ['zamanlayici', 'online-alarm', 'metronom']) {

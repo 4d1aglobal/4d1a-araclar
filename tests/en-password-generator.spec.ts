@@ -122,8 +122,8 @@ test.describe('Password Generator (EN)', () => {
   test('page integrity: English metadata, badge, 3 ads outside the tool box, 800+ words, 6+ FAQ, related links resolve', async ({ page }) => {
     await page.goto('/en/password-generator/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/password-generator/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/sifre-uret/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/password-generator/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/sifre-uret/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     await expect(page.locator('.ba-badges li')).toHaveCount(3);
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);

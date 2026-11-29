@@ -156,7 +156,7 @@ function render() {
 
 function summaryText(l) {
   const mode = { isveren: 'işveren ihbarsız feshi', isci: 'işçinin ihbarsız ayrılması', kullandirildi: 'ihbar süresine uyuldu' }[l.mode];
-  return `İhbar hesabı (${mode}): kıdem ${l.tenure.years} yıl ${l.tenure.months} ay ${l.tenure.days} gün, ihbar süresi ${l.weeks} hafta (${l.days} gün), günlük giydirilmiş ücret ${money(l.daily)}, brüt tazminat ${money(l.pay)}, net ${money(l.net)}. Tahminidir, hukuki tavsiye değildir. araclar.bilisimajans.com/ihbar-tazminati-hesapla/`;
+  return `İhbar hesabı (${mode}): kıdem ${l.tenure.years} yıl ${l.tenure.months} ay ${l.tenure.days} gün, ihbar süresi ${l.weeks} hafta (${l.days} gün), günlük giydirilmiş ücret ${money(l.daily)}, brüt tazminat ${money(l.pay)}, net ${money(l.net)}. Tahminidir, hukuki tavsiye değildir. araclar.4d1a.com/ihbar-tazminati-hesapla/`;
 }
 
 function safeRender() {

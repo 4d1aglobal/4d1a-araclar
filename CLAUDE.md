@@ -1,9 +1,9 @@
-# Bilişim Ajans Ücretsiz Araçlar
+# 4D1A Ücretsiz Araçlar
 
-bilisimajans.com'un "Ücretsiz Programlar" menüsü altında sunulan araçlar. İki katman, tek kod:
+4d1a.com'un "Ücretsiz Programlar" menüsü altında sunulan araçlar. İki katman, tek kod:
 
 1. **Online araçlar** (`web/`): tarayıcıda çalışır, **dosya hiçbir zaman sunucuya gitmez**
-   (tamamı istemci tarafı JS). Statik site; GitHub Pages → `araclar.bilisimajans.com`.
+   (tamamı istemci tarafı JS). Statik site; GitHub Pages → `araclar.4d1a.com`.
 2. **Masaüstü kullanım** iki yolla: (a) **PWA** — `web/manifest.webmanifest` + `web/sw.js`;
    tarayıcıdan "Uygulama olarak yükle", çevrimdışı çalışır, AdSense **gösterilebilir** (hâlâ
    bizim alan adımızdaki web sayfasıdır). (b) Tauri 2 paketleri (`desktop/`, Faz 2) — Windows ve
@@ -32,7 +32,7 @@ web/
 ├─ assets/js/ads.js           # AdSense yükleyici (yalnızca web; desktop derlemesinde hariç)
 ├─ assets/img/                # logo, ikonlar, ekran görüntüleri
 ├─ vendor/                    # sabitlenmiş kütüphaneler
-└─ CNAME                      # araclar.bilisimajans.com
+└─ CNAME                      # araclar.4d1a.com
 docs/PLAN.md                  # ürün, menü, reklam ve trafik planı
 site/                         # WordPress'e yapıştırılacak menü/sayfa metinleri
 ```
@@ -49,7 +49,7 @@ site/                         # WordPress'e yapıştırılacak menü/sayfa metin
 3. **İçerik:** her araç sayfası = araç + en az 800 kelime özgün TR metin (nasıl kullanılır, SSS ≥ 6,
    gizlilik notu, ilgili araçlar). Sadece araç olan sayfa yayınlanmaz (ince içerik → AdSense reddi).
 4. **Erişilebilirlik ve mobil:** 360px genişlikte çalışır, klavyeyle kullanılabilir, kontrast AA.
-5. **Marka:** her sayfada "Bilişim Ajans" logosu ve "%100 ücretsiz · kayıt yok · dosya yüklenmez"
+5. **Marka:** her sayfada "4D1A" logosu ve "%100 ücretsiz · kayıt yok · dosya yüklenmez"
    satırı. Sahte "Premium" tuzağı, sahte geri sayım, yanıltıcı buton yok.
 6. **Dil:** arayüz metinleri HTML içinde TR; EN sayfalar ayrı dosya. Kodda Türkçe yorum, İngilizce
    tanımlayıcı.

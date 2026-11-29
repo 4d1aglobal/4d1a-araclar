@@ -251,7 +251,7 @@ $('download-docx').addEventListener('click', async () => {
       lines.forEach((l, i) => runs.push(new TextRun({ text: l, break: i > 0 ? 1 : 0 })));
       children.push(new Paragraph({ spacing: { after: 160 }, children: runs }));
     }
-    const doc = new Document({ creator: 'Bilişim Ajans Ücretsiz Araçlar', title: resultBase, sections: [{ children }] });
+    const doc = new Document({ creator: '4D1A Ücretsiz Araçlar', title: resultBase, sections: [{ children }] });
     let blob = await Packer.toBlob(doc);
     if (blob.type !== DOCX_MIME) blob = new Blob([blob], { type: DOCX_MIME });
     downloadBlob(blob, `${resultBase}.docx`);

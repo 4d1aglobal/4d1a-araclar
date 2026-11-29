@@ -247,7 +247,7 @@ function collect() {
 function theme(layout) {
   const font = FONTS[$('f-font').value] || FONTS.arial;
   const size = Number($('f-size').value) || 14;
-  const accent = $('f-accent').value || '#7b2331';
+  const accent = $('f-accent').value || '#1e3a8a';
   const base = { font, size, accent };
   if (layout === 'koyu') {
     return { ...base, text: '#f2f2f2', nameColor: '#ffffff', muted: '#b9bcc2', link: readableOnDark(accent), line: '#3d4046', dark: true };
@@ -370,7 +370,7 @@ function update() {
   const d = collect();
   const layout = $('f-layout').value;
   const warns = [...d.warnings];
-  const accent = $('f-accent').value || '#7b2331';
+  const accent = $('f-accent').value || '#1e3a8a';
   if (layout !== 'koyu') {
     const ca = contrast(accent, '#ffffff');
     if (ca < 4.5) warns.push(`Vurgu rengi beyaz zeminde zor okunur (kontrast ${ca.toFixed(1)}:1; en az 4,5:1 önerilir). Daha koyu bir renk seçin.`);

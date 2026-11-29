@@ -115,7 +115,7 @@ export default {
       h: "Test verisinde geçerli ama sahte kimlik numarası kullanmak neden risklidir?",
       p: [
         "TC kimlik numarası, IBAN ve kredi kartı numarası gibi alanların kontrol basamağı algoritmaları vardır. Bu algoritmalarla \"geçerli görünen\" rastgele numaralar üretmek teknik olarak mümkündür, ama üretilen numara gerçek bir kişiye ya da hesaba ait olabilir. Bu numaralar test ortamından sızarsa ya da yanlışlıkla canlı sisteme geçerse gerçek bir kişinin bilgisi gibi kullanılabilir; sahte belge ve dolandırıcılık amaçlı kullanımlar da bu yüzden ciddi hukuki sonuçlar doğurur.",
-        "Bilişim Ajans araçlarında bu nedenle kimlik numarası, IBAN ya da kart numarası üreten bir araç bulunmaz; yalnızca var olan bir numaranın biçimini kontrol eden doğrulama mantığı anlatılır. Test verisinde bu alanlar için \"TEST-KIMLIK-001\" gibi açıkça uydurma ve doğrulamadan geçmeyen yer tutucular kullanın. Doğrulama kodunuzu test etmeniz gerekiyorsa, kurumunuzun yetkili test ortamının ya da ödeme hizmet sağlayıcınızın resmî olarak yayımladığı test değerlerine başvurun."
+        "4D1A araçlarında bu nedenle kimlik numarası, IBAN ya da kart numarası üreten bir araç bulunmaz; yalnızca var olan bir numaranın biçimini kontrol eden doğrulama mantığı anlatılır. Test verisinde bu alanlar için \"TEST-KIMLIK-001\" gibi açıkça uydurma ve doğrulamadan geçmeyen yer tutucular kullanın. Doğrulama kodunuzu test etmeniz gerekiyorsa, kurumunuzun yetkili test ortamının ya da ödeme hizmet sağlayıcınızın resmî olarak yayımladığı test değerlerine başvurun."
       ]
     },
     {

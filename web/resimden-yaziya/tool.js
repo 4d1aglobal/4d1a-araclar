@@ -285,9 +285,9 @@ $('download-docx').addEventListener('click', async () => {
       return new Paragraph({ spacing: { after: 160 }, children: runs });
     });
     const doc = new Document({
-      creator: 'Bilişim Ajans Ücretsiz Araçlar',
+      creator: '4D1A Ücretsiz Araçlar',
       title: resultBase,
-      description: 'araclar.bilisimajans.com Resimden Yazıya (OCR) ile üretildi',
+      description: 'araclar.4d1a.com Resimden Yazıya (OCR) ile üretildi',
       sections: [{ children }],
     });
     let blob = await Packer.toBlob(doc);

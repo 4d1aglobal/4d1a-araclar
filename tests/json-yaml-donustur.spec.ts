@@ -240,7 +240,7 @@ test.describe('JSON YAML Dönüştürücü', () => {
     // Örnek yüklenince önceki dosyanın 5 MB uyarısı ekranda kalmaz
     await page.locator('#btn-sample').click();
     await expect(page.locator('#warning')).toBeHidden();
-    await expect.poll(() => out(page)).toContain('uygulama: Bilişim Ajans Araçları');
+    await expect.poll(() => out(page)).toContain('uygulama: 4D1A Araçları');
     // Örnek küçük metindir: kutu yeniden düzenlenebilir, büyük metin notu kalkar.
     await expect(page.locator('#input')).toBeEditable();
     await expect(page.locator('#in-note')).toBeHidden();
@@ -402,7 +402,7 @@ test.describe('JSON YAML Dönüştürücü', () => {
 
     // Uzun URL ve uzun satırlı hata 360px'te yatay taşma yapmamalı
     await page.locator('#mode-y2j').check();
-    await convert(page, `adres: https://ornek.bilisimajans.com/${'cok-uzun-bir-yol-parcasi/'.repeat(12)}?q=${'x'.repeat(200)}`);
+    await convert(page, `adres: https://ornek.4d1a.com/${'cok-uzun-bir-yol-parcasi/'.repeat(12)}?q=${'x'.repeat(200)}`);
     await expect(page.locator('#result')).toBeVisible();
     let overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);

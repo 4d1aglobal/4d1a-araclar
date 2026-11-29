@@ -40,8 +40,8 @@ test.describe('Merge PDF (EN)', () => {
   test('page structure: English, 3 ads away from buttons, FAQ and 800+ words', async ({ page }) => {
     await page.goto('/en/merge-pdf/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/merge-pdf/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/pdf-birlestir/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/merge-pdf/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/pdf-birlestir/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     await expect(page.locator('.ba-tool .ba-ad')).toHaveCount(0);
     await expect(page.locator('.ba-ad')).toHaveCount(3);

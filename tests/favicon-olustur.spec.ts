@@ -32,7 +32,7 @@ test.describe('Favicon Oluşturucu', () => {
     await expect(page.locator('#image-info')).toContainText('fotoğraf-ş.png');
     await expect(page.locator('#preview')).toBeVisible();
     await expect(page.locator('#prev-home')).toHaveAttribute('src', /^data:image\/png/);
-    await page.locator('#site-name').fill('Bilişim Ajans');
+    await page.locator('#site-name').fill('4D1A');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#generate').click()]);
     expect(dl.suggestedFilename()).toBe('favicon-fotoğraf-ş.zip');
     const zbuf = readFileSync((await dl.path())!);
@@ -71,7 +71,7 @@ test.describe('Favicon Oluşturucu', () => {
       expect(png.height).toBe(size);
     }
     const manifest = JSON.parse(files['site.webmanifest'].toString('utf8'));
-    expect(manifest.name).toBe('Bilişim Ajans');
+    expect(manifest.name).toBe('4D1A');
     expect(manifest.icons.some((i: any) => i.purpose === 'maskable')).toBe(true);
     expect(files['head-kodu.html'].toString('utf8')).toContain('apple-touch-icon');
 
@@ -100,7 +100,7 @@ test.describe('Favicon Oluşturucu', () => {
     expect(Object.keys(files)).not.toContain('android-chrome-maskable-192x192.png');
     const ico = files['favicon.ico'];
     expect([...ico.subarray(0, 6)]).toEqual([0x00, 0x00, 0x01, 0x00, 0x03, 0x00]);
-    // 512 PNG'nin ortası arka plan rengi değil (harf çizilmiş), köşesi arka plan rengi (#7b2331)
+    // 512 PNG'nin ortası arka plan rengi değil (harf çizilmiş), köşesi arka plan rengi (#1e3a8a)
     const png = PNG.sync.read(files['android-chrome-512x512.png']);
     const px = (x: number, y: number) => { const i = (y * png.width + x) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2], png.data[i + 3]]; };
     expect(px(40, 256)).toEqual([0x7b, 0x23, 0x31, 255]);

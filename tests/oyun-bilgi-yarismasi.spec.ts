@@ -329,7 +329,7 @@ test.describe('Bilgi Yarışması', () => {
     const faq = graph.find((g: { '@type': string }) => g['@type'] === 'FAQPage');
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(6);
     expect(graph.find((g: { '@type': string }) => g['@type'] === 'SoftwareApplication').applicationCategory).toBe('Game');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/bilgi-yarismasi/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/bilgi-yarismasi/');
     await expect(page.locator('.ba-related a[href="../dizi-hafiza/"]')).toBeVisible();
     await expect(page.locator('.ba-badges')).toContainText('Kayıt yok');
   });

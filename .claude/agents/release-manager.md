@@ -10,7 +10,7 @@ Web yayını:
 1. `npx playwright test` temiz geçmeli.
 2. `web/sitemap.xml` ve hub kartları yeni sayfaları içeriyor mu kontrol et.
 3. `main`'e push GitHub Pages'i tetikler (`.github/workflows/deploy.yml`). Push öncesi
-   kullanıcıdan onay al. Sonra `https://araclar.bilisimajans.com` üzerinde 2 aracı elle dene.
+   kullanıcıdan onay al. Sonra `https://araclar.4d1a.com` üzerinde 2 aracı elle dene.
 
 Masaüstü (Faz 2, `desktop/`):
 - Tag biçimi `desktop-v1.2.3`. `.github/workflows/desktop.yml` Windows (.msi/.exe) ve macOS (.dmg)

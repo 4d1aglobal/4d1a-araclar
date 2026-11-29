@@ -111,8 +111,8 @@ test.describe('Watermark PDF (EN)', () => {
   test('page structure: English, hreflang, honest note, 3 ads away from buttons, FAQ, 800+ words, working related links', async ({ page }) => {
     await page.goto('/en/watermark-pdf/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/watermark-pdf/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/pdf-filigran/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/watermark-pdf/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/pdf-filigran/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     await expect(page.locator('.wm-honest')).toContainText('does not remove them');
     await expect(page.locator('.ba-tool .ba-ad')).toHaveCount(0);

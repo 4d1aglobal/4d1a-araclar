@@ -270,7 +270,7 @@ test.describe('İdeal Kilo Hesaplama', () => {
     const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/ideal-kilo-hesapla/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/ideal-kilo-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     // vki-hesapla ve kalori-hesapla sayfalarına çapraz bağlantı (içerik içinde ve ilgili araçlarda)
     await expect(page.locator('.ba-content a[href="../vki-hesapla/"]').first()).toBeVisible();

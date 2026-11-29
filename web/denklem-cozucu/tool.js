@@ -439,7 +439,7 @@ export function drawGraph(canvas, g) {
   if (x0 <= 0 && x1 >= 0) { ctx.beginPath(); ctx.moveTo(X(0), padT); ctx.lineTo(X(0), padT + h); ctx.stroke(); }
   // eğriler (kırpılmış)
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, w, h); ctx.clip();
-  const prim = col('--ba-primary', '#7b2331'); const acc = col('--ba-text', '#111');
+  const prim = col('--ba-primary', '#1e3a8a'); const acc = col('--ba-text', '#111');
   (g.curves || []).forEach((cv, ci) => {
     ctx.strokeStyle = ci === 0 ? prim : acc; ctx.lineWidth = 2.2; ctx.setLineDash(cv.dash ? [7, 5] : []);
     ctx.beginPath();

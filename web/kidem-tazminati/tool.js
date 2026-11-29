@@ -243,7 +243,7 @@ function summaryText() {
   const r = lastResult; const t = r.tenure;
   const yn = (b) => (b ? 'ödenir' : 'ödenmez');
   return [
-    'Kıdem ve İhbar Tazminatı Hesabı (tahmini) – Bilişim Ajans Ücretsiz Araçlar',
+    'Kıdem ve İhbar Tazminatı Hesabı (tahmini) – 4D1A Ücretsiz Araçlar',
     `İşe giriş: ${el.entry.value} · Çıkış: ${el.exit.value} · Süre: ${t.years} yıl ${t.months} ay ${t.days} gün`,
     `Fesih türü: ${r.rule.label}`,
     `Giydirilmiş aylık brüt: ${money(r.dressed)}${r.cap !== null ? ` · Tavan: ${money(r.cap)}${r.kidem.capApplied ? ' (uygulandı)' : ''}` : ' · Tavan girilmedi'}`,

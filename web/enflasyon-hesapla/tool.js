@@ -142,7 +142,7 @@ function render({ headline, rows, table, labels, series, legend, aria, note }) {
   lastSummary = `${headline}\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n(Matematiksel hesaptır; yatırım tavsiyesi değildir.)`;
 }
 
-const BORDO = '#7b2331', GRI = '#6b6b6b';
+const BORDO = '#1e3a8a', GRI = '#6b6b6b';
 
 function calcGecmis() {
   const amount = readAmount('p-amount', 'Geçmişteki tutar');

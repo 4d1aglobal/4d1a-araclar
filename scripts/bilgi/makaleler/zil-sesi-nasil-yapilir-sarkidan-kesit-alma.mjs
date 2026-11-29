@@ -118,7 +118,7 @@ export default {
         ]
       },
       after: [
-        "Bilişim Ajans'ın [[arac:ses-kirp|Ses Kesme ve Birleştirme]] aracı kesiti WAV ya da WebM/Opus olarak kaydeder; [[arac:ses-donustur|Ses Dönüştürücü]] ise dosyaları WAV'a ya da WebM/OGG Opus biçimine çevirir. Bu araçlar MP3 ya da m4r çıktısı vermez; WAV dosyası Android'de doğrudan kullanılabilir, iOS için WAV'ı cihaz yönetim uygulamasında m4r'ye dönüştürmeniz gerekir."
+        "4D1A'nın [[arac:ses-kirp|Ses Kesme ve Birleştirme]] aracı kesiti WAV ya da WebM/Opus olarak kaydeder; [[arac:ses-donustur|Ses Dönüştürücü]] ise dosyaları WAV'a ya da WebM/OGG Opus biçimine çevirir. Bu araçlar MP3 ya da m4r çıktısı vermez; WAV dosyası Android'de doğrudan kullanılabilir, iOS için WAV'ı cihaz yönetim uygulamasında m4r'ye dönüştürmeniz gerekir."
       ]
     },
     {
@@ -176,7 +176,7 @@ export default {
     ["Telefonda zil sesi olarak nasıl ayarlanır?", "Android'de dosyayı telefona aktarıp zil sesleri klasörüne koyun, Ayarlar'daki ses bölümünden zil sesi listesinden seçin. iOS'ta m4r dosyasını cihaz yönetim uygulamasıyla aktardıktan sonra Ayarlar'daki ses bölümünden seçersiniz."],
     ["Kendi ses kaydımdan zil sesi yapabilir miyim?", "Evet, telif açısından en sorunsuz yol budur. Sessiz bir ortamda kayıt alıp başta ve sonda sessizlik bırakın, ardından ses kesme aracında kırpın. Başka birinin sesini kullanacaksanız mutlaka iznini alın."],
     ["Telifli şarkıyı zil sesi yapmak serbest mi?", "Şarkılar telifle korunur ve kesit almak eserin çoğaltılmasıdır. Kesiti paylaşmak, yayımlamak ya da satmak hak sahibinin izni olmadan yapılamaz; korsan kaynaktan alınan dosya kullanmak da hukuka aykırıdır. Yalnızca hakkına sahip olduğunuz sesleri kullanın."],
-    ["Ses dosyasını yüklemeden kırpmak mümkün mü?", "Evet. Bilişim Ajans'ın ses kesme aracı dosyayı tarayıcınızda işler, hiçbir sunucuya göndermez. Kişisel kayıtlarınızı gizlilik endişesi olmadan kırpıp yumuşak geçiş ekleyebilir ve WAV ya da Opus olarak indirebilirsiniz."]
+    ["Ses dosyasını yüklemeden kırpmak mümkün mü?", "Evet. 4D1A'nın ses kesme aracı dosyayı tarayıcınızda işler, hiçbir sunucuya göndermez. Kişisel kayıtlarınızı gizlilik endişesi olmadan kırpıp yumuşak geçiş ekleyebilir ve WAV ya da Opus olarak indirebilirsiniz."]
   ],
   tools: ["ses-kirp", "ses-donustur", "ses-dosyasi-boyutu-hesapla", "ses-kaydedici"],
   related: ["mp3-kac-kbps-olmali-ses-kalitesi", "dosya-uzantilari-nedir-docx-xlsx-pdf"]

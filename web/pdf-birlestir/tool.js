@@ -69,8 +69,8 @@ $('merge').addEventListener('click', async () => {
   try {
     const PDFLib = await getPdfLib();
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Ücretsiz Araçlar');
+    out.setCreator('araclar.4d1a.com');
     const outline = []; // { title, pageIndex }
     let total = 0;
     for (let i = 0; i < items.length; i++) {

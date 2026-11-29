@@ -101,7 +101,7 @@ function summary(r) {
   const parts = [`Güneş burcum: ${r.sun.sign}`];
   if (r.asc) parts.push(`yükselenim: ${r.asc.sign}`);
   parts.push(`Çin burcum: ${r.cn.element} ${r.cn.animal}`);
-  return parts.join(', ') + '. (Eğlence amaçlı hesaplama: araclar.bilisimajans.com/burc-hesapla/)';
+  return parts.join(', ') + '. (Eğlence amaçlı hesaplama: araclar.4d1a.com/burc-hesapla/)';
 }
 
 let last = null;

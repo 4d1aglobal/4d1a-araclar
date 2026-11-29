@@ -1,6 +1,6 @@
 # Ajan görevi: bir grubun araç spec'lerini yaz
 
-Depo: /home/claude/repo (Bilişim Ajans ücretsiz online araçlar sitesi). Sana bir grup numarası verildi.
+Depo: /home/claude/repo (4D1A ücretsiz online araçlar sitesi). Sana bir grup numarası verildi.
 
 1. Önce oku: `scripts/uret/REHBER.md`, `scripts/uret/specs/cm-inc-cevir.mjs` (örnek), `web/assets/js/arac-yardimci.js` (h yardımcıları).
 2. `cd /home/claude/repo && node scripts/uret/grup.mjs <grupNo>` ile listeni al. "YAZ" satırlarındaki her araç için

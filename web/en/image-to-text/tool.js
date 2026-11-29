@@ -901,9 +901,9 @@ $('download-docx').addEventListener('click', async () => {
       return new Paragraph({ spacing: { after: 160 }, children: runs });
     });
     const doc = new Document({
-      creator: 'Bilişim Ajans Free Tools',
+      creator: '4D1A Free Tools',
       title: resultBase,
-      description: 'Created with Image to Text (OCR) at araclar.bilisimajans.com',
+      description: 'Created with Image to Text (OCR) at araclar.4d1a.com',
       sections: [{ children }],
     });
     let blob = await Packer.toBlob(doc);

@@ -101,8 +101,8 @@ async function buildPdf(o) {
   const PDFLib = await getPdfLib();
   const { rgb, LineCapStyle } = PDFLib;
   const doc = await PDFLib.PDFDocument.create();
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(`${o.title || 'Yazdırılabilir kağıt'} – ${o.type}`);
   const col = rgb(o.color[0], o.color[1], o.color[2]);
   const dark = rgb(o.color[0] * 0.55, o.color[1] * 0.55, o.color[2] * 0.55);

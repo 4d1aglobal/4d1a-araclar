@@ -203,7 +203,7 @@ function outline(c, r, dashed) {
   c.setLineDash(dashed ? [lw * 4, lw * 3] : []);
   c.strokeStyle = '#fff'; c.strokeRect(r.x, r.y, r.w, r.h);
   c.setLineDash([lw * 4, lw * 3]); c.lineDashOffset = lw * 3.5;
-  c.strokeStyle = '#7b2331'; c.strokeRect(r.x, r.y, r.w, r.h);
+  c.strokeStyle = '#1e3a8a'; c.strokeRect(r.x, r.y, r.w, r.h);
   c.restore();
 }
 

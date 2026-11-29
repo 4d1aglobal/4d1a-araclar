@@ -107,7 +107,7 @@ const PAIRS = [
   ['AA\'yı geçen en açık gri / beyaz', '#767676', '#ffffff'],
   ['Beyaz / koyu lacivert', '#ffffff', '#1e3a8a'],
   ['Koyu tema: açık gri / koyu zemin', '#e5e7eb', '#111827'],
-  ['Bilişim Ajans bordo / beyaz', '#7b2331', '#ffffff'],
+  ['4D1A bordo / beyaz', '#1e3a8a', '#ffffff'],
 ];
 
 /* ---------- Durum ---------- */

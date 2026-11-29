@@ -173,7 +173,7 @@ function buildSheet() {
     rows += `<tr>${tds}</tr>`;
   }
   const kind = S.daily ? `Günlük bulmaca ${S.daily}` : 'Rastgele bulmaca';
-  el.sheet.innerHTML = `<h2>Sudoku – ${LEVELS[S.level].label}</h2><p>${kind} · ${givenCount(S.puzzle)} verilen rakam · Her satır, sütun ve 3×3 kutuda 1–9 birer kez yer almalıdır.</p><table class="sd-print-grid"><tbody>${rows}</tbody></table><p class="sd-print-note">Bilişim Ajans · araclar.bilisimajans.com/oyunlar/sudoku/ · %100 ücretsiz, kayıt yok, dosya yüklenmez.</p>`;
+  el.sheet.innerHTML = `<h2>Sudoku – ${LEVELS[S.level].label}</h2><p>${kind} · ${givenCount(S.puzzle)} verilen rakam · Her satır, sütun ve 3×3 kutuda 1–9 birer kez yer almalıdır.</p><table class="sd-print-grid"><tbody>${rows}</tbody></table><p class="sd-print-note">4D1A · araclar.4d1a.com/oyunlar/sudoku/ · %100 ücretsiz, kayıt yok, dosya yüklenmez.</p>`;
 }
 
 function updateModeLabel() {

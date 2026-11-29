@@ -178,7 +178,7 @@ test.describe('Emlak Komisyonu Hesaplama', () => {
     const data = blocks.map((b) => JSON.parse(b));
     const app = data.find((d) => d['@type'] === 'SoftwareApplication');
     const faq = data.find((d) => d['@type'] === 'FAQPage');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/emlak-komisyon-hesapla/');
+    expect(app.url).toBe('https://araclar.4d1a.com/emlak-komisyon-hesapla/');
     expect(faq.mainEntity.length).toBe(faqCount);
     // Yasal çerçeve: sözleşme esastır, yönetmelik değişebilir, bilgilendirme notu.
     await expect(page.locator('.ba-tool .kdv-rates')).toContainText('Sözleşmede yazılı oran esastır');

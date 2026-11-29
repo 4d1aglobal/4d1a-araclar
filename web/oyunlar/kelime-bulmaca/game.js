@@ -7,7 +7,7 @@
 const WORD_LEN = 5;
 const MAX_TRIES = 6;
 const STORE_KEY = 'ba-kelime-bulmaca-v1';
-const SHARE_URL = 'https://araclar.bilisimajans.com/oyunlar/kelime-bulmaca/';
+const SHARE_URL = 'https://araclar.4d1a.com/oyunlar/kelime-bulmaca/';
 const DICT_URL = '../../kelime-bulucu/kelimeler.txt';
 const ANSWERS_URL = 'cevaplar.txt';
 // Günlük kelime formülü (tek yerde; test dosyasında da aynen kullanılır):

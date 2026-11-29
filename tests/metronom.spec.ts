@@ -20,7 +20,7 @@ test.describe('Online Metronom', () => {
     await page.goto('/metronom/');
     await expect(page.locator('h1')).toContainText('Online Metronom');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     for (const s of ['a', 'b', 'c']) expect(await page.locator(`.ba-ad[data-slot="metronom-${s}"]`).count()).toBe(1);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
@@ -28,7 +28,7 @@ test.describe('Online Metronom', () => {
     expect(words).toBeGreaterThanOrEqual(900);
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent() as string);
     expect(ld['@type']).toBe('SoftwareApplication');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/metronom/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/metronom/');
     expect(external).toEqual([]);
     expect(errors).toEqual([]);
   });

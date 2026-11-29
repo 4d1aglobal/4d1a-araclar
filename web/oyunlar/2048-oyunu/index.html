@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>2048 Oyunu Oyna – Ücretsiz Online 2048 (kurulumsuz)</title>
   <meta name="description" content="2048 oyununu ücretsiz oyna: ok tuşları, WASD veya parmak kaydırmayla, 3×3'ten 6×6'ya tahta boyutu seçerek, geri al ve en yüksek skor özelliğiyle. Kurulum ve kayıt yok.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/oyunlar/2048-oyunu/">
+  <link rel="canonical" href="https://araclar.4d1a.com/oyunlar/2048-oyunu/">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Oyuna özel düzen; tema token'ları ba.css'ten gelir. Tahta renkleri tema değişse de sabittir (bordo tonları). */
     .ba-hero.game-hero { padding: 28px 0 64px; }
@@ -18,7 +18,7 @@
     .game-hero .ba-badges { margin-bottom: 0; }
     .game-box { max-width: 560px; margin-left: auto; margin-right: auto; }
     .g-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .g-stat { position: relative; background: #5e1a25; color: #fff; border-radius: var(--ba-radius-sm); padding: 8px 6px; text-align: center; min-width: 0; }
+    .g-stat { position: relative; background: #172e6e; color: #fff; border-radius: var(--ba-radius-sm); padding: 8px 6px; text-align: center; min-width: 0; }
     .g-label { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #f0d3da; }
     .g-stat strong { display: block; font-family: var(--ba-mono); font-size: 1.35rem; line-height: 1.3; overflow-wrap: anywhere; }
     .plus { position: absolute; right: 8px; top: 2px; color: #fff; font-weight: 700; pointer-events: none; animation: gPlus .7s ease-out forwards; }
@@ -68,7 +68,7 @@
     .tile[data-v="32"] { background: #b84c69; color: #fff; }
     .tile[data-v="64"] { background: #a23a56; color: #fff; }
     .tile[data-v="128"] { background: #8f2c47; color: #fff; }
-    .tile[data-v="256"] { background: #7b2331; color: #fff; }
+    .tile[data-v="256"] { background: #1e3a8a; color: #fff; }
     .tile[data-v="512"] { background: #6a1c2b; color: #fff; }
     .tile[data-v="1024"] { background: #591724; color: #fff; }
     .tile[data-v="2048"] { background: #3a0d18; color: #ffd98a; box-shadow: 0 0 0 2px #ffd98a inset; }
@@ -79,7 +79,7 @@
     .ov-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
     .overlay .ba-btn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .75); box-shadow: none; }
     .overlay .ba-btn:hover { background: #fff; color: #3a0e17; border-color: #fff; }
-    .overlay .ba-btn-primary { background: #fff; color: #5e1a25; border-color: #fff; }
+    .overlay .ba-btn-primary { background: #fff; color: #172e6e; border-color: #fff; }
     .overlay .ba-btn-primary:hover { background: #f0d3da; color: #3a0e17; border-color: #f0d3da; }
     @keyframes gFade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -101,32 +101,32 @@
     }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"2048 Oyunu – Bilişim Ajans","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/oyunlar/2048-oyunu/"},{"@type":"FAQPage","mainEntity":[
+  {"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"2048 Oyunu – 4D1A","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/oyunlar/2048-oyunu/"},{"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"2048 oyunu nasıl oynanır?","acceptedAnswer":{"@type":"Answer","text":"Ok tuşları, W A S D tuşları, parmak kaydırma ya da ekran okları ile tüm taşları bir yöne kaydırırsınız. Aynı sayıdaki iki taş yan yana gelirse toplanıp tek taş olur. Amaç 2048 yazan taşı elde etmektir."}},
   {"@type":"Question","name":"2048 oyunu bitmek zorunda mı, 2048'den sonra devam edebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Hayır. 2048 taşına ulaştığınızda Devam et düğmesiyle oynamayı sürdürebilir ve 4096, 8192 gibi daha büyük taşlar yapabilirsiniz. Oyun yalnızca tahtada hamle kalmadığında biter."}},
   {"@type":"Question","name":"Yanlış hamle yaptım, geri alabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Geri al düğmesi son hamleyi ve o hamlede kazandığınız skoru geri alır. Tek adımlıktır; üst üste birden çok hamleyi geri alamazsınız."}},
   {"@type":"Question","name":"En yüksek skorum nerede saklanıyor?","acceptedAnswer":{"@type":"Answer","text":"Yalnızca bu tarayıcının localStorage alanında, cihazınızda saklanır. Hiçbir sunucuya gönderilmez. Tarayıcı verilerini temizlerseniz sıfırlanır. Her tahta boyutunun en yüksek skoru ayrı tutulur."}},
   {"@type":"Question","name":"Telefonda nasıl oynarım?","acceptedAnswer":{"@type":"Answer","text":"Parmağınızı tahtanın üzerinde sola, sağa, yukarı veya aşağı kaydırın. İsterseniz tahtanın altındaki ekran okları düğmelerini de kullanabilirsiniz."}},
   {"@type":"Question","name":"3×3 tahtada neden hedef 256?","acceptedAnswer":{"@type":"Answer","text":"9 karelik bir tahtada 2048 taşını oluşturmak teorik olarak bile mümkün değildir. Bu yüzden 3×3 modunda hedef 256 taşı olarak belirlendi. 4×4, 5×5 ve 6×6 modlarında hedef 2048'dir."}},
-  {"@type":"Question","name":"Oyun ücretli mi, kayıt gerekiyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Bilişim Ajans'ın 2048 oyunu tamamen ücretsizdir, hesap açmanız ya da bir şey kurmanız gerekmez. Giderler sayfadaki reklamlarla karşılanır."}},
+  {"@type":"Question","name":"Oyun ücretli mi, kayıt gerekiyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. 4D1A'nın 2048 oyunu tamamen ücretsizdir, hesap açmanız ya da bir şey kurmanız gerekmez. Giderler sayfadaki reklamlarla karşılanır."}},
   {"@type":"Question","name":"İnternet olmadan oynayabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Sayfayı bir kez açtıktan sonra oyun tarayıcı önbelleğinden çalışır; ayrıca siteyi uygulama olarak yükleyerek çevrimdışı da oynayabilirsiniz. Oyun hiçbir veriyi dışarıya göndermez."}}
   ]}]}
   </script>
   <meta property="og:title" content="2048 Oyunu Oyna – Ücretsiz Online 2048 (kurulumsuz)">
   <meta property="og:description" content="2048 oyununu ücretsiz oyna: ok tuşları, WASD veya parmak kaydırmayla, 3×3'ten 6×6'ya tahta boyutu seçerek, geri al ve en yüksek skor özelliğiyle. Kurulum ve kayıt yok.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/oyunlar/2048-oyunu/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/oyunlar/2048-oyunu/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Oyunlar"},{"@type":"ListItem","position":3,"name":"2048 Oyunu Oyna – Ücretsiz Online 2048","item":"https://araclar.bilisimajans.com/oyunlar/2048-oyunu/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Oyunlar"},{"@type":"ListItem","position":3,"name":"2048 Oyunu Oyna – Ücretsiz Online 2048","item":"https://araclar.4d1a.com/oyunlar/2048-oyunu/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
   <main>
     <section class="ba-hero ba-hero-tool game-hero"><div class="ba-container ba-narrow"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li>Oyunlar</li></ol><h1><span class="ba-grad">2048 Oyunu Oyna</span> – Ücretsiz Online 2048</h1><p class="lead">Taşları kaydırın, aynı sayıları birleştirin, 2048'e ulaşın. Klavye, parmak kaydırma veya ekran okları; 3×3'ten 6×6'ya boyut; geri al ve en yüksek skor. Kurulum yok.</p><ul class="ba-badges" aria-label="Güvence"><li>%100 ücretsiz</li><li>Kayıt yok</li><li>Dosya yüklenmez</li></ul></div></section>
     <div class="ba-container ba-narrow">
@@ -215,9 +215,9 @@
       </ul>
 
       <h2>2048'in kısa hikâyesi</h2>
-      <p>Bu türün en bilinen örneği, Mart 2014'te genç bir İtalyan geliştirici olan Gabriele Cirulli tarafından web için yayımlandı ve kısa sürede dünya çapında yayıldı. Oyun, o dönemde zaten var olan 1024 ve Threes gibi sayı kaydırma oyunlarından esinleniyordu; açık kaynak olarak paylaşılan kodu sayesinde yüzlerce uyarlaması yapıldı. Basit kuralı, hızlı turları ve bir turu daha oynama isteği uyandıran yapısı onu mobil çağın klasiklerinden biri haline getirdi. Bu sayfadaki oyunun mantığı ve çizimleri Bilişim Ajans tarafından sıfırdan yazıldı; herhangi bir üçüncü taraf kütüphane ya da görsel kullanılmadı.</p>
+      <p>Bu türün en bilinen örneği, Mart 2014'te genç bir İtalyan geliştirici olan Gabriele Cirulli tarafından web için yayımlandı ve kısa sürede dünya çapında yayıldı. Oyun, o dönemde zaten var olan 1024 ve Threes gibi sayı kaydırma oyunlarından esinleniyordu; açık kaynak olarak paylaşılan kodu sayesinde yüzlerce uyarlaması yapıldı. Basit kuralı, hızlı turları ve bir turu daha oynama isteği uyandıran yapısı onu mobil çağın klasiklerinden biri haline getirdi. Bu sayfadaki oyunun mantığı ve çizimleri 4D1A tarafından sıfırdan yazıldı; herhangi bir üçüncü taraf kütüphane ya da görsel kullanılmadı.</p>
 
-      <h2>Neden Bilişim Ajans'ın 2048'i?</h2>
+      <h2>Neden 4D1A'nın 2048'i?</h2>
       <ul>
         <li><strong>Kurulum yok:</strong> Tarayıcı yeterlidir; bilgisayar, telefon ve tablette aynı sayfa çalışır.</li>
         <li><strong>Kayıt yok, izleme yok:</strong> Hesap açmazsınız; skorunuz yalnızca cihazınızda kalır.</li>
@@ -233,7 +233,7 @@
       <details><summary>En yüksek skorum nerede saklanıyor?</summary><p>Yalnızca bu tarayıcının localStorage alanında, cihazınızda saklanır. Hiçbir sunucuya gönderilmez. Tarayıcı verilerini temizlerseniz sıfırlanır. Her tahta boyutunun en yüksek skoru ayrı tutulur.</p></details>
       <details><summary>Telefonda nasıl oynarım?</summary><p>Parmağınızı tahtanın üzerinde sola, sağa, yukarı ya da aşağı kaydırın. İsterseniz tahtanın altındaki ekran oklarını da kullanabilirsiniz. Tahtanın üzerindeyken sayfa kaymaz; sayfayı kaydırmak için tahtanın dışına dokunun.</p></details>
       <details><summary>3×3 tahtada neden hedef 256?</summary><p>9 karelik bir tahtada 2048 taşını oluşturmak teorik olarak bile mümkün değildir. Bu yüzden 3×3 modunda hedef 256 taşı olarak belirlendi. 4×4, 5×5 ve 6×6 modlarında hedef 2048'dir.</p></details>
-      <details><summary>Oyun ücretli mi, kayıt gerekiyor mu?</summary><p>Hayır. Bilişim Ajans'ın 2048 oyunu tamamen ücretsizdir; hesap açmanız ya da bir şey kurmanız gerekmez. Giderler sayfadaki reklamlarla karşılanır.</p></details>
+      <details><summary>Oyun ücretli mi, kayıt gerekiyor mu?</summary><p>Hayır. 4D1A'nın 2048 oyunu tamamen ücretsizdir; hesap açmanız ya da bir şey kurmanız gerekmez. Giderler sayfadaki reklamlarla karşılanır.</p></details>
       <details><summary>İnternet olmadan oynayabilir miyim?</summary><p>Sayfayı bir kez açtıktan sonra oyun tarayıcı önbelleğinden çalışır; ayrıca siteyi uygulama olarak yükleyerek çevrimdışı da oynayabilirsiniz. Oyun hiçbir veriyi dışarıya göndermez.</p></details>
 
       <h2>İlgili oyunlar</h2>
@@ -253,11 +253,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../pdf-bol/">PDF Böl</a></li><li><a href="../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../../resim-kucult/">Resim Küçült</a></li><li><a href="../../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
   <script type="module" src="game.js"></script>
   <script src="../../assets/js/ads.js" defer></script>

@@ -6,32 +6,32 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>İkiye Tümleyen Hesaplama – Negatif Sayının İkili Gösterimi</title>
   <meta name="description" content="Ondalık bir tam sayının 8, 16, 32 ya da 64 bit ikiye tümleyen gösterimini adım adım bulun ya da ikili diziyi işaretli ondalık değere çevirin.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/iki-tumleyen-hesapla/">
+  <link rel="canonical" href="https://araclar.4d1a.com/iki-tumleyen-hesapla/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <meta property="og:title" content="İkiye Tümleyen Hesaplama – Negatif Sayının İkili Gösterimi">
   <meta property="og:description" content="Ondalık bir tam sayının 8, 16, 32 ya da 64 bit ikiye tümleyen gösterimini adım adım bulun ya da ikili diziyi işaretli ondalık değere çevirin.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/iki-tumleyen-hesapla/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/iki-tumleyen-hesapla/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Geliştirici","item":"https://araclar.bilisimajans.com/#gelistirici"},{"@type":"ListItem","position":3,"name":"İkiye Tümleyen Hesaplama – negatif sayıların ikili gösterimi","item":"https://araclar.bilisimajans.com/iki-tumleyen-hesapla/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Geliştirici","item":"https://araclar.4d1a.com/#gelistirici"},{"@type":"ListItem","position":3,"name":"İkiye Tümleyen Hesaplama – negatif sayıların ikili gösterimi","item":"https://araclar.4d1a.com/iki-tumleyen-hesapla/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"İkiye Tümleyen Hesaplama – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/iki-tumleyen-hesapla/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"İkiye Tümleyen Hesaplama – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/iki-tumleyen-hesapla/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"İkiye tümleyen nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Sayının mutlak değeri ikili yazılır, bütün bitler ters çevrilir ve sonuca 1 eklenir. Örneğin 8 bitte −5 için 0000 0101 ters çevrilip 1111 1010 olur, 1 eklenince 1111 1011 elde edilir."}},{"@type":"Question","name":"Bire tümleyen ile ikiye tümleyen farkı nedir?","acceptedAnswer":{"@type":"Answer","text":"Bire tümleyen yalnızca bitlerin ters çevrilmiş hâlidir. İkiye tümleyen bunun 1 fazlasıdır. Bire tümleyende iki ayrı sıfır bulunurken ikiye tümleyende tek sıfır vardır ve toplama işlemi ek düzeltme gerektirmez."}},{"@type":"Question","name":"İkiye tümleyen diziyi ondalığa nasıl çeviririm?","acceptedAnswer":{"@type":"Answer","text":"En soldaki bit 0 ise dizi olağan ikili sayı gibi okunur. 1 ise en soldaki bite −2 üzeri (n−1) ağırlığı verilir, diğer bitlerin değerleri eklenir. 1101 0110 için −128 + 64 + 16 + 4 + 2 = −42."}},{"@type":"Question","name":"8 bitte neden −128 var ama +128 yok?","acceptedAnswer":{"@type":"Answer","text":"8 bitle 256 farklı dizi yazılabilir. Bunların yarısı (işaret biti 1 olanlar) negatif sayılara, diğer yarısı sıfır ve pozitiflere ayrılır. Sıfır pozitif taraftan bir yer kapladığı için en büyük pozitif 127'de kalır."}},{"@type":"Question","name":"Pozitif sayının ikiye tümleyen gösterimi nedir?","acceptedAnswer":{"@type":"Answer","text":"Pozitif sayılar ve sıfır dönüşüme uğramaz; olağan ikili yazımları soldan sıfırla tamamlanarak saklanır. 8 bitte 5 sayısı 0000 0101'dir. Dönüşüm yalnızca negatif sayılar için gerekir."}},{"@type":"Question","name":"Aynı bit dizisi neden iki farklı sayı gösteriyor?","acceptedAnswer":{"@type":"Answer","text":"Bit dizisinin anlamı nasıl yorumlandığına bağlıdır. 1111 1011 dizisi işaretsiz tür olarak okunursa 251, işaretli tür olarak okunursa −5'tir. Araç her iki yorumu da ayrı satırlarda verir."}},{"@type":"Question","name":"Hangi bit genişliğini seçmeliyim?","acceptedAnswer":{"@type":"Answer","text":"Değerin saklanacağı veri türüne göre seçin. Yanlış genişlik sonucu değiştirir: −5 8 bitte 0xFB, 16 bitte 0xFFFB, 32 bitte 0xFFFFFFFB olarak yazılır."}},{"@type":"Question","name":"Girdiğim sayı bir yere kaydediliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Hesaplama tamamen tarayıcınızda yapılır; yazdığınız değer sunucuya gönderilmez ve saklanmaz."}}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#gelistirici" class="ba-nav-optional">Geliştirici</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#gelistirici" class="ba-nav-optional">Geliştirici</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#gelistirici">Geliştirici</a></li></ol>
@@ -114,7 +114,7 @@
       <h2>Genişlik değiştirme: işaret genişletme</h2>
       <p>Bir sayıyı daha geniş bir alana taşırken soldaki yeni bitler işaret bitinin kopyasıyla doldurulur. 8 bitteki −5 (<code>1111 1011</code>) 16 bite taşındığında <code>1111 1111 1111 1011</code> olur; pozitif sayılarda ise sola sıfır eklenir. Araç bu yüzden ikili yönde tam genişlik kadar hane ister: <code>1111</code> gibi kısa bir dizinin 15 mi yoksa −1 mi olduğu genişlik bilinmeden söylenemez.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -141,7 +141,7 @@
         <li><a href="../ip-ikili-cevir/">IP Adresini İkili Sayıya Çevirme</a></li>
         <li><a href="../ascii-tablosu/">ASCII Tablosu Sorgulama</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="iki-tumleyen-hesapla-c" aria-label="Reklam"></div>
@@ -151,11 +151,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

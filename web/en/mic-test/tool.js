@@ -91,7 +91,7 @@ const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedi
 const hasRecorder = typeof window.MediaRecorder !== 'undefined';
 if (!hasMedia) {
   els.support.textContent = window.isSecureContext === false
-    ? 'The microphone only works over a secure (https) connection. Open this page at https://araclar.bilisimajans.com/en/mic-test/ and try again.'
+    ? 'The microphone only works over a secure (https) connection. Open this page at https://araclar.4d1a.com/en/mic-test/ and try again.'
     : 'This browser does not support microphone access. Use a current version of Chrome, Edge, Firefox or Safari.';
   els.support.hidden = false;
   els.start.disabled = true;
@@ -144,8 +144,8 @@ if (hasMedia) {
 }
 
 // ---- Çizim ----------------------------------------------------------------------
-// Tepe işaretçisi temanın --ba-primary rengini kullanır: sabit #7b2331 koyu temada zeminle ~1,3:1 kalıp kayboluyordu.
-let peakColor = '#7b2331';
+// Tepe işaretçisi temanın --ba-primary rengini kullanır: sabit #1e3a8a koyu temada zeminle ~1,3:1 kalıp kayboluyordu.
+let peakColor = '#1e3a8a';
 function readThemeColors() {
   const v = getComputedStyle(els.meter).getPropertyValue('--ba-primary').trim();
   if (v) peakColor = v;

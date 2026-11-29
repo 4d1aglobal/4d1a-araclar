@@ -160,7 +160,7 @@ $('draw-clear').addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, 
 function reportText() {
   const c = S.clicks;
   return [
-    'Bilişim Ajans – Fare Testi Raporu',
+    '4D1A – Fare Testi Raporu',
     `Tıklamalar: Sol ${c[0]} · Orta ${c[1]} · Sağ ${c[2]} · Geri ${c[3]} · İleri ${c[4]}`,
     `Çift tıklama olayı: ${S.dbl} · Şüpheli çift tıklama (< 80 ms): ${S.suspects}${S.minGap != null ? ' · en kısa aralık ' + S.minGap.toFixed(0) + ' ms' : ''}`,
     `Tekerlek: yukarı ${S.wheel.up} · aşağı ${S.wheel.down} · sol ${S.wheel.left} · sağ ${S.wheel.right}`,

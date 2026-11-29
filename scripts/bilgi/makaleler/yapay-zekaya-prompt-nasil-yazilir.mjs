@@ -144,7 +144,7 @@ export default {
       h: "Kişisel ve gizli veriler prompta yazılmalı mı?",
       p: [
         "Hayır. Yazdığınız metin, kullandığınız hizmetin koşullarına göre sunucularda saklanabilir, hizmet kalitesini artırmak için incelenebilir. TC kimlik numarası, banka ve kart bilgileri, şifreler, müşteri listeleri, sağlık bilgileri ve ticari sırlar prompta yazılmamalıdır. Kişisel Verilerin Korunması Kanunu açısından başkalarına ait kişisel verileri üçüncü taraf bir hizmete aktarmak ayrıca sorumluluk doğurabilir.",
-        "Gerçek veriyle çalışmanız gerekiyorsa önce anonimleştirin: adları \"Müşteri A\", numaraları \"XXX\" yapın. Bunun için de metni hizmete yapıştırmadan önce bilgisayarınızda düzenleyin. Bilişim Ajans araçları tarayıcınızda çalıştığı için metniniz hiçbir sunucuya gönderilmeden bu temizliği yapabilirsiniz.",
+        "Gerçek veriyle çalışmanız gerekiyorsa önce anonimleştirin: adları \"Müşteri A\", numaraları \"XXX\" yapın. Bunun için de metni hizmete yapıştırmadan önce bilgisayarınızda düzenleyin. 4D1A araçları tarayıcınızda çalıştığı için metniniz hiçbir sunucuya gönderilmeden bu temizliği yapabilirsiniz.",
         "Kurumsal kullanımda şirketinizin yapay zekâ kullanım politikasını öğrenin; bazı kurumlar belirli hizmetleri ya da belirli veri türlerini yasaklar."
       ]
     },

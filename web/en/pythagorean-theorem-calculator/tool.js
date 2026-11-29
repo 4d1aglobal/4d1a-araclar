@@ -11,8 +11,8 @@ function draw(r) {
   const k = Math.min(maxW / r.b, maxH / r.a);
   const w = Math.max(r.b * k, 20), h = Math.max(r.a * k, 20);
   const x0 = 25, y0 = 105;
-  $('r-svg').innerHTML = `<polygon points="${x0},${y0} ${x0 + w},${y0} ${x0},${y0 - h}" fill="rgba(123,35,49,.08)" stroke="#7b2331" stroke-width="2"/>`
-    + `<path d="M${x0},${y0 - 10} h10 v10" fill="none" stroke="#7b2331" stroke-width="1.5"/>`
+  $('r-svg').innerHTML = `<polygon points="${x0},${y0} ${x0 + w},${y0} ${x0},${y0 - h}" fill="rgba(30, 58, 138,.08)" stroke="#1e3a8a" stroke-width="2"/>`
+    + `<path d="M${x0},${y0 - 10} h10 v10" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>`
     + `<text x="${x0 + w / 2 - 5}" y="${y0 + 14}">b = ${fmt(r.b, 4)}</text>`
     + `<text x="${x0 - 22}" y="${y0 - h / 2}" text-anchor="start" transform="rotate(-90 ${x0 - 12} ${y0 - h / 2})">a = ${fmt(r.a, 4)}</text>`
     + `<text x="${x0 + w / 2 + 4}" y="${y0 - h / 2 - 4}">c = ${fmt(r.c, 4)}</text>`;

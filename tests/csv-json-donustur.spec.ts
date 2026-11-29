@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { trackExternalRequests } from './helpers';
 import { readFileSync } from 'node:fs';
 
-const CSV = 'ad;şehir;yaş;telefon\nAyşe;İstanbul;28;0532 111 22 33\n"Çağrı, Ali";Diyarbakır;34;0412 223 04 66\n';
+const CSV = 'ad;şehir;yaş;telefon\nAyşe;İstanbul;28;0532 111 22 33\n"Çağrı, Ali";Diyarbakır;34;0412 606 06 69\n';
 
 test.describe('CSV JSON Dönüştürücü', () => {
   test('noktalı virgüllü Türkçe CSV → JSON, doğru anahtar ve değerler', async ({ page }) => {

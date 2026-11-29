@@ -141,7 +141,7 @@ export function matris(r, z = 2) {
   ekle(g[7]); ekle(g[5]); ekle({ tip: (dogru.tip + 1) % 4, adet: (dogru.adet % 3) + 1, ton: dogru.ton });
   const karisik = r.shuffle([dogru, ...r.shuffle(cel).slice(0, 5)]);
   let svg = '<svg class="zk-matris" viewBox="0 0 196 196" role="img" aria-label="Üçe üç şekil tablosu; sağ alt hücre boş">';
-  for (let i = 0; i < 9; i++) { const x = 4 + (i % 3) * 64, y = 4 + Math.floor(i / 3) * 64; svg += `<rect x="${x}" y="${y}" width="60" height="60" fill="#fff" stroke="#8e9096" stroke-width="1.5"/>` + (i < 8 ? hucre(g[i], x, y) : `<text x="${x + 30}" y="${y + 40}" text-anchor="middle" font-size="30" font-weight="700" fill="#7b2331">?</text>`); }
+  for (let i = 0; i < 9; i++) { const x = 4 + (i % 3) * 64, y = 4 + Math.floor(i / 3) * 64; svg += `<rect x="${x}" y="${y}" width="60" height="60" fill="#fff" stroke="#8e9096" stroke-width="1.5"/>` + (i < 8 ? hucre(g[i], x, y) : `<text x="${x + 30}" y="${y + 40}" text-anchor="middle" font-size="30" font-weight="700" fill="#1e3a8a">?</text>`); }
   svg += '</svg>';
   const acik = nit.map((k, i) => `${ad[k]} ${{ satir: 'her satırda aynı kalır, satırdan satıra değişir', sutun: 'her sütunda aynı kalır, sütundan sütuna değişir', kayan: 'her satırda bir sağa kayarak tekrar eder', sabit: 'tabloda hiç değişmez' }[kurallar[i]]}`).join('; ');
   return { tur: 'Görsel', soru: `<p>Tablodaki düzeni bulun. Soru işaretinin yerine hangi şekil gelmelidir?</p>${svg}`, secenekler: karisik.map(hucreSvg), dogru: karisik.indexOf(dogru), aciklama: `${acik}. Bu kurallara göre boş hücrede ${dogru.adet} adet ${['daire', 'kare', 'üçgen', 'eşkenar dörtgen'][dogru.tip]} (${['boş', 'gri', 'koyu'][dogru.ton]}) olmalıdır.` };
@@ -152,7 +152,7 @@ const don = (c) => c.map(([x, y]) => [3 - y, x]);           // 90° saat yönün
 const ayna = (c) => c.map(([x, y]) => [3 - x, y]);
 const norm = (c) => { const mx = Math.min(...c.map((p) => p[0])), my = Math.min(...c.map((p) => p[1])); return c.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); };
 const anahtar = (c) => norm(c).map((p) => p.join(',')).join(';');
-const izgaraSvg = (c, etiket) => { const n = norm(c); let o = `<svg class="zk-hucre" viewBox="0 0 68 68" role="img" aria-label="${etiket}">`; for (let i = 0; i < 16; i++) o += `<rect x="${2 + (i % 4) * 16}" y="${2 + Math.floor(i / 4) * 16}" width="16" height="16" fill="#fff" stroke="#d0d2d6" stroke-width="1"/>`; for (const [x, y] of n) o += `<rect x="${2 + x * 16}" y="${2 + y * 16}" width="16" height="16" fill="#7b2331" stroke="#2b2d33" stroke-width="1"/>`; return o + '</svg>'; };
+const izgaraSvg = (c, etiket) => { const n = norm(c); let o = `<svg class="zk-hucre" viewBox="0 0 68 68" role="img" aria-label="${etiket}">`; for (let i = 0; i < 16; i++) o += `<rect x="${2 + (i % 4) * 16}" y="${2 + Math.floor(i / 4) * 16}" width="16" height="16" fill="#fff" stroke="#d0d2d6" stroke-width="1"/>`; for (const [x, y] of n) o += `<rect x="${2 + x * 16}" y="${2 + y * 16}" width="16" height="16" fill="#1e3a8a" stroke="#2b2d33" stroke-width="1"/>`; return o + '</svg>'; };
 export function donus(r) {
   let c, donusler, aynalar;
   for (;;) { // bağlantılı, 5–6 hücreli ve ayna görüntüsü hiçbir döndürmesine eşit olmayan şekil

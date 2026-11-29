@@ -318,7 +318,7 @@ function renderDiff(rows) {
 function buildReport() {
   const { A, B, ops, rows, stats, nameA, nameB } = last;
   const L = [];
-  L.push('PDF Karşılaştırma Raporu — Bilişim Ajans (araclar.bilisimajans.com)');
+  L.push('PDF Karşılaştırma Raporu — 4D1A (araclar.4d1a.com)');
   L.push(`Eski sürüm (A): ${nameA}`);
   L.push(`Yeni sürüm (B): ${nameB}`);
   L.push('');

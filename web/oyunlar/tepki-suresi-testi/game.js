@@ -2,7 +2,7 @@
 // Tamamen istemci tarafı: ağ isteği yok; en iyi sonuçlar yalnızca bu cihazın localStorage'ında tutulur.
 
 const STORE_BEST = 'oyun-tepki-suresi-testi:best';
-const SHARE_URL = 'https://araclar.bilisimajans.com/oyunlar/tepki-suresi-testi/';
+const SHARE_URL = 'https://araclar.4d1a.com/oyunlar/tepki-suresi-testi/';
 const RX_TRIALS = 5;           // renk testinde deneme sayısı
 const RX_MIN_WAIT = 1500;      // yeşile dönmeden önce en az bekleme (ms)
 const RX_WAIT_SPREAD = 2500;   // üstüne eklenen rastgele süre (ms) → 1,5-4 sn

@@ -116,7 +116,7 @@ export default {
     ] },
     { h: 'Ad mı kullanmalı, kod mu?', p: [
       'Renk adları okunaklıdır: stil dosyasında <code>color: navy</code> satırını gören herkes neyin kastedildiğini anlar. Prototip hazırlarken, eğitim örneklerinde, hata ayıklama sırasında bir kutuyu hızlıca boyamak için idealdir. Ad ile HEX kodu tarayıcı açısından tamamen eşdeğerdir; hız ya da uyumluluk farkı yoktur.',
-      'Öte yandan kurumsal kimlik renkleri neredeyse hiçbir zaman bir ada tam denk gelmez. Marka renginiz <code>#7B2331</code> ise en yakın ad yalnızca kabaca benzeyen bir tondur; kurumsal işlerde her zaman tam kodu kullanın. Adlar bu durumda yalnızca rengi sözle tarif etmek ("bordoya yakın") ya da değişkenlere anlamlı ad vermek için işe yarar.',
+      'Öte yandan kurumsal kimlik renkleri neredeyse hiçbir zaman bir ada tam denk gelmez. Marka renginiz <code>#1E3A8A</code> ise en yakın ad yalnızca kabaca benzeyen bir tondur; kurumsal işlerde her zaman tam kodu kullanın. Adlar bu durumda yalnızca rengi sözle tarif etmek ("bordoya yakın") ya da değişkenlere anlamlı ad vermek için işe yarar.',
       'Araç ayrıca rengin algılanan parlaklığına göre üzerine koyu mu açık mı yazı yazılması gerektiğini önerir. Bu kaba bir yönlendirmedir; erişilebilirlik için kesin sonuç gerektiğinde kontrast oranını ayrıca ölçün.',
     ] },
     { h: 'Sık kullanılan adlar ve kodları', ul: [

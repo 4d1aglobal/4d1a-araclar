@@ -272,8 +272,8 @@ $('run').addEventListener('click', async () => {
           await tick();
         }
       }
-      out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-      out.setCreator('araclar.bilisimajans.com');
+      out.setProducer('4D1A Ücretsiz Araçlar');
+      out.setCreator('araclar.4d1a.com');
       const data = await out.save();
       results.push({
         name: `${baseName(file.name)}-${o.booklet ? 'kitapcik' : `${o.n}li`}.pdf`,

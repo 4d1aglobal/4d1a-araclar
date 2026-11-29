@@ -6,14 +6,14 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Random Number Generator – Numbers, Dice, Coin Flip & List Picker</title>
   <meta name="description" content="Free random number generator: draw numbers in any range with or without repeats, roll dice (d4 to d20), flip coins or pick random items from a list. Secure, private, runs in your browser.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/en/random-number-generator/">
-  <link rel="alternate" hreflang="tr" href="https://araclar.bilisimajans.com/rastgele-sayi/">
-  <link rel="alternate" hreflang="en" href="https://araclar.bilisimajans.com/en/random-number-generator/">
-  <link rel="alternate" hreflang="x-default" href="https://araclar.bilisimajans.com/rastgele-sayi/">
+  <link rel="canonical" href="https://araclar.4d1a.com/en/random-number-generator/">
+  <link rel="alternate" hreflang="tr" href="https://araclar.4d1a.com/rastgele-sayi/">
+  <link rel="alternate" hreflang="en" href="https://araclar.4d1a.com/en/random-number-generator/">
+  <link rel="alternate" hreflang="x-default" href="https://araclar.4d1a.com/rastgele-sayi/">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Page-specific layout; theme tokens come from ba.css. */
     .rs-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
@@ -35,7 +35,7 @@
     .ba-content th { background: var(--ba-surface-2); }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Number Generator – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://araclar.bilisimajans.com/en/random-number-generator/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Number Generator – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://araclar.4d1a.com/en/random-number-generator/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Is this random number generator truly random?","acceptedAnswer":{"@type":"Answer","text":"It uses the Web Cryptography API (crypto.getRandomValues) in your browser, which draws on the operating system's secure randomness source. That makes results statistically fair and unpredictable for everyday use. Strictly speaking it is a high-quality pseudo-random generator, not a physical device such as a hardware noise source."}},{"@type":"Question","name":"Why not just use Math.random()?","acceptedAnswer":{"@type":"Answer","text":"Math.random() is fast but not designed to be unpredictable, and its quality differs between browsers. The cryptographic generator is slightly slower but has no known bias or pattern, and the code here also removes modulo bias so every number in your range is equally likely."}},{"@type":"Question","name":"Are both the lowest and highest numbers included?","acceptedAnswer":{"@type":"Answer","text":"Yes. The range is inclusive on both ends. With a range of 1 to 6, both 1 and 6 can come up, and each has the same probability as every number in between."}},{"@type":"Question","name":"How do I draw numbers without repeats, like a lottery?","acceptedAnswer":{"@type":"Answer","text":"Tick \"No repeats\" in the Number tab, enter the range, for example 1 to 49, and set how many numbers you want, for example 6. Each number can then appear only once. The tool tells you if you ask for more unique numbers than the range holds."}},{"@type":"Question","name":"Can I use this to pick a giveaway winner?","acceptedAnswer":{"@type":"Answer","text":"Yes, for casual giveaways. Number the entries, draw with no repeats and keep the result and time as a record. Rules for promotions and sweepstakes vary by country and state, so check the legal requirements before you offer prizes. For regulated lotteries, use an approved system."}},{"@type":"Question","name":"Can I use the generated numbers as passwords or security keys?","acceptedAnswer":{"@type":"Answer","text":"No. Passwords need a different format, with letters, digits and symbols, and a much larger search space. Use the Password Generator on this site for that. Never use short random numbers as security codes."}},{"@type":"Question","name":"How many numbers or dice can I generate at once?","acceptedAnswer":{"@type":"Answer","text":"Up to 1,000 numbers or list picks, 10,000 coin flips and 6 dice per roll. These limits keep the page responsive on phones. If you need more, run the tool several times and combine the results."}},{"@type":"Question","name":"Does the tool keep my lists or results?","acceptedAnswer":{"@type":"Answer","text":"The history is held in memory on this page only and disappears when you close or reload it. Nothing is uploaded, and the tool sets no cookies and stores nothing in your browser's long-term storage."}}]}
@@ -43,18 +43,18 @@
   <meta property="og:title" content="Random Number Generator – Numbers, Dice, Coin Flip &amp; List Picker">
   <meta property="og:description" content="Free random number generator: draw numbers in any range with or without repeats, roll dice (d4 to d20), flip coins or pick random items from a list. Secure, private, runs in your browser.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/en/random-number-generator/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/en/random-number-generator/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.bilisimajans.com/en/"},{"@type":"ListItem","position":2,"name":"Files & Text","item":"https://araclar.bilisimajans.com/en/#h-dosya"},{"@type":"ListItem","position":3,"name":"Random Number Generator – Numbers, Dice, Coin Flip and List Picker","item":"https://araclar.bilisimajans.com/en/random-number-generator/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.4d1a.com/en/"},{"@type":"ListItem","position":2,"name":"Files & Text","item":"https://araclar.4d1a.com/en/#h-dosya"},{"@type":"ListItem","position":3,"name":"Random Number Generator – Numbers, Dice, Coin Flip and List Picker","item":"https://araclar.4d1a.com/en/random-number-generator/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://bilisimajans.com/">Back to bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://4d1a.com/">Back to 4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Breadcrumb"><li><a href="../">Tools</a></li><li><a href="../#h-dosya">Files &amp; Text</a></li></ol>
@@ -194,7 +194,7 @@
         <li><a href="../date-difference-calculator/">Date Difference Calculator</a></li>
         <li><a href="../">All free tools (English hub)</a></li>
       </ul>
-      <p class="ba-note">Need custom software, a faster website or help with digital projects? The team at <a href="https://bilisimajans.com/">Bilişim Ajans</a> can help.</p>
+      <p class="ba-note">Need custom software, a faster website or help with digital projects? The team at <a href="https://4d1a.com/">4D1A</a> can help.</p>
     </article>
 
     <div class="ba-ad" data-slot="en-random-number-generator-c" aria-label="Advertisement"></div>
@@ -204,11 +204,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Free, private online tools by Bilişim Ajans, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Free, private online tools by 4D1A, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
       <div><h2 class="ba-footer-h">Tools</h2><ul><li><a href="../percentage-calculator/">Percentage Calculator</a></li><li><a href="../age-calculator/">Age Calculator</a></li><li><a href="../unit-converter/">Unit Converter</a></li><li><a href="../zip-files/">Zip Files (Create &amp; Extract)</a></li><li><a href="../password-generator/">Password Generator</a></li><li><a href="../">All tools</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://bilisimajans.com/iletisim">Contact</a></li><li><a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://4d1a.com/#iletisim">Contact</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans · All tools are free.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A · All tools are free.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../../assets/js/ads.js" defer></script>

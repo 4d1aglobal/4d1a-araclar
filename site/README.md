@@ -1,6 +1,6 @@
-# WordPress (bilisimajans.com) içerikleri
+# WordPress (4d1a.com) içerikleri
 
-Ana site WordPress.com'da; araçlar ayrı alt alanda (`araclar.bilisimajans.com`, GitHub Pages).
+Ana site WordPress.com'da; araçlar ayrı alt alanda (`araclar.4d1a.com`, GitHub Pages).
 Buradaki dosyalar WordPress yönetim paneline elle girilir.
 
 - `menu.md` — "Ücretsiz Programlar" menü öğeleri ve bağlantıları.

@@ -60,7 +60,7 @@ test.describe('Labirent Oyunu', () => {
     await page.goto(URL);
     await expect(page.locator('h1')).toContainText('Labirent Oyunu');
     await expect(page).toHaveTitle(/Labirent Oyunu Oyna/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/labirent/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/labirent/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
 
     const text = (await page.locator('.ba-content').textContent()) || '';

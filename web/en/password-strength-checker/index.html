@@ -6,14 +6,14 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Password Strength Checker – Test How Strong Your Password Is (Private)</title>
   <meta name="description" content="Free password strength checker: see entropy, common patterns, estimated crack time and tips to improve. The password is analysed in your browser and never sent anywhere.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/en/password-strength-checker/">
-  <link rel="alternate" hreflang="tr" href="https://araclar.bilisimajans.com/sifre-guc-test/">
-  <link rel="alternate" hreflang="en" href="https://araclar.bilisimajans.com/en/password-strength-checker/">
-  <link rel="alternate" hreflang="x-default" href="https://araclar.bilisimajans.com/sifre-guc-test/">
+  <link rel="canonical" href="https://araclar.4d1a.com/en/password-strength-checker/">
+  <link rel="alternate" hreflang="tr" href="https://araclar.4d1a.com/sifre-guc-test/">
+  <link rel="alternate" hreflang="en" href="https://araclar.4d1a.com/en/password-strength-checker/">
+  <link rel="alternate" hreflang="x-default" href="https://araclar.4d1a.com/sifre-guc-test/">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     .sg-input { display: flex; gap: 8px; flex-wrap: wrap; }
     .sg-input input { flex: 1 1 220px; min-width: 0; font: inherit; font-family: var(--ba-mono); font-size: 1.1rem; padding: 12px 14px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius); background: var(--ba-surface); color: var(--ba-text); }
@@ -35,7 +35,7 @@
     .sg-report h3 { margin: 18px 0 4px; font-size: 1.05rem; }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Password Strength Checker – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://araclar.bilisimajans.com/en/password-strength-checker/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Password Strength Checker – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://araclar.4d1a.com/en/password-strength-checker/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Is it safe to type my real password here?","acceptedAnswer":{"@type":"Answer","text":"The page analyses the password entirely in your browser; it makes no network request with it and does not store or log it. You can check this by turning off your internet connection after the page has loaded. Still, as a general habit, avoid typing live passwords into any website, and test a similar example with the same length and structure if you want to be extra careful."}},{"@type":"Question","name":"What does entropy in bits mean?","acceptedAnswer":{"@type":"Answer","text":"Entropy measures how unpredictable a password is. Each additional bit doubles the number of guesses an attacker needs. A truly random password of 12 characters drawn from letters, digits and symbols has about 78 bits, while a password built from a dictionary word and a year may have only 20 to 30 bits even though it looks long."}},{"@type":"Question","name":"Why does a long password with a common word score badly?","acceptedAnswer":{"@type":"Answer","text":"Attackers do not try every combination in order. They start with lists of common passwords, names, words and patterns, then apply typical tweaks such as capitalizing the first letter or adding 123. This checker models that behaviour, so \"Summer2024!\" scores low even though it has four character types."}},{"@type":"Question","name":"How are the crack times calculated?","acceptedAnswer":{"@type":"Answer","text":"The time is half of the search space (2 to the power of the entropy, divided by two) divided by a guessing speed. We use 10 billion guesses per second for an offline attack on a stolen, fast-hashed database and 100 per second for an online login form with rate limits. Slow hashes such as bcrypt or Argon2 make real attacks far slower; weak hashes can make them faster."}},{"@type":"Question","name":"What is a good password length in 2026?","acceptedAnswer":{"@type":"Answer","text":"For important accounts use at least 14 to 16 random characters, or a passphrase of five or six unrelated words. Length matters more than complexity rules, and a password manager lets you use a unique one for every site without memorizing them."}},{"@type":"Question","name":"Is a passphrase better than a complex password?","acceptedAnswer":{"@type":"Answer","text":"A passphrase made of four or more random words, such as \"orbit-velvet-ladder-pepper\", is easy to remember and has plenty of entropy if the words are chosen randomly rather than from a favourite quote or song. Complex short passwords with substitutions like \"P@ssw0rd\" are both harder to remember and easy for crackers to predict."}},{"@type":"Question","name":"Does a high score mean my account is safe?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. A strong password does not protect you if the site leaks it, if you reuse it elsewhere or if you are tricked into typing it on a phishing page. Use a unique password for every account, turn on two-factor authentication and check whether your email appears in known breaches."}},{"@type":"Question","name":"Does this checker compare my password with real leaked passwords?","acceptedAnswer":{"@type":"Answer","text":"It uses a built-in list of about 1,600 very common passwords, names, teams, cities and words to spot predictable choices. It is not connected to any breach database, because that would require sending your password or a part of it to a server."}}]}
@@ -43,18 +43,18 @@
   <meta property="og:title" content="Password Strength Checker – Test How Strong Your Password Is (Private)">
   <meta property="og:description" content="Free password strength checker: see entropy, common patterns, estimated crack time and tips to improve. The password is analysed in your browser and never sent anywhere.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/en/password-strength-checker/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/en/password-strength-checker/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.bilisimajans.com/en/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://araclar.bilisimajans.com/en/#h-hesapla"},{"@type":"ListItem","position":3,"name":"Password Strength Checker – How Strong Is Your Password?","item":"https://araclar.bilisimajans.com/en/password-strength-checker/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.4d1a.com/en/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://araclar.4d1a.com/en/#h-hesapla"},{"@type":"ListItem","position":3,"name":"Password Strength Checker – How Strong Is Your Password?","item":"https://araclar.4d1a.com/en/password-strength-checker/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://bilisimajans.com/">Back to bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://4d1a.com/">Back to 4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Breadcrumb"><li><a href="../">Tools</a></li><li><a href="../#h-hesapla">Calculators</a></li></ol>
@@ -172,7 +172,7 @@
         <li><a href="../random-number-generator/">Random Number Generator</a></li>
         <li><a href="../">All free tools (English hub)</a></li>
       </ul>
-      <p class="ba-note">Need custom software, a faster website or help with digital projects? The team at <a href="https://bilisimajans.com/">Bilişim Ajans</a> can help.</p>
+      <p class="ba-note">Need custom software, a faster website or help with digital projects? The team at <a href="https://4d1a.com/">4D1A</a> can help.</p>
     </article>
 
     <div class="ba-ad" data-slot="en-password-strength-checker-c" aria-label="Advertisement"></div>
@@ -182,11 +182,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Free, private online tools by Bilişim Ajans, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Free, private online tools by 4D1A, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
       <div><h2 class="ba-footer-h">Tools</h2><ul><li><a href="../percentage-calculator/">Percentage Calculator</a></li><li><a href="../age-calculator/">Age Calculator</a></li><li><a href="../unit-converter/">Unit Converter</a></li><li><a href="../zip-files/">Zip Files (Create &amp; Extract)</a></li><li><a href="../password-generator/">Password Generator</a></li><li><a href="../">All tools</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://bilisimajans.com/iletisim">Contact</a></li><li><a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://4d1a.com/#iletisim">Contact</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans · All tools are free.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A · All tools are free.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../../assets/js/ads.js" defer></script>

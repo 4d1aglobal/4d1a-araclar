@@ -275,7 +275,7 @@ test.describe('Oyun: Kule Yığma', () => {
       document.querySelector('.ba-ad[data-slot="oyun-kule-yigma-a"]')!.getBoundingClientRect().top,
     ]);
     expect(adTop).toBeGreaterThanOrEqual(boxBottom);
-    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.bilisimajans.com/oyunlar/kule-yigma/');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.4d1a.com/oyunlar/kule-yigma/');
     const raw = await page.locator('script[type="application/ld+json"]').first().textContent();
     const data = JSON.parse(raw || '{}');
     const game = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'VideoGame');

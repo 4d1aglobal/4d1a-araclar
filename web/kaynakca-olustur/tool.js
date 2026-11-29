@@ -418,7 +418,7 @@ $('dl-docx').addEventListener('click', async () => {
       }));
     });
     const doc = new Document({
-      creator: 'Bilişim Ajans Ücretsiz Araçlar',
+      creator: '4D1A Ücretsiz Araçlar',
       title: 'Kaynakça',
       styles: { default: { document: { run: { font: FONT, size: 24 } } } },
       sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children }],

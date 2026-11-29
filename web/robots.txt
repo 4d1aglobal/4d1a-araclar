@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /vendor/
 
-Sitemap: https://araclar.bilisimajans.com/sitemap.xml
+Sitemap: https://araclar.4d1a.com/sitemap.xml

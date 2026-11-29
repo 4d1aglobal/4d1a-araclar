@@ -1,4 +1,4 @@
-// Örümcek Solitaire — Bilişim Ajans.
+// Örümcek Solitaire — 4D1A.
 // Tamamen istemci tarafı: kartlar HTML/CSS ile çizilir; dış görsel, istek ya da çerez yoktur.
 // Kalıcı veri yalnızca bu cihazdaki localStorage'dadır (zorluk, dağıtım kuralı, istatistikler).
 // Kart çizimi, sürükle-bırak, geri al ve ipucu altyapısı Solitaire (Klondike) sayfasından uyarlanmıştır.

@@ -8,12 +8,12 @@ test.describe('Meta Etiket Oluşturucu', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/meta-etiket-olustur/');
-    await page.locator('#m-title').fill('Ücretsiz PDF Birleştir – Bilişim Ajans');
+    await page.locator('#m-title').fill('Ücretsiz PDF Birleştir – 4D1A');
     await page.locator('#m-desc').fill('PDF dosyalarını tarayıcıda birleştirin.');
     await page.locator('#m-canon').fill('https://ornek.com/pdf/');
     await page.locator('#m-ogimage').fill('https://ornek.com/resim.jpg');
     const out = page.locator('#m-out');
-    await expect(out).toHaveValue(/<meta property="og:title" content="Ücretsiz PDF Birleştir – Bilişim Ajans">/);
+    await expect(out).toHaveValue(/<meta property="og:title" content="Ücretsiz PDF Birleştir – 4D1A">/);
     await expect(out).toHaveValue(/<meta name="twitter:card" content="summary_large_image">/);
     await expect(out).toHaveValue(/og:locale" content="tr_TR"/);
     await expect(out).toHaveValue(/<link rel="canonical" href="https:\/\/ornek.com\/pdf\/">/);

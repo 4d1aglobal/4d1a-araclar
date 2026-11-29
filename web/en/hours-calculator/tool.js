@@ -135,7 +135,7 @@ function run() {
     $('warn').hidden = warns.length === 0;
     $('warn').textContent = warns.length ? `Check: ${warns.join(' ')}` : '';
     $('result').hidden = false; $('result').classList.add('is-active');
-    lastText = ['Weekly hours - Bilişim Ajans Free Tools', ...lines,
+    lastText = ['Weekly hours - 4D1A Free Tools', ...lines,
       `Total: ${fmtHM(total)} (${dec.format(total / 60)} decimal hours)`,
       `Regular: ${fmtHM(regMin)}  Overtime: ${fmtHM(otMin)} (after ${limit} h)`,
       `Gross pay: ${pay === null ? 'no hourly rate entered' : money.format(pay)}`].join('\n');

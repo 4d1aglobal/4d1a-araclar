@@ -9,11 +9,11 @@ test.describe('QR Kod Oluşturucu', () => {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/qr-kod/');
     await expect(page.locator('#qr-canvas')).toBeHidden();
-    await page.locator('#f-url').fill('https://bilisimajans.com/');
+    await page.locator('#f-url').fill('https://4d1a.com/');
     await expect(page.locator('#qr-canvas')).toHaveAttribute('data-ready', '1');
     await expect(page.locator('#qr-info')).toContainText('hata düzeltme M');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#download-png').click()]);
-    expect(dl.suggestedFilename()).toBe('qr-bilisimajans-com.png');
+    expect(dl.suggestedFilename()).toBe('qr-4d1a-com.png');
     const head = readFileSync((await dl.path())!).subarray(0, 8);
     expect(Array.from(head)).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     expect(external).toEqual([]);
@@ -42,7 +42,7 @@ test.describe('QR Kod Oluşturucu', () => {
 
   test('logo eklenince H seviyesine geçer ve SVG logoyu gömer', async ({ page }) => {
     await page.goto('/qr-kod/');
-    await page.locator('#f-url').fill('https://araclar.bilisimajans.com/');
+    await page.locator('#f-url').fill('https://araclar.4d1a.com/');
     await page.locator('#opt-ecl').selectOption('L');
     await page.locator('#logo-drop input[type=file]').setInputFiles(fx('fotoğraf-ş.png'));
     await expect(page.locator('#logo-name')).toHaveText('fotoğraf-ş.png');

@@ -196,9 +196,9 @@ function fold(line) {
 export function buildICS(r, extra = []) {
   const now = new Date();
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bilisim Ajans//Dogum Izni Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Doğum izni'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//4D1A//Dogum Izni Hesaplama//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Doğum izni'];
   const ev = (key, startN, endExcl, name, desc) => {
-    lines.push('BEGIN:VEVENT', `UID:dogum-izni-${compact(r.due)}-${key}@araclar.bilisimajans.com`, `DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT', `UID:dogum-izni-${compact(r.due)}-${key}@araclar.4d1a.com`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(startN)}`, `DTEND;VALUE=DATE:${compact(endExcl)}`,
       fold(`SUMMARY:${icsEscape(name)}`), fold(`DESCRIPTION:${icsEscape(desc)}`), 'TRANSP:TRANSPARENT', 'END:VEVENT');
   };

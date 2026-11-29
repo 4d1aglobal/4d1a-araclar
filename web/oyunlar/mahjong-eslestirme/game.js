@@ -1,4 +1,4 @@
-// Taş eşleştirme (solitaire) arayüzü — Bilişim Ajans. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
+// Taş eşleştirme (solitaire) arayüzü — 4D1A. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
 // Taş çizimleri bu dosyada üretilen kendi SVG simgelerimizdir. Kalıcı veri: localStorage 'ba-oyun-mahjong-eslestirme'.
 import * as E from './engine.js';
 

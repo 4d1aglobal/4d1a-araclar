@@ -92,7 +92,7 @@ function calc() {
   const maliyetMetni = opts.destek
     ? `işverene maliyet ${fmt(r.maliyet)}, asgari ücret desteğiyle ${fmt(r.maliyetDestekli)}`
     : `işverene maliyet ${fmt(r.maliyet)}`;
-  lastText = `${params.yil} asgari ücret (${days} gün): brüt ${fmt(r.brut)}, net ${fmt(r.net)}, ${maliyetMetni} (SGK işveren payı ${fmtRate(r.isverenOrani)}, ${TESVIK_ADI[r.tesvik] || r.tesvik}). (Bilişim Ajans – bilgilendirme amaçlıdır.)`;
+  lastText = `${params.yil} asgari ücret (${days} gün): brüt ${fmt(r.brut)}, net ${fmt(r.net)}, ${maliyetMetni} (SGK işveren payı ${fmtRate(r.isverenOrani)}, ${TESVIK_ADI[r.tesvik] || r.tesvik}). (4D1A – bilgilendirme amaçlıdır.)`;
   const res = $('result');
   res.hidden = false;
   res.classList.add('is-active');

@@ -137,7 +137,7 @@ lightCanvas.width = 32; lightCanvas.height = 24;
 const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 if (!hasMedia) {
   els.support.textContent = window.isSecureContext === false
-    ? 'The camera only works on a secure (https) connection. Open this page at https://araclar.bilisimajans.com/en/webcam-test/.'
+    ? 'The camera only works on a secure (https) connection. Open this page at https://araclar.4d1a.com/en/webcam-test/.'
     : 'This browser does not support camera access. Use a current version of Chrome, Edge, Firefox or Safari.';
   els.support.hidden = false;
   [els.start, els.micStart].forEach((b) => { b.disabled = true; });

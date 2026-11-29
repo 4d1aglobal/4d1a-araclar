@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Alan, Çevre ve Hacim Hesaplama – Şekil Seç, Formülle Adım Adım Hesapla</title>
   <meta name="description" content="Kare, dikdörtgen, üçgen, daire, yamuk, silindir, koni, küre ve daha fazlasının alanını, çevresini ve hacmini adım adım çözümle hesaplayın. m², dönüm, hektar dönüşümü ve fayans/boya miktarı tahmini. Ücretsiz, dosya yüklenmez.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/alan-cevre-hesapla/">
+  <link rel="canonical" href="https://araclar.4d1a.com/alan-cevre-hesapla/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Sayfaya özel küçük düzen; tema token'ları ba.css'ten gelir. */
     .ac-top { display: grid; gap: 12px; margin-bottom: 12px; }
@@ -18,7 +18,7 @@
     .ac-grid { display: grid; gap: 12px; }
     @media (min-width: 600px) { .ac-grid { grid-template-columns: 1fr 1fr; } }
     .ac-diagram { display: grid; place-items: center; border: 1px solid var(--ba-border); border-radius: var(--ba-radius); background: var(--ba-surface); padding: 8px; }
-    .ac-svg { width: 100%; max-width: 200px; height: auto; fill: rgba(123,35,49,.08); stroke: var(--ba-primary); stroke-width: 2; stroke-linejoin: round; }
+    .ac-svg { width: 100%; max-width: 200px; height: auto; fill: rgba(30, 58, 138,.08); stroke: var(--ba-primary); stroke-width: 2; stroke-linejoin: round; }
     .ac-svg text { fill: var(--ba-text); stroke: none; font-size: 11px; font-style: italic; text-anchor: middle; }
     .ac-svg .dash { stroke-dasharray: 4 3; stroke-width: 1.5; fill: none; }
     .ac-formula { margin: 8px 0 0; font-family: var(--ba-mono); font-size: .9rem; color: var(--ba-text-2); text-align: center; }
@@ -41,7 +41,7 @@
     .ba-content th { background: var(--ba-surface-2); }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Alan, Çevre ve Hacim Hesaplama – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/alan-cevre-hesapla/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Alan, Çevre ve Hacim Hesaplama – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/alan-cevre-hesapla/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Dairenin alanı ve çevresi nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Alan π × r², çevre 2 × π × r formülüyle bulunur; r yarıçaptır. Yarıçapı 2 cm olan dairenin alanı 3,14159 × 4 = 12,57 cm², çevresi 2 × 3,14159 × 2 = 12,57 cm'dir. Elinizde çap varsa önce ikiye bölerek yarıçapı bulun."}},{"@type":"Question","name":"Üç kenarı bilinen üçgenin alanı nasıl bulunur?","acceptedAnswer":{"@type":"Answer","text":"Heron formülüyle: önce yarı çevre s = (a + b + c) / 2 hesaplanır, alan √(s(s−a)(s−b)(s−c)) olur. Kenarları 3, 4 ve 5 olan üçgende s = 6 ve alan 6'dır. Araçta \"Üçgen (üç kenar, Heron)\" seçeneğini kullanın."}},{"@type":"Question","name":"Silindirin hacmi nasıl hesaplanır?","acceptedAnswer":{"@type":"Answer","text":"Taban alanını yükseklikle çarpın: π × r² × h. Yarıçapı 2 cm, yüksekliği 5 cm olan silindirin hacmi 3,14159 × 4 × 5 = 62,83 cm³'tür. Sonuç ayrıca m³ ve litre olarak da gösterilir; 1.000 cm³ bir litredir."}},{"@type":"Question","name":"Metrekare, dönüm ve hektar arasındaki ilişki nedir?","acceptedAnswer":{"@type":"Answer","text":"1 dönüm 1.000 m², 1 hektar 10.000 m²'dir; dolayısıyla 1 hektar 10 dönüme eşittir. Araç alan sonucunu otomatik olarak bu birimlere çevirir. Resmî işlemlerde tapudaki metrekare değeri esastır."}},{"@type":"Question","name":"Fayans miktarı nasıl hesaplanır, fire payı ne kadar olmalı?","acceptedAnswer":{"@type":"Answer","text":"Oda alanını fire ile çarpın (örn. 1,10), sonucu bir fayansın alanına bölün ve yukarı yuvarlayın. Düz döşemede yüzde 5-10, çapraz veya desenli döşemede yüzde 10-15 sık kullanılır; kesin oran için ustanıza danışın. Araçtaki pratik mod bu hesabı sizin yerinize yapar."}},{"@type":"Question","name":"Elipsin çevresi neden \"yaklaşık\" yazıyor?","acceptedAnswer":{"@type":"Answer","text":"Elips çevresinin sonlu terimli kesin bir formülü yoktur; kesin değer eliptik integral gerektirir. Araç Ramanujan'ın yaklaşım formülünü kullanır; bu formül çoğu pratik oranda çok küçük hatayla sonuç verir."}},{"@type":"Question","name":"Farklı birimleri aynı hesapta kullanabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Hayır; önce hepsini aynı birime çevirin. Örneğin bir kenar 2 m, diğeri 50 cm ise ikisini de 200 cm ve 50 cm yazın ya da 2 m ve 0,5 m olarak girin. Araç birimi tüm alanlara aynı uyguladığı için karışık giriş yanlış sonuç verir."}},{"@type":"Question","name":"Girdiğim ölçüler sunucuya gönderiliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Hesap tamamen tarayıcınızda JavaScript ile yapılır; hiçbir değer sunucuya gitmez, saklanmaz ve izlenmez. Sayfa bir kez yüklendikten sonra çevrimdışı da çalışır."}}]}
@@ -49,18 +49,18 @@
   <meta property="og:title" content="Alan, Çevre ve Hacim Hesaplama – Şekil Seç, Formülle Adım Adım Hesapla">
   <meta property="og:description" content="Kare, dikdörtgen, üçgen, daire, yamuk, silindir, koni, küre ve daha fazlasının alanını, çevresini ve hacmini adım adım çözümle hesaplayın. m², dönüm, hektar dönüşümü ve fayans/boya miktarı tahmini. Ücretsiz, dosya yüklenmez.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/alan-cevre-hesapla/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/alan-cevre-hesapla/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.bilisimajans.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Alan, Çevre ve Hacim Hesaplama","item":"https://araclar.bilisimajans.com/alan-cevre-hesapla/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.4d1a.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Alan, Çevre ve Hacim Hesaplama","item":"https://araclar.4d1a.com/alan-cevre-hesapla/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#hesapla">Hesaplama</a></li></ol>
@@ -193,7 +193,7 @@
       <h2>Öğrenciler için not</h2>
       <p>"Adım adım çözüm" bölümü, ödev ya da sınav çalışmasında formülün nasıl işletildiğini görmeniz için tasarlandı. Önce formülü kendiniz uygulayıp sonucu araçla karşılaştırmak en iyi çalışma yöntemidir. Sınavlarda hesap makinesi kullanımı serbest değilse formülü ezberlemek ve π'yi 3 ya da 3,14 olarak almak gerekebilir; bu durumda sonucunuz bu araçtaki değerden küçük farklarla ayrışabilir, bu normaldir. Elips çevresi için kesin bir formül yoktur; araç Ramanujan yaklaşımını kullanır ve çoğu pratik oran için çok yüksek doğruluk verir.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Gizlilik.</strong> Ölçüleriniz yalnızca tarayıcınızda işlenir; hiçbir sunucuya gönderilmez ve saklanmaz.</li>
         <li><strong>Şema ve çözüm bir arada.</strong> Her şekil için çizim, formül ve sayılarla doldurulmuş adım adım çözüm sunulur.</li>
@@ -220,7 +220,7 @@
         <li><a href="../birim-donustur/">Birim Dönüştürücü</a> — uzunluk, alan ve hacim birimleri</li>
         <li><a href="../yuzde-hesapla/">Yüzde Hesaplama</a> — fire ve oran hesapları için</li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Özel hesaplama aracı, mühendislik hesap modülü ya da kurumsal web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Özel hesaplama aracı, mühendislik hesap modülü ya da kurumsal web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="alan-cevre-hesapla-c" aria-label="Reklam"></div>
@@ -231,11 +231,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

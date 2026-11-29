@@ -39,7 +39,7 @@ test.describe('Balon Patlatma', () => {
     await page.goto(URL);
     await expect(page.locator('h1')).toContainText('Balon Patlatma');
     await expect(page).toHaveTitle(/Balon Patlatma Oyna/);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/balon-patlatma/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/balon-patlatma/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
 
     const text = (await page.locator('.ba-content').textContent()) || '';

@@ -1,4 +1,4 @@
-// Emoji listesi: Bilişim Ajans tarafından derlenmiş, Türkçe ve İngilizce adlı 930 emoji.
+// Emoji listesi: 4D1A tarafından derlenmiş, Türkçe ve İngilizce adlı 930 emoji.
 // Alanlar: emoji, tr (Türkçe ad), en (İngilizce ad), cat (kategori), kw (ek arama sözcükleri), tone (ten rengi varyantı var).
 // Bu dosya betikle üretilir; ten rengi varyantları çalışma anında eklenir, burada saklanmaz.
 export default [

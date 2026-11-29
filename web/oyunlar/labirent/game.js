@@ -209,7 +209,7 @@ function drawBall() {
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.lineWidth = Math.max(1.2, cell * 0.05);
-  ctx.strokeStyle = dark ? '#ffffff' : '#5e1a25';
+  ctx.strokeStyle = dark ? '#ffffff' : '#172e6e';
   ctx.stroke();
 }
 
@@ -499,7 +499,7 @@ function makePage(title, dataUrl, alt) {
   img.src = dataUrl;
   const foot = document.createElement('p');
   foot.className = 'ps-foot';
-  foot.textContent = 'Bilişim Ajans – Ücretsiz Labirent Oyunu · araclar.bilisimajans.com/oyunlar/labirent/';
+  foot.textContent = '4D1A – Ücretsiz Labirent Oyunu · araclar.4d1a.com/oyunlar/labirent/';
   page.append(h, meta, img, foot);
   return page;
 }

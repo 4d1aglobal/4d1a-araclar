@@ -9,7 +9,7 @@ test.describe('Fare Testi', () => {
     await page.goto('/fare-testi/');
     await expect(page.locator('h1')).toContainText('Fare Testi');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     for (const s of ['a', 'b', 'c']) expect(await page.locator(`.ba-ad[data-slot="fare-testi-${s}"]`).count()).toBe(1);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);

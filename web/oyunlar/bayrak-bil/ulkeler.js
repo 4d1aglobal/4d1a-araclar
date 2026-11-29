@@ -1,5 +1,5 @@
 // Ülke verisi: [ISO 3166-1 alfa-2 kodu (bayrak dosya adı), Türkçe ad, Türkçe başkent, kıta].
-// Bayrak görselleri web/vendor/flag-icons@7.6.0/flags/<kod>.svg (MIT). Bu liste Bilişim Ajans tarafından elle yazılmıştır.
+// Bayrak görselleri web/vendor/flag-icons@7.6.0/flags/<kod>.svg (MIT). Bu liste 4D1A tarafından elle yazılmıştır.
 export const CONTINENTS = ['Asya', 'Avrupa', 'Afrika', 'Kuzey Amerika', 'Güney Amerika', 'Okyanusya'];
 export const COUNTRIES = [
   // Asya

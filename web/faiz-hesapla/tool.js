@@ -126,7 +126,7 @@ function drawChart(canvas, snaps, withNet) {
     ctx.stroke(); ctx.setLineDash([]);
   };
   line('invested', '#6b6b6b', [6, 4]);
-  line('balance', '#7b2331', []);
+  line('balance', '#1e3a8a', []);
   canvas.dataset.ready = '1';
   canvas.setAttribute('aria-label', `Çizgi grafik: yatırılan tutar ${fmt(snaps[snaps.length - 1].invested)}, vade sonu bakiye ${fmt(snaps[snaps.length - 1].balance)}${withNet ? ' (brüt)' : ''}.`);
 }

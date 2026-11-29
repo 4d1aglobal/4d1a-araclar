@@ -289,7 +289,7 @@ test.describe('Webcam Test (EN)', () => {
     await page.goto(URL_);
     await expect(page).toHaveTitle('Webcam Test – Check Your Camera Online (Resolution, FPS, Mic)');
     await expect(page.locator('.ba-badges')).toContainText('Video never leaves your device');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     await expect(page.locator('.ba-footer-line')).toContainText('100% free');
     const words = await page.locator('.ba-content').evaluate((el) => el.textContent!.trim().split(/\s+/).length);
     expect(words).toBeGreaterThanOrEqual(900);
@@ -308,12 +308,12 @@ test.describe('Webcam Test (EN)', () => {
     const answers = await faq.locator('p').allTextContents();
     expect(faqLd.mainEntity.map((q: any) => q.name)).toEqual(summaries);
     expect(faqLd.mainEntity.map((q: any) => q.acceptedAnswer.text)).toEqual(answers);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/webcam-test/');
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/kamera-test/');
-    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/kamera-test/');
-    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/webcam-test/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/webcam-test/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/kamera-test/');
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/kamera-test/');
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/webcam-test/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/en/webcam-test/');
+    expect(app.url).toBe('https://araclar.4d1a.com/en/webcam-test/');
     // Türkçe kalıntı yok: araç arayüzü ve içerikte yalnızca marka adı ile TR sürüm bağlantısı Türkçe olabilir
     const turkish = /[ğĞşŞıİçÇöÖüÜ]/;
     expect(await page.locator('.ba-tool').evaluate((el) => el.textContent)).not.toMatch(turkish);
@@ -321,7 +321,7 @@ test.describe('Webcam Test (EN)', () => {
     const content = await page.locator('.ba-content').evaluate((el) => {
       const c = el.cloneNode(true) as HTMLElement;
       c.querySelectorAll('.ba-ad').forEach((a) => a.remove());
-      return c.textContent!.replace(/Bilişim Ajans|Kamera ve Mikrofon Testi/g, '');
+      return c.textContent!.replace(/4D1A|Kamera ve Mikrofon Testi/g, '');
     });
     expect(content).not.toMatch(turkish);
     // Gizlilik metni sitedeki reklam betiğini yok saymaz; araç kendi adına çerez koymaz

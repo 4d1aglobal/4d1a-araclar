@@ -9,11 +9,11 @@ test.describe('QR Code Generator (EN)', () => {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/en/qr-code-generator/');
     await expect(page.locator('#qr-canvas')).toBeHidden();
-    await page.locator('#f-url').fill('https://bilisimajans.com/');
+    await page.locator('#f-url').fill('https://4d1a.com/');
     await expect(page.locator('#qr-canvas')).toHaveAttribute('data-ready', '1');
     await expect(page.locator('#qr-info')).toContainText('error correction M');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#download-png').click()]);
-    expect(dl.suggestedFilename()).toBe('qr-bilisimajans-com.png');
+    expect(dl.suggestedFilename()).toBe('qr-4d1a-com.png');
     expect(Array.from(readFileSync((await dl.path())!).subarray(0, 8))).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     expect(external).toEqual([]);
     expect(errors).toEqual([]);
@@ -40,7 +40,7 @@ test.describe('QR Code Generator (EN)', () => {
 
   test('adding a logo switches to level H and the SVG embeds the logo', async ({ page }) => {
     await page.goto('/en/qr-code-generator/');
-    await page.locator('#f-url').fill('https://araclar.bilisimajans.com/en/');
+    await page.locator('#f-url').fill('https://araclar.4d1a.com/en/');
     await page.locator('#opt-ecl').selectOption('L');
     await page.locator('#logo-drop input[type=file]').setInputFiles(fx('fotoğraf-ş.png'));
     await expect(page.locator('#logo-name')).toHaveText('fotoğraf-ş.png');
@@ -80,8 +80,8 @@ test.describe('QR Code Generator (EN)', () => {
   test('page integrity: English metadata, ads outside tool box, 800+ words, 6+ FAQ', async ({ page }) => {
     await page.goto('/en/qr-code-generator/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/qr-code-generator/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/qr-kod/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/qr-code-generator/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/qr-kod/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-ad').count()).toBe(3);

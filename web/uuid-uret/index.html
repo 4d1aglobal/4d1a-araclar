@@ -6,14 +6,14 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>UUID Oluşturucu – Online GUID Üret (v4 ve v7), Toplu ve Doğrulamalı</title>
   <meta name="description" content="Ücretsiz online UUID / GUID oluşturucu: sürüm 4 (rastgele) ve sürüm 7 (zamana göre sıralı) UUID’leri tek tıkla ya da 1000 adede kadar toplu üretin, biçimlendirin ve doğrulayın. Tarayıcınızda çalışır.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/uuid-uret/">
-  <link rel="alternate" hreflang="tr" href="https://araclar.bilisimajans.com/uuid-uret/">
-  <link rel="alternate" hreflang="en" href="https://araclar.bilisimajans.com/en/uuid-generator/">
-  <link rel="alternate" hreflang="x-default" href="https://araclar.bilisimajans.com/uuid-uret/">
+  <link rel="canonical" href="https://araclar.4d1a.com/uuid-uret/">
+  <link rel="alternate" hreflang="tr" href="https://araclar.4d1a.com/uuid-uret/">
+  <link rel="alternate" hreflang="en" href="https://araclar.4d1a.com/en/uuid-generator/">
+  <link rel="alternate" hreflang="x-default" href="https://araclar.4d1a.com/uuid-uret/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     .t-form .ba-field { margin-bottom: 12px; }
     .t-form input[type="text"], .t-form input[type="number"], .t-form select, .t-form textarea { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text); background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
@@ -43,7 +43,7 @@
     .uu-check { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--ba-border); }
   </style>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "UUID Oluşturucu – Bilişim Ajans", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "url": "https://araclar.bilisimajans.com/uuid-uret/"}
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "UUID Oluşturucu – 4D1A", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "url": "https://araclar.4d1a.com/uuid-uret/"}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "UUID ile GUID aynı şey mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet, yapı olarak aynıdır. GUID, Microsoft’un aynı 128 bitlik kimlik için kullandığı addır. Büyük harf ya da süslü parantez gibi yazım farkları değeri değiştirmez."}}, {"@type": "Question", "name": "Hangi UUID sürümünü kullanmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Genel amaçlar için sürüm 4 yeterlidir. Veritabanında birincil anahtar olarak kullanacak ve kayıtların zamana göre sıralı eklenmesini istiyorsanız sürüm 7 daha iyi performans verir."}}, {"@type": "Question", "name": "Üretilen UUID’ler gerçekten benzersiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Çakışma olasılığı pratikte ihmal edilebilir düzeydedir. Sürüm 4’te yaklaşık 5,3 × 10³⁶ olası değer vardır ve araç kriptografik rastgele sayı üreteci kullanır."}}, {"@type": "Question", "name": "Sürüm 7 UUID’den tarih okunabilir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İlk 48 bit milisaniye cinsinden Unix zamanıdır. Doğrulama kutusuna bir sürüm 7 UUID yapıştırdığınızda oluşturulma zamanı gösterilir."}}, {"@type": "Question", "name": "Bir seferde kaç UUID üretebilirim?", "acceptedAnswer": {"@type": "Answer", "text": "1 ile 1000 arasında istediğiniz kadar. Daha fazlasına ihtiyacınız varsa işlemi tekrarlayabilirsiniz; her üretim yeni rastgele değerler verir."}}, {"@type": "Question", "name": "UUID’yi şifre ya da güvenlik anahtarı olarak kullanabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Önerilmez. UUID bir kimliktir; güvenlik amaçlı belirteçler için bu iş için tasarlanmış, süreli ve yeterince uzun rastgele değerler kullanın."}}, {"@type": "Question", "name": "Nil UUID nedir?", "acceptedAnswer": {"@type": "Answer", "text": "Tüm bitleri sıfır olan 00000000-0000-0000-0000-000000000000 değeridir. “Değer yok” anlamında özel olarak kullanılır; doğrulama kutusu bunu ayrıca belirtir."}}, {"@type": "Question", "name": "Ürettiğim UUID’ler bir yerde saklanıyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Üretim tamamen tarayıcınızda yapılır; değerler sunucuya gönderilmez ve kaydedilmez."}}]}
@@ -51,18 +51,18 @@
   <meta property="og:title" content="UUID Oluşturucu – Online GUID Üret (v4 ve v7), Toplu ve Doğrulamalı">
   <meta property="og:description" content="Ücretsiz online UUID / GUID oluşturucu: sürüm 4 (rastgele) ve sürüm 7 (zamana göre sıralı) UUID’leri tek tıkla ya da 1000 adede kadar toplu üretin, biçimlendirin ve doğrulayın. Tarayıcınızda çalışır.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/uuid-uret/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/uuid-uret/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Dosya ve Metin","item":"https://araclar.bilisimajans.com/#dosya"},{"@type":"ListItem","position":3,"name":"UUID Oluşturucu – Online GUID Üret ve Doğrula","item":"https://araclar.bilisimajans.com/uuid-uret/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Dosya ve Metin","item":"https://araclar.4d1a.com/#dosya"},{"@type":"ListItem","position":3,"name":"UUID Oluşturucu – Online GUID Üret ve Doğrula","item":"https://araclar.4d1a.com/uuid-uret/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#dosya">Dosya ve Metin</a></li></ol>
@@ -132,7 +132,7 @@
       <h2>UUID kullanırken dikkat edilecekler</h2>
       <p>UUID bir kimlik numarasıdır, şifre ya da erişim anahtarı değildir. Sürüm 4 tahmin edilmesi zor olsa da güvenlik gerektiren durumlarda (parola sıfırlama bağlantısı, oturum anahtarı gibi) bu amaç için tasarlanmış, yeterince uzun rastgele belirteçler kullanın ve sürelerini sınırlayın. Veritabanında UUID saklarken metin yerine 16 baytlık ikili ya da yerleşik uuid türünü tercih etmek alandan ve hızdan kazandırır. PostgreSQL'de uuid, MySQL'de BINARY(16), SQL Server'da uniqueidentifier türleri bu iş içindir.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Hiçbir şey gönderilmez.</strong> UUID'ler tarayıcınızda üretilir; sunucuda kayıt tutulmaz, aynı değer başkasına verilmez.</li>
         <li><strong>Toplu üretim.</strong> Tek tıkla 1000 adede kadar UUID, her biri ayrı satırda.</li>
@@ -159,8 +159,8 @@
         <li><a href="../dosya-hash/">Dosya Hash Hesaplama</a></li>
         <li><a href="../base64-donustur/">Base64 Dönüştürücü</a></li>
       </ul>
-      <p class="t-note"><a href="https://araclar.bilisimajans.com/en/uuid-generator/" hreflang="en" lang="en">English version</a></p>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel araç ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="t-note"><a href="https://araclar.4d1a.com/en/uuid-generator/" hreflang="en" lang="en">English version</a></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel araç ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="uuid-uret-c" aria-label="Reklam"></div>
@@ -170,11 +170,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

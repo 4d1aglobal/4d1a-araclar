@@ -644,8 +644,8 @@ function pgnText() {
   const cpu = mode() === 'cpu';
   const you = 'Oyuncu';
   const bot = `Bilgisayar (${lv})`;
-  chess.setHeader('Event', 'Bilisim Ajans online satranc');
-  chess.setHeader('Site', 'araclar.bilisimajans.com');
+  chess.setHeader('Event', '4D1A online satranc');
+  chess.setHeader('Site', 'araclar.4d1a.com');
   chess.setHeader('Date', `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`);
   chess.setHeader('White', cpu ? (human() === 'w' ? you : bot) : 'Beyaz');
   chess.setHeader('Black', cpu ? (human() === 'b' ? you : bot) : 'Siyah');

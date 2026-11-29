@@ -114,7 +114,7 @@ export default {
       h: "Türkçe karakterler anagram kontrolünü nasıl etkiler?",
       p: [
         "Türkçede noktalı ve noktasız i ayrı harflerdir: büyük I'nın küçüğü ı, büyük İ'nin küçüğü i'dir. Birçok yazılım ise büyük-küçük harf dönüşümünü İngilizce kurallarına göre yapar ve I harfini i'ye çevirir. Bu durumda \"IRMAK\" kelimesi \"irmak\" olur ve \"kırma\" ile anagram sayılmaz, oysa Türkçe kurallarla ikisi aynı harflerden oluşur.",
-        "Benzer bir sorun ç, ğ, ö, ş, ü harflerinde de görülür. Bazı araçlar bu harfleri c, g, o, s, u'ya indirger; o zaman \"aşk\" ile \"kas\" yanlışlıkla anagram görünebilir, çünkü ş harfi s'ye dönüşür. Bilişim Ajans'ın anagram ve palindrom araçları Türkçe harf kurallarını uygular ve bu harfleri ayrı tutar. Bilgisayarlarda Türkçe karakterlerin nasıl kodlandığını [[bilgi:ascii-unicode-utf8-farki|ASCII, Unicode ve UTF-8 yazısında]] bulabilirsiniz."
+        "Benzer bir sorun ç, ğ, ö, ş, ü harflerinde de görülür. Bazı araçlar bu harfleri c, g, o, s, u'ya indirger; o zaman \"aşk\" ile \"kas\" yanlışlıkla anagram görünebilir, çünkü ş harfi s'ye dönüşür. 4D1A'nın anagram ve palindrom araçları Türkçe harf kurallarını uygular ve bu harfleri ayrı tutar. Bilgisayarlarda Türkçe karakterlerin nasıl kodlandığını [[bilgi:ascii-unicode-utf8-farki|ASCII, Unicode ve UTF-8 yazısında]] bulabilirsiniz."
       ]
     },
     {

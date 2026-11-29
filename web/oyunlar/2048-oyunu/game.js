@@ -1,4 +1,4 @@
-// 2048 Oyunu — Bilişim Ajans.
+// 2048 Oyunu — 4D1A.
 // Tamamı istemci tarafıdır: ağ isteği yok, çerez yok. Tek kalıcı veri localStorage'daki
 // en yüksek skor ve kayıtlı oyun durumudur (yalnızca bu tarayıcıda kalır).
 

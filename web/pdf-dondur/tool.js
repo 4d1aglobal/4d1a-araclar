@@ -158,8 +158,8 @@ $('run').addEventListener('click', async () => {
         done++;
         if (done % 50 === 0) { setProgress($('progress'), ((i + done / targets.length) / items.length) * 100, `${file.name}: ${done}/${targets.length}`); await tick(); }
       }
-      doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-      doc.setCreator('araclar.bilisimajans.com');
+      doc.setProducer('4D1A Ücretsiz Araçlar');
+      doc.setCreator('araclar.4d1a.com');
       const out = await doc.save();
       results.push({ name: `${baseName(file.name)}-dondurulmus.pdf`, blob: new Blob([out], { type: 'application/pdf' }), pages: pages.length, rotated: targets.length });
     }

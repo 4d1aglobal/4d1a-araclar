@@ -360,8 +360,8 @@ $('run').addEventListener('click', async () => {
         drawn++;
       }
       if (!drawn) throw new Error('NONE');
-      doc.setProducer('Bilişim Ajans Free Tools');
-      doc.setCreator('araclar.bilisimajans.com');
+      doc.setProducer('4D1A Free Tools');
+      doc.setCreator('araclar.4d1a.com');
       const out = await doc.save();
       results.push({ name: `${baseName(file.name)}-watermarked.pdf`, blob: new Blob([out], { type: 'application/pdf' }), pages: total, drawn });
     }

@@ -315,8 +315,8 @@ async function buildPdf(labels, g, o) {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle('Etiketler');
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });

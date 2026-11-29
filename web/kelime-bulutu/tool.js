@@ -12,7 +12,7 @@ const STOP_WORDS = new Set(`acaba ama ancak artık aslında az bana bazı belki 
 
 /* ---------- Renk paletleri ve yazı tipleri ---------- */
 const PALETTES = {
-  bordo: ['#7b2331', '#a8404f', '#5e1a25', '#c46a76', '#3f1019', '#8f5a63', '#6b3a42'],
+  bordo: ['#1e3a8a', '#a8404f', '#172e6e', '#c46a76', '#3f1019', '#8f5a63', '#6b3a42'],
   mavi: ['#1d5fa8', '#4b8cd1', '#123e70', '#6fa3d8', '#0b2747', '#5f7fa3', '#2f4a68'],
   gri: ['#2b313a', '#4b5563', '#171b21', '#636b78', '#394049', '#7b8494', '#111111'],
   renkli: ['#2f6db5', '#d9534f', '#2e9e6b', '#c98a0b', '#8e5bb5', '#12899d', '#d04a85', '#6b7a1f'],

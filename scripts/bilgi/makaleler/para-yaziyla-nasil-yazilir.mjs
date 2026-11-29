@@ -80,7 +80,7 @@ export default {
           ["2.005.070,05 TL", "iki milyon beş bin yetmiş Türk lirası beş kuruş", "YalnızİkiMilyonBeşBinYetmişTL,BeşKr"],
           ["0,75 TL", "yetmiş beş kuruş", "YalnızSıfırTL,YetmişBeşKr"]
         ],
-        caption: "Belge yazımı Bilişim Ajans Sayıyı Yazıya Çevirme aracının çek/senet biçimidir; \"TL\" ve \"Kr\" yerine \"TürkLirası\" ve \"Kuruş\" da yazılabilir."
+        caption: "Belge yazımı 4D1A Sayıyı Yazıya Çevirme aracının çek/senet biçimidir; \"TL\" ve \"Kr\" yerine \"TürkLirası\" ve \"Kuruş\" da yazılabilir."
       }
     },
     {

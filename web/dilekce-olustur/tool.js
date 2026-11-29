@@ -189,8 +189,8 @@ async function buildPdf(d) {
   const { rgb } = PDFLib;
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(d.konu || 'Dilekçe');
   doc.setAuthor(d.name);
   const reg = await doc.embedFont(fontData.regular, { subset: true });
@@ -379,9 +379,9 @@ async function buildDocx(d) {
     d.ekler.forEach((x, i) => children.push(para(`EK-${i + 1}: ${x}`, { after: 40 })));
   }
   const docx = new Document({
-    creator: 'Bilişim Ajans Ücretsiz Araçlar',
+    creator: '4D1A Ücretsiz Araçlar',
     title: d.konu || 'Dilekçe',
-    description: 'araclar.bilisimajans.com ile hazırlandı',
+    description: 'araclar.4d1a.com ile hazırlandı',
     styles: { default: { document: { run: { font: FONT, size: 24 } } } },
     sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1418, bottom: 1134, left: 1418, right: 1418 } } }, children }],
   });

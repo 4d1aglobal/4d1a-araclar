@@ -101,7 +101,7 @@ test.describe('Unix Timestamp Converter (EN)', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.map((t) => JSON.parse(t)['@type'])).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage']));
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/unix-zaman-damgasi/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/unix-zaman-damgasi/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.locator('#ts').fill('1700000000');
     await page.locator('#ts-calc').click();

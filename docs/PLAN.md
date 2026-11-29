@@ -1,6 +1,6 @@
-# Bilişim Ajans Ücretsiz Araçlar — Ürün, Menü, Reklam ve Trafik Planı
+# 4D1A Ücretsiz Araçlar — Ürün, Menü, Reklam ve Trafik Planı
 
-Tarih: 2026-11-03. Sahip: Bilişim Ajans (bilisimajans.com).
+Tarih: 2026-11-03. Sahip: 4D1A (4d1a.com).
 
 ## 1. Strateji özeti
 
@@ -17,7 +17,7 @@ Tarih: 2026-11-03. Sahip: Bilişim Ajans (bilisimajans.com).
   tanıtımımız (ajans hizmetleri, "daha fazla araç için online sürüm" bağlantısı).
 - **Dosya sunucuya gitmez.** Hem gizlilik hem maliyet: sunucu yok, bant genişliği yok, KVKK derdi yok.
   Bu aynı zamanda ana pazarlama mesajı: *"Dosyanız bilgisayarınızdan çıkmaz."*
-- **AdSense siteyi değil, alt alan adını kullanır.** Araçlar `araclar.bilisimajans.com` üzerinde
+- **AdSense siteyi değil, alt alan adını kullanır.** Araçlar `araclar.4d1a.com` üzerinde
   GitHub Pages'te barınır (ücretsiz, sınırsız trafik). WordPress.com'daki ana site yalnızca
   "Ücretsiz Programlar" menüsüyle bu alt alana bağlanır. Böylece AdSense için WordPress.com
   Business planı **gerekmez**; AdSense alt alan adına doğrudan verilir.
@@ -54,27 +54,27 @@ Dürüst teknik notlar:
 YouTube/sosyal medya indirici, "PC hızlandırıcı", sürücü güncelleyici, antivirüs, filigran
 kaldırıcı, lisans/kırma araçları, "ücretsiz" deyip Premium'a zorlayan akışlar.
 
-## 4. bilisimajans.com menü yapısı
+## 4. 4d1a.com menü yapısı
 
 Üst menüye yeni öğe: **Ücretsiz Programlar** (açılır):
 
 ```
 Ücretsiz Programlar
-├─ Tüm Araçlar            → https://araclar.bilisimajans.com/
+├─ Tüm Araçlar            → https://araclar.4d1a.com/
 ├─ PDF Araçları           → …/#pdf        (birleştir, böl, küçült, resme, Word'e)
 ├─ Dönüştürücüler         → …/#donustur   (resimden PDF'e, Word'den PDF'e, resim dönüştür)
 ├─ Dosya Araçları         → …/#dosya      (zip, QR, şifre, metin)
 ├─ Masaüstü Sürümleri     → …/indir/      (Windows / Mac — Faz 2'de açılır)
-└─ Neden Ücretsiz?        → bilisimajans.com/ucretsiz-programlar (WordPress sayfası)
+└─ Neden Ücretsiz?        → 4d1a.com/ucretsiz-programlar (WordPress sayfası)
 ```
 
 WordPress sayfası "Ücretsiz Programlar": projenin hikâyesi (ajansın topluluğa katkısı),
 gizlilik vaadi, araç kartları (alt alana bağlantı), ajans hizmetleri CTA'sı. Metni
 `site/ucretsiz-programlar.md` içinde.
 
-## 5. Araçlar sitesi tasarımı (araclar.bilisimajans.com)
+## 5. Araçlar sitesi tasarımı (araclar.4d1a.com)
 
-- **Hub sayfası:** üstte logo + "Bilişim Ajans Ücretsiz Araçlar", bir cümle vaat, arama kutusu,
+- **Hub sayfası:** üstte logo + "4D1A Ücretsiz Araçlar", bir cümle vaat, arama kutusu,
   kategori sekmeleri (PDF / Dönüştür / Resim / Dosya / Metin), araç kartları (ikon, ad, tek satır
   açıklama, "Çevrimdışı sürüm" rozeti). Altta "Nasıl çalışır?" (3 adım), gizlilik bloğu, SSS,
   ajans CTA'sı, altbilgi (Gizlilik, İletişim, Hakkımızda, GitHub).
@@ -131,7 +131,7 @@ EN sayfalar (Faz 3) RPM 5–15 $. Asıl kaldıraç: EN sürüm + uzun kuyruk reh
 
 | Faz | Süre | Çıktı |
 |---|---|---|
-| 1 | Hafta 1–2 | Hub + 4 PDF aracı yayında (araclar.bilisimajans.com), WordPress menüsü, Gizlilik/Hakkımızda |
+| 1 | Hafta 1–2 | Hub + 4 PDF aracı yayında (araclar.4d1a.com), WordPress menüsü, Gizlilik/Hakkımızda |
 | 2 | Hafta 3–6 | Araç 5–9, 10 rehber, Search Console, AdSense başvurusu; Tauri Win/Mac paketleri |
 | 3 | Hafta 7–10 | Araç 10–12, hesaplayıcılar, EN sürüm, indirme portalları |
 | 4 | Ay 3+ | Masaüstü-özel araçlar, PWA, reklam yerleşim A/B, aylık içerik takvimi |

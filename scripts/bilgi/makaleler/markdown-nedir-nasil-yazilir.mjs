@@ -172,7 +172,7 @@ export default {
     {
       h: "Markdown'ı HTML'e çevirme ve araçla çalışma adımları",
       p: [
-        "Markdown'ın HTML karşılığı birebirdir: <code>#</code> h1'e, <code>**</code> strong'a, tire listesi ul ve li etiketlerine dönüşür. Bir web sitesine, bloga ya da e-posta şablonuna içerik aktaracaksanız dönüştürücü bu işi saniyeler içinde yapar. Bilişim Ajans'ın Markdown araçları tarayıcıda çalışır; yazdığınız metin bir sunucuya yüklenmez."
+        "Markdown'ın HTML karşılığı birebirdir: <code>#</code> h1'e, <code>**</code> strong'a, tire listesi ul ve li etiketlerine dönüşür. Bir web sitesine, bloga ya da e-posta şablonuna içerik aktaracaksanız dönüştürücü bu işi saniyeler içinde yapar. 4D1A'nın Markdown araçları tarayıcıda çalışır; yazdığınız metin bir sunucuya yüklenmez."
       ],
       ol: [
         "Metninizi [[arac:markdown-onizleme|Markdown önizleme aracına]] yazın ya da <code>.md</code> dosyanızı yükleyin; sağ tarafta sonucu anlık görün.",

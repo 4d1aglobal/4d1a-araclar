@@ -82,7 +82,7 @@ function render() {
 }
 
 function summaryText(l) {
-  return `Emlak vergisi (${TYPE_LABEL[l.type]}, ${l.metro ? 'büyükşehir içi' : 'büyükşehir dışı'}): vergi değeri ${money(l.value)}, oran binde ${l.perMille}, yıllık vergi ${money(l.annual)}; taksitler ${money(l.first)} (Mayıs) ve ${money(l.second)} (Kasım). Bilgilendirme amaçlıdır. araclar.bilisimajans.com/emlak-vergisi-hesapla/`;
+  return `Emlak vergisi (${TYPE_LABEL[l.type]}, ${l.metro ? 'büyükşehir içi' : 'büyükşehir dışı'}): vergi değeri ${money(l.value)}, oran binde ${l.perMille}, yıllık vergi ${money(l.annual)}; taksitler ${money(l.first)} (Mayıs) ve ${money(l.second)} (Kasım). Bilgilendirme amaçlıdır. araclar.4d1a.com/emlak-vergisi-hesapla/`;
 }
 
 function safeRender() {

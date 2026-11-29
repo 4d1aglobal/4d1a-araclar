@@ -117,8 +117,8 @@ test.describe('Word to PDF (EN)', () => {
   test('page integrity: beta label, English metadata, ad positions, FAQ, 800+ words', async ({ page }) => {
     await page.goto('/en/word-to-pdf/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/word-to-pdf/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/wordden-pdfe/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/word-to-pdf/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/wordden-pdfe/');
     await expect(page.locator('.ba-tool')).toContainText('(beta)');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);

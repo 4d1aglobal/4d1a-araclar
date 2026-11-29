@@ -214,7 +214,7 @@ test.describe('Hanoi Kuleleri', () => {
     const types = data['@graph'].map((x: { '@type': string }) => x['@type']);
     expect(types).toEqual(expect.arrayContaining(['VideoGame', 'FAQPage']));
     expect(data['@graph'].find((x: { '@type': string }) => x['@type'] === 'FAQPage').mainEntity.length).toBe(faqs);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/hanoi-kuleleri/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/hanoi-kuleleri/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('#tam-ekran')).toHaveCount(1);
   });

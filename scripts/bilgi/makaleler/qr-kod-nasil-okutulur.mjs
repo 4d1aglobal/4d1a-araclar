@@ -73,7 +73,7 @@ export default {
       h: "Bilgisayarda ve ekran görüntüsünden QR kod nasıl okunur?",
       p: [
         "Bir e-postada, PDF'te ya da web sayfasında gördüğünüz QR kodu okumak için telefonu ekrana tutmanız şart değildir. Kodun görselini bir QR okuyucuya vermek hem daha hızlıdır hem de adresi büyük ekranda rahatça incelemenizi sağlar.",
-        "Bilişim Ajans'ın [[arac:qr-kod-oku|QR Kod Okuyucu]] aracı üç yolu destekler: resim dosyası seçmek, panodaki ekran görüntüsünü yapıştırmak ya da bilgisayarın kamerasını açmak. Çözümleme tamamen tarayıcınızda yapılır; görsel hiçbir sunucuya yüklenmez."
+        "4D1A'nın [[arac:qr-kod-oku|QR Kod Okuyucu]] aracı üç yolu destekler: resim dosyası seçmek, panodaki ekran görüntüsünü yapıştırmak ya da bilgisayarın kamerasını açmak. Çözümleme tamamen tarayıcınızda yapılır; görsel hiçbir sunucuya yüklenmez."
       ],
       ol: [
         "QR kodun ekran görüntüsünü alın. Windows'ta Win + Shift + S, macOS'ta Cmd + Shift + 4 ile yalnızca kod bölgesini seçebilirsiniz.",

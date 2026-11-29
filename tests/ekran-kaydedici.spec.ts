@@ -28,7 +28,7 @@ test.describe('Ekran Kaydedici', () => {
     await expect(page.locator('h1')).toContainText('Ekran Kaydedici');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('.ba-topbar')).toContainText('dosya yüklenmez');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
 
     // Reklam: araç kutusunun içinde/önünde değil; ilk reklam .ba-tool'dan sonra gelir.
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);

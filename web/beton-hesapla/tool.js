@@ -327,7 +327,7 @@ function run() {
     showResult();
 
     lastText = [
-      'Beton hesabı – Bilişim Ajans Ücretsiz Araçlar',
+      'Beton hesabı – 4D1A Ücretsiz Araçlar',
       `Hesaplanan: ${items.length ? items.map((it, i) => `${i + 1}) ${it.label} = ${m3(it.vol)}`).join('; ') : cur.label}`,
       `Net hacim: ${m3(r.net)}`,
       `Fire (%${fireTxt}): ${m3(r.fire)}`,

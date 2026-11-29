@@ -77,10 +77,10 @@ const SERIF = 'Georgia, "Times New Roman", serif';
 const SANS = '"IBM Plex Sans", "Segoe UI", system-ui, Arial, sans-serif';
 const TEMPLATES = {
   bordo: {
-    body: SERIF, title: '#7b2331', names: '#7b2331', text: '#3b2a2d', accent: '#b08a4a', inset: 0.11,
+    body: SERIF, title: '#1e3a8a', names: '#1e3a8a', text: '#3b2a2d', accent: '#b08a4a', inset: 0.11,
     draw(ctx, W, H, u) {
       ctx.fillStyle = '#fbf4ea'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#7b2331'; ctx.lineWidth = 0.007 * u; ctx.strokeRect(0.05 * u, 0.05 * u, W - 0.1 * u, H - 0.1 * u);
+      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 0.007 * u; ctx.strokeRect(0.05 * u, 0.05 * u, W - 0.1 * u, H - 0.1 * u);
       ctx.lineWidth = 0.0025 * u; ctx.strokeRect(0.07 * u, 0.07 * u, W - 0.14 * u, H - 0.14 * u);
       [[0.05, 0.05], [1, 0.05], [0.05, 1], [1, 1]].forEach(([fx, fy]) => diamond(ctx, fx === 1 ? W - 0.05 * u : fx * u, fy === 1 ? H - 0.05 * u : fy * u, 0.016 * u, '#b08a4a'));
     },
@@ -293,7 +293,7 @@ $('btn-pdf').addEventListener('click', () => exportWith('PDF hazırlanıyor…',
   const jpg = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.95));
   const PDFLib = await getPdfLib();
   const doc = await PDFLib.PDFDocument.create();
-  doc.setTitle(`Davetiye: ${$('f-names').value.trim()}`); doc.setProducer('Bilişim Ajans Ücretsiz Araçlar'); doc.setCreator('araclar.bilisimajans.com');
+  doc.setTitle(`Davetiye: ${$('f-names').value.trim()}`); doc.setProducer('4D1A Ücretsiz Araçlar'); doc.setCreator('araclar.4d1a.com');
   const img = await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
   const page = doc.addPage([sz.ptW, sz.ptH]);
   page.drawImage(img, { x: 0, y: 0, width: sz.ptW, height: sz.ptH });

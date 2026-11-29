@@ -319,7 +319,7 @@ $('generate').addEventListener('click', async () => {
     const head = headSnippet(!!source.svgText, wantMaskable);
     files['site.webmanifest'] = enc.encode(manifest);
     files['head-kodu.html'] = enc.encode(head + '\n');
-    files['OKUBENI.txt'] = enc.encode(`Bilişim Ajans Favicon Oluşturucu çıktısı\n\n1. Bu klasördeki dosyaları sitenizin kök dizinine (public_html, www vb.) kopyalayın.\n2. head-kodu.html içindeki satırları her sayfanın <head> bölümüne ekleyin.\n3. site.webmanifest içindeki "name" alanını gerekirse düzenleyin.\n\nDosyalar tarayıcınızda üretildi; hiçbir sunucuya gönderilmedi.\nhttps://araclar.bilisimajans.com/favicon-olustur/\n`);
+    files['OKUBENI.txt'] = enc.encode(`4D1A Favicon Oluşturucu çıktısı\n\n1. Bu klasördeki dosyaları sitenizin kök dizinine (public_html, www vb.) kopyalayın.\n2. head-kodu.html içindeki satırları her sayfanın <head> bölümüne ekleyin.\n3. site.webmanifest içindeki "name" alanını gerekirse düzenleyin.\n\nDosyalar tarayıcınızda üretildi; hiçbir sunucuya gönderilmedi.\nhttps://araclar.4d1a.com/favicon-olustur/\n`);
 
     const ff = await getFflate();
     const entries = {};

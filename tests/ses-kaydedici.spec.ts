@@ -16,7 +16,7 @@ test.describe('Online Ses Kaydedici', () => {
     await page.goto('/ses-kaydedici/');
     await expect(page.locator('h1')).toContainText('Ses Kaydedici');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-ad').count()).toBeGreaterThanOrEqual(3);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(6);

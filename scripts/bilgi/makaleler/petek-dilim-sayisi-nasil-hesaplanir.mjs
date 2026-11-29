@@ -65,7 +65,7 @@ export default {
           ["Zayıf: yalıtımsız, köşe ya da çatı katı", "~60", "Çok dış duvarı ya da üstü açık olan odalar"],
           ["Çok zayıf: soğuk iklim, çok cepheli", "~70", "Doğu Anadolu gibi sert iklim, eski yapı"]
         ],
-        caption: "Katsayılar pratik keşif değerleridir, proje hesabının yerine geçmez. Bilişim Ajans Petek Hesaplama aracı da bu seçenekleri kullanır."
+        caption: "Katsayılar pratik keşif değerleridir, proje hesabının yerine geçmez. 4D1A Petek Hesaplama aracı da bu seçenekleri kullanır."
       },
       after: [
         "Isı ihtiyacını kcal/h cinsinden görmek isterseniz watt değerini 0,86 ile çarpın: 1.890 W yaklaşık 1.625 kcal/h eder. Eski kataloglarda ve kombi etiketlerinde kcal/h birimine hâlâ rastlanır."

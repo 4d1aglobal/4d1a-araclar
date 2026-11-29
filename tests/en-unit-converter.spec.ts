@@ -71,8 +71,8 @@ test.describe('Unit Converter (EN)', () => {
   test('page integrity: English metadata, badge, 3 ads outside the tool box, 800+ words, 6+ FAQ, related links resolve', async ({ page }) => {
     await page.goto('/en/unit-converter/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/unit-converter/');
-    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/birim-donustur/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/unit-converter/');
+    await expect(page.locator('link[hreflang=tr]')).toHaveAttribute('href', 'https://araclar.4d1a.com/birim-donustur/');
     await expect(page.locator('.ba-badges')).toContainText('Files never leave your device');
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-ad').count()).toBe(3);

@@ -30,7 +30,7 @@ function parseNumber(raw) {
 
 /* ---------- Renk paletleri ---------- */
 const PALETTES = {
-  bordo: { base: '#7b2331', list: ['#7b2331', '#a8404f', '#5e1a25', '#c46a76', '#3f1019', '#8f5a63', '#d89aa3', '#6b3a42'] },
+  bordo: { base: '#1e3a8a', list: ['#1e3a8a', '#a8404f', '#172e6e', '#c46a76', '#3f1019', '#8f5a63', '#d89aa3', '#6b3a42'] },
   mavi: { base: '#1d5fa8', list: ['#1d5fa8', '#4b8cd1', '#123e70', '#7fb0e0', '#0b2747', '#5f7fa3', '#a9cdf0', '#2f4a68'] },
   gri: { base: '#4b5563', list: ['#4b5563', '#7b8494', '#2b313a', '#a3abb8', '#171b21', '#636b78', '#c4c9d2', '#394049'] },
   renkli: { base: '#2f6db5', list: ['#2f6db5', '#d9534f', '#2e9e6b', '#e7a21c', '#8e5bb5', '#17a2b8', '#e0679a', '#7a8b2b', '#a0522d', '#5a6b7b'] },

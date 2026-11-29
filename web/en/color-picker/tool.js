@@ -142,8 +142,8 @@ async function copyText(text, btn) {
 
 const parsers = { 'c-hex': hexToRgb, 'c-rgb': parseRgb, 'c-hsl': parseHsl, 'c-cmyk': parseCmyk };
 const hints = {
-  'c-hex': 'The HEX value is not valid. Type 3 or 6 hex digits such as #7b2331 or #fff.',
-  'c-rgb': 'The RGB value is not valid. Enter three numbers from 0 to 255, for example rgb(123, 35, 49).',
+  'c-hex': 'The HEX value is not valid. Type 3 or 6 hex digits such as #1e3a8a or #fff.',
+  'c-rgb': 'The RGB value is not valid. Enter three numbers from 0 to 255, for example rgb(30, 58, 138).',
   'c-hsl': 'The HSL value is not valid. Hue must be 0-360 and saturation and lightness 0-100%, for example hsl(350, 56%, 32%).',
   'c-cmyk': 'The CMYK value is not valid. All four values must be between 0% and 100%, for example cmyk(0%, 72%, 60%, 52%).',
 };

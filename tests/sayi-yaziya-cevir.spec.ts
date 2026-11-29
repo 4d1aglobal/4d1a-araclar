@@ -133,6 +133,6 @@ test.describe('Sayıyı Yazıya Çevir', () => {
     const words = (await page.locator('.ba-content').innerText()).split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(800);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(6);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/sayi-yaziya-cevir/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://araclar.4d1a.com/sayi-yaziya-cevir/');
   });
 });

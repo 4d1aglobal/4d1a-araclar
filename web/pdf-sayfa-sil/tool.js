@@ -195,8 +195,8 @@ $('run').addEventListener('click', async () => {
       throw new Error(`okunamadı: ${err && err.message}`);
     }
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Ücretsiz Araçlar');
+    out.setCreator('araclar.4d1a.com');
     // Yalnızca kalan sayfalar kopyalanır; silinenlerin içeriği çıktıda bulunmaz.
     for (let k = 0; k < keep.length; k += 20) {
       const chunk = keep.slice(k, k + 20);

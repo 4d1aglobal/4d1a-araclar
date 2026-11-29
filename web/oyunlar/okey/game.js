@@ -1,4 +1,4 @@
-// Okey arayüzü — Bilişim Ajans. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
+// Okey arayüzü — 4D1A. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
 // Kalıcı veri: yalnızca bu cihazda localStorage 'ba-oyun-okey' (el, galibiyet, puan, çifte/okey bitişleri).
 import * as E from './engine.js';
 

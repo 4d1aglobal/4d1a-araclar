@@ -6,7 +6,7 @@ export default {
   pageTitle: "CSS Gradient Nasıl Yapılır? linear ve radial-gradient Örnekleri",
   description: "CSS'te renk geçişi linear-gradient, radial-gradient ve conic-gradient ile yapılır. Açı, renk durakları, gradient metin, okunabilirlik ve box-shadow.",
   keywords: ["css gradient", "linear-gradient", "radial-gradient", "conic-gradient", "css geçişli arka plan", "renk durakları", "gradient metin css", "css box-shadow", "border-radius", "renk tonu oluşturma"],
-  lead: "CSS'te gradient (renk geçişi), <code>background</code> özelliğine <code>linear-gradient()</code>, <code>radial-gradient()</code> ya da <code>conic-gradient()</code> fonksiyonu yazılarak yapılır; örneğin <code>background: linear-gradient(90deg, #7b2331, #e9a23b);</code> soldan sağa bordodan altına geçen bir arka plan çizer. Gradient bir resim dosyası değil, tarayıcının hesapladığı bir görüntüdür; bu yüzden her ekran boyutunda keskin kalır ve sayfayı ağırlaştırmaz. Bu sayfada açı ve yön yazımını, renk duraklarını, dairesel geçişi, gradient metni, okunabilirlik kuralını ve sıkça birlikte kullanılan box-shadow ile border-radius yazımını örneklerle bulacaksınız.",
+  lead: "CSS'te gradient (renk geçişi), <code>background</code> özelliğine <code>linear-gradient()</code>, <code>radial-gradient()</code> ya da <code>conic-gradient()</code> fonksiyonu yazılarak yapılır; örneğin <code>background: linear-gradient(90deg, #1e3a8a, #e9a23b);</code> soldan sağa bordodan altına geçen bir arka plan çizer. Gradient bir resim dosyası değil, tarayıcının hesapladığı bir görüntüdür; bu yüzden her ekran boyutunda keskin kalır ve sayfayı ağırlaştırmaz. Bu sayfada açı ve yön yazımını, renk duraklarını, dairesel geçişi, gradient metni, okunabilirlik kuralını ve sıkça birlikte kullanılan box-shadow ile border-radius yazımını örneklerle bulacaksınız.",
   kisaCevap: [
     "Doğrusal geçiş: linear-gradient(açı, renk1, renk2); 0deg aşağıdan yukarı, 90deg soldan sağa, 180deg (varsayılan) yukarıdan aşağı gider.",
     "Yön anahtar kelimeyle de yazılabilir: to right, to bottom right gibi.",
@@ -64,7 +64,7 @@ export default {
       p: [
         "Doğrusal geçişin ilk parametresi yöndür. Yön yazılmazsa varsayılan <code>to bottom</code>, yani yukarıdan aşağıya geçiştir. Yönü iki yolla verebilirsiniz: anahtar kelimeyle ya da açıyla."
       ],
-      formula: "background: linear-gradient(yön, renk1, renk2, …);\nÖrnek: linear-gradient(135deg, #7b2331, #e9a23b)",
+      formula: "background: linear-gradient(yön, renk1, renk2, …);\nÖrnek: linear-gradient(135deg, #1e3a8a, #e9a23b)",
       table: {
         head: ["Yazım", "Geçiş yönü", "Not"],
         rows: [
@@ -86,10 +86,10 @@ export default {
         "Her renkten sonra isteğe bağlı bir konum yazabilirsiniz. Bu konum, o rengin tam olarak hangi noktada göründüğünü belirler; aradaki bölge iki renk arasında yumuşakça karışır. Konum yazılmazsa duraklar eşit aralıklarla dağıtılır: üç renkte %0, %50 ve %100."
       ],
       ul: [
-        "<code>linear-gradient(90deg, #7b2331 0%, #f3dfe2 50%, #2e7d4f 100%)</code>: üç renk, ortada açık ton.",
-        "<code>linear-gradient(90deg, #7b2331 30%, #2e7d4f 70%)</code>: ilk %30 düz bordo, %30–70 arası geçiş, son %30 düz yeşil.",
-        "<code>linear-gradient(90deg, #7b2331 50%, #2e7d4f 50%)</code>: iki durak aynı noktada olduğu için geçiş yok, keskin bir ayrım çizgisi var.",
-        "<code>linear-gradient(90deg, #7b2331, 25%, #2e7d4f)</code>: renk ipucu (hint); geçişin orta noktasını %25'e kaydırır."
+        "<code>linear-gradient(90deg, #1e3a8a 0%, #f3dfe2 50%, #2e7d4f 100%)</code>: üç renk, ortada açık ton.",
+        "<code>linear-gradient(90deg, #1e3a8a 30%, #2e7d4f 70%)</code>: ilk %30 düz bordo, %30–70 arası geçiş, son %30 düz yeşil.",
+        "<code>linear-gradient(90deg, #1e3a8a 50%, #2e7d4f 50%)</code>: iki durak aynı noktada olduğu için geçiş yok, keskin bir ayrım çizgisi var.",
+        "<code>linear-gradient(90deg, #1e3a8a, 25%, #2e7d4f)</code>: renk ipucu (hint); geçişin orta noktasını %25'e kaydırır."
       ],
       after: [
         "Keskin duraklar, çizgili desenler ve ilerleme çubukları için çok kullanışlıdır. Örneğin <code>repeating-linear-gradient(45deg, #eee 0 10px, #ddd 10px 20px)</code> çapraz çizgili bir zemin çizer. Durak konumları yüzde yerine piksel ya da rem ile de yazılabilir; birimlerin farkı için [[bilgi:px-rem-em-farki-css|px, rem ve em farkı]] yazısına göz atabilirsiniz."
@@ -100,7 +100,7 @@ export default {
       p: [
         "Doğrusal geçiş bir çizgi boyunca, dairesel geçiş ise bir merkezden dışa doğru ilerler. <code>radial-gradient</code> varsayılan olarak kutunun ortasından başlayan bir <strong>elips</strong> çizer; kutu kare değilse şekil de basıklaşır. Tam daire için <code>circle</code> anahtar kelimesini yazmanız gerekir."
       ],
-      formula: "radial-gradient(şekil boyut at konum, renk1, renk2)\nÖrnek: radial-gradient(circle at 30% 40%, #f3dfe2, #7b2331)",
+      formula: "radial-gradient(şekil boyut at konum, renk1, renk2)\nÖrnek: radial-gradient(circle at 30% 40%, #f3dfe2, #1e3a8a)",
       table: {
         head: ["Özellik", "linear-gradient", "radial-gradient", "conic-gradient"],
         rows: [
@@ -127,7 +127,7 @@ export default {
       p: [
         "Yazının kendisini geçişli göstermek için gradient metnin arka planına uygulanır, sonra arka plan yalnızca harflerin içinde kalacak şekilde kırpılır ve yazı rengi saydam yapılır:"
       ],
-      formula: "background: linear-gradient(90deg, #7b2331, #e9a23b);\n-webkit-background-clip: text; background-clip: text;\ncolor: transparent;",
+      formula: "background: linear-gradient(90deg, #1e3a8a, #e9a23b);\n-webkit-background-clip: text; background-clip: text;\ncolor: transparent;",
       after: [
         "Bu teknikte dikkat edilmesi gereken üç nokta vardır. Birincisi, desteklemeyen bir ortamda yazı tamamen görünmez olabilir; bu yüzden önce düz bir <code>color</code> değeri tanımlayıp gradienti destek kontrolüyle eklemek güvenlidir. İkincisi, ekran okuyucular yazıyı normal okur ama yüksek kontrast modunda gradient kaybolabilir. Üçüncüsü, gradient metin yalnızca büyük başlıklarda iyi görünür; küçük gövde metninde okunabilirliği düşürür."
       ]
@@ -156,7 +156,7 @@ export default {
           ["border-radius", "border-radius: 12px 0 12px 0;", "Sol üst, sağ üst, sağ alt, sol alt sırasıyla"],
           ["border-radius", "border-radius: 50%;", "Kare kutuyu daireye çevirir"],
           ["box-shadow", "box-shadow: 0 4px 12px rgba(0,0,0,.15);", "Yatay 0, dikey 4px, bulanıklık 12px, yarı saydam siyah"],
-          ["box-shadow", "box-shadow: 0 0 0 3px #7b2331;", "Bulanıklıksız, 3px yayılan çerçeve (odak halkası)"],
+          ["box-shadow", "box-shadow: 0 0 0 3px #1e3a8a;", "Bulanıklıksız, 3px yayılan çerçeve (odak halkası)"],
           ["box-shadow", "box-shadow: inset 0 2px 4px rgba(0,0,0,.2);", "İç gölge, basılı görünüm"]
         ]
       },
@@ -176,7 +176,7 @@ export default {
     }
   ],
   faq: [
-    ["CSS'te gradient (renk geçişi) nasıl yapılır?", "background özelliğine linear-gradient, radial-gradient ya da conic-gradient fonksiyonu yazılır. Örneğin background: linear-gradient(90deg, #7b2331, #e9a23b); soldan sağa bordodan altına geçen bir arka plan oluşturur."],
+    ["CSS'te gradient (renk geçişi) nasıl yapılır?", "background özelliğine linear-gradient, radial-gradient ya da conic-gradient fonksiyonu yazılır. Örneğin background: linear-gradient(90deg, #1e3a8a, #e9a23b); soldan sağa bordodan altına geçen bir arka plan oluşturur."],
     ["linear-gradient açı ve yön nasıl belirlenir?", "İlk parametre olarak açı ya da yön yazılır. 0deg aşağıdan yukarı, 90deg soldan sağa, 180deg yukarıdan aşağı gider; to right ya da to bottom right gibi anahtar kelimeler de kullanılabilir."],
     ["radial-gradient ile linear-gradient farkı nedir?", "linear-gradient renkleri düz bir çizgi boyunca, radial-gradient ise bir merkezden dışa doğru daire ya da elips şeklinde geçirir. Dairesel geçişte merkez konumu at 30% 40% gibi yazılır."],
     ["Renk durakları (color stops) nasıl kullanılır?", "Her rengin yanına yüzde ya da uzunluk yazarak rengin tam görüneceği noktayı belirlersiniz. Aynı noktaya iki farklı renk yazmak yumuşak geçiş yerine keskin bir ayrım çizgisi oluşturur."],

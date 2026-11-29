@@ -45,7 +45,7 @@ test.describe('Mic Test (EN)', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toContainText('Mic Test');
     await expect(page.locator('.ba-badges')).toContainText('Your audio never leaves your device');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     await expect(page.locator('.ba-topbar')).toContainText('100% free');
 
     // Reklam: tam 3 alan, -a/-b/-c; araç kutusunun içinde hiç yok, A araç kutusundan sonra gelir
@@ -70,7 +70,7 @@ test.describe('Mic Test (EN)', () => {
     const app = ld.find((x) => x['@type'] === 'SoftwareApplication');
     expect(app.inLanguage).toBe('en');
     expect(app.offers.price).toBe('0');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/en/mic-test/');
+    expect(app.url).toBe('https://araclar.4d1a.com/en/mic-test/');
     const faq = ld.find((x) => x['@type'] === 'FAQPage');
     expect(faq.mainEntity.map((q: any) => q.name)).toEqual(summaries);
     // Cevaplar da birebir aynı olmalı (JSON-LD ile görünen SSS ayrışmasın)
@@ -85,10 +85,10 @@ test.describe('Mic Test (EN)', () => {
     await expect(page.locator('.ba-related a[href="../../mikrofon-test/"]')).toHaveAttribute('hreflang', 'tr');
     await expect(page.locator('.ba-related a[href="../../mikrofon-test/"] span[lang="tr"]')).toHaveText('Mikrofon Testi');
 
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/mic-test/');
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/mikrofon-test/');
-    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/en/mic-test/');
-    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/mikrofon-test/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/mic-test/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/mikrofon-test/');
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/en/mic-test/');
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/mikrofon-test/');
 
     const meta = JSON.parse(readFileSync(join(__dirname, '..', 'web', 'en', 'mic-test', 'meta.json'), 'utf8'));
     expect(meta.category).toBe('dosya');
@@ -443,7 +443,7 @@ test.describe('unsupported and insecure contexts', () => {
     await page.goto(URL);
     await expect(page.locator('#support')).toBeVisible();
     await expect(page.locator('#support')).toContainText('secure (https) connection');
-    await expect(page.locator('#support')).toContainText('https://araclar.bilisimajans.com/en/mic-test/');
+    await expect(page.locator('#support')).toContainText('https://araclar.4d1a.com/en/mic-test/');
     await expect(page.locator('#mic-start')).toBeDisabled();
     await page.setViewportSize({ width: 360, height: 740 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

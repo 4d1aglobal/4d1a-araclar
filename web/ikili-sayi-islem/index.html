@@ -6,32 +6,32 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>İkili Sayılarla Dört İşlem – Binary Toplama, Çıkarma, Çarpma</title>
   <meta name="description" content="İki ikili (binary) sayıyı toplayın, çıkarın, çarpın ya da bölün. Sonucu ikili ve ondalık olarak, bölmede kalanıyla ve ondalık sağlamasıyla birlikte görün.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/ikili-sayi-islem/">
+  <link rel="canonical" href="https://araclar.4d1a.com/ikili-sayi-islem/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <meta property="og:title" content="İkili Sayılarla Dört İşlem – Binary Toplama, Çıkarma, Çarpma">
   <meta property="og:description" content="İki ikili (binary) sayıyı toplayın, çıkarın, çarpın ya da bölün. Sonucu ikili ve ondalık olarak, bölmede kalanıyla ve ondalık sağlamasıyla birlikte görün.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/ikili-sayi-islem/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/ikili-sayi-islem/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Matematik","item":"https://araclar.bilisimajans.com/#matematik"},{"@type":"ListItem","position":3,"name":"İkili Sayılarla Dört İşlem – binary toplama, çıkarma, çarpma, bölme","item":"https://araclar.bilisimajans.com/ikili-sayi-islem/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Matematik","item":"https://araclar.4d1a.com/#matematik"},{"@type":"ListItem","position":3,"name":"İkili Sayılarla Dört İşlem – binary toplama, çıkarma, çarpma, bölme","item":"https://araclar.4d1a.com/ikili-sayi-islem/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"İkili Sayılarla Dört İşlem – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/ikili-sayi-islem/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"İkili Sayılarla Dört İşlem – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/ikili-sayi-islem/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"İkili sistemde 1 + 1 kaç eder?","acceptedAnswer":{"@type":"Answer","text":"10 eder; yani ondalık 2. Basamağa 0 yazılır ve bir sonraki basamağa 1 elde aktarılır. 1 + 1 + 1 ise 11, yani ondalık 3'tür."}},{"@type":"Question","name":"Binary toplama nasıl yapılır?","acceptedAnswer":{"@type":"Answer","text":"Sayılar sağa yaslanarak alt alta yazılır ve sağdan sola toplanır. Bir basamaktaki toplam 2 ya da 3 olduğunda basamağa sırasıyla 0 ya da 1 yazılıp sola 1 elde taşınır. 1011 + 110 işleminin sonucu 10001'dir."}},{"@type":"Question","name":"İkili çıkarmada ödünç alma nasıl olur?","acceptedAnswer":{"@type":"Answer","text":"0'dan 1 çıkarılacağında soldaki ilk 1'den ödünç alınır. Ödünç alınan basamak 0'a düşer, bulunduğunuz basamak ikiye yükselir ve 10 − 1 = 1 yazılır. Arada 0'lar varsa onlar 1'e dönüşür."}},{"@type":"Question","name":"Sonuç negatif çıkarsa nasıl gösterilir?","acceptedAnswer":{"@type":"Answer","text":"Başında eksi işaretiyle gösterilir: 11 − 1010 = −111. Bilgisayarların kullandığı ikiye tümleyen biçimi bit uzunluğuna bağlı olduğu için araç bu gösterimi üretmez."}},{"@type":"Question","name":"Bölme sonucu neden virgüllü değil?","acceptedAnswer":{"@type":"Answer","text":"Araç tam sayı bölmesi yapar ve bölüm ile kalanı ayrı satırlarda verir. 1101 ÷ 10 için bölüm 110, kalan 1'dir. Bu biçim, elle yapılan uzun bölmenin sonucuyla birebir örtüşür."}},{"@type":"Question","name":"Farklı uzunluktaki iki sayıyla işlem yapabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Kısa sayının başına sıfır eklenmiş gibi düşünülür; 1010 + 11 işlemi 1010 + 0011 olarak hesaplanır. Baştaki sıfırları kendiniz yazmanıza gerek yoktur."}},{"@type":"Question","name":"İkili sayıyı 2 ile çarpmanın kısa yolu var mı?","acceptedAnswer":{"@type":"Answer","text":"Evet, sayının sonuna bir 0 eklemek yeterlidir: 101 (5) sayısı 1010 (10) olur. Sondaki 0'ı silmek ise sayıyı 2'ye böler."}},{"@type":"Question","name":"Yazdığım sayılar saklanıyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. İşlem yalnızca tarayıcınızda yapılır; girdiğiniz değerler sunucuya gönderilmez ve kaydedilmez."}}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#matematik" class="ba-nav-optional">Matematik</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#matematik" class="ba-nav-optional">Matematik</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#matematik">Matematik</a></li></ol>
@@ -105,7 +105,7 @@
       <p>Elle yapılan işlemlerde en sık hata, sayıları sağa yaslamadan alt alta yazmaktır; basamaklar kaydığında bütün sonuç bozulur. İkinci hata 1 + 1 işleminde eldeyi unutmak, üçüncüsü ise çıkarmada ödünç zincirini yarıda bırakmaktır. Şüpheye düştüğünüzde iki sayıyı ondalığa çevirip işlemi ondalık yaparak sonucu karşılaştırın; araçtaki sağlama satırı tam olarak bunu gösterir.</p>
       <p>Araç işaretsiz tam sayılarla çalışır; her sayı en fazla 128 bit olabilir. Girdi olarak eksi işaretli ya da kesirli ikili sayı kabul edilmez. Çıkarmanın negatif sonucu eksi işaretiyle yazılır, ikiye tümleyen gösterimine çevrilmez. Hesap tam sayı aritmetiğiyle yapıldığı için büyük sayılarda da yuvarlama hatası oluşmaz.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -133,7 +133,7 @@
         <li><a href="../onaltilik-ondalik-cevir/">Onaltılık (Hex) Ondalık Çevirici</a></li>
         <li><a href="../hesap-makinesi/">Hesap Makinesi</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="ikili-sayi-islem-c" aria-label="Reklam"></div>
@@ -143,11 +143,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

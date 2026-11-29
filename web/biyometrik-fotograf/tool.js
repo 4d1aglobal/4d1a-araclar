@@ -186,7 +186,7 @@ function draw() {
   // Boyutlandırma tutamacı (sağ alt)
   ectx.fillStyle = '#fff';
   ectx.fillRect(cx + cw - 14, cy + ch - 14, 12, 12);
-  ectx.strokeStyle = '#7b2331'; ectx.lineWidth = 2;
+  ectx.strokeStyle = '#1e3a8a'; ectx.lineWidth = 2;
   ectx.strokeRect(cx + cw - 14, cy + ch - 14, 12, 12);
   $('crop-info').textContent = `Kırpma: ${Math.round(c.w)}×${Math.round(c.h)} px → çıktı ${currentPreset().w}×${currentPreset().h} px`;
 }
@@ -434,7 +434,7 @@ async function makeSheet(kind) {
     const PT = 72 / MM_PER_INCH;
     const doc = await pdfLib.PDFDocument.create();
     doc.setTitle('Biyometrik fotoğraf baskı sayfası');
-    doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
+    doc.setProducer('4D1A Ücretsiz Araçlar');
     const page = doc.addPage([lay.pw * PT, lay.ph * PT]);
     const jpg = await doc.embedJpg(await state.out.blob.arrayBuffer());
     for (const cell of lay.cells) {

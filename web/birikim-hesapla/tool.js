@@ -97,7 +97,7 @@ function drawChart(canvas, rows) {
     const yInv = Y(p.invested), yTop = Y(Math.max(p.balance, p.invested));
     ctx.fillStyle = '#8a8a8a';
     ctx.fillRect(x, yInv, barW, h - padB - yInv);
-    ctx.fillStyle = '#7b2331';
+    ctx.fillStyle = '#1e3a8a';
     ctx.fillRect(x, yTop, barW, yInv - yTop);
   });
   ctx.fillStyle = '#4a4a4a'; ctx.textAlign = 'left';

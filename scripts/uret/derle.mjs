@@ -70,7 +70,7 @@ writeFileSync(join(WEB, 'index.html'), hub);
 // 5) sitemap
 let sm = readFileSync(join(WEB, 'sitemap.xml'), 'utf8');
 sm = sm.split('\n').filter((l) => !l.includes('<!--uret-->')).join('\n');
-const lines = good.map((s) => `  <url><loc>https://araclar.bilisimajans.com/${s.slug}/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url><!--uret-->`).join('\n');
+const lines = good.map((s) => `  <url><loc>https://araclar.4d1a.com/${s.slug}/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url><!--uret-->`).join('\n');
 sm = sm.replace('</urlset>', lines + '\n</urlset>');
 writeFileSync(join(WEB, 'sitemap.xml'), sm);
 

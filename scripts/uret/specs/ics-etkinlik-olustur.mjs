@@ -53,7 +53,7 @@ export default {
     const saatStr = String(v.saat ?? '').trim(), bitSaatStr = String(v.bitisSaat ?? '').trim();
     const t1gun = String(v.bitisTarih ?? '').trim() ? h.date(v.bitisTarih, 'Bitiş tarihi') : t0;
     if (t1gun < t0) h.err('Bitiş tarihi başlangıç tarihinden önce olamaz.');
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bilisim Ajans//ICS Olusturucu//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT'];
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//4D1A//ICS Olusturucu//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT'];
     const simdi = new Date();
     L.push(`UID:${simdi.getTime().toString(36)}-${Math.random().toString(36).slice(2, 10)}@ics-olusturucu`);
     L.push(`DTSTAMP:${an(simdi)}Z`);

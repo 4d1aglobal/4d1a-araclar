@@ -247,7 +247,7 @@ function resultText() {
   lines.push(r.winners.length > 1 ? 'Kazananlar:' : 'Kazanan:');
   r.winners.forEach((n, i) => lines.push(`${i + 1}. ${n}`));
   if (r.backups.length) { lines.push('', 'Yedekler:'); r.backups.forEach((n, i) => lines.push(`${i + 1}. ${n}`)); }
-  lines.push('', `${r.count} katılımcı · ${r.when.toLocaleString('tr-TR')}`, 'araclar.bilisimajans.com/cekilis');
+  lines.push('', `${r.count} katılımcı · ${r.when.toLocaleString('tr-TR')}`, 'araclar.4d1a.com/cekilis');
   return lines.join('\n');
 }
 $('copy-text').addEventListener('click', async () => {
@@ -293,7 +293,7 @@ async function buildCard() {
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   // Üst bant
-  ctx.fillStyle = '#7b2331'; ctx.fillRect(0, 0, W, 170);
+  ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, W, 170);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 56px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   ctx.textBaseline = 'middle';
@@ -317,12 +317,12 @@ async function buildCard() {
     });
     y += 18;
   };
-  section(r.winners.length > 1 ? 'Kazananlar' : 'Kazanan', r.winners, '#7b2331');
+  section(r.winners.length > 1 ? 'Kazananlar' : 'Kazanan', r.winners, '#1e3a8a');
   if (r.backups.length) section('Yedekler', r.backups, '#8a8d94');
   // Alt bilgi
   ctx.fillStyle = '#8a8d94';
   ctx.font = '400 22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  ctx.fillText('Sonuç rastgele belirlendi · araclar.bilisimajans.com/cekilis', pad, H - 60);
+  ctx.fillText('Sonuç rastgele belirlendi · araclar.4d1a.com/cekilis', pad, H - 60);
   const logo = await getLogo();
   if (logo) {
     const lw = 160, lh = Math.round(lw * logo.naturalHeight / logo.naturalWidth);

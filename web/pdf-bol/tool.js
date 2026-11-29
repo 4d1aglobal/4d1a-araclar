@@ -49,7 +49,7 @@ $('opt-mode').addEventListener('change', () => {
 
 async function makePdf(PDFLib, indices) {
   const out = await PDFLib.PDFDocument.create();
-  out.setProducer('Bilişim Ajans Ücretsiz Araçlar');
+  out.setProducer('4D1A Ücretsiz Araçlar');
   const pages = await out.copyPages(srcDoc, indices);
   pages.forEach((p) => out.addPage(p));
   return new Blob([await out.save()], { type: 'application/pdf' });

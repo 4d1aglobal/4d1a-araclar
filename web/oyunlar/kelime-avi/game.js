@@ -1,4 +1,4 @@
-// Kelime Avı — Bilişim Ajans.
+// Kelime Avı — 4D1A.
 // Tamamı istemci tarafıdır: çerez/izleme yok. Ağ isteği yalnızca aynı kökendeki kategoriler.json dosyasınadır.
 // Kalıcı veri: localStorage'daki seçimler ve en iyi süreler (anahtar: ba-oyun-kelime-avi).
 import {

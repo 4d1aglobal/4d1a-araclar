@@ -298,8 +298,8 @@ async function build(list, name, info) {
       throw new Error(`unreadable: ${err && err.message}`);
     }
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Free Tools');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Free Tools');
+    out.setCreator('araclar.4d1a.com');
     const srcPages = src.getPages();
     // Kaynak sayfalar tek seferde kopyalanır; boş sayfalar komşu sayfanın ölçüsünü alır.
     const need = Array.from(new Set(list.filter((p) => p.srcIndex !== null).map((p) => p.srcIndex)));

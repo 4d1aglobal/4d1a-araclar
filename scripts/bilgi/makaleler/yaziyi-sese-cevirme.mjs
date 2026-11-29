@@ -151,7 +151,7 @@ export default {
     ["Yazıyı sese çevirme kimler için faydalıdır?", "Görme güçlüğü olanlar, disleksi yaşayanlar, dil öğrenenler, öğrenciler, metnini dinleyerek kontrol etmek isteyen yazarlar, sunum provası yapanlar ve göz yorgunluğu yaşayanlar bu özellikten en çok yararlanan gruplardır."],
     ["Uzun metin kaç dakikada okunur?", "Kelime sayısı sesin dakikadaki kelime hızına bölünür. 1× hız dakikada 150 kelime kabul edilirse 1.000 kelimelik metin yaklaşık 6 dakika 40 saniye, 1,5× hızda yaklaşık 4 dakika 27 saniye sürer."],
     ["Telefonda metin sesli nasıl okutulur?", "Telefonun erişilebilirlik ayarlarındaki metin okuma özelliğini açıp Türkçe sesi seçin; ardından metni seçerek sesli okut komutunu verin. Alternatif olarak tarayıcı tabanlı bir seslendirme aracını mobil tarayıcıda kullanabilirsiniz."],
-    ["Ses dosyası formatı nasıl değiştirilir?", "Bir ses dönüştürücüyle dosyayı başka bir biçime çevirebilirsiniz. Bilişim Ajans'ın Ses Dönüştürücü aracı MP3, M4A, OGG ve FLAC dosyalarını tarayıcıda WAV ya da Opus biçimine çevirir; MP3 çıktısı vermez."],
+    ["Ses dosyası formatı nasıl değiştirilir?", "Bir ses dönüştürücüyle dosyayı başka bir biçime çevirebilirsiniz. 4D1A'nın Ses Dönüştürücü aracı MP3, M4A, OGG ve FLAC dosyalarını tarayıcıda WAV ya da Opus biçimine çevirir; MP3 çıktısı vermez."],
     ["Metin okuma sırasında metnim bir yere gönderiliyor mu?", "Yazıyı Sese Çevir aracında hayır. Metin tarayıcınızda işlenir ve cihazınızdaki ses motoruna verilir; sunucuya yüklenmez, saklanmaz ve sayfayı kapattığınızda silinir."]
   ],
   tools: ["yaziyi-sese-cevir", "ses-donustur", "okuma-suresi-hesapla", "ses-kaydedici"],

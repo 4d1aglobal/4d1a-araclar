@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const web = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
-const ORIGIN = 'https://araclar.bilisimajans.com';
+const ORIGIN = 'https://araclar.4d1a.com';
 const IMG = `${ORIGIN}/assets/img/icon-512.png`;
 const GUN = '16 Kasım 2026';
 
@@ -22,7 +22,7 @@ const ld = (o) => `  <script type="application/ld+json">\n  ${JSON.stringify(o).
 const SAYFALAR = {
   'cerez-politikasi': {
     baslik: 'Çerez Politikası',
-    aciklama: 'Bilişim Ajans ücretsiz araçlarında çerezler: kendi çerezimiz yok; yalnızca Google AdSense reklam çerezleri kullanılabilir. Nasıl yönetileceğini öğrenin.',
+    aciklama: '4D1A ücretsiz araçlarında çerezler: kendi çerezimiz yok; yalnızca Google AdSense reklam çerezleri kullanılabilir. Nasıl yönetileceğini öğrenin.',
     govde: `<h2>1. Kısa özet</h2>
       <p>Bu sitenin kendisi çerez oluşturmaz. Üyelik, oturum, analitik veya sosyal medya çerezi kullanmıyoruz. Sitede çerez kullanabilen tek hizmet, reklamları gösteren Google AdSense'tir.</p>
       <h2>2. Çerez nedir?</h2>
@@ -38,9 +38,9 @@ const SAYFALAR = {
   },
   'kullanim-kosullari': {
     baslik: 'Kullanım Koşulları',
-    aciklama: 'Bilişim Ajans ücretsiz online araçlarının kullanım koşulları: ücretsiz kullanım, sorumluluk sınırları, hesaplama sonuçlarının bilgi amaçlı olması ve yasaklı kullanımlar.',
+    aciklama: '4D1A ücretsiz online araçlarının kullanım koşulları: ücretsiz kullanım, sorumluluk sınırları, hesaplama sonuçlarının bilgi amaçlı olması ve yasaklı kullanımlar.',
     govde: `<h2>1. Hizmet</h2>
-      <p><strong>araclar.bilisimajans.com</strong>, Bilişim Ajans tarafından sunulan ücretsiz online araçlar, rehberler, testler ve oyunlardan oluşur. Siteyi kullanmak için kayıt olmanız veya ödeme yapmanız gerekmez. Siteyi kullanarak bu koşulları kabul etmiş sayılırsınız.</p>
+      <p><strong>araclar.4d1a.com</strong>, 4D1A tarafından sunulan ücretsiz online araçlar, rehberler, testler ve oyunlardan oluşur. Siteyi kullanmak için kayıt olmanız veya ödeme yapmanız gerekmez. Siteyi kullanarak bu koşulları kabul etmiş sayılırsınız.</p>
       <h2>2. Dosyalarınız ve içeriğiniz</h2>
       <p>Araçlar tarayıcınızda çalışır; seçtiğiniz dosyalar sunucumuza yüklenmez. Bu nedenle dosyalarınızın yedeği bizde bulunmaz ve kaybolan bir dosyayı geri getiremeyiz. İşlediğiniz dosyalar üzerinde gerekli haklara sahip olmak ve asıllarını saklamak sizin sorumluluğunuzdadır.</p>
       <h2>3. Sonuçların doğruluğu</h2>
@@ -48,9 +48,9 @@ const SAYFALAR = {
       <h2>4. Kabul edilebilir kullanım</h2>
       <p>Araçları yürürlükteki mevzuata aykırı biçimde, başkalarının haklarını ihlal edecek şekilde veya sahte belge düzenlemek amacıyla kullanamazsınız. Siteye zarar verecek, hizmeti kesintiye uğratacak otomatik istekler göndermeyin.</p>
       <h2>5. Garanti ve sorumluluk</h2>
-      <p>Hizmet "olduğu gibi" sunulur. Araçların kesintisiz veya hatasız çalışacağı garanti edilmez. Sitenin kullanımından doğabilecek veri kaybı, hatalı sonuç veya dolaylı zararlardan, yasaların izin verdiği ölçüde Bilişim Ajans sorumlu tutulamaz.</p>
+      <p>Hizmet "olduğu gibi" sunulur. Araçların kesintisiz veya hatasız çalışacağı garanti edilmez. Sitenin kullanımından doğabilecek veri kaybı, hatalı sonuç veya dolaylı zararlardan, yasaların izin verdiği ölçüde 4D1A sorumlu tutulamaz.</p>
       <h2>6. Fikri haklar</h2>
-      <p>Sitenin kaynak kodu MIT lisansıyla <a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a>'da yayınlanır; üçüncü taraf bileşenler kendi lisanslarına tabidir. "Bilişim Ajans" adı ve logosu izinsiz kullanılamaz. Rehber ve makale metinleri kaynak gösterilmeden kopyalanamaz.</p>
+      <p>Sitenin kaynak kodu MIT lisansıyla <a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a>'da yayınlanır; üçüncü taraf bileşenler kendi lisanslarına tabidir. "4D1A" adı ve logosu izinsiz kullanılamaz. Rehber ve makale metinleri kaynak gösterilmeden kopyalanamaz.</p>
       <h2>7. Reklamlar ve dış bağlantılar</h2>
       <p>Sitede Google AdSense reklamları gösterilir. Reklamların ve dış bağlantıların götürdüğü sitelerin içeriğinden o sitelerin sahipleri sorumludur. Ayrıntılar: <a href="../gizlilik/">Gizlilik Politikası</a> ve <a href="../cerez-politikasi/">Çerez Politikası</a>.</p>
       <h2>8. Değişiklikler ve iletişim</h2>
@@ -58,19 +58,19 @@ const SAYFALAR = {
   },
   iletisim: {
     baslik: 'İletişim',
-    aciklama: 'Bilişim Ajans ücretsiz araçları için iletişim: hata bildirimi, araç önerisi ve kurumsal talepler için telefon, WhatsApp ve iletişim formu.',
+    aciklama: '4D1A ücretsiz araçları için iletişim: hata bildirimi, araç önerisi ve kurumsal talepler için telefon, WhatsApp ve iletişim formu.',
     govde: `<h2>Bize ulaşın</h2>
       <p>Bir araçta hata gördüyseniz, yeni bir araç önermek istiyorsanız ya da kurumsal bir projeniz varsa aşağıdaki yollardan bize ulaşabilirsiniz.</p>
       <ul>
-        <li><strong>Telefon:</strong> <a href="tel:+904122230466">0412 223 04 66</a></li>
-        <li><strong>WhatsApp:</strong> <a href="https://wa.me/905425122120" rel="noopener">0542 512 21 20</a></li>
-        <li><strong>İletişim formu:</strong> <a href="https://bilisimajans.com/iletisim">bilisimajans.com/iletisim</a></li>
-        <li><strong>Hata ve öneri kaydı:</strong> <a href="https://github.com/bilgi-pixel/ucretsiz-araclar/issues" rel="noopener">GitHub üzerinde kayıt açın</a></li>
+        <li><strong>Telefon:</strong> <a href="tel:+904126060669">0412 606 06 69</a></li>
+        <li><strong>WhatsApp:</strong> <a href="https://wa.me/905354105721" rel="noopener">0535 410 57 21</a></li>
+        <li><strong>İletişim formu:</strong> <a href="https://4d1a.com/#iletisim">4d1a.com/#iletisim</a></li>
+        <li><strong>Hata ve öneri kaydı:</strong> <a href="https://github.com/4d1aglobal/4d1a-araclar/issues" rel="noopener">GitHub üzerinde kayıt açın</a></li>
       </ul>
       <h2>Hata bildirirken</h2>
       <p>Sorunu hızlı çözebilmemiz için hangi aracı kullandığınızı, ne yapmak istediğinizi, ekranda ne gördüğünüzü ve kullandığınız cihaz ile tarayıcıyı yazmanız yeterlidir. Dosyalarınız bize ulaşmadığı için sorunlu dosyayı göremeyiz; gizli bilgi içermeyen bir örnek dosya paylaşırsanız inceleyebiliriz.</p>
       <h2>Kim yapıyor?</h2>
-      <p>Bu site, Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesidir. Ayrıntılar için <a href="../hakkimizda/">Hakkımızda</a> sayfasına bakabilirsiniz.</p>`,
+      <p>Bu site, Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesidir. Ayrıntılar için <a href="../hakkimizda/">Hakkımızda</a> sayfasına bakabilirsiniz.</p>`,
   },
 };
 
@@ -80,14 +80,14 @@ for (const [slug, s] of Object.entries(SAYFALAR)) {
   const hedef = join(web, slug, 'index.html');
   if (existsSync(hedef)) continue;
   let h = kabuk
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${s.baslik} – Bilişim Ajans Ücretsiz Araçlar</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${s.baslik} – 4D1A Ücretsiz Araçlar</title>`)
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${attr(s.aciklama)}"`)
     .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${ORIGIN}/${slug}/"`)
     .replace(/<link rel="alternate" hreflang[^>]*>\s*/g, '')
     .replace(/<meta (property="og:|name="twitter:)[^>]*>\s*/g, '')
     .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
     .replace(/<main>[\s\S]*<\/main>/, `<main>
-    <section class="ba-hero"><div class="ba-container ba-narrow"><h1>${s.baslik}</h1><p class="lead">Son güncelleme: ${GUN}. Bu sayfa <strong>araclar.bilisimajans.com</strong> için geçerlidir.</p></div></section>
+    <section class="ba-hero"><div class="ba-container ba-narrow"><h1>${s.baslik}</h1><p class="lead">Son güncelleme: ${GUN}. Bu sayfa <strong>araclar.4d1a.com</strong> için geçerlidir.</p></div></section>
     <div class="ba-container ba-narrow">
     <section class="ba-content">
       ${s.govde}
@@ -142,7 +142,7 @@ for (const f of dosyalar) {
   const og = [
     ['property', 'og:title', baslik], ['property', 'og:description', aciklama],
     ['property', 'og:type', /\/rehber\/./.test(canon) ? 'article' : 'website'], ['property', 'og:url', canon],
-    ['property', 'og:site_name', 'Bilişim Ajans Ücretsiz Araçlar'], ['property', 'og:locale', en ? 'en_US' : 'tr_TR'],
+    ['property', 'og:site_name', '4D1A Ücretsiz Araçlar'], ['property', 'og:locale', en ? 'en_US' : 'tr_TR'],
     ['property', 'og:image', IMG], ['name', 'twitter:card', 'summary'],
   ].filter(([k, ad, v]) => v && !h.includes(`${k}="${ad}"`)).map(([k, ad, v]) => `  <meta ${k}="${ad}" content="${attr(v)}">\n`).join('');
 
@@ -180,7 +180,7 @@ for (const f of dosyalar) {
   if (!en && !h.includes('cerez-politikasi/">')) {
     h = h.replace(/<li><a href="([^"]*)gizlilik\/">Gizlilik Politikası<\/a><\/li>/, (m, on) => `${m}<li><a href="${on}cerez-politikasi/">Çerez Politikası</a></li><li><a href="${on}kullanim-kosullari/">Kullanım Koşulları</a></li>`);
     const on = h.match(/<li><a href="([^"]*)cerez-politikasi\/">/)?.[1];
-    if (on !== undefined) h = h.replace('<li><a href="https://bilisimajans.com/iletisim">İletişim</a></li>', `<li><a href="${on}iletisim/">İletişim</a></li>`);
+    if (on !== undefined) h = h.replace('<li><a href="https://4d1a.com/#iletisim">İletişim</a></li>', `<li><a href="${on}iletisim/">İletişim</a></li>`);
   }
 
   if (h !== once) { writeFileSync(f, h); degisen++; }

@@ -55,7 +55,7 @@ const COLOR = {
   paddle: '#e6e4e1',
   paddleCap: '#c25a72',
   ball: '#f3f4f6',
-  capsule: '#7b2331',
+  capsule: '#1e3a8a',
   capsuleEdge: '#e8a0b3',
   text: '#d7d8db',
 };

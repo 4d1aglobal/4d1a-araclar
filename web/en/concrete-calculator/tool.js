@@ -132,7 +132,7 @@ function run() {
     setWarnings(vol.warns);
     $('result').hidden = false; $('result').classList.add('is-active');
     lastText = [
-      'Concrete estimate - Bilişim Ajans Free Tools',
+      'Concrete estimate - 4D1A Free Tools',
       `Shape: ${vol.label}${vol.qty > 1 ? ` x ${vol.qty}` : ''}`,
       `Net volume: ${nf2.format(r.netYd3)} yd3 (${nf2.format(r.netFt3)} ft3)`,
       `With ${nfx.format(s.waste)}% extra: ${nf2.format(r.yd3)} yd3 = ${nf2.format(r.totalFt3)} ft3 = ${nf3.format(r.m3)} m3`,

@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Sayı Yuvarlama Hesaplama – Yukarı, Aşağı, En Yakın Basamağa ve Bankacı Yuvarlaması</title>
   <meta name="description" content="Sayıyı istediğiniz ondalık basamağa ya da en yakın 5, 10, 0,05 katına yuvarlayın; yarım yukarı, yukarı (tavan), aşağı (taban), kesme ve bankacı yuvarlamasını yan yana görün. Ücretsiz, tarayıcıda çalışır.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/yuvarlama-hesapla/">
+  <link rel="canonical" href="https://araclar.4d1a.com/yuvarlama-hesapla/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Sayfaya özel küçük düzen; tema token'ları ba.css'ten gelir. */
     .kdv-form .ba-field { margin-bottom: 12px; }
@@ -40,7 +40,7 @@
     .yv-fieldset { border: 0; padding: 0; margin: 0 0 12px; }
     .yv-fieldset legend { font-weight: 600; margin-bottom: 4px; }</style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sayı Yuvarlama – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/yuvarlama-hesapla/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sayı Yuvarlama – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/yuvarlama-hesapla/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Sayıyı en yakın tam sayıya nasıl yuvarlarım?","acceptedAnswer":{"@type":"Answer","text":"\"Basamağa göre\" seçeneğinde ondalık basamak sayısını 0 bırakın ve sayıyı yazıp \"Yuvarla\" düğmesine basın. Matematiksel yuvarlama satırı, okulda öğrendiğiniz kurala göre en yakın tam sayıyı gösterir."}},{"@type":"Question","name":"Yukarı ve aşağı yuvarlama negatif sayılarda nasıl çalışır?","acceptedAnswer":{"@type":"Answer","text":"Yukarı (tavan) her zaman artı sonsuza doğru, aşağı (taban) eksi sonsuza doğrudur. −2,3 sayısı yukarı yuvarlanınca −2, aşağı yuvarlanınca −3 olur. Sıfıra doğru gitmek isterseniz \"Kesme\" satırına bakın."}},{"@type":"Question","name":"Bankacı yuvarlaması nedir, ne zaman kullanılır?","acceptedAnswer":{"@type":"Answer","text":"Tam yarımda en yakın çift sayıya yuvarlama yöntemidir: 2,5 → 2, 3,5 → 4. Çok sayıda yuvarlamanın toplamında yukarı doğru sistematik kayma olmasın diye istatistik ve bilimsel hesaplarda kullanılır."}},{"@type":"Question","name":"Onlara, yüzlere ya da binlere nasıl yuvarlarım?","acceptedAnswer":{"@type":"Answer","text":"Ondalık basamak sayısına negatif değer yazın: −1 onlara, −2 yüzlere, −3 binlere yuvarlar. Örneğin 1234,5678 için −2 yazdığınızda 1200 bulunur."}},{"@type":"Question","name":"0,05 gibi bir değerin katına yuvarlama mümkün mü?","acceptedAnswer":{"@type":"Answer","text":"Evet. \"En yakın kata göre\" seçeneğini açıp kat alanına 0,05 (ya da 0,25, 5, 50) yazın. Sayı bu değerin en yakın katına yuvarlanır; örneğin 1,23 sayısı 1,25 olur."}},{"@type":"Question","name":"1,005 neden bazı yerlerde 1,00, burada 1,01 çıkıyor?","acceptedAnswer":{"@type":"Answer","text":"Birçok yazılım ondalık sayıları ikilik tabanda saklar ve 1,005 değerini tam tutamaz. Bu araç sayıyı yazdığınız ondalık metin olarak işlediğinden 1,005 tam olarak 1,005 sayılır ve matematiksel yuvarlama 1,01 verir."}},{"@type":"Question","name":"Çok uzun sayıları yuvarlayabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet. Sayı BigInt ile metin olarak işlendiği için uzun sayılarda da basamak kaybı olmaz. Bilimsel gösterim (1e10) ve binlik ayraç desteklenmez; sayıyı düz yazın."}},{"@type":"Question","name":"Yazdığım sayılar bir yere gönderiliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Tüm hesap tarayıcınızda yapılır; sayılar sunucuya iletilmez ve saklanmaz. Sayfa çerez ya da izleme kodu içermez."}}]}
@@ -48,18 +48,18 @@
   <meta property="og:title" content="Sayı Yuvarlama Hesaplama – Yukarı, Aşağı, En Yakın Basamağa ve Bankacı Yuvarlaması">
   <meta property="og:description" content="Sayıyı istediğiniz ondalık basamağa ya da en yakın 5, 10, 0,05 katına yuvarlayın; yarım yukarı, yukarı (tavan), aşağı (taban), kesme ve bankacı yuvarlamasını yan yana görün. Ücretsiz, tarayıcıda çalışır.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/yuvarlama-hesapla/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/yuvarlama-hesapla/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.bilisimajans.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Sayı Yuvarlama – Yukarı, Aşağı, En Yakın Basamağa","item":"https://araclar.bilisimajans.com/yuvarlama-hesapla/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.4d1a.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Sayı Yuvarlama – Yukarı, Aşağı, En Yakın Basamağa","item":"https://araclar.4d1a.com/yuvarlama-hesapla/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#hesapla">Hesaplama</a></li></ol>
@@ -140,7 +140,7 @@
       <p>Araç, çok uzun sayıları da hatasız işler; yine de bilimsel gösterimi (1e5 gibi) kabul etmez, sayıyı olduğu gibi yazmalısınız. Binlik ayracı kullanmayın (1.000 yerine 1000 yazın) çünkü nokta ondalık ayracı olarak yorumlanır. Basamak sayısı −12 ile 12 arasında olmalıdır. Yuvarlama katı sıfır olamaz. Geçersiz bir giriş yaptığınızda araç ne yanlış olduğunu ve nasıl düzelteceğinizi Türkçe olarak söyler.</p>
 
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -167,7 +167,7 @@
         <li><a href="../kdv-hesapla/">KDV Hesaplama</a></li>
         <li><a href="../kesir-hesapla/">Kesir Hesaplama</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="yuvarlama-hesapla-c" aria-label="Reklam"></div>
@@ -177,11 +177,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

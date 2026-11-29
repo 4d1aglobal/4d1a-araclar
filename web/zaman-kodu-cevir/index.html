@@ -6,32 +6,32 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>Video Zaman Kodu (Timecode) Kare Çevirici – Drop-Frame Destekli</title>
   <meta name="description" content="SS:DD:SN:KK biçimindeki video zaman kodunu kare sayısına, kare sayısını zaman koduna çevirin. 23,976–60 fps, 29,97 ve 59,94 drop-frame desteği ve gerçek süre.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/zaman-kodu-cevir/">
+  <link rel="canonical" href="https://araclar.4d1a.com/zaman-kodu-cevir/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <meta property="og:title" content="Video Zaman Kodu (Timecode) Kare Çevirici – Drop-Frame Destekli">
   <meta property="og:description" content="SS:DD:SN:KK biçimindeki video zaman kodunu kare sayısına, kare sayısını zaman koduna çevirin. 23,976–60 fps, 29,97 ve 59,94 drop-frame desteği ve gerçek süre.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/zaman-kodu-cevir/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/zaman-kodu-cevir/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Tarih ve Zaman","item":"https://araclar.bilisimajans.com/#zaman"},{"@type":"ListItem","position":3,"name":"Video Zaman Kodu (Timecode) Kare Çevirici – timecode ↔ kare sayısı","item":"https://araclar.bilisimajans.com/zaman-kodu-cevir/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Tarih ve Zaman","item":"https://araclar.4d1a.com/#zaman"},{"@type":"ListItem","position":3,"name":"Video Zaman Kodu (Timecode) Kare Çevirici – timecode ↔ kare sayısı","item":"https://araclar.4d1a.com/zaman-kodu-cevir/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Video Zaman Kodu (Timecode) Kare Çevirici – Bilişim Ajans","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/zaman-kodu-cevir/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Video Zaman Kodu (Timecode) Kare Çevirici – 4D1A","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/zaman-kodu-cevir/"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"25 fps'de 1 saat kaç kare eder?","acceptedAnswer":{"@type":"Answer","text":"90.000 kare eder. Bir saat 3.600 saniyedir ve her saniyede 25 kare vardır: 3.600 × 25 = 90.000."}},{"@type":"Question","name":"Zaman kodundaki son iki rakam neyi gösterir?","acceptedAnswer":{"@type":"Answer","text":"O saniye içindeki kare numarasını gösterir. Milisaniye ya da salise değildir; 0'dan başlar ve kare hızından bir eksiğe kadar gider (25 fps'de 00–24)."}},{"@type":"Question","name":"Drop-frame kullanıldığında videodan kare silinir mi?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Görüntüye dokunulmaz; yalnızca zaman kodu sayacında bazı numaralar atlanır. Amaç, zaman kodunun gerçek saatle uyumlu kalmasıdır."}},{"@type":"Question","name":"29,97 drop-frame'de 01:00:00;00 kaç karedir?","acceptedAnswer":{"@type":"Answer","text":"107.892 karedir. Non-drop sayımdaki 108.000 kareden, bir saatte atlanan 108 numara (54 dakika × 2) çıkarılır."}},{"@type":"Question","name":"00:01:00;00 yazınca neden hata alıyorum?","acceptedAnswer":{"@type":"Answer","text":"Drop-frame sayımında 10'a bölünmeyen dakikaların ilk iki kare numarası (59,94 fps'de ilk dördü) yoktur. 00:00:59;29'dan sonraki kare 00:01:00;02'dir; bu yüzden 00:01:00;00 geçerli bir adres değildir."}},{"@type":"Question","name":"Hangi durumda drop-frame, hangi durumda non-drop seçmeliyim?","acceptedAnswer":{"@type":"Answer","text":"Kaynak dosyanızın ya da kurgu projenizin ayarı neyse onu seçin. Drop-frame yalnızca 29,97 ve 59,94 fps için tanımlıdır; 25, 24 ve 23,976 fps'de drop-frame sayımı kullanılmaz."}},{"@type":"Question","name":"Gerçek süre ile zaman kodu neden farklı çıkıyor?","acceptedAnswer":{"@type":"Answer","text":"23,976, 29,97 ve 59,94 gibi kesirli hızlarda zaman kodu kareleri tam sayıya yuvarlanmış hızla sayar. Non-drop sayımda bu, saatte 3,6 saniyelik fark yaratır; \"Gerçek süre\" satırı karelerin oynatma süresini gösterir."}},{"@type":"Question","name":"Yazdığım zaman kodları kaydediliyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Çeviri tarayıcınızda yapılır; proje bilgileriniz sunucuya gönderilmez ve saklanmaz."}}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#zaman" class="ba-nav-optional">Tarih ve Zaman</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#zaman" class="ba-nav-optional">Tarih ve Zaman</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#zaman">Tarih ve Zaman</a></li></ol>
@@ -107,7 +107,7 @@
       <p>En yaygın hata, son alanı saniyenin yüzde biri ya da milisaniye sanmaktır; 00:00:01:12 zaman kodu 25 fps'de 1,48 saniye, 24 fps'de 1,5 saniyedir. İkinci hata, drop-frame ile çekilmiş malzemeyi non-drop varsayıp kare hesaplamaktır; bir saatlik işte 108 karelik, yani yaklaşık 3,6 saniyelik kayma oluşur ve altyazılar giderek geride kalır.</p>
       <p>Araç zaman kodunun 00:00:00:00'dan başladığını varsayar. Birçok yayın ve sinema projesinde zaman kodu 01:00:00:00 ya da 10:00:00:00'dan başlatılır; bu durumda başlangıç kodunun kare karşılığını bulup sonuçtan çıkarmanız gerekir. 100 saatten uzun değerler ve negatif kare sayıları kabul edilmez. 24 saat sonunda zaman kodunu sıfırlayan cihazların aksine araç saat alanını artırmaya devam eder.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Veri gönderilmez.</strong> Hesap ve çeviri tarayıcınızda yapılır; yazdığınız hiçbir şey sunucuya iletilmez, saklanmaz, çerezle izlenmez.</li>
         <li><strong>Kayıt ve ücret yok.</strong> Üyelik, deneme süresi ya da gizli sınır yoktur; sayfayı açıp hemen kullanırsınız.</li>
@@ -134,7 +134,7 @@
         <li><a href="../sure-toplama/">Süre Toplama (Saat Dakika Saniye)</a></li>
         <li><a href="../sure-bolme-carpma/">Süre Çarpma ve Bölme</a></li>
       </ul>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</span></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Size özel hesaplama aracı ya da web yazılımı ihtiyacınız varsa <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="zaman-kodu-cevir-c" aria-label="Reklam"></div>
@@ -144,11 +144,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

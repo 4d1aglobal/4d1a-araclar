@@ -124,8 +124,8 @@ async function buildPdf(o) {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(`${o.title ? `${o.title} – ` : ''}Takvim ${o.year}`);
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });
@@ -145,7 +145,7 @@ async function buildPdf(o) {
   const frame = (page) => {
     let y = ph - M;
     if (o.title) { text(page, fit(bold, 10, o.title, W), M, y - 9, 10, bold, grey); y -= 16; }
-    text(page, 'araclar.bilisimajans.com · Ücretsiz yazdırılabilir takvim', M, 22, 7, reg, grey);
+    text(page, 'araclar.4d1a.com · Ücretsiz yazdırılabilir takvim', M, 22, 7, reg, grey);
     if (o.holidays && o.year !== (params && params.yil)) {
       const note = 'Dini bayramlar bu yıl için işaretlenmedi; tarihleri Diyanet takvimiyle kontrol edin.';
       text(page, note, pw - M - reg.widthOfTextAtSize(note, 7), 22, 7, reg, grey);

@@ -1,8 +1,8 @@
-# Ücretsiz Programlar — Bilişim Ajans'tan Herkese Açık Araçlar
+# Ücretsiz Programlar — 4D1A'dan Herkese Açık Araçlar
 
 *(WordPress sayfası: /ucretsiz-programlar — başlık H1, aşağısı içerik)*
 
-Bilişim Ajans olarak yıllardır kurumsal web ve yazılım projeleri geliştiriyoruz. Bu süreçte
+4D1A olarak yıllardır kurumsal web ve yazılım projeleri geliştiriyoruz. Bu süreçte
 hemen her gün ihtiyaç duyduğumuz küçük ama kritik işler var: birkaç fotoğrafı tek PDF yapmak,
 PDF'i e-Devlet'in kabul ettiği boyuta düşürmek, bir belgeyi Word'e çevirmek, dosyaları
 sıkıştırmak. Bu işler için internette bulunan araçların çoğu ya dosyanızı kendi sunucusuna
@@ -29,7 +29,7 @@ yayınladık.**
 **Dönüştürücüler:** Resimden PDF'e · Word'den PDF'e · Resim Küçült / Dönüştür
 **Dosya ve metin:** Zip Oluştur / Aç · QR Kod Oluşturucu · Şifre Üretici · Metin Araçları
 
-→ **[Tüm araçlara git](https://araclar.bilisimajans.com/)**
+→ **[Tüm araçlara git](https://araclar.4d1a.com/)**
 
 ## Sık sorulan sorular
 

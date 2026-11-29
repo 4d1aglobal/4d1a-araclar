@@ -142,8 +142,8 @@ async function copyText(text, btn) {
 
 const parsers = { 'c-hex': hexToRgb, 'c-rgb': parseRgb, 'c-hsl': parseHsl, 'c-cmyk': parseCmyk };
 const hints = {
-  'c-hex': 'HEX değeri geçersiz. #7b2331 ya da #fff gibi 3 veya 6 haneli yazın.',
-  'c-rgb': 'RGB değeri geçersiz. 0-255 arası üç sayı yazın: rgb(123, 35, 49).',
+  'c-hex': 'HEX değeri geçersiz. #1e3a8a ya da #fff gibi 3 veya 6 haneli yazın.',
+  'c-rgb': 'RGB değeri geçersiz. 0-255 arası üç sayı yazın: rgb(30, 58, 138).',
   'c-hsl': 'HSL değeri geçersiz. Ton 0-360, doygunluk ve açıklık %0-100 olmalı: hsl(350, 56%, 32%).',
   'c-cmyk': 'CMYK değeri geçersiz. Dört değer de %0-100 arası olmalı: cmyk(0%, 72%, 60%, 52%).',
 };

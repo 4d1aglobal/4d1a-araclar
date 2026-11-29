@@ -133,7 +133,7 @@ export default {
         "Kaydedin ve dosyayı bir PDF okuyucuda açarak üst kısımda \"PDF/A kipinde görüntüleniyor\" benzeri bir uyarı çıkıp çıkmadığına bakın."
       ],
       after: [
-        "Bilişim Ajans'ın [[arac:wordden-pdfe|Word'den PDF'e]] aracı tarayıcıda hızlı ve standart bir PDF üretir; ancak PDF/A doğrulaması gerektiren resmî başvurularda kelime işlemcinizin PDF/A seçeneğini kullanmanız ya da kurumun önerdiği dönüştürücüyle doğrulama yapmanız daha güvenlidir."
+        "4D1A'nın [[arac:wordden-pdfe|Word'den PDF'e]] aracı tarayıcıda hızlı ve standart bir PDF üretir; ancak PDF/A doğrulaması gerektiren resmî başvurularda kelime işlemcinizin PDF/A seçeneğini kullanmanız ya da kurumun önerdiği dönüştürücüyle doğrulama yapmanız daha güvenlidir."
       ]
     },
     {

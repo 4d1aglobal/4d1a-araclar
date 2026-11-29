@@ -6,14 +6,14 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>UUID Generator – Online GUID Generator (v4 and v7), Bulk and Validator</title>
   <meta name="description" content="Free online UUID / GUID generator: create version 4 (random) or version 7 (time-ordered) UUIDs one at a time or up to 1000 in bulk, choose the format and validate any UUID. Runs in your browser.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/en/uuid-generator/">
-  <link rel="alternate" hreflang="tr" href="https://araclar.bilisimajans.com/uuid-uret/">
-  <link rel="alternate" hreflang="en" href="https://araclar.bilisimajans.com/en/uuid-generator/">
-  <link rel="alternate" hreflang="x-default" href="https://araclar.bilisimajans.com/uuid-uret/">
+  <link rel="canonical" href="https://araclar.4d1a.com/en/uuid-generator/">
+  <link rel="alternate" hreflang="tr" href="https://araclar.4d1a.com/uuid-uret/">
+  <link rel="alternate" hreflang="en" href="https://araclar.4d1a.com/en/uuid-generator/">
+  <link rel="alternate" hreflang="x-default" href="https://araclar.4d1a.com/uuid-uret/">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
   <link rel="manifest" href="../../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     .t-form .ba-field { margin-bottom: 12px; }
     .t-form input[type="text"], .t-form input[type="number"], .t-form select, .t-form textarea { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text); background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
@@ -43,7 +43,7 @@
     .uu-check { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--ba-border); }
   </style>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "UUID Generator – Bilişim Ajans", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://araclar.bilisimajans.com/en/uuid-generator/"}
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "UUID Generator – 4D1A", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://araclar.4d1a.com/en/uuid-generator/"}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are UUID and GUID the same thing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, structurally they are identical. GUID is Microsoft’s name for the same 128-bit identifier. Spelling differences such as uppercase or braces do not change the value."}}, {"@type": "Question", "name": "Which UUID version should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Version 4 suits most purposes. If the IDs will be database primary keys and you want rows inserted in time order, version 7 performs better."}}, {"@type": "Question", "name": "Are the generated UUIDs really unique?", "acceptedAnswer": {"@type": "Answer", "text": "The chance of a collision is negligible in practice. Version 4 has about 5.3 × 10³⁶ possible values and this tool uses a cryptographic random number generator."}}, {"@type": "Question", "name": "Can I read a date from a version 7 UUID?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The first 48 bits are a Unix timestamp in milliseconds. Paste a version 7 UUID into the validator and it shows when it was created."}}, {"@type": "Question", "name": "How many UUIDs can I generate at once?", "acceptedAnswer": {"@type": "Answer", "text": "Anything from 1 to 1000. Run it again if you need more; each run produces new random values."}}, {"@type": "Question", "name": "Can I use a UUID as a password or security token?", "acceptedAnswer": {"@type": "Answer", "text": "It is not recommended. A UUID is an identifier; for security tokens use values designed for that purpose, with enough length and an expiry."}}, {"@type": "Question", "name": "What is the nil UUID?", "acceptedAnswer": {"@type": "Answer", "text": "It is 00000000-0000-0000-0000-000000000000, with every bit zero, used to mean “no value”. The validator recognises it."}}, {"@type": "Question", "name": "Are my UUIDs stored anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. They are generated entirely in your browser and are never sent to a server or saved."}}], "inLanguage": "en"}
@@ -51,18 +51,18 @@
   <meta property="og:title" content="UUID Generator – Online GUID Generator (v4 and v7), Bulk and Validator">
   <meta property="og:description" content="Free online UUID / GUID generator: create version 4 (random) or version 7 (time-ordered) UUIDs one at a time or up to 1000 in bulk, choose the format and validate any UUID. Runs in your browser.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/en/uuid-generator/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/en/uuid-generator/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.bilisimajans.com/en/"},{"@type":"ListItem","position":2,"name":"Files & Text"},{"@type":"ListItem","position":3,"name":"UUID Generator – Online GUID Generator and Validator","item":"https://araclar.bilisimajans.com/en/uuid-generator/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tools","item":"https://araclar.4d1a.com/en/"},{"@type":"ListItem","position":2,"name":"Files & Text"},{"@type":"ListItem","position":3,"name":"UUID Generator – Online GUID Generator and Validator","item":"https://araclar.4d1a.com/en/uuid-generator/"}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://bilisimajans.com/">Back to bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>100% free</span><i aria-hidden="true"></i><span>no sign-up</span><i aria-hidden="true"></i><span>files never leave your device</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Free Tools home"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Free<br>Tools</span></a><nav class="ba-nav" aria-label="Site"><a href="../">All tools</a><a class="ba-nav-site" href="https://4d1a.com/">Back to 4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Location"><li><a href="../">Tools</a></li><li>Files &amp; Text</li></ol>
@@ -159,8 +159,8 @@
         <li><a href="../base64-converter/">Base64 Converter</a></li>
         <li><a href="../json-formatter/">JSON Formatter</a></li>
       </ul>
-      <p class="t-note"><a href="https://araclar.bilisimajans.com/uuid-uret/" hreflang="tr" lang="tr">Türkçe sürüm</a></p>
-      <p class="ba-note"><span aria-hidden="true">💼</span><span>Need a custom tool or web software for your business? The <a href="https://bilisimajans.com/">Bilişim Ajans</a> team can help.</span></p>
+      <p class="t-note"><a href="https://araclar.4d1a.com/uuid-uret/" hreflang="tr" lang="tr">Türkçe sürüm</a></p>
+      <p class="ba-note"><span aria-hidden="true">💼</span><span>Need a custom tool or web software for your business? The <a href="https://4d1a.com/">4D1A</a> team can help.</span></p>
     </article>
 
     <div class="ba-ad" data-slot="en-uuid-generator-c" aria-label="Advertisement"></div>
@@ -170,11 +170,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Free, private online tools by Bilişim Ajans, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Free, private online tools by 4D1A, Diyarbakır, Türkiye. Everything runs in your browser, so your files never leave your device.</p><p class="ba-footer-line">100% free · no sign-up · files never leave your device</p></div>
       <div><h2 class="ba-footer-h">Tools</h2><ul><li><a href="../percentage-calculator/">Percentage Calculator</a></li><li><a href="../age-calculator/">Age Calculator</a></li><li><a href="../unit-converter/">Unit Converter</a></li><li><a href="../zip-files/">Zip Files (Create &amp; Extract)</a></li><li><a href="../password-generator/">Password Generator</a></li><li><a href="../">All tools</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://bilisimajans.com/iletisim">Contact</a></li><li><a href="https://github.com/bilgi-pixel/ucretsiz-araclar" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Company</h2><ul><li><a href="../../hakkimizda/">About (Turkish)</a></li><li><a href="../../gizlilik/">Privacy policy (Turkish)</a></li><li><a href="https://4d1a.com/#iletisim">Contact</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans · All tools are free.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A · All tools are free.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../../assets/js/ads.js" defer></script>

@@ -131,7 +131,7 @@ function summaryText(r) {
   for (const x of r.all) lines.push(`${x.ad} (${x.saat} saat): ${fmt(x.yp)}`);
   if (r.eksik) lines.push($('r-eksik').textContent);
   lines.push('Bilgilendirme amaçlıdır; güncel yönetmeliği kontrol edin.');
-  lines.push('Bilişim Ajans – araclar.bilisimajans.com/takdir-tesekkur-hesapla/');
+  lines.push('4D1A – araclar.4d1a.com/takdir-tesekkur-hesapla/');
   return lines.join('\n');
 }
 

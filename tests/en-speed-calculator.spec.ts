@@ -93,7 +93,7 @@ test.describe('Speed Calculator (EN)', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.map((t) => JSON.parse(t)['@type'])).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage']));
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/hiz-hesapla/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/hiz-hesapla/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.locator('#dist-v').fill('100');
     await page.locator('#t-h').fill('2');

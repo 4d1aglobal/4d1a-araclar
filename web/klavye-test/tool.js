@@ -83,7 +83,7 @@ function reportText() {
   const missing = vis.filter((c) => !state.tested.has(c));
   const extras = [...state.extras.keys()];
   const lines = [
-    'Bilişim Ajans – Klavye Testi Raporu',
+    '4D1A – Klavye Testi Raporu',
     `Şema: ${{ full: 'Tam boy', laptop: 'Dizüstü', compact: 'Kompakt' }[state.layout]} · ${state.kind === 'f' ? 'TR F' : 'TR Q'} düzeni`,
     `Test edilen: ${state.tested.size} tuş (şemada ${testedVis.length} / ${vis.length})`,
     `Aynı anda en çok basılı tuş: ${state.peak}${state.peakKeys.length ? ' (' + state.peakKeys.join(', ') + ')' : ''}`,

@@ -1,4 +1,4 @@
-// Kutu itme seviyeleri — Bilişim Ajans tarafından bu oyun için özgün olarak hazırlandı: ilk dört seviye elle
+// Kutu itme seviyeleri — 4D1A tarafından bu oyun için özgün olarak hazırlandı: ilk dört seviye elle
 // çizildi, diğerleri çözülmüş durumdan geriye doğru "kutu çekme" aramasıyla üretilip seçildi. Başka bir
 // seviye setinden alınmadı. Her seviyenin çözülebilirliği ve en az itme sayısı (itme) BFS çözücüyle
 // (cozucu.js) doğrulanır; tests/oyun-kutu-itme.spec.ts aynı denetimi tarayıcıda tekrarlar.

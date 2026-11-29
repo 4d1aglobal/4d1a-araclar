@@ -1,4 +1,4 @@
-// Bilişim Ajans araçları — ortak yardımcılar. Hiçbir fonksiyon ağ isteği yapmaz;
+// 4D1A araçları — ortak yardımcılar. Hiçbir fonksiyon ağ isteği yapmaz;
 // loadScript yalnızca aynı origin'deki vendor/ dosyalarını yükler.
 
 /** Dosya seç + sürükle-bırak + klavye destekli alan. */

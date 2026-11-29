@@ -123,7 +123,7 @@ test.describe('Biyometrik Fotoğraf Oluşturucu', () => {
     await expect(page.locator('.ba-tool .ba-ad')).toHaveCount(0);
     await expect(page.locator('.ba-ad')).toHaveCount(3);
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
-    await expect(page.locator('img[alt="Bilişim Ajans"]')).toBeVisible();
+    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
     await expect(page.locator('.ba-faq details')).toHaveCount(9);
   });
 });

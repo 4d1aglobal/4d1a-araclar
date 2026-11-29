@@ -432,7 +432,7 @@ function summaryText() {
   const line = last.mode === 'hedef'
     ? `${last.examName}: ${fmtT.format(last.target)} puan için en az ${last.need} doğru gerekir (${fmt2.format(last.achieved)} puan)${cancel}.`
     : `${last.examName}: ${last.correct} doğru → ${fmt2.format(last.score)} puan, ${headlineLevel(last.letter, last.family)}${cancel}.`;
-  return `${line}\nBilişim Ajans YDS Puan Hesaplama: ${location.href}`;
+  return `${line}\n4D1A YDS Puan Hesaplama: ${location.href}`;
 }
 async function copyText(text, okMsg) {
   try {

@@ -387,7 +387,7 @@ test.describe('Adet Döngüsü Hesaplama', () => {
     expect(ld.map((o: any) => o['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
     const faq: any = ld.find((o: any) => o['@type'] === 'FAQPage');
     expect(faq.mainEntity.length).toBe(faqCount);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/adet-dongusu-hesapla/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/adet-dongusu-hesapla/');
     await expect(page.locator('h1')).toContainText('Adet Döngüsü Hesaplama');
     await expect(page).toHaveTitle(/Adet Döngüsü Hesaplama – Sonraki Regl Tarihi/);
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');

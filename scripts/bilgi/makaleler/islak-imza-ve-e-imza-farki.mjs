@@ -124,7 +124,7 @@ export default {
     {
       h: "Online imza görseli ne işe yarar, nerede kullanılabilir?",
       p: [
-        "Bilişim Ajans'ın [[arac:imza-olustur|İmza Oluşturucu]] aracı imzanızı fareyle ya da parmağınızla çizmenizi ya da adınızı el yazısı yazı tipiyle yazmanızı sağlar ve şeffaf PNG olarak verir. [[arac:pdf-imzala|PDF İmzala]] aracı da bu görseli bir PDF sayfasına yerleştirir. Her iki araç da tarayıcınızda çalışır; dosyanız ya da imzanız hiçbir sunucuya gönderilmez.",
+        "4D1A'nın [[arac:imza-olustur|İmza Oluşturucu]] aracı imzanızı fareyle ya da parmağınızla çizmenizi ya da adınızı el yazısı yazı tipiyle yazmanızı sağlar ve şeffaf PNG olarak verir. [[arac:pdf-imzala|PDF İmzala]] aracı da bu görseli bir PDF sayfasına yerleştirir. Her iki araç da tarayıcınızda çalışır; dosyanız ya da imzanız hiçbir sunucuya gönderilmez.",
         "Açık olmak gerekir: <strong>bu araçların ürettiği imza bir e-imza değildir</strong>. Arkasında nitelikli sertifika, kimlik doğrulaması ya da belge bütünlüğü kontrolü yoktur. Hukuki olarak taranmış imzayla aynı yerde durur."
       ],
       ul: [

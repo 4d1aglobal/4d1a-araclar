@@ -196,7 +196,7 @@ export default {
     {
       h: "Araçlarla hızlı dönüşüm",
       p: [
-        "Bilişim Ajans'ın sağlık hesaplayıcıları yalnızca birim dönüşümü yapar ve tanı koymaz. Girdiğiniz değerler tarayıcınızda işlenir, hiçbir sunucuya gönderilmez."
+        "4D1A'nın sağlık hesaplayıcıları yalnızca birim dönüşümü yapar ve tanı koymaz. Girdiğiniz değerler tarayıcınızda işlenir, hiçbir sunucuya gönderilmez."
       ],
       ol: [
         "Raporunuzdaki HbA1c değerini ve birimini (% ya da mmol/mol) not edin.",

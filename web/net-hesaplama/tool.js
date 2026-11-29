@@ -120,7 +120,7 @@ function summaryText(r) {
   lines.push(`Toplam net: ${fmt(r.tot.net)}`);
   if (r.pct != null) lines.push(`Doğruluk: %${fmt(r.pct, 1)}`);
   if (r.hedef != null) lines.push(`Hedef net: ${fmt(r.hedef)}`);
-  lines.push('Bilişim Ajans – araclar.bilisimajans.com/net-hesaplama/');
+  lines.push('4D1A – araclar.4d1a.com/net-hesaplama/');
   return lines.join('\n');
 }
 
@@ -185,10 +185,10 @@ function drawChart(hist) {
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     ctx.fillText(fmt(v, 0), 4, y + 4);
   }
-  ctx.strokeStyle = '#7b2331'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2; ctx.beginPath();
   hist.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p.net)) : ctx.moveTo(X(i), Y(p.net))));
   ctx.stroke();
-  ctx.fillStyle = '#7b2331';
+  ctx.fillStyle = '#1e3a8a';
   hist.forEach((p, i) => { ctx.beginPath(); ctx.arc(X(i), Y(p.net), 4, 0, Math.PI * 2); ctx.fill(); });
   ctx.fillStyle = '#555';
   ctx.fillText('Deneme sırası →', w - 100, h - 6);

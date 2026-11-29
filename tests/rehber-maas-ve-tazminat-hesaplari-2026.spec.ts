@@ -64,7 +64,7 @@ test.describe(`Rehber: ${slug}`, () => {
     const data = JSON.parse(raw || '{}');
     const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage');
     const article = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'Article');
-    expect(article.mainEntityOfPage).toBe(`https://araclar.bilisimajans.com/rehber/${slug}/`);
+    expect(article.mainEntityOfPage).toBe(`https://araclar.4d1a.com/rehber/${slug}/`);
     expect(faq.mainEntity.length).toBe(await page.locator('.ba-content details').count());
     const summaries = await page.locator('.ba-content details summary').allInnerTexts();
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(summaries.map((s) => s.trim()));

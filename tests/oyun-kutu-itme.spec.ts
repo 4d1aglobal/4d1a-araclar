@@ -60,7 +60,7 @@ test.describe('Kutu İtme', () => {
     await expect(page).toHaveTitle(/Kutu İtme Oyna/);
     await expect(page.locator('h1')).toContainText('Kutu İtme');
     await expect(page.locator('.ba-hero .ba-badges')).toContainText(/dosya yüklenmez/i);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/kutu-itme/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/kutu-itme/');
 
     const words = (await page.locator('.ba-content').innerText()).split(/\s+/).filter(Boolean).length;
     expect(words, 'kelime sayısı').toBeGreaterThanOrEqual(900);

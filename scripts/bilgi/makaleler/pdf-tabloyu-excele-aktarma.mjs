@@ -166,7 +166,7 @@ export default {
     ["CSV mi XLSX mi tercih edilmeli?", "Veriyi başka bir yazılıma ya da panele aktaracaksanız ham veri taşıyan CSV, kendiniz analiz edip paylaşacak ya da yazdıracaksanız biçim ve formül koruyan XLSX daha uygundur."],
     ["Birleştirilmiş hücreli tablolar neden bozulur?", "Birleştirilmiş başlık PDF'te iki sütunun ortasına düşen tek bir metin parçasıdır ve dönüştürücü onu tek sütuna atar. Başlıkları aktarım dışında bırakıp elektronik tabloda yeniden yazmak en pratik çözümdür."],
     ["Aktarılan veriler nasıl doğrulanır?", "Satır sayısını, genel ve ara toplamları PDF'tekilerle karşılaştırın; sayı sütununda metin olarak kalan hücreleri arayın ve baştan, ortadan, sondan birkaç satırı tek tek kontrol edin."],
-    ["Dönüştürme sırasında belgem bir yere yükleniyor mu?", "Hayır. Bilişim Ajans'ın PDF araçları dosyayı tarayıcınızda işler; ekstre ya da fiyat listesi hiçbir sunucuya gönderilmez ve sayfa kapatıldığında bellekten silinir."]
+    ["Dönüştürme sırasında belgem bir yere yükleniyor mu?", "Hayır. 4D1A'nın PDF araçları dosyayı tarayıcınızda işler; ekstre ya da fiyat listesi hiçbir sunucuya gönderilmez ve sayfa kapatıldığında bellekten silinir."]
   ],
   tools: ["pdf-excel", "pdf-metin-cikar", "csv-excel", "pdf-ocr"],
   related: ["csv-dosyasi-nedir-excelde-nasil-acilir", "turkce-karakter-sorunu-nasil-duzeltilir", "pdfte-kisisel-veri-karartma-nasil-yapilir"]

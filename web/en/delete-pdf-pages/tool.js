@@ -203,8 +203,8 @@ $('run').addEventListener('click', async () => {
       throw new Error(`unreadable: ${err && err.message}`);
     }
     const out = await PDFLib.PDFDocument.create();
-    out.setProducer('Bilişim Ajans Free Tools');
-    out.setCreator('araclar.bilisimajans.com');
+    out.setProducer('4D1A Free Tools');
+    out.setCreator('araclar.4d1a.com');
     // Only the remaining pages are copied; the content of deleted pages is not in the output.
     for (let k = 0; k < keep.length; k += 20) {
       const chunk = keep.slice(k, k + 20);

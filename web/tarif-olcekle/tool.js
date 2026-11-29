@@ -279,7 +279,7 @@ if (typeof document !== 'undefined' && $('list')) {
       }
       const oven = ovenNote(f.mode, f.factor);
       $('oven-text').textContent = oven;
-      lastText = [`${f.title} (çarpan ${fmtFactor(f.factor)})`, ...results.map(({ r }) => `- ${r.text}${r.approx ? ' (yaklaşık)' : ''}`), '', oven, 'Bilişim Ajans – Tarif Ölçekle: https://araclar.bilisimajans.com/tarif-olcekle/'].join('\n');
+      lastText = [`${f.title} (çarpan ${fmtFactor(f.factor)})`, ...results.map(({ r }) => `- ${r.text}${r.approx ? ' (yaklaşık)' : ''}`), '', oven, '4D1A – Tarif Ölçekle: https://araclar.4d1a.com/tarif-olcekle/'].join('\n');
       $('result').classList.add('is-active');
     } catch (e) {
       $('result').classList.remove('is-active'); lastText = '';

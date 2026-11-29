@@ -1,4 +1,4 @@
-// Dizi Hafıza Oyunu — Bilişim Ajans
+// Dizi Hafıza Oyunu — 4D1A
 // İki mod: renk dizisi (4 pad, her turda bir adım uzayan dizi) ve sayı dizisi (ekranda beliren sayıyı yaz).
 // Ses isteğe bağlıdır (WebAudio, varsayılan kapalı); en yüksek tur yalnızca bu tarayıcının localStorage alanında tutulur.
 // Ağ isteği yok, çerez/izleme yok.

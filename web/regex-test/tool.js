@@ -16,11 +16,11 @@ let lastSample = '';
 /* ---------- Kalıp kütüphanesi ---------- */
 const PRESETS = {
   cep: { label: 'TR cep telefonu', pattern: '(?:\\+90|0090|0)?[\\s-]?\\(?5\\d{2}\\)?[\\s-]?\\d{3}[\\s-]?\\d{2}[\\s-]?\\d{2}', flags: 'g', sample: 'Beni 0532 123 45 67 ya da +90 505 987 65 43 numarasından arayın.' },
-  eposta: { label: 'E-posta', pattern: '[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', flags: 'g', sample: 'Yazın: bilgi@bilisimajans.com veya destek.ekibi@ornek.com.tr' },
+  eposta: { label: 'E-posta', pattern: '[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', flags: 'g', sample: 'Yazın: bilgi@4d1a.com veya destek.ekibi@ornek.com.tr' },
   tc: { label: 'TC kimlik (yalnızca biçim)', pattern: '\\b[1-9]\\d{10}\\b', flags: 'g', sample: 'Örnek biçim: 10000000146 (rastgele bir sayı; geçerlilik denetlenmez). 012345678901 eşleşmez.' },
   iban: { label: 'IBAN (TR biçimi)', pattern: '\\bTR\\d{2}(?:\\s?\\d{4}){5}\\s?\\d{2}\\b', flags: 'gi', sample: 'Hesap: TR33 0006 1005 1978 6457 8413 26 (örnek biçim).' },
   tarih: { label: 'Tarih gg.aa.yyyy', pattern: '\\b(?<gun>0[1-9]|[12]\\d|3[01])\\.(?<ay>0[1-9]|1[0-2])\\.(?<yil>\\d{4})\\b', flags: 'g', sample: 'Toplantı 15.03.2025 tarihinde, teslim 01.12.2026 günü. 32.13.2025 geçersizdir.' },
-  url: { label: 'URL', pattern: 'https?:\\/\\/[^\\s/$.?#][^\\s]*', flags: 'gi', sample: 'Site https://bilisimajans.com/iletisim ve http://araclar.bilisimajans.com/regex-test/ adresleri.' },
+  url: { label: 'URL', pattern: 'https?:\\/\\/[^\\s/$.?#][^\\s]*', flags: 'gi', sample: 'Site https://4d1a.com/#iletisim ve http://araclar.4d1a.com/regex-test/ adresleri.' },
   plaka: { label: 'Plaka', pattern: '\\b(?:0[1-9]|[1-7]\\d|8[01])\\s?[A-ZÇĞİÖŞÜ]{1,3}\\s?\\d{2,4}\\b', flags: 'g', sample: 'Araçlar: 21 AB 123, 34 ABC 1234 ve 06 K 4567. 99 AB 123 geçersiz ildir.' },
 };
 

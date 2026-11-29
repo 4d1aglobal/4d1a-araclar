@@ -28,20 +28,20 @@ test.describe('QR Kod Okuyucu', () => {
     await page.goto('/qr-kod-oku/');
     await expect(page.locator('#result')).toBeHidden();
 
-    const png = await makeQrPng(page, 'https://bilisimajans.com/');
+    const png = await makeQrPng(page, 'https://4d1a.com/');
     await page.locator('#drop input[type=file]').setInputFiles({ name: 'site-qr.png', mimeType: 'image/png', buffer: png });
 
     await expect(page.locator('#result')).toBeVisible();
     await expect(page.locator('#result')).toHaveAttribute('data-type', 'url');
     await expect(page.locator('#result-type')).toHaveText('URL');
-    await expect(page.locator('#result-main')).toHaveText('https://bilisimajans.com/');
+    await expect(page.locator('#result-main')).toHaveText('https://4d1a.com/');
     const open = page.locator('#open-link');
     await expect(open).toBeVisible();
-    await expect(open).toHaveAttribute('href', 'https://bilisimajans.com/');
+    await expect(open).toHaveAttribute('href', 'https://4d1a.com/');
     await expect(open).toHaveAttribute('rel', /noopener/);
     await expect(open).toHaveAttribute('target', '_blank');
     // kimlik avı uyarısı: alan adı gösterilir
-    await expect(page.locator('#result-warn')).toContainText('bilisimajans.com');
+    await expect(page.locator('#result-warn')).toContainText('4d1a.com');
     await expect(page.locator('#error')).toBeHidden();
     // sayfa aynı yerde kaldı (yönlendirme yok)
     expect(new URL(page.url()).pathname).toBe('/qr-kod-oku/');
@@ -77,7 +77,7 @@ test.describe('QR Kod Okuyucu', () => {
 
   test('vCard QR → alanlar ve .vcf indirme', async ({ page }) => {
     await page.goto('/qr-kod-oku/');
-    const vcard = 'BEGIN:VCARD\nVERSION:3.0\nN:Yılmaz;Ayşe;;;\nFN:Ayşe Yılmaz\nORG:Bilişim Ajans\nTEL;TYPE=CELL:+905320000000\nEMAIL:ayse@firma.com\nEND:VCARD';
+    const vcard = 'BEGIN:VCARD\nVERSION:3.0\nN:Yılmaz;Ayşe;;;\nFN:Ayşe Yılmaz\nORG:4D1A\nTEL;TYPE=CELL:+905320000000\nEMAIL:ayse@firma.com\nEND:VCARD';
     const png = await makeQrPng(page, vcard);
     await page.locator('#drop input[type=file]').setInputFiles({ name: 'kart.png', mimeType: 'image/png', buffer: png });
     await expect(page.locator('#result')).toHaveAttribute('data-type', 'vcard');
@@ -110,7 +110,7 @@ test.describe('QR Kod Okuyucu', () => {
   test('PDF ilk sayfasındaki QR okunur', async ({ page }) => {
     const external = trackExternalRequests(page);
     await page.goto('/qr-kod-oku/');
-    const png = await makeQrPng(page, 'https://araclar.bilisimajans.com/');
+    const png = await makeQrPng(page, 'https://araclar.4d1a.com/');
     const { PDFDocument } = await import('pdf-lib');
     const doc = await PDFDocument.create();
     const img = await doc.embedPng(png);
@@ -119,7 +119,7 @@ test.describe('QR Kod Okuyucu', () => {
     const pdf = Buffer.from(await doc.save());
     await page.locator('#drop input[type=file]').setInputFiles({ name: 'fatura.pdf', mimeType: 'application/pdf', buffer: pdf });
     await expect(page.locator('#result')).toHaveAttribute('data-type', 'url', { timeout: 20_000 });
-    await expect(page.locator('#result-main')).toHaveText('https://araclar.bilisimajans.com/');
+    await expect(page.locator('#result-main')).toHaveText('https://araclar.4d1a.com/');
     await expect(page.locator('#result-source')).toContainText('PDF');
     expect(external).toEqual([]);
   });

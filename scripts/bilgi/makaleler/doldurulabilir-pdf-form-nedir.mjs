@@ -160,7 +160,7 @@ export default {
       h: "Telefonda PDF form doldurmak",
       p: [
         "Güncel mobil tarayıcılar ve dosya uygulamaları AcroForm alanlarını genellikle tanır; kutuya dokunduğunuzda klavye açılır. Sorunlar daha çok küçük ekranda yanlış alana dokunma, otomatik büyük harf ve otomatik düzeltme özelliklerinin isimleri değiştirmesi ve kaydedilen dosyanın nereye gittiğinin bulunamaması şeklinde yaşanır.",
-        "Telefonda doldurduğunuz formu göndermeden önce mutlaka yeniden açıp kontrol edin. En güvenli yol, formu doldurduktan sonra düzleştirerek kaydetmektir; böylece karşı taraf hangi cihazı kullanırsa kullansın aynı sayfayı görür. Bilişim Ajans araçları mobil tarayıcıda da çalışır ve dosyayı hiçbir sunucuya göndermez."
+        "Telefonda doldurduğunuz formu göndermeden önce mutlaka yeniden açıp kontrol edin. En güvenli yol, formu doldurduktan sonra düzleştirerek kaydetmektir; böylece karşı taraf hangi cihazı kullanırsa kullansın aynı sayfayı görür. 4D1A araçları mobil tarayıcıda da çalışır ve dosyayı hiçbir sunucuya göndermez."
       ]
     },
     {

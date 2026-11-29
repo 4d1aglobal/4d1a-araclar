@@ -88,8 +88,8 @@ $('opt-preset').addEventListener('change', syncOptionVisibility);
 async function buildImagePdf(dpi, quality, attemptLabel) {
   const PDFLib = await getPdfLib();
   const doc = await PDFLib.PDFDocument.create();
-  doc.setProducer('Bilişim Ajans Free Tools');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Free Tools');
+  doc.setCreator('araclar.4d1a.com');
   const scale = dpi / 72;
   const total = pdf.numPages;
   for (let n = 1; n <= total; n++) {

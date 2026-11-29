@@ -84,7 +84,7 @@ function calc() {
     early.hidden = true;
   }
 
-  lastText = `İhtiyaç kredisi: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, KKDF+BSMV ${fmt(plan.sumKkdf + plan.sumBsmv)}.${earlyText} (Bilişim Ajans – matematiksel hesap; dosya masrafı ve sigorta dahil değildir.)`;
+  lastText = `İhtiyaç kredisi: ${fmt(amount)}, aylık %${rate}, ${term} ay → aylık taksit ${fmt(plan.payment)}, toplam geri ödeme ${fmt(plan.total)}, KKDF+BSMV ${fmt(plan.sumKkdf + plan.sumBsmv)}.${earlyText} (4D1A – matematiksel hesap; dosya masrafı ve sigorta dahil değildir.)`;
   const res = $('result');
   res.hidden = false;
   res.classList.add('is-active');

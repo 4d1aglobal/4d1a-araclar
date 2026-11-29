@@ -339,7 +339,7 @@ test.describe('SQL Biçimlendirici', () => {
     const lds = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBe(await page.locator('.ba-faq details').count());
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/sql-bicimlendir/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/sql-bicimlendir/');
     await expect(page.locator('h1')).toContainText('SQL Biçimlendirici');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('.ba-content a[href="../json-bicimlendir/"]')).toHaveCount(1);

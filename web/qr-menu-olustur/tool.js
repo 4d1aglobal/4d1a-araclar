@@ -9,7 +9,7 @@ const MM = 72 / 25.4;
 
 // Temalar: bg (sayfa zemini), ink (ana yazı), muted (açıklama), accent (başlık/çizgi), band (üst bant), bandInk (bant yazısı)
 const THEMES = {
-  bordo: { bg: '#ffffff', ink: '#2a1a1d', muted: '#6b5a5d', accent: '#7b2331', band: '#7b2331', bandInk: '#ffffff' },
+  bordo: { bg: '#ffffff', ink: '#2a1a1d', muted: '#6b5a5d', accent: '#1e3a8a', band: '#1e3a8a', bandInk: '#ffffff' },
   koyu: { bg: '#17161a', ink: '#f4efe6', muted: '#b9b2a6', accent: '#d9b25f', band: '#0e0d10', bandInk: '#d9b25f' },
   sade: { bg: '#ffffff', ink: '#111111', muted: '#555555', accent: '#111111', band: '#ffffff', bandInk: '#111111' },
 };
@@ -179,7 +179,7 @@ async function pdfSetup() {
   const fd = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar'); doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar'); doc.setCreator('araclar.4d1a.com');
   const reg = await doc.embedFont(fd.regular, { subset: true });
   const bold = await doc.embedFont(fd.bold, { subset: true });
   let charset = null; try { charset = new Set(reg.getCharacterSet()); } catch { charset = null; }

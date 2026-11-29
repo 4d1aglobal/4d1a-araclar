@@ -44,7 +44,7 @@ test.describe(`Rehber: ${SLUG}`, () => {
     const data = JSON.parse(raw || '{}');
     const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage');
     const article = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'Article');
-    expect(article.mainEntityOfPage).toBe(`https://araclar.bilisimajans.com/rehber/${SLUG}/`);
+    expect(article.mainEntityOfPage).toBe(`https://araclar.4d1a.com/rehber/${SLUG}/`);
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
     expect(faq.mainEntity.length).toBe(await page.locator('details').count());
   });

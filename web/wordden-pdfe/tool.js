@@ -335,8 +335,8 @@ async function buildDirectPdf() {
   const fontData = await loadFonts();
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(baseName(current.file.name));
   const fonts = {
     regular: await doc.embedFont(fontData.regular, { subset: true }),

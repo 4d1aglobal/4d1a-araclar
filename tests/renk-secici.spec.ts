@@ -20,8 +20,8 @@ test.describe('Renk Seçici ve Resimden Palet', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/renk-secici/');
-    await page.locator('#c-hex').fill('#7b2331');
-    await expect(page.locator('#c-rgb')).toHaveValue('rgb(123, 35, 49)');
+    await page.locator('#c-hex').fill('#1e3a8a');
+    await expect(page.locator('#c-rgb')).toHaveValue('rgb(30, 58, 138)');
     const ratio = Number(await page.locator('#ct-ratio').getAttribute('data-ratio'));
     expect(ratio).toBeGreaterThan(9.4);
     expect(ratio).toBeLessThan(10.2);

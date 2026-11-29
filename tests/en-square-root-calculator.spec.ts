@@ -85,7 +85,7 @@ test.describe('Square Root Calculator (EN)', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(ld.map((t) => JSON.parse(t)['@type'])).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage']));
-    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/karekok-hesapla/');
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/karekok-hesapla/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.locator('#x').fill('1,000,000');
     await page.locator('#calc').click();

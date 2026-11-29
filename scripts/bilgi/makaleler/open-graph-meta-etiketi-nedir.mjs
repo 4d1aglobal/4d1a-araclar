@@ -151,7 +151,7 @@ export default {
     {
       h: "Etiketleri ücretsiz araçlarla hazırlama",
       p: [
-        "Etiketleri elle yazmak yazım hatalarına açıktır; bir tırnak eksikliği bütün kartı bozabilir. Bilişim Ajans araçlarıyla bu işi birkaç dakikada, tarayıcınızdan çıkmadan yapabilirsiniz:"
+        "Etiketleri elle yazmak yazım hatalarına açıktır; bir tırnak eksikliği bütün kartı bozabilir. 4D1A araçlarıyla bu işi birkaç dakikada, tarayıcınızdan çıkmadan yapabilirsiniz:"
       ],
       ol: [
         "[[arac:meta-etiket-olustur|Meta Etiket, Open Graph ve Twitter Card Oluşturucu]]'ya başlığı, açıklamayı, sayfa adresini ve görsel adresini yazın; araç Google ve sosyal paylaşım önizlemesini anında gösterir.",

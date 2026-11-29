@@ -262,8 +262,8 @@ $('run').addEventListener('click', async () => {
       done++;
       if (done % 25 === 0) { setProgress($('progress'), 5 + (done / targets.length) * 90, `Sayfa ${done}/${targets.length}`); await tick(); }
     }
-    doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-    doc.setCreator('araclar.bilisimajans.com');
+    doc.setProducer('4D1A Ücretsiz Araçlar');
+    doc.setCreator('araclar.4d1a.com');
     const out = await doc.save();
     result = { name: `${baseName(file.name)}-kirpilmis.pdf`, blob: new Blob([out], { type: 'application/pdf' }), cropped: targets.length };
     setProgress($('progress'), 100, 'Hazır');

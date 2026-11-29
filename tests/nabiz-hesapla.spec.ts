@@ -266,7 +266,7 @@ test.describe('Hedef Nabız Hesaplama', () => {
     const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/nabiz-hesapla/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/nabiz-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     // Nabzı elle ölçme bölümü (15 sn × 4) ve hekim uyarısı
     await expect(page.locator('.ba-content h2', { hasText: 'Nabzı elle nasıl ölçersiniz' })).toHaveCount(1);

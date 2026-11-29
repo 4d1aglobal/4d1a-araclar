@@ -1,8 +1,8 @@
 {
-  "name": "bilisim-ajansi-araclar",
+  "name": "4d1a-araclar",
   "version": "0.1.0",
   "private": true,
-  "description": "Bilişim Ajans ücretsiz online araçlar — statik site ve testler",
+  "description": "4D1A ücretsiz online araçlar — statik site ve testler",
   "scripts": {
     "dev": "serve web -l 3000",
     "fixtures": "node tests/make-fixtures.mjs",

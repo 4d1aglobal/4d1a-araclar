@@ -3,7 +3,7 @@
 
 const STORE_BEST = 'oyun-yazma-hizi-testi:best';
 const STORE_OPTS = 'oyun-yazma-hizi-testi:opts';
-const SHARE_URL = 'https://araclar.bilisimajans.com/oyunlar/yazma-hizi-testi/';
+const SHARE_URL = 'https://araclar.4d1a.com/oyunlar/yazma-hizi-testi/';
 const DURATIONS = [30, 60, 120];
 
 // Kendi derlediğimiz yaygın Türkçe kelime havuzu (kelime modu). Hepsi küçük harf, kesme işareti yok.

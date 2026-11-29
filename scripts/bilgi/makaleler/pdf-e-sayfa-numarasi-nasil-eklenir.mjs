@@ -154,7 +154,7 @@ export default {
       h: "Dosya boyutu ve gizlilik",
       p: [
         "Sayfa numarası, her sayfaya birkaç karakterlik metin ve bir yazı tipi bilgisi ekler. Bu nedenle dosya boyutundaki artış çoğunlukla birkaç kilobayt düzeyindedir; 10 MB'lık bir tez dosyası numaralandırıldıktan sonra da yaklaşık 10 MB kalır. Boyut sınırı olan bir sisteme yükleyecekseniz numaralandırmadan sonra sıkıştırma yapmak daha doğru olur.",
-        "Tez, sözleşme ve kişisel belgeler hassas bilgiler içerir. Bilişim Ajans'ın [[arac:pdf-sayfa-numarasi|PDF Sayfa Numarası Ekleme]] aracı dosyayı tarayıcınızda işler; dosya hiçbir sunucuya yüklenmez, internet bağlantısı kesik olsa bile sayfa açıldıktan sonra çalışmaya devam eder."
+        "Tez, sözleşme ve kişisel belgeler hassas bilgiler içerir. 4D1A'nın [[arac:pdf-sayfa-numarasi|PDF Sayfa Numarası Ekleme]] aracı dosyayı tarayıcınızda işler; dosya hiçbir sunucuya yüklenmez, internet bağlantısı kesik olsa bile sayfa açıldıktan sonra çalışmaya devam eder."
       ]
     },
     {
@@ -188,7 +188,7 @@ export default {
     ["Roma rakamıyla ön sayfalar nasıl numaralanır?", "Belgeyi ön bölüm ve ana metin olarak ayırın. Ön bölümü kaynak belgede Roma rakamıyla hazırlayın ya da sayfa aralığı bazlı sabit metinle numaralayın, ana metni 1'den başlatın ve iki parçayı yeniden birleştirin."],
     ["Birleştirilen PDF'lerde numaralar nasıl düzenlenir?", "Önce dosyaları birleştirip sonra tek seferde numaralandırın; böylece numaralar kesintisiz sıralanır. Ayrı numaralanan dosyaları birleştirirseniz her parça 1'den başlar ve numaralar tekrar eder."],
     ["Sayfa numarası eklemek dosya boyutunu artırır mı?", "Çok az artırır. Her sayfaya yalnızca birkaç karakterlik metin ve yazı tipi bilgisi eklendiği için artış genellikle birkaç kilobayttır; büyük taranmış dosyalarda fark neredeyse hissedilmez."],
-    ["Dosya yüklemeden sayfa numarası eklenebilir mi?", "Evet. Bilişim Ajans'ın aracı dosyayı tarayıcınızda işler, hiçbir sunucuya göndermez. Bu yüzden tez, sözleşme ve kişisel belgeleri gizlilik endişesi olmadan numaralandırabilirsiniz."]
+    ["Dosya yüklemeden sayfa numarası eklenebilir mi?", "Evet. 4D1A'nın aracı dosyayı tarayıcınızda işler, hiçbir sunucuya göndermez. Bu yüzden tez, sözleşme ve kişisel belgeleri gizlilik endişesi olmadan numaralandırabilirsiniz."]
   ],
   tools: ["pdf-sayfa-numarasi", "pdf-birlestir", "pdf-sayfa-duzenle", "roma-rakami", "pdf-kucult"],
   related: ["roma-rakamlari-tablosu", "pdf-nasil-bolunur-sayfa-ayirma", "kitapcik-baski-nasil-yapilir-bir-sayfaya-iki-sayfa"]

@@ -43,8 +43,8 @@ const KEEP_DATES_SCHEMA = CORE_SCHEMA.extend({
 });
 
 const SAMPLES = {
-  json2yaml: '{\n  "uygulama": "Bilişim Ajans Araçları",\n  "sürüm": 2,\n  "etkin": true,\n  "şehirler": ["Diyarbakır", "İstanbul", "Iğdır"],\n  "veritabanı": {\n    "sunucu": "localhost",\n    "port": 5432,\n    "parola": null\n  },\n  "posta_kodu": "02100",\n  "yanıt": "yes"\n}\n',
-  yaml2json: '# Örnek yapılandırma (iki belge)\nuygulama: Bilişim Ajans Araçları\nsürüm: 2\netkin: true\nşehirler: [Diyarbakır, İstanbul, Iğdır]\nveritabanı:\n  sunucu: localhost\n  port: 5432\n  parola: ~\nyanıt: yes        # YAML 1.2: metin olarak kalır\nbaşlangıç: 2026-01-01\n---\nikinci_belge: true\n',
+  json2yaml: '{\n  "uygulama": "4D1A Araçları",\n  "sürüm": 2,\n  "etkin": true,\n  "şehirler": ["Diyarbakır", "İstanbul", "Iğdır"],\n  "veritabanı": {\n    "sunucu": "localhost",\n    "port": 5432,\n    "parola": null\n  },\n  "posta_kodu": "02100",\n  "yanıt": "yes"\n}\n',
+  yaml2json: '# Örnek yapılandırma (iki belge)\nuygulama: 4D1A Araçları\nsürüm: 2\netkin: true\nşehirler: [Diyarbakır, İstanbul, Iğdır]\nveritabanı:\n  sunucu: localhost\n  port: 5432\n  parola: ~\nyanıt: yes        # YAML 1.2: metin olarak kalır\nbaşlangıç: 2026-01-01\n---\nikinci_belge: true\n',
 };
 
 const input = $('input');

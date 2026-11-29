@@ -17,7 +17,7 @@ export default {
   ],
   figure: {
     alt: "Solda aynı 800 lümenlik ampulün 4 m² alana 200 lüks, 8 m² alana 100 lüks verdiği şema; sağda yatak odası 100, salon 150, banyo 200, mutfak 300, çalışma 500 lüks hedeflerini gösteren çubuklar.",
-    caption: "Lümen ampulün ürettiği toplam ışıktır; lüks, bu ışığın ne kadar alana yayıldığına bağlıdır. Sağdaki çubuklar konutlarda yaygın kullanılan hedef aydınlık düzeyleridir (Bilişim Ajans aydınlatma aracının varsayılan değerleri).",
+    caption: "Lümen ampulün ürettiği toplam ışıktır; lüks, bu ışığın ne kadar alana yayıldığına bağlıdır. Sağdaki çubuklar konutlarda yaygın kullanılan hedef aydınlık düzeyleridir (4D1A aydınlatma aracının varsayılan değerleri).",
     svg: `<svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
   <text x="360" y="30" class="lg b mid">Lümen ile lüks: aynı ışık, farklı alan</text>
   <circle cx="170" cy="78" r="18" class="a"/>

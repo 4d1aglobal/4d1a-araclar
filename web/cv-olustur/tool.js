@@ -281,7 +281,7 @@ document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click
 
 $('json-save').addEventListener('click', () => {
   const d = collect();
-  const blob = new Blob([JSON.stringify({ app: 'bilisimajans-cv', version: 1, ...d }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: '4d1a-cv', version: 1, ...d }, null, 2)], { type: 'application/json' });
   downloadBlob(blob, `cv-taslak${d.name ? '-' + fileSlug(d.name) : ''}.json`);
   $('draft-status').textContent = 'Taslak .json dosyası olarak bilgisayarınıza indirildi.';
 });
@@ -294,7 +294,7 @@ $('json-input').addEventListener('change', async () => {
   try {
     if (file.size > 8 * 1024 * 1024) throw new Error('BIG');
     const raw = JSON.parse(await file.text());
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.app !== 'bilisimajans-cv') throw new Error('FORMAT');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.app !== '4d1a-cv') throw new Error('FORMAT');
     fillForm(normalize(raw));
     onChange();
     $('draft-status').textContent = `"${file.name}" taslağı yüklendi.`;
@@ -346,8 +346,8 @@ async function buildPdf(d) {
   const { rgb } = PDFLib;
   const doc = await PDFLib.PDFDocument.create();
   doc.registerFontkit(window.fontkit);
-  doc.setProducer('Bilişim Ajans Ücretsiz Araçlar');
-  doc.setCreator('araclar.bilisimajans.com');
+  doc.setProducer('4D1A Ücretsiz Araçlar');
+  doc.setCreator('araclar.4d1a.com');
   doc.setTitle(`${d.name} – Özgeçmiş`);
   doc.setAuthor(d.name);
   const reg = await doc.embedFont(fontData.regular, { subset: true });

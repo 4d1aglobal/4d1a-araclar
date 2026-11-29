@@ -138,7 +138,7 @@ test.describe('Oyun: örümcek solitaire', () => {
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
     expect(faq.mainEntity.length).toBe(await page.locator('.ba-faq details').count());
     await expect(page.getByText('Dosya yüklenmez').first()).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.bilisimajans.com/oyunlar/orumcek-solitaire/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/oyunlar/orumcek-solitaire/');
     expect(external).toEqual([]);
     expect(errors).toEqual([]);
   });

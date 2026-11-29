@@ -136,7 +136,7 @@ export default {
       h: "Gizli belgeleri yüklemeden karşılaştırmak",
       p: [
         "Sözleşmeler, teklifler, maaş tabloları ve kişisel veri içeren belgeler, dosyayı sunucuya yükleyen çevrim içi hizmetlere verilmemelidir. Yüklenen dosyanın ne kadar süre saklandığını, kimlerin erişebildiğini ve yedeklere girip girmediğini dışarıdan bilmek mümkün değildir.",
-        "Bilişim Ajans'ın karşılaştırma araçları tarayıcınızda çalışan JavaScript ile işlem yapar; dosya bilgisayarınızdan çıkmaz. Sayfa yüklendikten sonra internet bağlantınızı kesseniz bile karşılaştırma çalışmaya devam eder; bu, verinin hiçbir yere gönderilmediğinin pratik bir kanıtıdır.",
+        "4D1A'nın karşılaştırma araçları tarayıcınızda çalışan JavaScript ile işlem yapar; dosya bilgisayarınızdan çıkmaz. Sayfa yüklendikten sonra internet bağlantınızı kesseniz bile karşılaştırma çalışmaya devam eder; bu, verinin hiçbir yere gönderilmediğinin pratik bir kanıtıdır.",
         "Ek güvenlik için karşılaştırma bittikten sonra sekmeyi kapatın. İki dosyanın birebir aynı olup olmadığını hızlıca anlamak isterseniz özet değerlerine de bakabilirsiniz; tek bir bayt farkı bile özeti tamamen değiştirir. Bu konuyu [[bilgi:hash-nedir-sha256-md5|hash ve SHA-256 rehberinde]] ayrıntılı bulabilirsiniz."
       ]
     },
@@ -166,7 +166,7 @@ export default {
     ["Taranmış PDF'ler karşılaştırılabilir mi?", "Evet, ancak önce OCR ile metin katmanı oluşturulması gerekir. OCR tanıma hataları yapabileceği için bulunan farkları, özellikle rakam ve tutarları, taranmış görüntünün kendisiyle karşılaştırarak doğrulamak gerekir."],
     ["Satır bazlı ve kelime bazlı karşılaştırma farkı nedir?", "Satır bazlı karşılaştırma değişen satırın tamamını işaretler ve belgenin hangi bölümünün değiştiğini gösterir. Kelime bazlı karşılaştırma ise satırın içinde yalnızca değişen kelimeleri vurgular; sözleşme ve dilekçe gibi metinlerde daha kullanışlıdır."],
     ["Biçim değişiklikleri karşılaştırmada görünür mü?", "Metin karşılaştırmasında görünmez; kalın yazı, renk, yazı tipi ya da sayfa düzeni farkları karakterleri değiştirmez. Bu tür farkları görmek için iki sayfayı resim olarak üst üste koyan görsel karşılaştırmayı kullanmanız gerekir."],
-    ["Gizli belgeler yüklemeden nasıl karşılaştırılır?", "Dosyayı sunucuya göndermeyen, tarayıcıda çalışan araçlar kullanın. Bilişim Ajans araçları işlemi bilgisayarınızda yapar; sayfa açıldıktan sonra interneti kesseniz bile çalışmaya devam eder, böylece belge hiçbir yere gitmez."],
+    ["Gizli belgeler yüklemeden nasıl karşılaştırılır?", "Dosyayı sunucuya göndermeyen, tarayıcıda çalışan araçlar kullanın. 4D1A araçları işlemi bilgisayarınızda yapar; sayfa açıldıktan sonra interneti kesseniz bile çalışmaya devam eder, böylece belge hiçbir yere gitmez."],
     ["Word'de değişiklikleri izle ile karşılaştırma farkı nedir?", "Değişiklikleri izle, düzenleme sırasında kimin neyi değiştirdiğini kaydeder ama özellik kapatılırsa kayıt tutulmaz. Karşılaştırma ise iki dosyanın son hâline bakar, geçmişe ihtiyaç duymaz ve PDF'lerde de çalışır."],
     ["İki dosyanın birebir aynı olduğu nasıl anlaşılır?", "En hızlı yol iki dosyanın SHA-256 özetini karşılaştırmaktır; özetler aynıysa dosyalar bayt bayt aynıdır. Özetler farklıysa farkın nerede olduğunu görmek için metin ya da PDF karşılaştırması yapmanız gerekir."]
   ],

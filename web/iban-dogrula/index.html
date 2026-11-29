@@ -6,11 +6,11 @@
   <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
   <title>IBAN Doğrulama ve Banka Bulma (TR) – IBAN Geçerli mi, Hangi Banka? (Ücretsiz)</title>
   <meta name="description" content="IBAN numarasını mod-97 algoritmasıyla doğrulayın, Türkiye IBAN'ından banka kodunu ve banka adını görün. 4'lü biçimli gösterim, kopyalama. Hesap sahibi sorgulamaz, IBAN sunucuya gönderilmez.">
-  <link rel="canonical" href="https://araclar.bilisimajans.com/iban-dogrula/">
+  <link rel="canonical" href="https://araclar.4d1a.com/iban-dogrula/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/ba.css">
   <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="theme-color" content="#7b2331">
+  <meta name="theme-color" content="#1e3a8a">
   <style>
     /* Sayfaya özel küçük düzen; tema token'ları ba.css'ten gelir. */
     .iban-form .ba-field { margin-bottom: 12px; }
@@ -36,26 +36,26 @@
     .ba-content details.iban-banks summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
   </style>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"IBAN Doğrulama ve Banka Bulma – Bilişim Ajans","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.bilisimajans.com/iban-dogrula/"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"IBAN Doğrulama ve Banka Bulma – 4D1A","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/iban-dogrula/"}
   </script>
   <meta property="og:title" content="IBAN Doğrulama ve Banka Bulma (TR) – IBAN Geçerli mi, Hangi Banka? (Ücretsiz)">
   <meta property="og:description" content="IBAN numarasını mod-97 algoritmasıyla doğrulayın, Türkiye IBAN'ından banka kodunu ve banka adını görün. 4'lü biçimli gösterim, kopyalama. Hesap sahibi sorgulamaz, IBAN sunucuya gönderilmez.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://araclar.bilisimajans.com/iban-dogrula/">
-  <meta property="og:site_name" content="Bilişim Ajans Ücretsiz Araçlar">
+  <meta property="og:url" content="https://araclar.4d1a.com/iban-dogrula/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="https://araclar.bilisimajans.com/assets/img/icon-512.png">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
   <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.bilisimajans.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.bilisimajans.com/#hesapla"},{"@type":"ListItem","position":3,"name":"IBAN Doğrulama ve Banka Bulma (TR)","item":"https://araclar.bilisimajans.com/iban-dogrula/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Hesaplama","item":"https://araclar.4d1a.com/#hesapla"},{"@type":"ListItem","position":3,"name":"IBAN Doğrulama ve Banka Bulma (TR)","item":"https://araclar.4d1a.com/iban-dogrula/"}]}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"IBAN'dan hesap sahibinin adını öğrenebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Hayır; bu araç ya da başka hiçbir web sitesi bunu meşru yolla yapamaz. Hesap sahibi bilgisi yalnızca bankaların arasında, havale sırasında paylaşılır. Bankanızın havale ekranında IBAN'ı girdiğinizde alıcı adı maskelenmiş olarak görünür; doğrulamayı orada yapın. \"IBAN'dan isim sorgulama\" vaat eden siteler ya çalışmaz ya da girdiğiniz veriyi toplar."}},{"@type":"Question","name":"Araç \"geçerli\" dedi; para gönderebilir miyim?","acceptedAnswer":{"@type":"Answer","text":"\"Geçerli\", IBAN'ın yazım olarak doğru olduğu anlamına gelir: uzunluk tam, kontrol hanesi tutuyor. Hesabın açık olduğu ya da beklediğiniz kişiye ait olduğu anlamına gelmez. Göndermeden önce bankanızdaki alıcı adı kontrolünü yapın; ad soyad uyuşmuyorsa işlemi durdurun."}},{"@type":"Question","name":"\"Geçersiz IBAN\" çıktı ama bankadan aldım; neden?","acceptedAnswer":{"@type":"Answer","text":"Büyük olasılıkla kopyalarken bir hane düştü, fazladan bir karakter eklendi ya da el yazısından okurken 0 ile O, 1 ile I karıştı. IBAN'ı dekont ya da banka uygulamasından yeniden kopyalayın. Bankadan gelen bir IBAN'ın kontrol hanesi her zaman tutar; tutmuyorsa hata aktarım sırasında oluşmuştur."}},{"@type":"Question","name":"Banka adı neden \"listede yok\" görünüyor?","acceptedAnswer":{"@type":"Answer","text":"Tablo yalnızca kodu kesin bilinen bankaları içerir; bazı yatırım bankaları, yeni kurulan katılım bankaları ya da birleşme sonrası kod değişiklikleri listede olmayabilir. IBAN'ın geçerliliği bundan etkilenmez; yalnızca banka adı gösterilemez. Bankanın adını alıcıya sorarak ya da bankanızın havale ekranından doğrulayabilirsiniz."}},{"@type":"Question","name":"IBAN'ı boşluklu mu boşluksuz mu yazmalıyım?","acceptedAnswer":{"@type":"Answer","text":"İkisi de aynı IBAN'dır; boşluklar yalnızca okunabilirlik içindir. Banka uygulamalarının çoğu iki biçimi de kabul eder, bazı web formları yalnızca boşluksuz ister. Araç her iki biçimde kopyalama düğmesi sunar."}},{"@type":"Question","name":"Yurt dışı IBAN'ları da kontrol ediyor mu?","acceptedAnswer":{"@type":"Answer","text":"Evet; Almanya, İngiltere, Fransa, Hollanda, Azerbaycan, Körfez ülkeleri dahil ISO 13616 kayıtlarındaki yetmişten fazla ülkenin uzunluk ve mod-97 kontrolü yapılır. Bu ülkelerde banka adı gösterilmez. Yurt dışına transfer için ayrıca BIC/SWIFT kodu gerekir."}},{"@type":"Question","name":"IBAN'ım burada güvende mi?","acceptedAnswer":{"@type":"Answer","text":"Evet. IBAN tarayıcınızdan çıkmaz; araç ağ isteği yapmaz, adres çubuğuna veri yazmaz, çerez kullanmaz. Yine de IBAN'ı ad soyadla birlikte herkese açık yerlerde paylaşmamanızı öneririz; birlikte kişisel veri oluştururlar."}},{"@type":"Question","name":"Neden bu araçta IBAN üretici yok?","acceptedAnswer":{"@type":"Answer","text":"Rastgele \"geçerli\" IBAN üretmek, gerçek bir hesaba denk gelme ve sahte belge düzenleme riski taşır; meşru bir ihtiyaç karşılamaz. Test ortamı için IBAN gerekiyorsa bankanızın ya da ödeme sağlayıcınızın resmî test hesaplarını kullanın."}}]}
   </script>
 </head>
 <body>
-  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904122230466"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 223 04 66</a><a class="wa" href="https://wa.me/905425122120" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0542 512 21 20</a><a class="hide-m" href="mailto:bilgi@bilisimajans.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@bilisimajans.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
-  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="Bilişim Ajans Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.png" alt="Bilişim Ajans" width="213" height="32"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://bilisimajans.com/">bilisimajans.com</a></nav></div></header>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesapla</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
 
   <main>
     <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#hesapla">Hesaplama</a></li></ol>
@@ -127,7 +127,7 @@
       <h2>Gizlilik: IBAN nereye gidiyor?</h2>
       <p>Hiçbir yere. Doğrulama, bu sayfanın içindeki JavaScript kodunda yapılır; IBAN'ınız, sonuç ya da banka adı hiçbir sunucuya gönderilmez, adres çubuğuna yazılmaz, çerezde tutulmaz. Sayfa bir kez yüklendikten sonra internet bağlantısı kesilse bile araç çalışmaya devam eder. IBAN tek başına gizli bir veri değildir (fatura ve web sitelerinde açıkça yazılır) ancak ad soyadla birlikte kişisel veridir; bu yüzden araç IBAN'ı paylaşılabilir bağlantıya bile koymaz. Bir IBAN'ı başkasıyla paylaşmak isterseniz <a href="../qr-kod/">QR Kod Oluşturucu</a>'ya gidip oraya metin olarak yapıştırın; o araç da aynı şekilde tarayıcıda çalışır.</p>
 
-      <h2>Neden Bilişim Ajans aracı?</h2>
+      <h2>Neden 4D1A aracı?</h2>
       <ul>
         <li><strong>Sunucuya gitmez.</strong> IBAN sayfada kalır; ağ isteği yapılmadığını tarayıcının geliştirici araçlarından doğrulayabilirsiniz.</li>
         <li><strong>Banka adı eşlemesi.</strong> Türkiye IBAN'larında banka kodu TCMB kodlarıyla eşleştirilir; tablo kodu kesin bilinen bankalarla sınırlı tutulur, tahmin yürütülmez.</li>
@@ -159,7 +159,7 @@
         <li><a href="../sayi-yaziya-cevir/">Sayıyı Yazıya Çevir</a></li>
         <li><a href="../sifre-uret/">Şifre Üret</a></li>
       </ul>
-      <p class="ba-note">Muhasebe ve ödeme süreçlerinizi dijitalleştirmek, web sitenize ödeme formu eklemek isterseniz <a href="https://bilisimajans.com/">Bilişim Ajans</a> ekibi yardımcı olur.</p>
+      <p class="ba-note">Muhasebe ve ödeme süreçlerinizi dijitalleştirmek, web sitenize ödeme formu eklemek isterseniz <a href="https://4d1a.com/">4D1A</a> ekibi yardımcı olur.</p>
     </article>
 
     <div class="ba-ad" data-slot="iban-dogrula-c" aria-label="Reklam"></div>
@@ -169,11 +169,11 @@
   <footer class="ba-footer">
     <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ba-container ba-footer-grid">
-      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>Bilişim Ajans</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://bilisimajans.com/">Bilişim Ajans</a>'ın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
       <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../qr-kod/">QR Kod Oluşturucu</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
-      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/bilisimajans" rel="noopener">GitHub</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
     </div>
-    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 Bilişim Ajans Bilgisayar ve Bilişim Hizmetleri · Tüm araçlar ücretsizdir.</span><a href="https://bilisimajans.com/">bilisimajans.com</a></div></div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
   <script src="../assets/js/ads.js" defer></script>

@@ -1,13 +1,13 @@
-/* Bilişim Ajans Ücretsiz Araçlar — service worker.
+/* 4D1A Ücretsiz Araçlar — service worker.
    Amaç: kurulu uygulama (PWA) çevrimdışı çalışsın. Ağ varsa her zaman ağdan alır (güncel içerik),
    ağ yoksa önbellekten sunar. Hiçbir kullanıcı dosyası önbelleğe girmez; yalnızca sitenin kendi
    HTML/CSS/JS/vendor dosyaları saklanır. Reklam istekleri (googlesyndication) hiç önbelleklenmez. */
-const VERSION = 'ba-v3';
+const VERSION = '4d1a-v1';
 const ROOT = new URL('./', self.location.href).pathname;
 const SHELL = ['', 'index.html', 'assets/css/ba.css', 'assets/js/ba.js', 'assets/js/hub.js', 'assets/js/ads.js',
-  'assets/js/pwa.js', 'assets/img/logo.png', 'assets/img/favicon.svg', '404.html', 'cevrimdisi.html',
-  'vendor/fonts/ibm-plex/IBM-Plex-Sans-latin.woff2', 'vendor/fonts/ibm-plex/IBM-Plex-Sans-latin-ext.woff2',
-  'vendor/fonts/ibm-plex/IBM-Plex-Mono-400-latin.woff2', 'vendor/fonts/ibm-plex/IBM-Plex-Mono-400-latin-ext.woff2']
+  'assets/js/pwa.js', 'assets/img/logo.svg', 'assets/img/favicon.svg', '404.html', 'cevrimdisi.html',
+  'vendor/fonts/4d1a/inter-latin-wght-normal.woff2', 'vendor/fonts/4d1a/inter-latin-ext-wght-normal.woff2',
+  'vendor/fonts/4d1a/space-grotesk-latin-wght-normal.woff2', 'vendor/fonts/4d1a/space-grotesk-latin-ext-wght-normal.woff2']
   .map((p) => ROOT + p);
 
 self.addEventListener('install', (e) => {

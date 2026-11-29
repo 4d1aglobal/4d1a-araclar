@@ -182,7 +182,7 @@ test.describe('Evcil Hayvan Yaşı Hesaplama', () => {
     const data = blocks.map((b) => JSON.parse(b));
     const app = data.find((d) => d['@type'] === 'SoftwareApplication');
     const faq = data.find((d) => d['@type'] === 'FAQPage');
-    expect(app.url).toBe('https://araclar.bilisimajans.com/evcil-hayvan-yasi-hesapla/');
+    expect(app.url).toBe('https://araclar.4d1a.com/evcil-hayvan-yasi-hesapla/');
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
   });
 });

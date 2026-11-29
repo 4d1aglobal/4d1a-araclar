@@ -26,7 +26,7 @@ const urls = [];
 const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 if (!hasMedia || typeof window.MediaRecorder !== 'function') {
   els.support.textContent = window.isSecureContext === false
-    ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.bilisimajans.com adresinden açın.'
+    ? 'Mikrofon yalnızca güvenli (https) bağlantıda çalışır. Sayfayı https://araclar.4d1a.com adresinden açın.'
     : 'Bu tarayıcı ses kaydını (MediaRecorder) desteklemiyor. Güncel Chrome, Edge, Firefox veya Safari kullanın.';
   els.support.hidden = false;
   els.start.disabled = true;
@@ -71,7 +71,7 @@ function drawWave(buf) {
   const c = els.wave, g = c.getContext('2d');
   const w = c.width, h = c.height;
   g.clearRect(0, 0, w, h);
-  g.lineWidth = 2; g.strokeStyle = '#7b2331'; g.beginPath();
+  g.lineWidth = 2; g.strokeStyle = '#1e3a8a'; g.beginPath();
   if (!buf) { g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); return; }
   for (let i = 0; i < buf.length; i++) {
     const x = (i / (buf.length - 1)) * w, y = (buf[i] / 255) * h;

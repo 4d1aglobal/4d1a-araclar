@@ -1,4 +1,4 @@
-// İhaleli batak arayüzü — Bilişim Ajans. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
+// İhaleli batak arayüzü — 4D1A. Tamamen istemci tarafı; dış istek, çerez, ses yoktur.
 // Kalıcı veri: yalnızca bu cihazda localStorage 'ba-oyun-batak' (oynanan/kazanılan oyun, en iyi skor, ayarlar).
 import * as E from './engine.js';
 

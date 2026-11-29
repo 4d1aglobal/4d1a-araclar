@@ -172,7 +172,7 @@ test.describe('Kâr Marjı Hesaplama', () => {
     const faq = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'FAQPage');
     expect(data['@graph'].some((n: { '@type': string }) => n['@type'] === 'SoftwareApplication')).toBe(true);
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(await page.locator('.ba-faq summary').allTextContents());
-    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.bilisimajans.com/kar-marji-hesapla/');
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe('https://araclar.4d1a.com/kar-marji-hesapla/');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     expect((await page.locator('.ba-content').textContent()) || '').toContain('mali müşavirinize danışın');
     const tr = await page.locator('.km-table tbody tr').evaluateAll((trs) => trs.map((r) => Array.from(r.querySelectorAll('td')).map((td) => (td.textContent || '').trim())));
