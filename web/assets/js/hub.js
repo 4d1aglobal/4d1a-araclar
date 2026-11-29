@@ -28,6 +28,21 @@ function applyFilter() {
   document.getElementById('ba-empty').hidden = shown > 0;
 }
 
+// Bölüm başlığına araç sayısını yaz (katalog görünümü).
+sections.forEach((s) => {
+  const title = s.querySelector('.ba-section-title');
+  if (!title || title.querySelector('.ba-section-n')) return;
+  const n = document.createElement('span');
+  n.className = 'ba-section-n';
+  n.textContent = String(s.querySelectorAll('.ba-card').length);
+  n.setAttribute('aria-label', n.textContent + ' kayıt');
+  title.append(n);
+});
+
+// ?q=… ile gelen arama (site içi arama bağlantıları ve arama motoru SearchAction için).
+const q0 = new URLSearchParams(location.search).get('q');
+if (q0) search.value = q0;
+
 search.addEventListener('input', applyFilter);
 window.addEventListener('hashchange', applyFilter);
 applyFilter();

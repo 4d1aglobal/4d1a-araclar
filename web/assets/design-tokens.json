@@ -44,6 +44,21 @@
           "ba.css": "--ba-accent",
           "dark": "#fbbf24"
         }
+      },
+      "amber": {
+        "$type": "color",
+        "$value": "#f59e0b",
+        "$description": "Eylem rengi: etkin sekme, üst menü düğmesi, odak çerçevesi",
+        "$extensions": {
+          "ba.css": "--ba-amber"
+        }
+      },
+      "amber-strong": {
+        "$type": "color",
+        "$value": "#fbbf24",
+        "$extensions": {
+          "ba.css": "--ba-amber-strong"
+        }
       }
     },
     "surface": {
@@ -228,6 +243,63 @@
           "#ffffff"
         ]
       }
+    },
+    "tint": {
+      "$description": "Kategori renkleri: ana sayfada bölümler sırayla bu altı rengi alır (başlık karesi, kart simgesi).",
+      "1": {
+        "$type": "color",
+        "$value": "#2563eb",
+        "$description": "mavi",
+        "$extensions": {
+          "ba.css": "--ba-tint-1",
+          "dark": "#7aa5ff"
+        }
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#059669",
+        "$description": "yeşil",
+        "$extensions": {
+          "ba.css": "--ba-tint-2",
+          "dark": "#34d399"
+        }
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#d97706",
+        "$description": "kehribar",
+        "$extensions": {
+          "ba.css": "--ba-tint-3",
+          "dark": "#fbbf24"
+        }
+      },
+      "4": {
+        "$type": "color",
+        "$value": "#e11d48",
+        "$description": "gül",
+        "$extensions": {
+          "ba.css": "--ba-tint-4",
+          "dark": "#fb7185"
+        }
+      },
+      "5": {
+        "$type": "color",
+        "$value": "#7c3aed",
+        "$description": "mor",
+        "$extensions": {
+          "ba.css": "--ba-tint-5",
+          "dark": "#a78bfa"
+        }
+      },
+      "6": {
+        "$type": "color",
+        "$value": "#0891b2",
+        "$description": "camgöbeği",
+        "$extensions": {
+          "ba.css": "--ba-tint-6",
+          "dark": "#22d3ee"
+        }
+      }
     }
   },
   "typography": {
@@ -316,6 +388,13 @@
       "$extensions": {
         "ba.css": "--ba-radius-lg",
         "use": "CTA, araç kutusu"
+      }
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": "14px",
+      "$extensions": {
+        "ba.css": "--ba-radius-card"
       }
     }
   },

@@ -78,6 +78,15 @@
   --ba-rise: 22px;
   --ba-icon-cycle: 3.4s;
   --ba-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --ba-tint-1: #2563eb;
+  --ba-tint-2: #059669;
+  --ba-tint-3: #d97706;
+  --ba-tint-4: #e11d48;
+  --ba-tint-5: #7c3aed;
+  --ba-tint-6: #0891b2;
+  --ba-radius-card: 14px;
+  --ba-amber: #f59e0b;
+  --ba-amber-strong: #fbbf24;
   color-scheme: light dark;
 }
 @media (min-width: 768px) { :root { --ba-gutter: 24px; } }
@@ -718,3 +727,52 @@ h1, h2, .ba-hero h1 { font-family: var(--ba-display); letter-spacing: -.02em; }
 .ba-nav a.ba-nav-site, :root[data-theme="dark"] .ba-nav a.ba-nav-site { background: #f59e0b; color: #0b1330; box-shadow: 0 4px 14px rgba(245, 158, 11, .25); }
 .ba-nav a.ba-nav-site:hover, :root[data-theme="dark"] .ba-nav a.ba-nav-site:hover { background: #fbbf24; color: #0b1330; }
 .ba-nav a.ba-nav-site .ba-ic { color: #0b1330; }
+
+/* ── 4D1A katalog düzeni (30.11.2026) ─────────────────────────────────────────
+   Dört kare işaretinden türeyen dil: her kategori bir renk karesi taşır; kart simgesi o rengi alır.
+   Kartlar sıkı ve eşit boyda (simge solda, açıklama iki satır); arama kutusu ve etkin sekme ana sitedeki
+   beyaz alan + kehribar düğme düzenini izler. Token'lar: design-tokens.json → color.tint, radius.card. */
+main section[data-category] { --cat: var(--ba-tint-1); }
+main section[data-category]:nth-of-type(6n+2) { --cat: var(--ba-tint-2); }
+main section[data-category]:nth-of-type(6n+3) { --cat: var(--ba-tint-3); }
+main section[data-category]:nth-of-type(6n+4) { --cat: var(--ba-tint-4); }
+main section[data-category]:nth-of-type(6n+5) { --cat: var(--ba-tint-5); }
+main section[data-category]:nth-of-type(6n) { --cat: var(--ba-tint-6); }
+
+.ba-section-title { align-items: center; gap: 8px 14px; margin: 56px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--ba-border); }
+.ba-section-title h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.ba-section-title h2::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--cat, var(--ba-primary)); }
+.ba-section-title h2.ba-rev::after { display: none; }
+.ba-section-title .ba-section-n { margin-left: auto; font-family: var(--ba-mono); font-size: .8rem; color: var(--ba-text-muted); font-variant-numeric: tabular-nums; }
+
+.ba-grid { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.ba-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: start; align-content: start; min-height: 0; padding: 16px 18px 16px 16px; border-radius: var(--ba-radius-card); box-shadow: none; }
+.ba-card .icon { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--cat, var(--ba-primary)) 12%, var(--ba-surface)); color: var(--cat, var(--ba-primary)); }
+.ba-card .icon svg { width: 22px; height: 22px; }
+.ba-card a.ba-card-link, .ba-card.is-soon .title { grid-column: 2; font-size: 1rem; line-height: 1.3; padding-right: 20px; }
+.ba-card p { grid-column: 2; font-size: .875rem; line-height: 1.5; color: var(--ba-text-muted); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ba-card .tag { position: static; grid-column: 2; justify-self: start; margin-top: 4px; }
+.ba-card .go { position: absolute; top: 15px; right: 14px; margin: 0; font-size: 0; color: var(--cat, var(--ba-primary)); }
+.ba-card .go::after { content: "→"; font-size: 1rem; opacity: 0; display: inline-block; translate: -6px 0; transition: opacity var(--ba-dur-fast), translate var(--ba-dur-fast); }
+.ba-card:has(a.ba-card-link:hover) .go::after, .ba-card:has(a.ba-card-link:focus-visible) .go::after { opacity: 1; translate: 0 0; }
+.ba-card:has(a.ba-card-link:hover), .ba-card:has(a.ba-card-link:focus-visible) { border-color: color-mix(in srgb, var(--cat, var(--ba-primary)) 55%, var(--ba-border)); box-shadow: var(--ba-shadow-hover); }
+.ba-card:has(a.ba-card-link:hover) a.ba-card-link { color: var(--ba-text); }
+.ba-card:hover .icon, .ba-card:focus-within .icon, .ba-card:has(a.ba-card-link:hover) .icon, .ba-card:has(a.ba-card-link:focus-visible) .icon { background: var(--cat, var(--ba-primary)); color: #fff; box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--cat, var(--ba-primary)) 70%, transparent); }
+
+.ba-search { min-height: 54px; padding: 12px 18px; border: 0; border-radius: 12px; background: #fff; color: #0b1330; box-shadow: 0 10px 30px rgba(3, 8, 33, .35); }
+.ba-search::placeholder { color: #5b6480; }
+.ba-search:focus { background: #fff; outline: 3px solid var(--ba-amber); outline-offset: 2px; }
+.ba-tabs a { padding: 5px 13px; font-size: .86rem; border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .04); }
+.ba-tabs a:hover { border-color: rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .1); }
+.ba-tabs a.is-active { background: var(--ba-amber); border-color: var(--ba-amber); color: #0b1330; box-shadow: 0 4px 14px rgba(245, 158, 11, .3); }
+.ba-btn-ghost { border-color: rgba(255, 255, 255, .28); }
+.ba-btn-ghost:hover { border-color: rgba(255, 255, 255, .55); }
+
+.ba-tool { border-radius: 18px; }
+.ba-steps li::before { background: var(--ba-ink); box-shadow: 0 0 0 3px var(--ba-primary-soft); }
+.ba-faq details, .ba-related a { border-radius: 12px; }
+.ba-faq details[open] { box-shadow: 0 8px 22px rgba(10, 22, 69, .07); }
+.ba-related a .ba-ic { border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .ba-card .go::after { transition: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ba-tint-1: #7aa5ff; --ba-tint-2: #34d399; --ba-tint-3: #fbbf24; --ba-tint-4: #fb7185; --ba-tint-5: #a78bfa; --ba-tint-6: #22d3ee; } }
+:root[data-theme="dark"] { --ba-tint-1: #7aa5ff; --ba-tint-2: #34d399; --ba-tint-3: #fbbf24; --ba-tint-4: #fb7185; --ba-tint-5: #a78bfa; --ba-tint-6: #22d3ee; }
