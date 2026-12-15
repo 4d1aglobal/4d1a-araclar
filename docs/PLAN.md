@@ -121,8 +121,8 @@ EN sayfalar (Faz 3) RPM 5–15 $. Asıl kaldıraç: EN sürüm + uzun kuyruk reh
 4. **EN sürüm (`/en/`):** aynı araçlar, hreflang etiketleri. Gelirin büyük kısmı buradan.
 5. **Masaüstü sürümleri = backlink makinesi:** Tamindir, Gezginler, Softpedia, Uptodown,
    AlternativeTo, winget, Homebrew cask. Her liste bir backlink.
-6. **GitHub açık kaynak:** "açık kaynak, kodu görebilirsiniz" güven veriyor; geliştirici
-   topluluğu paylaşır. Repo README'si TR+EN.
+6. **GitHub'da şeffaf kod:** "kodu görebilirsiniz" güven veriyor. 15 Aralık 2026'dan beri
+   lisans "tüm hakları saklıdır"; "açık kaynak" denmez. Repo README'si TR+EN.
 7. **Paylaşım kancası:** sonuç ekranında "Bu araç işinize yaradı mı? Paylaşın" (WhatsApp/X
    bağlantıları, izleme yok).
 8. **Ajans müşterilerine e-posta/duyuru:** mevcut müşteri tabanı ilk trafik ve geri bildirim.

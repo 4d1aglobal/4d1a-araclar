@@ -1,21 +1,46 @@
-MIT License
+Telif Hakkı © 2026 4D1A GLOBAL TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ (4d1a.com)
+Tüm hakları saklıdır.
 
-Copyright (c) 2026 Bilişim Ajans (bilisimajans.com)
+Bu depodaki kaynak kod, tasarım, metin ve diğer içerikler 4D1A GLOBAL TEKNOLOJİ
+SANAYİ VE TİCARET LİMİTED ŞİRKETİ'ne aittir. Kod GitHub üzerinde yalnızca
+incelenmek amacıyla görüntülenebilir. Şirketin önceden verdiği yazılı izin
+olmadan, tamamen veya kısmen kopyalanamaz, değiştirilemez, çoğaltılamaz,
+dağıtılamaz, alt lisanslanamaz, satılamaz ve başka bir sunucuda, alan adında
+veya uygulamada yayınlanamaz.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+GitHub'ın Hizmet Koşulları gereği depoyu GitHub içinde görüntüleme ve çatallama
+(fork) imkânı, yukarıdaki haklardan herhangi birini vermez.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"4D1A" adı ve logosu 4D1A GLOBAL TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ'nin
+markasıdır ve izinsiz kullanılamaz.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Üçüncü taraf bileşenler (ör. pdf-lib, pdf.js, fflate, docx, mammoth, qrcode)
+kendi lisanslarına tabidir; ayrıntılar THIRD_PARTY_NOTICES.md dosyasında ve
+web/vendor/ altındaki lisans dosyalarındadır. Bu lisans o bileşenlerin
+lisanslarını değiştirmez.
+
+İzin talepleri için: https://4d1a.com/#iletisim
+
+-------------------------------------------------------------------------------
+
+Copyright © 2026 4D1A GLOBAL TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ (4d1a.com)
+All rights reserved.
+
+The source code, design, text and other content in this repository are the
+property of 4D1A GLOBAL TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ. The code
+may be viewed on GitHub for inspection only. Without the company's prior
+written permission, it may not be copied, modified, reproduced, distributed,
+sublicensed, sold or hosted on any other server, domain or application, in
+whole or in part.
+
+The ability to view and fork this repository on GitHub under GitHub's Terms of
+Service does not grant any of the rights above.
+
+The "4D1A" name and logo are trademarks of 4D1A GLOBAL TEKNOLOJİ SANAYİ VE
+TİCARET LİMİTED ŞİRKETİ and may not be used without permission.
+
+Third-party components (e.g. pdf-lib, pdf.js, fflate, docx, mammoth, qrcode)
+are subject to their own licences; see THIRD_PARTY_NOTICES.md and the licence
+files under web/vendor/. This licence does not change their terms.
+
+Permission requests: https://4d1a.com/#iletisim

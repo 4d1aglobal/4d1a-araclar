@@ -19,7 +19,7 @@ yayınladık.**
 - **İzleme yok.** Araç sayfalarında analitik, çerez veya takip kodu bulunmaz. Sayfaların
   masraflarını karşılamak için yalnızca içerik bölümlerinde Google reklamları gösterilir;
   reklamlar araç butonlarından ayrı tutulur.
-- **Açık kaynak.** Kodun tamamı GitHub'da; dilerseniz inceleyebilir, katkı verebilirsiniz.
+- **Şeffaf kod.** Kodun tamamı GitHub'da; dilerseniz inceleyebilir, hata bildirebilirsiniz.
 - **Windows ve Mac sürümleri.** Aynı araçları çevrimdışı kullanmak isteyenler için kurulum
   paketleri de sunuyoruz.
 

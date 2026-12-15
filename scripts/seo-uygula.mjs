@@ -70,7 +70,7 @@ const SAYFALAR = {
       <h2>Hata bildirirken</h2>
       <p>Sorunu hızlı çözebilmemiz için hangi aracı kullandığınızı, ne yapmak istediğinizi, ekranda ne gördüğünüzü ve kullandığınız cihaz ile tarayıcıyı yazmanız yeterlidir. Dosyalarınız bize ulaşmadığı için sorunlu dosyayı göremeyiz; gizli bilgi içermeyen bir örnek dosya paylaşırsanız inceleyebiliriz.</p>
       <h2>Kim yapıyor?</h2>
-      <p>Bu site, Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesidir. Ayrıntılar için <a href="../hakkimizda/">Hakkımızda</a> sayfasına bakabilirsiniz.</p>`,
+      <p>Bu site, Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın projesidir. Ayrıntılar için <a href="../hakkimizda/">Hakkımızda</a> sayfasına bakabilirsiniz.</p>`,
   },
 };
 

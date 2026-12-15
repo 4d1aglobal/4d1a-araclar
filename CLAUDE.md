@@ -58,6 +58,10 @@ site/                         # WordPress'e yapıştırılacak menü/sayfa metin
    TC kimlik veya IBAN üretici, filigran kaldırıcı, şifre kırıcı, telifli içerik indirici vb.).
    Yeni araçtan önce "kötüye kullanılırsa suç oluşturur mu?" diye bakılır; evet ise yapılmaz
    ya da yalnızca doğrulama/koruma amaçlı biçimiyle yapılır. Ayrıntı: `docs/ARASTIRMA.md` §3.4.
+9. **Lisans:** kendi kodumuz "tüm hakları saklıdır" (`LICENSE`, sahibi 4D1A Global Teknoloji
+   Sanayi ve Ticaret Ltd. Şti.). Sayfalarda kendi kodumuz için "açık kaynak / open source" veya
+   "katkı verin" yazılmaz; "Şeffaf kod · kodu GitHub'da incelenebilir" denir. Üçüncü parti
+   kütüphaneler kendi lisanslarıyla anılabilir.
 
 ## Komutlar
 

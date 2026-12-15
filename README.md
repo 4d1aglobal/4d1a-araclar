@@ -31,5 +31,7 @@ Proje kuralları: [CLAUDE.md](CLAUDE.md). Katkı için önce bir issue açın.
 
 ## Lisans
 
-Kod MIT ([LICENSE](LICENSE)). Üçüncü parti bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-"4D1A" adı ve logosu tescilli markadır; çatallarda (fork) kullanılamaz.
+Tüm hakları saklıdır © 2026 4D1A GLOBAL TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ ([LICENSE](LICENSE)).
+Kod GitHub'da yalnızca incelenmek için görüntülenebilir; yazılı izin olmadan kopyalanamaz,
+değiştirilemez, dağıtılamaz ve başka bir yerde yayınlanamaz. "4D1A" adı ve logosu markamızdır.
+Üçüncü parti bileşenler kendi lisanslarına tabidir: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
