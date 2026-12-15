@@ -1,0 +1,294 @@
+// Optik okuma çekirdeği: cevap kâğıdının düzeni, taranan sayfanın okunması ve puanlama.
+// Saf hesap; DOM'a ve ağa dokunmaz. Ölçüler milimetredir (A4: 210 × 297).
+var PW = 210, PH = 297, MK = 7;
+var MC = [[12, 12], [198, 12], [198, 285], [12, 285]]; // sol üst, sağ üst, sağ alt, sol alt
+var ORI = { x: 21, y: 9.5, w: 14, h: 5 };
+var BIT = { x0: 44, pitch: 5, y: 12, size: 4, count: 11 };
+var NAME = { x: 18, y: 31, w: 98, h: 12 };
+var NO = { x0: 150, dx: 6, y0: 41, dy: 4.5, r: 1.9, cols: 6 };
+var ANS = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 95, dy: 7, gap: 2, r: 2.2, perCol: 25 };
+var LET = 'ABCDE';
+var FILL = 0.30, MAYBE = 0.14;
+
+function bubble(q, k) {
+  var b = Math.floor(q / ANS.perCol), row = q % ANS.perCol;
+  return [ANS.x0 + ANS.bw * b + ANS.first + ANS.dx * k, ANS.y0 + ANS.dy * row + ANS.gap * Math.floor(row / 5)];
+}
+function digitBubble(c, d) { return [NO.x0 + NO.dx * c, NO.y0 + NO.dy * d]; }
+function configBits(n, choices) {
+  var bits = [1], par = 0, i;
+  for (i = 6; i >= 0; i--) { var b = (n >> i) & 1; bits.push(b); par ^= b; }
+  var c = choices === 5 ? 1 : 0; bits.push(c); par ^= c;
+  bits.push(par); bits.push(1);
+  return bits;
+}
+
+/* Formun çizim listesi: rect, circle, text */
+function formPrims(n, choices, title) {
+  var p = [], i, k, c, d;
+  for (i = 0; i < 4; i++) p.push({ t: 'rect', x: MC[i][0] - MK / 2, y: MC[i][1] - MK / 2, w: MK, h: MK, fill: '#000' });
+  p.push({ t: 'rect', x: ORI.x, y: ORI.y, w: ORI.w, h: ORI.h, fill: '#000' });
+  var bits = configBits(n, choices);
+  for (i = 0; i < BIT.count; i++) if (bits[i]) p.push({ t: 'rect', x: BIT.x0 + BIT.pitch * i - BIT.size / 2, y: BIT.y - BIT.size / 2, w: BIT.size, h: BIT.size, fill: '#000' });
+
+  p.push({ t: 'text', x: 18, y: 25.5, s: 'CEVAP KÂĞIDI', size: 4.6, weight: 700, color: '#000' });
+  if (title) p.push({ t: 'text', x: 62, y: 25.5, s: title, size: 3.4, weight: 400, color: '#222' });
+  p.push({ t: 'text', x: 116, y: 25.5, s: n + ' soru · ' + choices + ' şık', size: 2.8, weight: 400, color: '#555', anchor: 'end' });
+
+  p.push({ t: 'rect', x: NAME.x, y: NAME.y, w: NAME.w, h: NAME.h, stroke: '#000', sw: 0.3 });
+  p.push({ t: 'text', x: NAME.x + 1.5, y: NAME.y + 3.2, s: 'AD SOYAD', size: 2.1, weight: 700, color: '#666' });
+  p.push({ t: 'rect', x: 18, y: 47, w: 46, h: 12, stroke: '#000', sw: 0.3 });
+  p.push({ t: 'text', x: 19.5, y: 50.2, s: 'SINIF / ŞUBE', size: 2.1, weight: 700, color: '#666' });
+  p.push({ t: 'rect', x: 68, y: 47, w: 48, h: 12, stroke: '#000', sw: 0.3 });
+  p.push({ t: 'text', x: 69.5, y: 50.2, s: 'DERS / SINAV', size: 2.1, weight: 700, color: '#666' });
+  var tips = ['Yalnızca yumuşak kurşun kalem kullanın.', 'Yuvarlağın içini taşırmadan, tamamen doldurun.',
+    'Değiştirdiğiniz cevabı iz kalmayacak şekilde silin.', 'Köşelerdeki siyah kareleri karalamayın, kâğıdı katlamayın.'];
+  for (i = 0; i < tips.length; i++) p.push({ t: 'text', x: 18, y: 66.5 + i * 4.4, s: '•  ' + tips[i], size: 2.5, weight: 400, color: '#333' });
+
+  p.push({ t: 'text', x: NO.x0 + NO.dx * 2.5, y: 25.5, s: 'ÖĞRENCİ NUMARASI', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
+  for (c = 0; c < NO.cols; c++) {
+    p.push({ t: 'rect', x: NO.x0 + NO.dx * c - 2.6, y: 29, w: 5.2, h: 7, stroke: '#000', sw: 0.3 });
+    for (d = 0; d < 10; d++) {
+      var db = digitBubble(c, d);
+      p.push({ t: 'circle', cx: db[0], cy: db[1], r: NO.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: db[0], y: db[1] + 0.85, s: String(d), size: 2.3, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+    }
+  }
+  p.push({ t: 'rect', x: 18, y: 88, w: 174, h: 0.35, fill: '#000' });
+  for (i = 0; i < n; i++) {
+    var b0 = bubble(i, 0);
+    p.push({ t: 'text', x: b0[0] - 4.2, y: b0[1] + 1.15, s: String(i + 1), size: 3.1, weight: 700, color: '#000', anchor: 'end' });
+    for (k = 0; k < choices; k++) {
+      var bb = bubble(i, k);
+      p.push({ t: 'circle', cx: bb[0], cy: bb[1], r: ANS.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: bb[0], y: bb[1] + 0.95, s: LET[k], size: 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+    }
+  }
+  p.push({ t: 'text', x: 20, y: 286.2, s: 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
+  return p;
+}
+
+/* ---------- görüntü işleme ---------- */
+function otsu(g) {
+  var hist = new Float64Array(256), i, n = g.length;
+  for (i = 0; i < n; i++) hist[g[i]]++;
+  var sum = 0; for (i = 0; i < 256; i++) sum += i * hist[i];
+  var sumB = 0, wB = 0, best = 0, thr = 128;
+  for (i = 0; i < 256; i++) {
+    wB += hist[i]; if (!wB) continue;
+    var wF = n - wB; if (!wF) break;
+    sumB += i * hist[i];
+    var mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > best) { best = v; thr = i; }
+  }
+  return thr;
+}
+function downscale(g, w, h, f) {
+  if (f <= 1) return { g: g, w: w, h: h };
+  var sw = Math.floor(w / f), sh = Math.floor(h / f), o = new Uint8Array(sw * sh), x, y, i, j;
+  for (y = 0; y < sh; y++) for (x = 0; x < sw; x++) {
+    var s = 0;
+    for (j = 0; j < f; j++) { var r = (y * f + j) * w + x * f; for (i = 0; i < f; i++) s += g[r + i]; }
+    o[y * sw + x] = s / (f * f);
+  }
+  return { g: o, w: sw, h: sh };
+}
+function blobs(g, w, h, thr) {
+  var seen = new Uint8Array(w * h), stack = new Int32Array(w * h), out = [], L = Math.max(w, h);
+  var minA = Math.pow(0.012 * L, 2), maxA = Math.pow(0.05 * L, 2);
+  for (var s0 = 0; s0 < w * h; s0++) {
+    if (seen[s0] || g[s0] >= thr) continue;
+    var sp = 0, a = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+    stack[sp++] = s0; seen[s0] = 1;
+    while (sp) {
+      var p = stack[--sp], x = p % w, y = (p - x) / w;
+      a++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x > 0 && !seen[p - 1] && g[p - 1] < thr) { seen[p - 1] = 1; stack[sp++] = p - 1; }
+      if (x < w - 1 && !seen[p + 1] && g[p + 1] < thr) { seen[p + 1] = 1; stack[sp++] = p + 1; }
+      if (y > 0 && !seen[p - w] && g[p - w] < thr) { seen[p - w] = 1; stack[sp++] = p - w; }
+      if (y < h - 1 && !seen[p + w] && g[p + w] < thr) { seen[p + w] = 1; stack[sp++] = p + w; }
+    }
+    if (a < minA || a > maxA) continue;
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1, asp = bw / bh;
+    if (asp < 0.6 || asp > 1.67 || a / (bw * bh) < 0.6) continue;
+    var mx = sx / a, my = sy / a, vx = sxx / a - mx * mx, vy = syy / a - my * my, vxy = sxy / a - mx * my;
+    var tr = (vx + vy) / 2, dt = Math.sqrt(Math.max(0, tr * tr - (vx * vy - vxy * vxy)));
+    var l1 = tr + dt, l2 = tr - dt; if (l2 <= 0) continue;
+    var sol = a / (12 * Math.sqrt(l1 * l2));
+    if (l1 / l2 > 1.6 || sol < 0.8 || sol > 1.2) continue;
+    out.push({ x: mx, y: my, a: a, bw: bw, bh: bh });
+  }
+  return out;
+}
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function pickQuad(c, w, h) {
+  c.sort(function (p, q) { return q.a - p.a; });
+  c = c.slice(0, 14);
+  if (c.length < 4) return null;
+  var corners = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }], near = [], i;
+  for (i = 0; i < 4; i++) near.push(c.slice().sort(function (p, q) { return dist(p, corners[i]) - dist(q, corners[i]); }).slice(0, 3));
+  var best = null, bs = 1e9, R = 273 / 186;
+  near[0].forEach(function (a) { near[1].forEach(function (b) { near[2].forEach(function (d) { near[3].forEach(function (e) {
+    if (a === b || a === d || a === e || b === d || b === e || d === e) return;
+    var t = dist(a, b), r = dist(b, d), bo = dist(d, e), l = dist(e, a), d1 = dist(a, d), d2 = dist(b, e);
+    var e1 = Math.abs(t / bo - 1), e2 = Math.abs(r / l - 1), e3 = Math.abs(d1 / d2 - 1);
+    var lo = Math.min(t + bo, r + l), hi = Math.max(t + bo, r + l), e4 = Math.abs(hi / lo / R - 1);
+    var am = Math.max(a.a, b.a, d.a, e.a) / Math.min(a.a, b.a, d.a, e.a);
+    if ((b.x - a.x) * (d.y - b.y) - (b.y - a.y) * (d.x - b.x) <= 0) return; // ayna görüntüsü sıralamayı ele
+    if (e1 > 0.1 || e2 > 0.1 || e3 > 0.1 || e4 > 0.1 || am > 2.2) return;
+    var sc = e1 + e2 + e3 + e4 - 0.0001 * (t + r) / Math.max(w, h);
+    if (sc < bs) { bs = sc; best = [a, b, d, e]; }
+  }); }); }); });
+  return best;
+}
+function refine(g, w, h, thr, m, f) {
+  var cx = Math.round(m.x * f + (f - 1) / 2), cy = Math.round(m.y * f + (f - 1) / 2), rad = Math.ceil(Math.max(m.bw, m.bh) * f * 0.9);
+  var x0 = Math.max(0, cx - rad), x1 = Math.min(w - 1, cx + rad), y0 = Math.max(0, cy - rad), y1 = Math.min(h - 1, cy + rad);
+  if (g[cy * w + cx] >= thr) return { x: cx, y: cy };
+  var ww = x1 - x0 + 1, hh = y1 - y0 + 1, seen = new Uint8Array(ww * hh), st = [cx, cy], a = 0, sx = 0, sy = 0;
+  seen[(cy - y0) * ww + (cx - x0)] = 1;
+  while (st.length) {
+    var y = st.pop(), x = st.pop(); a++; sx += x; sy += y;
+    var nb = [x - 1, y, x + 1, y, x, y - 1, x, y + 1];
+    for (var i = 0; i < 8; i += 2) {
+      var nx = nb[i], ny = nb[i + 1];
+      if (nx < x0 || nx > x1 || ny < y0 || ny > y1) continue;
+      var q = (ny - y0) * ww + (nx - x0);
+      if (seen[q] || g[ny * w + nx] >= thr) continue;
+      seen[q] = 1; st.push(nx, ny);
+    }
+  }
+  return { x: sx / a, y: sy / a };
+}
+function homography(src, dst) {
+  var A = [], i, j, k;
+  for (i = 0; i < 4; i++) {
+    var x = src[i][0], y = src[i][1], u = dst[i].x, v = dst[i].y;
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+  }
+  for (i = 0; i < 8; i++) {
+    var mr = i;
+    for (j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[mr][i])) mr = j;
+    var tmp = A[i]; A[i] = A[mr]; A[mr] = tmp;
+    if (Math.abs(A[i][i]) < 1e-12) return null;
+    for (j = i + 1; j < 8; j++) { var fct = A[j][i] / A[i][i]; for (k = i; k < 9; k++) A[j][k] -= fct * A[i][k]; }
+  }
+  var hh = new Array(9); hh[8] = 1;
+  for (i = 7; i >= 0; i--) { var s = A[i][8]; for (j = i + 1; j < 8; j++) s -= A[i][j] * hh[j]; hh[i] = s / A[i][i]; }
+  return hh;
+}
+function project(H, x, y) { var d = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / d, (H[3] * x + H[4] * y + H[5]) / d]; }
+
+function Sampler(g, w, h, H) {
+  function px(x, y) {
+    var p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]);
+    return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 255 : g[iy * w + ix];
+  }
+  return {
+    px: px,
+    disc: function (cx, cy, r) {
+      var s = 0, n = 0, st = 0.3;
+      for (var dy = -r; dy <= r; dy += st) for (var dx = -r; dx <= r; dx += st) if (dx * dx + dy * dy <= r * r) { s += px(cx + dx, cy + dy); n++; }
+      return s / n;
+    },
+    rect: function (x, y, rw, rh) {
+      var s = 0, n = 0, st = 0.4;
+      for (var yy = y; yy <= y + rh; yy += st) for (var xx = x; xx <= x + rw; xx += st) { s += px(xx, yy); n++; }
+      return s / n;
+    }
+  };
+}
+
+function findMarkers(g, w, h) {
+  var f = Math.max(1, Math.ceil(Math.max(w, h) / 1100)), sm = downscale(g, w, h, f), o = otsu(sm.g);
+  var tries = [o, Math.round(o * 0.8), 128, 96, 160];
+  for (var i = 0; i < tries.length; i++) {
+    var q = pickQuad(blobs(sm.g, sm.w, sm.h, tries[i]), sm.w, sm.h);
+    if (q) return q.map(function (m) { return refine(g, w, h, tries[i], m, f); });
+  }
+  return null;
+}
+
+/* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır. */
+function readPage(g, w, h, fallback) {
+  var pts = findMarkers(g, w, h);
+  if (!pts) return { ok: false, error: 'Köşe işaretleri bulunamadı. Kâğıdın dört köşesi de taramada görünmeli.' };
+  var best = null, r, i, k, c, d;
+  for (r = 0; r < 4; r++) {
+    var dst = [pts[r % 4], pts[(r + 1) % 4], pts[(r + 2) % 4], pts[(r + 3) % 4]];
+    if (dist(dst[0], dst[1]) > dist(dst[1], dst[2])) continue;
+    var H = homography(MC, dst); if (!H) continue;
+    var S = Sampler(g, w, h, H);
+    var black = 0; for (i = 0; i < 4; i++) black += S.rect(MC[i][0] - 2, MC[i][1] - 2, 4, 4); black /= 4;
+    var ws = [], x, y;
+    for (y = 20; y <= 277; y += 6) for (x = 20; x <= 190; x += 6) ws.push(S.px(x, y));
+    ws.sort(function (a, b) { return a - b; });
+    var white = ws[Math.floor(ws.length * 0.9)];
+    if (white - black < 40) continue;
+    var o = (white - S.rect(ORI.x + 1, ORI.y + 1, ORI.w - 2, ORI.h - 2)) / (white - black);
+    if (!best || o > best.o) best = { o: o, H: H, S: S, white: white, black: black, rot: r };
+  }
+  if (!best || best.o < 0.5) return { ok: false, error: 'Kâğıdın yönü anlaşılamadı. Bu araçla indirilen form mu tarandı?' };
+  var S2 = best.S, span = best.white - best.black;
+  function dk(v) { var t = (best.white - v) / span; return t < 0 ? 0 : t > 1 ? 1 : t; }
+
+  var bits = [];
+  for (i = 0; i < BIT.count; i++) bits.push(dk(S2.rect(BIT.x0 + BIT.pitch * i - 1.2, BIT.y - 1.2, 2.4, 2.4)) > 0.5 ? 1 : 0);
+  var par = 0, n = 0; for (i = 1; i <= 7; i++) { n = n * 2 + bits[i]; par ^= bits[i]; } par ^= bits[8];
+  var cfgOk = bits[0] === 1 && bits[10] === 1 && par === bits[9] && n >= 1 && n <= 100;
+  var choices = bits[8] ? 5 : 4;
+  if (!cfgOk) { if (!fallback) return { ok: false, error: 'Form ayarı okunamadı.' }; n = fallback.n; choices = fallback.choices; }
+
+  var vals = [], all = [];
+  for (i = 0; i < n; i++) { var row = []; for (k = 0; k < choices; k++) { var b = bubble(i, k), v = dk(S2.disc(b[0], b[1], 1.5)); row.push(v); all.push(v); } vals.push(row); }
+  all.sort(function (a, b) { return a - b; });
+  var base = all[Math.floor(all.length / 2)];
+  var answers = [];
+  for (i = 0; i < n; i++) {
+    var sc = vals[i].map(function (v) { return v - base; }), ord = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; });
+    var top = sc[ord[0]], sec = sc[ord[1]], F = 0, M = 0;
+    for (k = 0; k < choices; k++) { if (sc[k] >= FILL) F++; if (sc[k] >= MAYBE) M++; }
+    var pick = -1, st = 'bos';
+    if (F >= 2) { pick = -2; st = 'cift'; }
+    else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.5 * top) ? 'supheli' : 'ok'; }
+    else if (M === 1) { pick = ord[0]; st = 'supheli'; }
+    else if (M >= 2) { pick = -1; st = 'supheli'; }
+    answers.push({ pick: pick, st: st, sc: sc.map(function (s) { return Math.round(s * 100) / 100; }) });
+  }
+  var no = '';
+  for (c = 0; c < NO.cols; c++) {
+    var dv = [];
+    for (d = 0; d < 10; d++) { var q = digitBubble(c, d); dv.push(dk(S2.disc(q[0], q[1], 1.25))); }
+    var srt = dv.slice().sort(function (a, b) { return a - b; }), bs = srt[4], mx = 0, mi = -1, cnt = 0;
+    for (d = 0; d < 10; d++) { var s2 = dv[d] - bs; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
+    no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
+  }
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, no: no.replace(/\s+$/, ''), H: best.H, rot: best.rot };
+}
+
+/* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
+function crop(g, w, h, H, box, ppm) {
+  var cw = Math.round(box.w * ppm), ch = Math.round(box.h * ppm), o = new Uint8Array(cw * ch);
+  for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
+    var p = project(H, box.x + (x + 0.5) / ppm, box.y + (y + 0.5) / ppm), ix = Math.round(p[0]), iy = Math.round(p[1]);
+    o[y * cw + x] = (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 255 : g[iy * w + ix];
+  }
+  return { g: o, w: cw, h: ch };
+}
+
+/* key: 'ABCD…' ('-' veya boşluk: soru iptal). penalty: kaç yanlış bir doğruyu götürür (0: götürmez) */
+function score(answers, key, penalty) {
+  var D = 0, Y = 0, B = 0, cnt = 0;
+  for (var i = 0; i < answers.length; i++) {
+    var kk = LET.indexOf((key[i] || '').toUpperCase()); if (kk < 0) continue;
+    cnt++;
+    var p = answers[i].pick;
+    if (p === -1) B++; else if (p === kk) D++; else Y++;
+  }
+  var net = penalty ? D - Y / penalty : D;
+  return { D: D, Y: Y, B: B, cnt: cnt, net: net, puan: cnt ? Math.max(0, net) / cnt * 100 : 0 };
+}
+
+export { PW, PH, NAME, ANS, NO, LET, FILL, MAYBE, bubble, digitBubble, formPrims, readPage, crop, score, project, configBits };

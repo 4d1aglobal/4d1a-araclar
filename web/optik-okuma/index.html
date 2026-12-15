@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
+  <title>Optik Okuma Programı – Tarayıcıda Optik Form Okuma (Ücretsiz, Kurulumsuz)</title>
+  <meta name="description" content="Optik okuyucu cihaz ve program kurmadan sınav okuyun: cevap kâğıdını indirin, taranan PDF ya da fotoğrafı yükleyin; doğru, yanlış, boş ve net hesaplansın. Ücretsiz, kayıt yok, dosya yüklenmez.">
+  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/ba.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a8a">
+  <style>
+    /* Sayfaya özel düzen; tema token'ları ba.css'ten gelir. */
+    .oo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }
+    @media (max-width: 800px) { .oo-grid { grid-template-columns: minmax(0, 1fr); } .oo-preview { max-width: 320px; } }
+    .oo-step { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 1.05rem; }
+    .oo-step span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ba-primary); color: #fff; font-size: .9rem; flex: none; }
+    .oo-grid .ba-options { margin: 0; grid-template-columns: minmax(0, 1fr); }
+    .oo-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .oo-row .ba-field { flex: 0 1 130px; min-width: 0; }
+    .oo-row .oo-wide { flex: 1 1 200px; }
+    .ba-field textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: 1rem/1.6 var(--ba-mono); letter-spacing: .12em; text-transform: uppercase; resize: vertical; }
+    .ba-field textarea:focus { border-color: var(--ba-primary); outline-offset: 0; }
+    .oo-check { font-weight: 400 !important; }
+    .oo-preview canvas, #detail-canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
+    .oo-status, .oo-muted { color: var(--ba-text-muted); font-size: .92rem; }
+    .oo-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .oo-bar .ba-actions { margin-top: 0; }
+    #demo-note { align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .oo-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    @media (max-width: 640px) { .oo-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .oo-tiles div { background: var(--ba-surface-2); border: 1px solid var(--ba-border); border-radius: var(--ba-radius); padding: 10px 14px; }
+    .oo-tiles span { display: block; font-size: .8rem; color: var(--ba-text-muted); }
+    .oo-tiles b { font: 600 1.4rem var(--ba-mono); font-variant-numeric: tabular-nums; }
+    .oo-tablewrap { overflow-x: auto; }
+    .oo-table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+    .oo-table th { text-align: left; font-size: .8rem; color: var(--ba-text-muted); padding: 8px 10px; border-bottom: 1px solid var(--ba-border); white-space: nowrap; }
+    .oo-table td { padding: 7px 10px; border-bottom: 1px solid var(--ba-border); vertical-align: middle; white-space: nowrap; }
+    .oo-table .n { text-align: right; }
+    .oo-table td.n { font-family: var(--ba-mono); font-variant-numeric: tabular-nums; }
+    .oo-table tbody tr { cursor: pointer; }
+    .oo-table tbody tr:hover, .oo-table tbody tr.is-sel { background: var(--ba-primary-soft); }
+    .oo-table td img { height: 26px; display: block; background: #fff; border-radius: 3px; }
+    .oo-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; }
+    .oo-pill.is-ok { color: var(--ba-success); } .oo-pill.is-warn { color: #a85d00; } .oo-pill.is-bad { color: var(--ba-danger); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oo-pill.is-warn { color: #f0b35a; } }
+    .oo-detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+    @media (max-width: 800px) { .oo-detail { grid-template-columns: minmax(0, 1fr); } }
+    .oo-flags { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow: auto; }
+    .oo-flag { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 6px 10px; font-size: .92rem; }
+    .oo-flag select { padding: 6px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: inherit; }
+    .oo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ba-text-muted); margin-top: 8px; }
+    .oo-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
+    .oo-answers { font: .85rem/1.9 var(--ba-mono); word-break: break-all; margin: 4px 0 0; }
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Optik Okuma – 4D1A","applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/optik-okuma/"}
+  </script>
+  <meta property="og:title" content="Optik Okuma Programı – Tarayıcıda Optik Form Okuma (Ücretsiz, Kurulumsuz)">
+  <meta property="og:description" content="Optik okuyucu cihaz ve program kurmadan sınav okuyun: cevap kâğıdını indirin, taranan PDF ya da fotoğrafı yükleyin; doğru, yanlış, boş ve net hesaplansın. Ücretsiz, kayıt yok, dosya yüklenmez.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://araclar.4d1a.com/optik-okuma/">
+  <meta property="og:site_name" content="4D1A Ücretsiz Araçlar">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Hesaplayıcılar","item":"https://araclar.4d1a.com/#hesapla"},{"@type":"ListItem","position":3,"name":"Optik Okuma (Cevap Kâğıdı Okuyucu)","item":"https://araclar.4d1a.com/optik-okuma/"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kâğıtlar ve öğrenci bilgileri sunucunuza yükleniyor mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. PDF ve resimler tarayıcınızda açılır, işaretler orada okunur ve sonuç tablosu yine orada oluşur. Sayfayı kapattığınızda okunan kâğıtlar ve sonuçlar silinir; saklamak istediğiniz sonuçları CSV olarak indirin."}},{"@type":"Question","name":"Optik okuyucu cihaz ya da özel kâğıt gerekir mi?","acceptedAnswer":{"@type":"Answer","text":"Gerekmez. Bu sayfadan indirdiğiniz cevap kâğıdı düz A4 kâğıda basılır ve fotokopiyle çoğaltılır. Okumak için kâğıtları PDF'e tarayabilen herhangi bir tarayıcı ya da fotokopi makinesi yeterlidir."}},{"@type":"Question","name":"Başka bir firmanın optik formunu okur mu?","acceptedAnswer":{"@type":"Answer","text":"Hayır. Araç yalnızca bu sayfadan indirilen cevap kâğıdını okur; çünkü yuvarlakların yerini köşelerdeki siyah karelere göre bulur. Matbaadan alınmış ya da başka programla hazırlanmış formlar \"okunamadı\" olarak işaretlenir."}},{"@type":"Question","name":"Kâğıt eğik ya da ters taranırsa ne olur?","acceptedAnswer":{"@type":"Answer","text":"Sorun olmaz. Dört köşedeki siyah kareler bulunur, sayfa düzeltilir; baş aşağı ya da yan taranmış kâğıt da doğru yöne çevrilerek okunur. Yeter ki dört köşenin dördü de taramada görünsün."}},{"@type":"Question","name":"Telefonla çekilmiş fotoğraf okunur mu?","acceptedAnswer":{"@type":"Answer","text":"Okunabilir, ama tarama kadar güvenilir değildir. Kâğıdı düz bir zemine koyun, tam üstten ve gölgesiz çekin, dört köşe kadrajda olsun. Kıvrık ya da yandan çekilmiş kâğıtlarda yanlış okuma olasılığı artar; toplu okuma için tarama önerilir."}},{"@type":"Question","name":"Çift işaretlenen ya da silinen cevaplar nasıl sayılır?","acceptedAnswer":{"@type":"Answer","text":"Bir soruda iki yuvarlak belirgin biçimde doluysa cevap geçersiz kabul edilir ve yanlış sayılır. Soluk işaretler ve iyi silinmemiş cevaplar \"kontrol\" olarak işaretlenir; satıra tıklayıp kâğıdı görerek doğru cevabı elle seçebilirsiniz."}},{"@type":"Question","name":"Net nasıl hesaplanıyor?","acceptedAnswer":{"@type":"Answer","text":"Seçtiğiniz kurala göre: yanlışlar doğruyu götürmüyorsa net doğru sayısına eşittir; 3 yanlış 1 doğruyu götürüyorsa net = doğru − yanlış ÷ 3, 4 yanlış 1 doğruyu götürüyorsa net = doğru − yanlış ÷ 4 olur. Puan, netin soru sayısına oranının 100 ile çarpımıdır."}},{"@type":"Question","name":"Kaç soruya ve kaç şıkka kadar destekliyor?","acceptedAnswer":{"@type":"Answer","text":"5 ile 100 arasında soru, 4 (A–D) ya da 5 (A–E) şık. Soru ve şık sayısı kâğıdın üst kenarındaki karelere işlenir; okuma sırasında araç bunu kâğıttan anlar."}},{"@type":"Question","name":"Öğrenci adını okuyor mu?","acceptedAnswer":{"@type":"Answer","text":"El yazısını metne çevirmez. Ad soyad kutusunu kâğıttan keser ve sonuç tablosunda resim olarak gösterir; böylece hangi satırın kime ait olduğunu görürsünüz. Öğrenci numarası ise yuvarlaklar karalanarak kodlandığı için sayı olarak okunur."}}]}
+  </script>
+</head>
+<body>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../">Tüm Araçlar</a><a href="../#hesapla" class="ba-nav-optional">Hesaplayıcılar</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
+
+  <main>
+    <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../">Araçlar</a></li><li><a href="../#hesapla">Hesaplayıcılar</a></li></ol>
+      <h1><span class="ba-grad">Optik Okuma: Cevap Kâğıdı Okuyucu</span></h1>
+      <p class="lead">Optik okuyucu cihaz almadan, program kurmadan çoktan seçmeli sınav okuyun. Cevap kâğıdını buradan indirip çoğaltın; doldurulan kâğıtları fotokopi makinesinde ya da tarayıcıda PDF olarak tarayıp yükleyin. Okuma tarayıcınızda yapılır; öğrenci kâğıtları hiçbir sunucuya gitmez.</p>
+      <ul class="ba-badges" aria-label="Güvence"><li>%100 ücretsiz</li><li>Kayıt yok</li><li>Dosya yüklenmez</li></ul>
+      </div></section>
+    <div class="ba-container">
+
+    <section class="ba-tool" aria-labelledby="h-tool">
+      <h2 id="h-tool" class="visually-hidden">Araç</h2>
+
+      <div class="oo-grid">
+        <div>
+          <h3 class="oo-step"><span>1</span>Cevap kâğıdını hazırlayın</h3>
+          <div class="ba-options">
+            <div class="oo-row">
+              <div class="ba-field"><label for="opt-n">Soru sayısı</label><input id="opt-n" type="number" min="5" max="100" value="40" inputmode="numeric"></div>
+              <div class="ba-field"><label for="opt-choices">Şık sayısı</label><select id="opt-choices"><option value="4">4 (A–D)</option><option value="5" selected>5 (A–E)</option></select></div>
+              <div class="ba-field oo-wide"><label for="opt-title">Sınav adı (isteğe bağlı)</label><input id="opt-title" type="text" maxlength="40" placeholder="8-A Matematik 1. deneme"></div>
+            </div>
+            <div class="ba-actions"><button id="form-pdf" class="ba-btn ba-btn-primary" type="button">Cevap kâğıdını PDF indir</button></div>
+            <div class="ba-field"><div class="hint">Düz A4 kâğıda basın, fotokopiyle çoğaltın. Soru ve şık sayısı kâğıdın üstündeki karelere işlenir; okurken ayrıca seçmeniz gerekmez.</div></div>
+          </div>
+
+          <h3 class="oo-step"><span>2</span>Cevap anahtarını girin</h3>
+          <div class="ba-options">
+            <div class="ba-field"><label for="opt-key">Cevaplar sırayla (iptal edilen soru için - yazın)</label><textarea id="opt-key" rows="2" spellcheck="false" autocomplete="off" placeholder="ABCDEABCDE…"></textarea><div class="hint" id="key-info"></div></div>
+            <div class="ba-field"><label for="opt-penalty">Yanlışlar</label><select id="opt-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğruyu götürür (LGS)</option><option value="4" selected>4 yanlış 1 doğruyu götürür (TYT, AYT, KPSS)</option></select></div>
+            <div class="ba-field"><label for="opt-firstkey" class="oo-check"><input id="opt-firstkey" type="checkbox">Anahtarı elle girmeyeceğim; yüklediğim ilk sayfa doldurulmuş cevap anahtarı</label></div>
+          </div>
+        </div>
+        <div class="oo-preview">
+          <h3 class="oo-step">Kâğıt önizlemesi</h3>
+          <canvas id="preview" width="630" height="891" role="img" aria-label="Cevap kâğıdı önizlemesi"></canvas>
+        </div>
+      </div>
+
+      <h3 class="oo-step"><span>3</span>Taranan kâğıtları yükleyin</h3>
+      <div id="drop"><span class="ba-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG okunur · 150–300 dpi</small><span class="ba-btn">Dosya seç</span></div>
+      <div class="ba-actions"><button id="demo" class="ba-btn" type="button">Örnek kâğıtlarla dene</button><span id="status" class="oo-status" role="status"></span></div>
+      <div id="progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
+      <div id="error" class="ba-error" role="alert"></div>
+
+      <div id="results" hidden>
+        <div class="oo-bar"><h3 class="oo-step">Sonuçlar</h3>
+          <div class="ba-actions"><button id="csv" class="ba-btn ba-btn-success" type="button">Excel için indir (CSV)</button><button id="copy" class="ba-btn" type="button">Tabloyu kopyala</button><button id="clear" class="ba-btn" type="button">Temizle</button></div></div>
+        <div id="demo-note" class="ba-note" role="note" hidden><span><strong>Örnek veri.</strong> Bu üç kâğıt, aracın nasıl çalıştığını göstermek için tarayıcınızda üretildi. Kendi dosyanızı yüklediğinizde silinir.</span><button id="demo-clear" class="ba-btn" type="button">Örnekleri temizle</button></div>
+        <div class="oo-tiles">
+          <div><span>Okunan kâğıt</span><b id="t-count">0</b></div>
+          <div><span>Ortalama net</span><b id="t-avg">–</b></div>
+          <div><span>En yüksek net</span><b id="t-max">–</b></div>
+          <div><span>Kontrol gereken kâğıt</span><b id="t-flag">0</b></div>
+        </div>
+        <div class="oo-tablewrap"><table class="oo-table">
+          <thead><tr><th class="n">#</th><th>Kaynak</th><th>Ad soyad (kâğıttan)</th><th class="n">Öğrenci no</th><th class="n">Doğru</th><th class="n">Yanlış</th><th class="n">Boş</th><th class="n">Net</th><th class="n">Puan</th><th>Durum</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <div id="detail" hidden>
+          <h3 class="oo-step" id="detail-title">Kâğıt ayrıntısı</h3>
+          <div class="oo-detail">
+            <div><canvas id="detail-canvas" role="img" aria-label="Taranan kâğıt ve okunan işaretler"></canvas>
+              <div class="oo-legend"><span><i style="color:#1f9d55"></i>Okunan işaret</span><span><i style="color:#e08a00"></i>Şüpheli</span><span><i style="color:#d93025"></i>Çift işaret</span></div></div>
+            <div><p id="detail-info" class="oo-muted"></p><div id="flags" class="oo-flags"></div><p class="oo-muted">Okunan cevaplar</p><p id="detail-answers" class="oo-answers"></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ba-ad" data-slot="optik-okuma-a" aria-label="Reklam"></div>
+
+    <article class="ba-content">
+      <h2>Nasıl kullanılır?</h2>
+      <ol class="ba-steps">
+        <li>Soru sayısını (5–100) ve şık sayısını (4 ya da 5) seçin, isterseniz sınavın adını yazın. "Cevap kâğıdını PDF indir" ile kâğıdı indirin, düz A4'e basın ve öğrenci sayısı kadar fotokopiyle çoğaltın.</li>
+        <li>Sınavı yapın. Öğrenciler adını yazar, öğrenci numarasını ve cevaplarını yumuşak kurşun kalemle yuvarlakların içini doldurarak işaretler.</li>
+        <li>Cevap anahtarını kutuya sırayla yazın (örneğin ABCDE…). İptal edilen soru için o sıraya tire (-) koyun. Elle yazmak istemezseniz bir kâğıda doğru cevapları işaretleyin, kutucuğu seçin ve o kâğıdı ilk sayfa olarak tarayın.</li>
+        <li>Kâğıtları fotokopi makinesinde ya da tarayıcıda "PDF'e tara" ile tek dosya hâlinde tarayın (150–300 dpi, gri ya da renkli) ve dosyayı yükleme alanına bırakın. JPG ve PNG resimler de okunur.</li>
+        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Kontrol" yazan satıra tıklayın, kâğıt üzerinde işaretlenen soruya bakın ve gerekirse cevabı elle düzeltin. Bitince tabloyu Excel için CSV olarak indirin.</li>
+      </ol>
+
+      <h2>Optik okuma, cihaz olmadan nasıl yapılır?</h2>
+      <p>Klasik optik okuyucu, özel basılmış formu mekanik olarak içinden geçirip her yuvarlağın altındaki ışık yansımasını ölçen bir cihazdır. Aynı işi bugün sıradan bir tarama görüntüsü üzerinde yazılımla yapmak mümkündür. Bu araç, taranan sayfada önce dört köşedeki siyah kareleri bulur. Bu kareler kâğıdın nerede başlayıp bittiğini, ne kadar eğik durduğunu ve hangi yöne baktığını söyler. Sayfa bu dört noktaya göre düzeltilir; ardından her yuvarlağın olması gereken yerdeki koyuluk ölçülür. Boş yuvarlakların ortalama koyuluğu o sayfanın ölçütü kabul edilir ve bir yuvarlak bu ölçütten belirgin biçimde koyuysa "dolu" sayılır. Tarayıcının parlaklık ayarı, kâğıdın rengi ya da fotokopinin soluk çıkması bu yüzden sonucu büyük ölçüde etkilemez; çünkü her sayfa kendi içinde değerlendirilir.</p>
+      <p>Kâğıdın üst kenarındaki küçük kareler soru ve şık sayısını taşır. Böylece 20 soruluk ve 100 soruluk kâğıtları aynı dosyada karışık taramanız bile sorun olmaz; araç her sayfanın ayarını kâğıdın kendisinden okur.</p>
+
+      <h2>İyi bir tarama için dikkat edilecekler</h2>
+      <ul>
+        <li><strong>Çözünürlük:</strong> 150 dpi yeterlidir; 200–300 dpi daha güvenlidir. 100 dpi altına inmeyin.</li>
+        <li><strong>Renk:</strong> gri tonlama ya da renkli tarayın. "Siyah-beyaz (1 bit)" modu soluk kurşun kalem izlerini tamamen silebilir.</li>
+        <li><strong>Köşeler:</strong> dört köşedeki siyah karelerin dördü de görünmeli; kâğıdın köşesi kıvrılmış ya da zımbalanmışsa düzeltin.</li>
+        <li><strong>Kalem:</strong> yumuşak kurşun kalem (2B ya da HB) en iyi sonucu verir. Tükenmez kalem de okunur ama silinemediği için çift işaret riskini artırır.</li>
+        <li><strong>Besleyici:</strong> otomatik kâğıt besleyicili (ADF) fotokopi makinesi bir sınıfın kâğıtlarını bir dakikadan kısa sürede tek PDF yapar.</li>
+      </ul>
+
+      <div class="ba-ad" data-slot="optik-okuma-b" aria-label="Reklam"></div>
+
+      <h2>Yanlışlar doğruyu götürür mü?</h2>
+      <p>Bu, sınavın kuralına bağlıdır ve araçta üç seçenek vardır. Okul yazılılarında ve çoğu sınıf içi testte yanlışlar doğruyu götürmez; net, doğru sayısına eşittir. LGS'de üç yanlış bir doğruyu götürür. TYT, AYT, KPSS, ALES ve DGS'de dört yanlış bir doğruyu götürür. Örneğin 40 soruluk bir denemede 30 doğru, 8 yanlış ve 2 boşu olan öğrencinin neti dört yanlış kuralıyla 30 − 8 ÷ 4 = 28, üç yanlış kuralıyla 30 − 8 ÷ 3 = 27,33 olur. Tabloda görünen puan, netin soru sayısına bölünüp 100 ile çarpılmasıyla bulunan yüzdelik değerdir; resmî sınavlardaki standart puan değildir. Ders ders net ve sınav puanı hesaplamak için <a href="../net-hesaplama/">Net Hesaplama</a>, <a href="../lgs-puan-hesapla/">LGS Puan Hesaplama</a> ve <a href="../tyt-puan-hesapla/">TYT Puan Hesaplama</a> araçlarını kullanabilirsiniz.</p>
+
+      <h2>"Kontrol" uyarısı ne anlama gelir?</h2>
+      <p>Araç emin olamadığı işaretleri kendi başına karara bağlamaz, size gösterir. Üç durum vardır. Bir soruda iki ya da daha fazla yuvarlak belirgin biçimde doluysa bu "çift işaret"tir; cevap geçersiz kabul edilir ve yanlış sayılır. Bir yuvarlak dolu sayılacak kadar koyu değil ama boş yuvarlaklardan da koyuysa bu "soluk işaret"tir; öğrenci cevabı hafif işaretlemiş ya da silmiş olabilir. Üçüncü durumda bir yuvarlak dolu, bir başkası ise yarı koyudur; bu çoğunlukla iyi silinmemiş bir önceki cevaptır. Sonuç tablosunda ilgili satıra tıkladığınızda kâğıdın görüntüsü açılır; okunan işaretler yeşil, şüpheliler turuncu, çift işaretler kırmızı halkayla gösterilir. Yanındaki listeden doğru cevabı seçtiğinizde puan hemen güncellenir.</p>
+
+      <h2>Sınırlar ve dürüst notlar</h2>
+      <p>Bu araç beta aşamasındadır. Geliştirilirken eğik, ters, bulanık ve düşük çözünürlüklü yapay taramalarla sınanmıştır; ancak her tarayıcı, her kalem ve her kâğıt farklıdır. Not vermeden önce "kontrol" uyarılarına bakmanızı ve ilk kullanımda birkaç kâğıdı elle karşılaştırmanızı öneririz. Araç yalnızca bu sayfadan indirilen formu okur; kitapçık türü (A/B) ayrımı ve ders bazında ayrı net hesabı yoktur. Sonuçlar sayfayı kapatınca silinir; kalıcı bir öğrenci arşivi tutulmaz.</p>
+
+      <h2>Gizlilik ve öğrenci verileri</h2>
+      <p>Sınav kâğıdında ad, numara ve sınav sonucu bulunur; bunlar kişisel veridir ve öğrencilerin çoğu reşit değildir. Bu yüzden araç, kâğıtları hiçbir sunucuya göndermeyecek biçimde tasarlandı: PDF'i açma, işaretleri okuma ve tabloyu oluşturma işlemlerinin tamamı tarayıcınızın içinde yapılır. İnternet bağlantısını kesip kâğıt yüklediğinizde de çalıştığını görebilirsiniz. İndirdiğiniz CSV dosyasının saklanması ve paylaşılması ise sizin sorumluluğunuzdadır; sonuçları sınıf gruplarında herkese açık biçimde paylaşmak yerine her öğrenciye kendi sonucunu iletmeniz daha doğrudur.</p>
+
+      <h2>Neden 4D1A aracı?</h2>
+      <ul>
+        <li><strong>Kurulum yok.</strong> Windows, Mac, Chromebook ya da tablet fark etmez; sayfayı açmanız yeterlidir.</li>
+        <li><strong>Kâğıtlar sizde kalır.</strong> Dosya yüklenmez; okuma kendi bilgisayarınızda yapılır.</li>
+        <li><strong>Cihaz ve özel kâğıt masrafı yok.</strong> Düz A4 ve okuldaki fotokopi makinesi yeterlidir.</li>
+        <li><strong>Şüpheyi gizlemez.</strong> Emin olunamayan işaretler kâğıt üzerinde gösterilir, karar size bırakılır.</li>
+      </ul>
+
+      <h2>Sık sorulan sorular</h2>
+      <div class="ba-faq">
+        <details><summary>Kâğıtlar ve öğrenci bilgileri sunucunuza yükleniyor mu?</summary><p>Hayır. PDF ve resimler tarayıcınızda açılır, işaretler orada okunur ve sonuç tablosu yine orada oluşur. Sayfayı kapattığınızda okunan kâğıtlar ve sonuçlar silinir; saklamak istediğiniz sonuçları CSV olarak indirin.</p></details>
+        <details><summary>Optik okuyucu cihaz ya da özel kâğıt gerekir mi?</summary><p>Gerekmez. Bu sayfadan indirdiğiniz cevap kâğıdı düz A4 kâğıda basılır ve fotokopiyle çoğaltılır. Okumak için kâğıtları PDF'e tarayabilen herhangi bir tarayıcı ya da fotokopi makinesi yeterlidir.</p></details>
+        <details><summary>Başka bir firmanın optik formunu okur mu?</summary><p>Hayır. Araç yalnızca bu sayfadan indirilen cevap kâğıdını okur; çünkü yuvarlakların yerini köşelerdeki siyah karelere göre bulur. Matbaadan alınmış ya da başka programla hazırlanmış formlar "okunamadı" olarak işaretlenir.</p></details>
+        <details><summary>Kâğıt eğik ya da ters taranırsa ne olur?</summary><p>Sorun olmaz. Dört köşedeki siyah kareler bulunur, sayfa düzeltilir; baş aşağı ya da yan taranmış kâğıt da doğru yöne çevrilerek okunur. Yeter ki dört köşenin dördü de taramada görünsün.</p></details>
+        <details><summary>Telefonla çekilmiş fotoğraf okunur mu?</summary><p>Okunabilir, ama tarama kadar güvenilir değildir. Kâğıdı düz bir zemine koyun, tam üstten ve gölgesiz çekin, dört köşe kadrajda olsun. Kıvrık ya da yandan çekilmiş kâğıtlarda yanlış okuma olasılığı artar; toplu okuma için tarama önerilir.</p></details>
+        <details><summary>Çift işaretlenen ya da silinen cevaplar nasıl sayılır?</summary><p>Bir soruda iki yuvarlak belirgin biçimde doluysa cevap geçersiz kabul edilir ve yanlış sayılır. Soluk işaretler ve iyi silinmemiş cevaplar "kontrol" olarak işaretlenir; satıra tıklayıp kâğıdı görerek doğru cevabı elle seçebilirsiniz.</p></details>
+        <details><summary>Net nasıl hesaplanıyor?</summary><p>Seçtiğiniz kurala göre: yanlışlar doğruyu götürmüyorsa net doğru sayısına eşittir; 3 yanlış 1 doğruyu götürüyorsa net = doğru − yanlış ÷ 3, 4 yanlış 1 doğruyu götürüyorsa net = doğru − yanlış ÷ 4 olur. Puan, netin soru sayısına oranının 100 ile çarpımıdır.</p></details>
+        <details><summary>Kaç soruya ve kaç şıkka kadar destekliyor?</summary><p>5 ile 100 arasında soru, 4 (A–D) ya da 5 (A–E) şık. Soru ve şık sayısı kâğıdın üst kenarındaki karelere işlenir; okuma sırasında araç bunu kâğıttan anlar.</p></details>
+        <details><summary>Öğrenci adını okuyor mu?</summary><p>El yazısını metne çevirmez. Ad soyad kutusunu kâğıttan keser ve sonuç tablosunda resim olarak gösterir; böylece hangi satırın kime ait olduğunu görürsünüz. Öğrenci numarası ise yuvarlaklar karalanarak kodlandığı için sayı olarak okunur.</p></details>
+      </div>
+
+      <h2>İlgili araçlar</h2>
+      <ul class="ba-related">
+        <li><a href="../net-hesaplama/">Net Hesaplama</a></li>
+        <li><a href="../lgs-puan-hesapla/">LGS Puan Hesaplama</a></li>
+        <li><a href="../tyt-puan-hesapla/">TYT Puan Hesaplama</a></li>
+        <li><a href="../not-ortalamasi/">Not Ortalaması</a></li>
+        <li><a href="../belge-tarayici/">Belge Tarayıcı</a></li>
+        <li><a href="../resimden-pdfe/">Resimden PDF'e</a></li>
+      </ul>
+      <p class="ba-note">Okulunuz ya da kursunuz için kurum hesabı, öğrenci arşivi ve karne gibi ek ihtiyaçlarınız varsa <a href="https://4d1a.com/">4D1A</a> ekibine yazın.</p>
+    </article>
+
+    <div class="ba-ad" data-slot="optik-okuma-c" aria-label="Reklam"></div>
+    </div>
+  </main>
+
+  <footer class="ba-footer">
+    <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ba-container ba-footer-grid">
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın topluluğa açık projesi; tüm kod GitHub'da.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../pdf-bol/">PDF Böl</a></li><li><a href="../pdf-kucult/">PDF Küçült</a></li><li><a href="../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../qr-kod/">QR Kod Oluşturucu</a></li><li><a href="../resim-kucult/">Resim Küçült</a></li><li><a href="../">Tüm araçlar</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../gizlilik/">Gizlilik Politikası</a></li><li><a href="../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
+  </footer>
+
+  <script src="../assets/js/ads.js" defer></script>
+  <script type="module" src="../assets/js/pwa.js"></script>
+  <script type="module" src="tool.js"></script>
+  <script type="module" src="../assets/js/motion.js"></script>
+</body>
+</html>

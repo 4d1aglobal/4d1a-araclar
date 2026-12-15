@@ -1,0 +1,25 @@
+{
+  "slug": "optik-okuma",
+  "title": "Optik Okuma (Cevap Kâğıdı Okuyucu)",
+  "description": "Cevap kâğıdını indirin, taranan PDF ya da fotoğrafı yükleyin; doğru, yanlış, boş ve net hesaplansın. Program kurulmaz, kâğıtlar bilgisayarınızdan çıkmaz. Beta: şüpheli işaretleri kontrol edin.",
+  "category": "hesapla",
+  "keywords": [
+    "optik okuma",
+    "optik okuma programı",
+    "optik form okuma",
+    "online optik okuma",
+    "cevap kağıdı okuma",
+    "optik okuyucu",
+    "sınav okuma programı",
+    "optik form"
+  ],
+  "vendor": [
+    {
+      "pkg": "pdfjs-dist",
+      "version": "4.10.38",
+      "license": "Apache-2.0"
+    }
+  ],
+  "beta": true,
+  "icon": "<path d=\"M9 11l3 3 8-8\"/><path d=\"M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9\"/>"
+}

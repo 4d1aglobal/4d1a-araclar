@@ -5,8 +5,8 @@ test('hub yüklenir, kartlar ve reklam yer tutucuları görünür', async ({ pag
   const external = trackExternalRequests(page);
   await page.goto('/');
   await expect(page).toHaveTitle(/Ücretsiz Online Araç/);
-  await expect(page.locator('.ba-card')).toHaveCount(1241);
-  await expect(page.locator('.ba-card:not(.is-soon) a.ba-card-link')).toHaveCount(1241);
+  await expect(page.locator('.ba-card')).toHaveCount(1242);
+  await expect(page.locator('.ba-card:not(.is-soon) a.ba-card-link')).toHaveCount(1242);
   await expect(page.locator('.ba-ad .ba-ad-placeholder').first()).toContainText('Reklam alanı');
   await expect(page.locator('footer a[href="gizlilik/"]')).toBeVisible();
   expect(external).toEqual([]);
