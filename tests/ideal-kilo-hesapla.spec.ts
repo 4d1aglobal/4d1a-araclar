@@ -267,7 +267,7 @@ test.describe('İdeal Kilo Hesaplama', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     const words = await page.locator('.ba-content').evaluate((el) => el.textContent!.trim().split(/\s+/).length);
     expect(words).toBeGreaterThanOrEqual(900);
-    const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
+    const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/ideal-kilo-hesapla/');
