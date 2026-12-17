@@ -53,6 +53,17 @@
     .oo-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; }
     .oo-pill.is-ok { color: var(--ba-success); } .oo-pill.is-warn { color: #a85d00; } .oo-pill.is-bad { color: var(--ba-danger); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oo-pill.is-warn { color: #f0b35a; } }
+    .oo-watch { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .oo-review { border: 2px solid var(--ba-primary); border-radius: var(--ba-radius); padding: 14px; margin: 14px 0; background: var(--ba-surface-2); }
+    .oo-review:focus { outline: 3px solid var(--ba-primary-soft); }
+    #rv-canvas { width: 100%; max-width: 640px; height: auto; display: block; background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); margin: 8px 0; }
+    .oo-review .ba-actions { margin-top: 8px; }
+    .oo-review kbd { font: .8rem var(--ba-mono); border: 1px solid var(--ba-border); border-radius: 4px; padding: 0 5px; }
+    .oo-export { margin: 14px 0; }
+    .oo-export textarea { font-family: var(--ba-mono); text-transform: none; letter-spacing: 0; }
+    .oo-lineprev { font: .85rem/1.4 var(--ba-mono); white-space: pre; overflow-x: auto; background: #fff; color: #111; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 6px 8px; }
+    .oo-warn { color: #a85d00; font-size: .92rem; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oo-warn { color: #f0b35a; } }
     .oo-detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
     @media (max-width: 800px) { .oo-detail { grid-template-columns: minmax(0, 1fr); } }
     .oo-flags { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow: auto; }
@@ -126,14 +137,23 @@
 
       <h3 class="oo-step"><span>3</span>Taranan kâğıtları yükleyin</h3>
       <div id="drop"><span class="ba-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG okunur · 150–300 dpi</small><span class="ba-btn">Dosya seç</span></div>
+      <div id="watch-box" class="oo-watch" hidden><button id="watch" class="ba-btn" type="button">Tarama klasörünü izle</button><span id="watch-status" class="oo-status" role="status">Tarayıcınızın kaydettiği klasörü seçin; klasöre düşen her yeni kâğıt kendiliğinden okunur.</span></div>
       <div class="ba-actions"><button id="demo" class="ba-btn" type="button">Örnek kâğıtlarla dene</button><span id="status" class="oo-status" role="status"></span></div>
       <div id="progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
       <div id="error" class="ba-error" role="alert"></div>
 
       <div id="results" hidden>
         <div class="oo-bar"><h3 class="oo-step">Sonuçlar</h3>
-          <div class="ba-actions"><button id="csv" class="ba-btn ba-btn-success" type="button">Excel için indir (CSV)</button><button id="copy" class="ba-btn" type="button">Tabloyu kopyala</button><button id="clear" class="ba-btn" type="button">Temizle</button></div></div>
+          <div class="ba-actions"><button id="review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri geç</button><button id="csv" class="ba-btn ba-btn-success" type="button">Excel için indir (CSV)</button><button id="copy" class="ba-btn" type="button">Tabloyu kopyala</button><button id="clear" class="ba-btn" type="button">Temizle</button></div></div>
         <div id="demo-note" class="ba-note" role="note" hidden><span><strong>Örnek veri.</strong> Bu üç kâğıt, aracın nasıl çalıştığını göstermek için tarayıcınızda üretildi. Kendi dosyanızı yüklediğinizde silinir.</span><button id="demo-clear" class="ba-btn" type="button">Örnekleri temizle</button></div>
+        <p id="queue-warn" class="oo-warn" hidden></p>
+        <div id="review-panel" class="oo-review" tabindex="-1" hidden>
+          <h3 class="oo-step" id="rv-title">Kontrol kuyruğu</h3>
+          <p id="rv-info" class="oo-muted" aria-live="polite"></p>
+          <canvas id="rv-canvas" role="img" aria-label="Kontrol edilen sorunun kâğıttaki satırı"></canvas>
+          <div id="rv-buttons" class="ba-actions"></div>
+          <p class="oo-muted">Klavye: şık için <kbd>A</kbd>–<kbd>E</kbd>, boş için <kbd>0</kbd> ya da <kbd>Boşluk</kbd>, geçersiz için <kbd>X</kbd>, okunduğu gibi bırakmak için <kbd>Enter</kbd>, geri almak için <kbd>←</kbd>, kapatmak için <kbd>Esc</kbd>.</p>
+        </div>
         <div class="oo-tiles">
           <div><span>Okunan kâğıt</span><b id="t-count">0</b></div>
           <div><span>Ortalama net</span><b id="t-avg">–</b></div>
@@ -144,6 +164,16 @@
           <thead><tr id="thead-row"><th class="n">#</th><th>Kaynak</th><th>Ad soyad (kâğıttan)</th><th class="n">Öğrenci no</th><th class="n">Doğru</th><th class="n">Yanlış</th><th class="n">Boş</th><th class="n">Net</th><th class="n">Puan</th><th>Durum</th></tr></thead>
           <tbody id="rows"></tbody>
         </table></div>
+        <details class="oo-export" id="fixed">
+          <summary>Otomasyon programı için TXT / DAT çıktısı</summary>
+          <p class="oo-muted">Kurum otomasyonunuz optik okuyucunun sabit sütunlu dosyasını bekliyorsa sütun düzenini aşağıya yazın; her satır bir alan. Alanlar: <code>no:10</code> öğrenci no, <code>no0:10</code> sıfırla doldurulmuş no, <code>kitapcik:1</code>, <code>cevaplar</code> (genişlik verilmezse soru sayısı), <code>sira:4</code>, <code>bosluk:3</code>, <code>sabit:METİN</code>. Boş cevap boşluk, çift işaret * olarak yazılır.</p>
+          <div class="ba-field"><label for="opt-layout">Sütun düzeni</label><textarea id="opt-layout" rows="5" spellcheck="false" autocomplete="off">no:10
+kitapcik:1
+cevaplar</textarea><div class="hint" id="layout-info"></div></div>
+          <p class="oo-muted">İlk satırın görünümü</p>
+          <p id="layout-preview" class="oo-lineprev"></p>
+          <div class="ba-actions"><button id="fixed-txt" class="ba-btn ba-btn-success" type="button">TXT indir</button><button id="fixed-dat" class="ba-btn" type="button">DAT indir</button></div>
+        </details>
         <div id="detail" hidden>
           <h3 class="oo-step" id="detail-title">Kâğıt ayrıntısı</h3>
           <div class="oo-detail">
@@ -165,7 +195,7 @@
         <li>Cevap anahtarını kutuya sırayla yazın (örneğin ABCDE…). İptal edilen soru için o sıraya tire (-) koyun. Elle yazmak istemezseniz bir kâğıda doğru cevapları işaretleyin, kutucuğu seçin ve o kâğıdı ilk sayfa olarak tarayın. A/B kitapçık kullanıyorsanız iki anahtarı ayrı kutulara girin ya da iki anahtar kâğıdını ilk iki sayfa olarak tarayın.</li>
         <li>Deneme birden fazla dersten oluşuyorsa "Dersler" kutusuna her satıra bir ders yazın: "Türkçe 1-20", alt satıra "Matematik 21-40" gibi. Tabloda her dersin neti, altında doğru, yanlış ve boş sayısı ayrıca görünür; CSV dosyasına da her ders için dört sütun eklenir.</li>
         <li>Kâğıtları fotokopi makinesinde ya da tarayıcıda "PDF'e tara" ile tek dosya hâlinde tarayın (150–300 dpi, gri ya da renkli) ve dosyayı yükleme alanına bırakın. JPG ve PNG resimler de okunur.</li>
-        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Kontrol" yazan satıra tıklayın, kâğıt üzerinde işaretlenen soruya bakın ve gerekirse cevabı elle düzeltin. Bitince tabloyu Excel için CSV olarak indirin.</li>
+        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Şüphelileri geç" düğmesiyle kontrol kuyruğunu açın; her şüpheli soru kâğıttaki satırıyla gösterilir, klavyeden tek tuşla karara bağlanır. Bitince tabloyu Excel için CSV olarak, kurum otomasyonunuz için de sabit sütunlu TXT ya da DAT olarak indirin.</li>
       </ol>
 
       <h2>Optik okuma, cihaz olmadan nasıl yapılır?</h2>
@@ -190,11 +220,21 @@
       <p>Deneme sınavlarında öğrenciye ve veliye en çok sorulan şey toplam net değil, hangi derste kaç net yapıldığıdır. Bu yüzden cevap anahtarının altındaki "Dersler" kutusuna soru aralıklarını yazabilirsiniz. Örneğin 40 soruluk bir denemede "Türkçe 1-20" ve "Matematik 21-40" yazdığınızda, tabloda her dersin neti ayrı bir sütunda görünür; hücrenin altında o dersin doğru, yanlış ve boş sayısı da yazar. Net, toplam nette seçtiğiniz yanlış kuralıyla hesaplanır. Aralıklar çakışırsa ya da soru sayısını aşarsa araç hangi satırın hatalı olduğunu söyler ve yalnızca geçerli dersleri hesaplar. Bir aralığa girmeyen sorular toplam nete yine katılır.</p>
       <p>Kopya riskini azaltmak için soruların sırası karıştırılmış iki kitapçık kullanıyorsanız "A/B kitapçık türü kullanacağım" seçeneğini açın. İndirdiğiniz cevap kâğıdına öğrencinin karalayacağı bir "Kitapçık" alanı eklenir ve B kitapçığı için ikinci bir anahtar kutusu açılır. Okuma sırasında her kâğıdın kitapçık türü kâğıttan okunur ve kâğıt kendi kitapçığının anahtarıyla puanlanır. Öğrenci kitapçık türünü boş bıraktıysa ya da iki yuvarlağı birden doldurduysa o kâğıt puanlanmaz, "Kitapçık türü seçin" uyarısıyla işaretlenir; satıra tıklayıp türü elle seçtiğinizde puan hemen hesaplanır. Ders aralıkları iki kitapçıkta da aynı kabul edilir; yani B kitapçığında da Türkçe soruları 1–20 arasında olmalıdır.</p>
 
+      <h2>Seri okuma: tarama klasörünü izleme</h2>
+      <p>Kursta bir denemenin yüzlerce kâğıdı tek seferde taranır. Her taramadan sonra dosyayı bulup sayfaya sürüklemek yerine "Tarama klasörünü izle" düğmesine basın ve tarayıcınızın ya da fotokopi makinenizin dosyaları kaydettiği klasörü seçin. Bundan sonra klasöre düşen her yeni PDF, JPG ya da PNG dosyası birkaç saniye içinde kendiliğinden okunur ve tabloya eklenir. Klasörde daha önceden bulunan dosyalar karışmasın diye atlanır; onları okumak isterseniz yükleme alanına bırakmanız yeterlidir. Araç dosyanın yazılmasının bitmesini bekler: boyutu iki kontrol arasında değişmeyen dosya okunur, böylece yarım kalmış bir tarama okunmaz. Bu özellik tarayıcının klasör erişim izniyle çalışır ve şimdilik Chrome ile Edge'de vardır; izin yalnızca okuma içindir, klasöre bir şey yazılmaz ve dosyalar yine bilgisayarınızdan çıkmaz. Sayfayı kapattığınızda izleme durur.</p>
+      <p>Bu yöntem, cihazın kendi tarama programıyla birlikte çalışır. Çoğu fotokopi makinesi ve belge tarayıcısı "Klasöre tara" ya da "Ağ klasörüne tara" seçeneği sunar; besleyiciye konan kâğıtlar tek tuşla bir klasöre PDF olarak kaydedilir. Klasörü bir kez seçtikten sonra iş akışı yalnızca "kâğıtları besleyiciye koy, Tara'ya bas" hâline gelir.</p>
+
+      <h2>Kontrol kuyruğu: şüpheli işaretleri hızlıca geçmek</h2>
+      <p>Yüz kâğıtlık bir okumada şüpheli işaretleri tek tek kâğıt açarak bulmak zaman alır. "Şüphelileri geç" düğmesi bütün kâğıtlardaki çift işaretli ve soluk soruları tek bir kuyrukta toplar. Kuyrukta her seferinde bir soru gösterilir: kâğıdın o sorusunun satırı düzeltilmiş olarak büyütülür, okunan ve şüpheli yuvarlaklar renkli halkayla işaretlenir. Klavyeden A–E tuşlarıyla doğru şıkkı, 0 ya da boşluk tuşuyla "boş" kararını, X ile "geçersiz" kararını verirsiniz; Enter okunanı onaylar. Yanlış tuşa bastıysanız sol ok tuşu son kararı geri alır. Her karardan sonra puan hemen güncellenir ve sıradaki soru açılır. Kuyrukta soru kaldıkça sonuç tablosunun üstünde bir uyarı görünür; dışa aktarılan dosyada bu sorular okunduğu gibi yer alır.</p>
+
+      <h2>Kurum otomasyonuna aktarma: TXT ve DAT</h2>
+      <p>Dershane ve kurs otomasyonlarının çoğu, optik okuyucunun ürettiği sabit sütunlu metin dosyasını içeri alır. Bu dosyada her öğrenci bir satırdır ve her bilgi belli bir sütunda başlar: örneğin ilk on karakter öğrenci numarası, on birinci karakter kitapçık türü, ardından sırayla cevaplar. "Otomasyon programı için TXT / DAT çıktısı" bölümünde bu düzeni kendiniz yazarsınız; her satıra bir alan ve genişliği girilir. Öğrenci numarası sola dayalı ya da sıfırla doldurulmuş olabilir, araya boşluk ya da sabit bir metin eklenebilir. Düzeni yazarken ilk kâğıdın satırı hemen altta gösterilir; boşluklar nokta olarak görünür, satırın kaç karakter tuttuğu yazılır. Otomasyon programınızın optik dosya tanımına bakarak aynı düzeni kurduğunuzda indirdiğiniz dosya o programa olduğu gibi aktarılır. Okunamayan sayfalar dosyaya yazılmaz, sonuç tablosunda ayrıca gösterilir.</p>
+
       <h2>"Kontrol" uyarısı ne anlama gelir?</h2>
       <p>Araç emin olamadığı işaretleri kendi başına karara bağlamaz, size gösterir. Üç durum vardır. Bir soruda iki ya da daha fazla yuvarlak belirgin biçimde doluysa bu "çift işaret"tir; cevap geçersiz kabul edilir ve yanlış sayılır. Bir yuvarlak dolu sayılacak kadar koyu değil ama boş yuvarlaklardan da koyuysa bu "soluk işaret"tir; öğrenci cevabı hafif işaretlemiş ya da silmiş olabilir. Üçüncü durumda bir yuvarlak dolu, bir başkası ise yarı koyudur; bu çoğunlukla iyi silinmemiş bir önceki cevaptır. Sonuç tablosunda ilgili satıra tıkladığınızda kâğıdın görüntüsü açılır; okunan işaretler yeşil, şüpheliler turuncu, çift işaretler kırmızı halkayla gösterilir. Yanındaki listeden doğru cevabı seçtiğinizde puan hemen güncellenir.</p>
 
       <h2>Sınırlar ve dürüst notlar</h2>
-      <p>Bu araç beta aşamasındadır. Geliştirilirken eğik, ters, bulanık ve düşük çözünürlüklü yapay taramalarla sınanmıştır; ancak her tarayıcı, her kalem ve her kâğıt farklıdır. Not vermeden önce "kontrol" uyarılarına bakmanızı ve ilk kullanımda birkaç kâğıdı elle karşılaştırmanızı öneririz. Araç yalnızca bu sayfadan indirilen formu okur. Ders bazında net, girdiğiniz soru aralıklarına göre hesaplanır; aralıkları sınavdaki ders sırasına göre doğru yazmak size kalır. Kitapçık türü yalnızca A ve B olarak desteklenir; C ve D kitapçıklı sınavlar için şimdilik ayrı ayrı okuma yapın. Sonuçlar sayfayı kapatınca silinir; kalıcı bir öğrenci arşivi tutulmaz.</p>
+      <p>Bu araç beta aşamasındadır. Geliştirilirken eğik, ters, bulanık ve düşük çözünürlüklü yapay taramalarla sınanmıştır; ancak her tarayıcı, her kalem ve her kâğıt farklıdır. Not vermeden önce "kontrol" uyarılarına bakmanızı ve ilk kullanımda birkaç kâğıdı elle karşılaştırmanızı öneririz. Araç yalnızca bu sayfadan indirilen formu okur. Ders bazında net, girdiğiniz soru aralıklarına göre hesaplanır; aralıkları sınavdaki ders sırasına göre doğru yazmak size kalır. Tarama klasörünü izleme yalnızca klasör erişimine izin veren tarayıcılarda (Chrome, Edge) çalışır; diğerlerinde dosyaları yükleme alanına bırakın. Kitapçık türü yalnızca A ve B olarak desteklenir; C ve D kitapçıklı sınavlar için şimdilik ayrı ayrı okuma yapın. Sonuçlar sayfayı kapatınca silinir; kalıcı bir öğrenci arşivi tutulmaz.</p>
 
       <h2>Gizlilik ve öğrenci verileri</h2>
       <p>Sınav kâğıdında ad, numara ve sınav sonucu bulunur; bunlar kişisel veridir ve öğrencilerin çoğu reşit değildir. Bu yüzden araç, kâğıtları hiçbir sunucuya göndermeyecek biçimde tasarlandı: PDF'i açma, işaretleri okuma ve tabloyu oluşturma işlemlerinin tamamı tarayıcınızın içinde yapılır. İnternet bağlantısını kesip kâğıt yüklediğinizde de çalıştığını görebilirsiniz. İndirdiğiniz CSV dosyasının saklanması ve paylaşılması ise sizin sorumluluğunuzdadır; sonuçları sınıf gruplarında herkese açık biçimde paylaşmak yerine her öğrenciye kendi sonucunu iletmeniz daha doğrudur.</p>
@@ -219,6 +259,8 @@
         <details><summary>Kaç soruya ve kaç şıkka kadar destekliyor?</summary><p>5 ile 100 arasında soru, 4 (A–D) ya da 5 (A–E) şık. Soru ve şık sayısı kâğıdın üst kenarındaki karelere işlenir; okuma sırasında araç bunu kâğıttan anlar.</p></details>
         <details><summary>Ders bazında net hesaplanabilir mi?</summary><p>Evet. "Dersler" kutusuna her satıra bir ders ve soru aralığı yazın (örneğin "Türkçe 1-20", "Matematik 21-40"). Sonuç tablosunda her dersin neti ile doğru, yanlış ve boş sayısı ayrı görünür ve CSV dosyasına her ders için ayrı sütunlar eklenir.</p></details>
         <details><summary>A ve B kitapçıklı sınavları okuyabilir mi?</summary><p>Evet. "A/B kitapçık türü kullanacağım" seçeneğini açıp kâğıdı indirin; kâğıtta öğrencinin işaretleyeceği bir kitapçık alanı olur. A ve B için ayrı cevap anahtarı girersiniz, her kâğıt işaretlenen kitapçığın anahtarıyla puanlanır. Kitapçık türü boş ya da çift işaretliyse kâğıt kontrol listesine düşer ve türü elle seçebilirsiniz.</p></details>
+        <details><summary>Tarayıcının kaydettiği klasörden kendiliğinden okuyabilir mi?</summary><p>Evet, Chrome ve Edge'de. "Tarama klasörünü izle" ile tarama programınızın dosya kaydettiği klasörü seçin; klasöre düşen her yeni PDF ya da resim birkaç saniye içinde okunur. Klasöre yalnızca okuma izni verilir ve dosyalar bilgisayarınızdan çıkmaz.</p></details>
+        <details><summary>Sonuçları dershane otomasyonuma nasıl aktarırım?</summary><p>Excel için CSV indirebilir ya da "Otomasyon programı için TXT / DAT çıktısı" bölümünde otomasyonunuzun beklediği sütun düzenini yazıp sabit sütunlu TXT veya DAT dosyası indirebilirsiniz. Düzeni otomasyonunuzun optik dosya tanımına göre kurun.</p></details>
         <details><summary>Öğrenci adını okuyor mu?</summary><p>El yazısını metne çevirmez. Ad soyad kutusunu kâğıttan keser ve sonuç tablosunda resim olarak gösterir; böylece hangi satırın kime ait olduğunu görürsünüz. Öğrenci numarası ise yuvarlaklar karalanarak kodlandığı için sayı olarak okunur.</p></details>
       </div>
 

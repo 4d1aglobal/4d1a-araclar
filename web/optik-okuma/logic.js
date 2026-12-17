@@ -334,4 +334,59 @@ function scoreSections(answers, key, penalty, sections) {
   });
 }
 
-export { PW, PH, NAME, ANS, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits };
+/* ---------- sabit sütunlu TXT/DAT çıktısı ---------- */
+// Mevcut otomasyonların okuduğu sabit genişlikli satırlar. Düzen her satıra bir alan olarak yazılır:
+//   no:10  öğrenci numarası (sola dayalı, boşlukla doldurulur)   no0:10  sağa dayalı, sıfırla doldurulur
+//   kitapcik:1   cevaplar (genişlik verilmezse soru sayısı)   sira:4   bosluk:3   sabit:METİN
+// Cevaplarda boş soru boşluk, çift işaret * olur.
+var LAYOUT_FIELDS = ['no', 'no0', 'kitapcik', 'cevaplar', 'sira', 'bosluk', 'sabit'];
+function parseLayout(text) {
+  var fields = [], errors = [];
+  String(text || '').split(/\r?\n/).forEach(function (raw, i) {
+    var line = raw.trim(); if (!line) return;
+    var m = /^([a-zçğıöşü0]+)\s*(?::\s*(.*))?$/i.exec(line);
+    var name = m ? m[1].toLocaleLowerCase('tr-TR').replace('kitapçık', 'kitapcik').replace('boşluk', 'bosluk').replace('sıra', 'sira') : '';
+    if (!m || LAYOUT_FIELDS.indexOf(name) < 0) { errors.push((i + 1) + '. satır anlaşılamadı: "' + line + '".'); return; }
+    var arg = m[2] === undefined ? '' : m[2];
+    if (name === 'sabit') { fields.push({ f: name, text: arg }); return; }
+    var w = arg === '' ? (name === 'cevaplar' ? 0 : name === 'kitapcik' ? 1 : NaN) : parseInt(arg, 10);
+    if (!(w >= 0) || w > 500 || (arg !== '' && !/^\d+$/.test(arg.trim()))) { errors.push((i + 1) + '. satırda genişlik geçersiz: "' + line + '".'); return; }
+    fields.push({ f: name, w: w });
+  });
+  return { fields: fields, errors: errors };
+}
+function fit(s, w, right, padCh) {
+  s = String(s); padCh = padCh || ' ';
+  if (s.length > w) return right ? s.slice(s.length - w) : s.slice(0, w);
+  var pad = new Array(w - s.length + 1).join(padCh);
+  return right ? pad + s : s + pad;
+}
+/* rec: { no, booklet, answers:[{pick}], n }, idx: 1'den başlayan sıra */
+function fixedLine(fields, rec, idx) {
+  var out = '';
+  fields.forEach(function (x) {
+    if (x.f === 'sabit') out += x.text;
+    else if (x.f === 'bosluk') out += fit('', x.w);
+    else if (x.f === 'sira') out += fit(idx, x.w, true, '0');
+    else if (x.f === 'no') out += fit((rec.no || '').replace(/\?/g, ' '), x.w);
+    else if (x.f === 'no0') out += fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0');
+    else if (x.f === 'kitapcik') out += fit(rec.booklet === 'A' || rec.booklet === 'B' ? rec.booklet : '', x.w);
+    else if (x.f === 'cevaplar') {
+      var a = (rec.answers || []).map(function (q) { return q.pick >= 0 ? LET[q.pick] : q.pick === -2 ? '*' : ' '; }).join('');
+      out += fit(a, x.w || a.length);
+    }
+  });
+  return out;
+}
+
+/* Kontrol kuyruğu: kâğıtlardaki şüpheli ve çift işaretli soruların sırası. */
+function reviewQueue(sheets) {
+  var q = [];
+  sheets.forEach(function (s) {
+    if (!s.ok) return;
+    s.answers.forEach(function (a, i) { if (a.st === 'supheli' || a.st === 'cift') q.push({ id: s.id, q: i }); });
+  });
+  return q;
+}
+
+export { PW, PH, NAME, ANS, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
