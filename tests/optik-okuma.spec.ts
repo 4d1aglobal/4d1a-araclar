@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fx, trackExternalRequests } from './helpers';
 
 const LET = 'ABCDE';
-type Opts = { n: number; choices: number; key: string; seed: number; rot?: number; no?: string; name?: string; dbl?: number; erase?: boolean };
+type Opts = { n: number; choices: number; key: string; seed: number; rot?: number; no?: string; name?: string; dbl?: number; erase?: boolean; booklet?: string };
 
 /** Sayfadaki form.js ile doldurulmuş ve taranmış gibi görünen bir kâğıt üretir. */
 async function makeSheet(page: Page, o: Opts) {
@@ -14,11 +14,12 @@ async function makeSheet(page: Page, o: Opts) {
   }, o);
   return { buffer: Buffer.from(r.png, 'base64'), truth: r.truth };
 }
-function expected(truth: number[], key: string) {
+function expected(truth: number[], key: string, from = 1, to = truth.length) {
   let D = 0, Y = 0, B = 0;
-  truth.forEach((p, i) => { if (p === -1) B++; else if (p === LET.indexOf(key[i])) D++; else Y++; });
+  truth.forEach((p, i) => { if (i < from - 1 || i > to - 1) return; if (p === -1) B++; else if (p === LET.indexOf(key[i])) D++; else Y++; });
   return { D, Y, B };
 }
+const fmt = (x: number) => (Math.round(x * 100) / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const KEY40 = 'ABCDEEDCBAABCDEEDCBAABCDEEDCBAABCDEEDCBA';
 
 test.describe('Optik Okuma', () => {
@@ -120,5 +121,137 @@ test.describe('Optik Okuma', () => {
     await expect(page.locator('#rows tr').first()).toContainText('Okunamadı');
     await page.locator('#rows tr').first().click();
     await expect(page.locator('#detail-info')).toContainText('Köşe işaretleri bulunamadı');
+  });
+
+  test('ders aralıkları çözülür ve ders bazında puanlanır (logic)', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const r = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js');
+      const ok = O.parseSections('Türkçe 1-3\nMatematik: 4–6\n\nFen Bilimleri = 7-8', 10);
+      const bad = O.parseSections('Türkçe 1-5\nSosyal 5-7\nİngilizce 9-12\nsaçma satır', 10);
+      const ans = 'ABCAB-DD'.split('').map((c) => ({ pick: c === '-' ? -1 : 'ABCDE'.indexOf(c) }));
+      const sc = O.scoreSections(ans, 'ABCDDDDA', 4, ok.sections);
+      return { ok, bad, sc };
+    });
+    expect(r.ok.errors).toEqual([]);
+    expect(r.ok.sections).toEqual([{ name: 'Türkçe', from: 1, to: 3 }, { name: 'Matematik', from: 4, to: 6 }, { name: 'Fen Bilimleri', from: 7, to: 8 }]);
+    expect(r.bad.sections.map((x: { name: string }) => x.name)).toEqual(['Türkçe']);
+    expect(r.bad.errors).toHaveLength(3);
+    expect(r.bad.errors.join(' ')).toContain('5. soru "Türkçe" dersinde de var');
+    expect(r.bad.errors.join(' ')).toContain('soru sayısını (10) aşıyor');
+    expect(r.bad.errors.join(' ')).toContain('4. satır anlaşılmadı');
+    // Türkçe: 3 doğru; Matematik: A,B okunan / D,D anahtar → 2 yanlış, 1 boş; Fen: D doğru, D≠A yanlış
+    expect(r.sc.map((x: { D: number; Y: number; B: number }) => [x.D, x.Y, x.B])).toEqual([[3, 0, 0], [0, 2, 1], [1, 1, 0]]);
+    expect(r.sc[1].net).toBe(-0.5);
+  });
+
+  test('ders bazında doğru, yanlış, boş ve net tabloda ve CSV’de görünür', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const a = await makeSheet(page, { n: 40, choices: 5, key: KEY40, seed: 303, rot: 0.9, no: '88' });
+    await page.locator('#opt-key').fill(KEY40);
+    await page.locator('#opt-sections').fill('Türkçe 1-20\nMatematik 21-40');
+    await expect(page.locator('#sections-info')).toContainText('Türkçe: 20 soru · Matematik: 20 soru');
+    await page.locator('#drop input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: a.buffer });
+    await expect(page.locator('#rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('#thead-row th')).toContainText(['Türkçe net', 'Matematik net']);
+    const t = expected(a.truth, KEY40, 1, 20), m = expected(a.truth, KEY40, 21, 40), td = page.locator('#rows tr').first().locator('td');
+    await expect(td.nth(9)).toContainText(fmt(t.D - t.Y / 4));
+    await expect(td.nth(9)).toContainText(`${t.D}D ${t.Y}Y ${t.B}B`);
+    await expect(td.nth(10)).toContainText(`${m.D}D ${m.Y}Y ${m.B}B`);
+    await page.locator('#rows tr').first().click();
+    await expect(page.locator('#detail-sections tbody tr')).toHaveCount(2);
+    await expect(page.locator('#detail-sections tbody tr').nth(1)).toContainText('21–40');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+    const lines = readFileSync((await dl.path())!, 'utf8').replace(/^\uFEFF/, '').trim().split('\r\n');
+    expect(lines[0]).toContain('Puan;Türkçe Doğru;Türkçe Yanlış;Türkçe Boş;Türkçe Net;Matematik Doğru;Matematik Yanlış;Matematik Boş;Matematik Net;Kontrol');
+    expect(lines[1]).toContain(`;${t.D};${t.Y};${t.B};${fmt(t.D - t.Y / 4)};${m.D};${m.Y};${m.B};${fmt(m.D - m.Y / 4)};`);
+    // hatalı satır uyarı verir, geçerli dersler kalır
+    await page.locator('#opt-sections').fill('Türkçe 1-20\nFen 30-60');
+    await expect(page.locator('#sections-info')).toContainText('aşıyor');
+    await expect(page.locator('#thead-row th')).toContainText(['Türkçe net']);
+    await expect(page.locator('#thead-row')).not.toContainText('Fen');
+  });
+
+  test('A/B kitapçık: kâğıttaki türe göre ayrı anahtarla puanlanır, tür elle düzeltilebilir', async ({ page }) => {
+    const external = trackExternalRequests(page);
+    await page.goto('/optik-okuma/');
+    const KEYB = KEY40.split('').reverse().join('');
+    await page.locator('#opt-booklet').check();
+    await expect(page.locator('#key-b-field')).toBeVisible();
+    await expect(page.locator('#key-a-label')).toContainText('A kitapçığı');
+    const a = await makeSheet(page, { n: 40, choices: 5, key: KEY40, seed: 404, rot: 1.2, no: '11', booklet: 'A' });
+    const b = await makeSheet(page, { n: 40, choices: 5, key: KEYB, seed: 505, rot: 180.8, no: '22', booklet: 'B' });
+    const c = await makeSheet(page, { n: 40, choices: 5, key: KEYB, seed: 606, rot: -0.7, no: '33', booklet: '-' });
+    await page.locator('#opt-key').fill(KEY40);
+    await page.locator('#opt-key-b').fill(KEYB);
+    await page.locator('#drop input[type=file]').setInputFiles([
+      { name: 'a.png', mimeType: 'image/png', buffer: a.buffer }, { name: 'b.png', mimeType: 'image/png', buffer: b.buffer }, { name: 'c.png', mimeType: 'image/png', buffer: c.buffer }]);
+    await expect(page.locator('#rows tr')).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.locator('#thead-row th').nth(9)).toHaveText('Kitapçık');
+    for (const [i, s, k, bk] of [[0, a, KEY40, 'A'], [1, b, KEYB, 'B']] as const) {
+      const e = expected(s.truth, k), td = page.locator('#rows tr').nth(i).locator('td');
+      await expect(td.nth(9)).toHaveText(bk);
+      await expect(td.nth(4)).toHaveText(String(e.D));
+      await expect(td.nth(5)).toHaveText(String(e.Y));
+      await expect(td.nth(6)).toHaveText(String(e.B));
+    }
+    // türü boş bırakılan kâğıt puanlanmaz, kontrol ister; elle B seçilince B anahtarıyla puanlanır
+    const row3 = page.locator('#rows tr').nth(2);
+    await expect(row3.locator('td').nth(9)).toHaveText('boş');
+    await expect(row3.locator('td').nth(4)).toHaveText('–');
+    await expect(row3).toContainText('Kitapçık');
+    await row3.click();
+    await page.locator('#detail-booklet select').selectOption('B');
+    const e3 = expected(c.truth, KEYB);
+    await expect(row3.locator('td').nth(4)).toHaveText(String(e3.D));
+    await expect(row3.locator('td').nth(9)).toHaveText('B');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+    const csv = readFileSync((await dl.path())!, 'utf8');
+    expect(csv).toContain('Öğrenci No;Kitapçık;Doğru;Yanlış');
+    expect(csv).toContain(';11;A;');
+    expect(external).toEqual([]);
+  });
+
+  test('A/B kitapçık: ilk iki sayfa iki kitapçığın cevap anahtarı olur; form PDF’inde kitapçık alanı var', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-booklet').check();
+    const KEYB = KEY40.split('').reverse().join('');
+    const pdf = await page.evaluate(async ([ka, kb]) => {
+      const F = await import('/optik-okuma/form.js'); const O = await import('/optik-okuma/logic.js');
+      const ppm = 150 / 25.4;
+      const keySheet = (k: string, bk: number) => {
+        const c = F.makeCanvas(Math.round(O.PW * ppm), Math.round(O.PH * ppm)), x = c.getContext('2d')!;
+        F.drawForm(x, 40, 5, 'Anahtar', ppm, { booklet: true });
+        const dot = (p: number[]) => { x.fillStyle = 'rgba(40,42,48,.85)'; x.beginPath(); x.arc(p[0] * ppm, p[1] * ppm, 1.8 * ppm, 0, 7); x.fill(); };
+        for (let q = 0; q < 40; q++) dot(O.bubble(q, 'ABCDE'.indexOf(k[q])));
+        dot(O.bookletBubble(bk));
+        return c;
+      };
+      const st = F.sample(40, 5, kb, 909, { rot: 0.6, no: '7', booklet: 'B' });
+      const { getPdfLib } = await import('/assets/js/ba.js'); const PDFLib = await getPdfLib();
+      const doc = await PDFLib.PDFDocument.create();
+      // B anahtarı önce gelse de doğru kutuya yazılmalı
+      for (const c of [keySheet(kb, 1), keySheet(ka, 0), st.canvas]) {
+        const jpg = await doc.embedJpg(await (await F.toBlob(c, 'image/jpeg', 0.7)).arrayBuffer());
+        doc.addPage([595.28, 841.89]).drawImage(jpg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+      }
+      return { b64: await doc.saveAsBase64(), truth: st.truth as number[] };
+    }, [KEY40, KEYB]);
+    await page.locator('#opt-firstkey').check();
+    await page.locator('#drop input[type=file]').setInputFiles({ name: 'ab.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf.b64, 'base64') });
+    await expect(page.locator('#status')).toContainText('İlk sayfalar cevap anahtarı olarak alındı', { timeout: 45_000 });
+    await expect(page.locator('#opt-key')).toHaveValue(KEY40);
+    await expect(page.locator('#opt-key-b')).toHaveValue(KEYB);
+    await expect(page.locator('#rows tr')).toHaveCount(1);
+    const e = expected(pdf.truth, KEYB), td = page.locator('#rows tr').first().locator('td');
+    await expect(td.nth(4)).toHaveText(String(e.D));
+    await expect(td.nth(9)).toHaveText('B');
+    // form çizim listesinde kitapçık alanı yalnızca seçenek açıkken bulunur
+    const prims = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js');
+      const has = (o?: { booklet: boolean }) => O.formPrims(40, 5, '', o).some((p: { s?: string }) => p.s === 'KİTAPÇIK');
+      return [has(), has({ booklet: true })];
+    });
+    expect(prims).toEqual([false, true]);
   });
 });

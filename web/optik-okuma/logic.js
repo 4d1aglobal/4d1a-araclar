@@ -7,6 +7,8 @@ var BIT = { x0: 44, pitch: 5, y: 12, size: 4, count: 11 };
 var NAME = { x: 18, y: 31, w: 98, h: 12 };
 var NO = { x0: 150, dx: 6, y0: 41, dy: 4.5, r: 1.9, cols: 6 };
 var ANS = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 95, dy: 7, gap: 2, r: 2.2, perCol: 25 };
+var BOOK = { x0: 126, dx: 10, y: 33, r: 2.2 }; // kitapçık türü yuvarlakları (A, B); yalnızca kitapçıklı formda basılır
+var BOOKS = 'AB';
 var LET = 'ABCDE';
 var FILL = 0.30, MAYBE = 0.14;
 
@@ -15,6 +17,7 @@ function bubble(q, k) {
   return [ANS.x0 + ANS.bw * b + ANS.first + ANS.dx * k, ANS.y0 + ANS.dy * row + ANS.gap * Math.floor(row / 5)];
 }
 function digitBubble(c, d) { return [NO.x0 + NO.dx * c, NO.y0 + NO.dy * d]; }
+function bookletBubble(k) { return [BOOK.x0 + BOOK.dx * k, BOOK.y]; }
 function configBits(n, choices) {
   var bits = [1], par = 0, i;
   for (i = 6; i >= 0; i--) { var b = (n >> i) & 1; bits.push(b); par ^= b; }
@@ -23,8 +26,8 @@ function configBits(n, choices) {
   return bits;
 }
 
-/* Formun çizim listesi: rect, circle, text */
-function formPrims(n, choices, title) {
+/* Formun çizim listesi: rect, circle, text. opts.booklet: kitapçık türü (A/B) alanını bas */
+function formPrims(n, choices, title, opts) {
   var p = [], i, k, c, d;
   for (i = 0; i < 4; i++) p.push({ t: 'rect', x: MC[i][0] - MK / 2, y: MC[i][1] - MK / 2, w: MK, h: MK, fill: '#000' });
   p.push({ t: 'rect', x: ORI.x, y: ORI.y, w: ORI.w, h: ORI.h, fill: '#000' });
@@ -45,6 +48,15 @@ function formPrims(n, choices, title) {
     'Değiştirdiğiniz cevabı iz kalmayacak şekilde silin.', 'Köşelerdeki siyah kareleri karalamayın, kâğıdı katlamayın.'];
   for (i = 0; i < tips.length; i++) p.push({ t: 'text', x: 18, y: 66.5 + i * 4.4, s: '•  ' + tips[i], size: 2.5, weight: 400, color: '#333' });
 
+  if (opts && opts.booklet) {
+    p.push({ t: 'text', x: BOOK.x0 + BOOK.dx / 2, y: 25.5, s: 'KİTAPÇIK', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
+    p.push({ t: 'rect', x: BOOK.x0 - 4.5, y: 28.5, w: BOOK.dx + 9, h: 9, stroke: '#000', sw: 0.3 });
+    for (k = 0; k < BOOKS.length; k++) {
+      var kb = bookletBubble(k);
+      p.push({ t: 'circle', cx: kb[0], cy: kb[1], r: BOOK.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: kb[0], y: kb[1] + 0.95, s: BOOKS[k], size: 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+    }
+  }
   p.push({ t: 'text', x: NO.x0 + NO.dx * 2.5, y: 25.5, s: 'ÖĞRENCİ NUMARASI', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
   for (c = 0; c < NO.cols; c++) {
     p.push({ t: 'rect', x: NO.x0 + NO.dx * c - 2.6, y: 29, w: 5.2, h: 7, stroke: '#000', sw: 0.3 });
@@ -265,7 +277,11 @@ function readPage(g, w, h, fallback) {
     for (d = 0; d < 10; d++) { var s2 = dv[d] - bs; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
     no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
   }
-  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, no: no.replace(/\s+$/, ''), H: best.H, rot: best.rot };
+  // kitapçık türü: alan basılmamışsa iki yuvarlak da boş kalır ve '' döner
+  var bk = [], bF = 0;
+  for (k = 0; k < BOOKS.length; k++) { var kb = bookletBubble(k), bv = dk(S2.disc(kb[0], kb[1], 1.5)) - base; bk.push(bv); if (bv >= FILL) bF++; }
+  var booklet = bF === 1 ? BOOKS[bk[0] >= FILL ? 0 : 1] : bF > 1 ? '?' : '';
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, no: no.replace(/\s+$/, ''), booklet: booklet, H: best.H, rot: best.rot };
 }
 
 /* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
@@ -291,4 +307,31 @@ function score(answers, key, penalty) {
   return { D: D, Y: Y, B: B, cnt: cnt, net: net, puan: cnt ? Math.max(0, net) / cnt * 100 : 0 };
 }
 
-export { PW, PH, NAME, ANS, NO, LET, FILL, MAYBE, bubble, digitBubble, formPrims, readPage, crop, score, project, configBits };
+/*
+ * Ders aralıklarını çözer. Her satır bir ders: "Türkçe 1-20", "Matematik: 21-40".
+ * Döner: { sections: [{ name, from, to }] (from/to 1'den başlar, dahil), errors: [metin] }.
+ */
+function parseSections(text, n) {
+  var sections = [], errors = [], used = {};
+  String(text || '').split(/\r?\n/).forEach(function (line, li) {
+    var t = line.trim(); if (!t) return;
+    var m = t.match(/^(.*?)[\s:=]*(\d+)\s*[-–—]\s*(\d+)\s*$/);
+    if (!m || !m[1].trim()) { errors.push((li + 1) + '. satır anlaşılmadı; "Türkçe 1-20" biçiminde yazın.'); return; }
+    var name = m[1].trim().replace(/[:=]+$/, '').trim(), from = +m[2], to = +m[3];
+    if (from > to) { var tmp = from; from = to; to = tmp; }
+    if (from < 1 || (n && to > n)) { errors.push(name + ': ' + from + '–' + to + ' aralığı kâğıttaki soru sayısını (' + n + ') aşıyor.'); return; }
+    for (var q = from; q <= to; q++) if (used[q]) { errors.push(name + ': ' + q + '. soru "' + used[q] + '" dersinde de var.'); return; }
+    for (q = from; q <= to; q++) used[q] = name;
+    sections.push({ name: name, from: from, to: to });
+  });
+  return { sections: sections, errors: errors };
+}
+
+/* Her ders için score() sonucunu döner (aynı sırayla). */
+function scoreSections(answers, key, penalty, sections) {
+  return sections.map(function (s) {
+    return score(answers.slice(s.from - 1, s.to), String(key).slice(s.from - 1, s.to), penalty);
+  });
+}
+
+export { PW, PH, NAME, ANS, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits };
