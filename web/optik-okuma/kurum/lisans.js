@@ -15,6 +15,9 @@
  */
 export const PUBLIC_KEYS = [];
 
+/** Ücretsiz sürümde kayıtlı öğrenci sınırı (18.12.2026 kararı). Sınır yalnızca PUBLIC_KEYS doluyken uygulanır. */
+export const FREE_STUDENTS = 50;
+
 const HEAD = '-----BEGIN 4D1A OPTIK LISANS-----', TAIL = '-----END 4D1A OPTIK LISANS-----';
 const enc = new TextEncoder(), dec = new TextDecoder();
 

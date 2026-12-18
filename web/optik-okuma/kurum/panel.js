@@ -10,7 +10,7 @@ import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
-import { verifyLicense, parseLicense } from './lisans.js';
+import { verifyLicense, parseLicense, FREE_STUDENTS, PUBLIC_KEYS } from './lisans.js';
 import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -103,6 +103,7 @@ $('st-form').addEventListener('submit', async (e) => {
   if (!/^\d{1,6}$/.test(no)) { showError($('kp-error'), 'Öğrenci numarası 1–6 haneli bir sayı olmalı; cevap kâğıdında 6 hane kodlanabilir.'); return; }
   const other = students.find((s) => s.no === no && (!editingStudent || s.id !== editingStudent.id));
   if (other) { showError($('kp-error'), `${no} numarası ${other.ad} adına kayıtlı.`); return; }
+  if (!editingStudent && roomFor() < 1) { showError($('kp-error'), `Yeni öğrenci eklenemedi: ${limitMsg()}`); return; }
   const rec = { ...(editingStudent || {}), no, ad, sinif: $('st-sinif').value.trim(), veliTel: $('st-tel').value.trim() };
   try { await DB.put('ogrenci', rec); status(`${ad} ${editingStudent ? 'güncellendi' : 'eklendi'}.`); resetStudentForm(); await loadAll(); $('st-no').focus(); } catch (err) { fail(err); }
 });
@@ -112,10 +113,15 @@ $('st-file').addEventListener('change', async () => {
   const f = $('st-file').files[0]; $('st-file').value = ''; if (!f) return;
   try {
     const { list, errors } = studentsFromRows(await rowsOfFile(f));
-    const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0;
-    const recs = list.map((s) => { const old = byNo.get(s.no); if (old) upd++; else add++; return old ? { ...old, ...s, veliTel: s.veliTel || old.veliTel } : s; });
+    const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0, over = 0, room = roomFor();
+    const recs = list.flatMap((s) => {
+      const old = byNo.get(s.no);
+      if (old) { upd++; return [{ ...old, ...s, veliTel: s.veliTel || old.veliTel }]; }
+      if (add >= room) { over++; return []; }
+      add++; return [s];
+    });
     if (recs.length) await DB.putMany('ogrenci', recs);
-    $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}`;
+    $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}${over ? ` ${over} öğrenci eklenmedi: ${limitMsg()}` : ''}`;
     await loadAll();
   } catch (err) { fail(new Error('Dosya okunamadı. İlk satırında No, Ad Soyad ve Sınıf başlıkları olan bir Excel ya da CSV dosyası seçin.')); }
 });
@@ -624,9 +630,10 @@ $('im-run').addEventListener('click', async () => {
     const old = new Map((await DB.byExam(ex.id)).map((r) => [r.no, r]));
     await DB.putMany('sonuc', res.list.map((r) => ({ ...(old.get(r.no) || {}), sinavId: ex.id, no: r.no, booklet: r.booklet, answers: r.answers, kaynak: 'cihaz dosyası', tarih: new Date().toISOString() })));
     // dosyada ad varsa ve öğrenci kayıtlı değilse listeye eklenir
-    const known = new Set(students.map((s) => s.no)), add = res.list.filter((r) => r.ad && !known.has(r.no)).map((r) => ({ no: r.no, ad: r.ad, sinif: r.sinif || '', veliTel: '' }));
+    const known = new Set(students.map((s) => s.no)), fresh = res.list.filter((r) => r.ad && !known.has(r.no)).map((r) => ({ no: r.no, ad: r.ad, sinif: r.sinif || '', veliTel: '' }));
+    const add = fresh.slice(0, roomFor()), over = fresh.length - add.length;
     if (add.length) await DB.putMany('ogrenci', add);
-    status(`${res.list.length} sonuç "${ex.ad}" sınavına aktarıldı${add.length ? `, ${add.length} yeni öğrenci listeye eklendi` : ''}.`);
+    status(`${res.list.length} sonuç "${ex.ad}" sınavına aktarıldı${add.length ? `, ${add.length} yeni öğrenci listeye eklendi` : ''}.${over ? ` ${over} öğrenci listeye eklenmedi: ${limitMsg()}` : ''}`);
     await loadAll();
   } catch (err) { fail(err); }
 });
@@ -638,15 +645,25 @@ function renderKurum() {
   renderLicense();
   bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
-/* lisans: imza bu bilgisayarda doğrulanır, dosya hiçbir yere gönderilmez */
+/* lisans: imza bu bilgisayarda doğrulanır, dosya hiçbir yere gönderilmez.
+   Ücretsiz sürüm FREE_STUDENTS öğrenciye kadardır; sınır yalnızca yeni öğrenci eklemeyi durdurur, var olan veri hiçbir zaman kilitlenmez.
+   4D1A açık anahtarını yayımlayana kadar (beta) sınır uygulanmaz. */
+let lic = null;
+async function loadLicense() { const rec = await DB.get('ayar', 'lisans').catch(() => null); lic = rec ? await verifyLicense(rec.metin) : null; return rec; }
+const limitActive = () => PUBLIC_KEYS.length > 0;
+const studentLimit = () => (lic && lic.ok ? Math.max(FREE_STUDENTS, lic.data.ogrenci || 0) : FREE_STUDENTS);
+function roomFor() { return limitActive() ? Math.max(0, studentLimit() - students.length) : Infinity; }
+function limitMsg() {
+  return lic && lic.ok ? `lisansınız ${studentLimit()} öğrenciye kadar. Daha büyük paket için 4D1A ile iletişime geçin.` : `ücretsiz sürüm ${FREE_STUDENTS} öğrenciye kadardır. Daha fazla öğrenci için kurum lisansını Kurum ve yedek sekmesinden yükleyin.`;
+}
 async function renderLicense() {
-  const rec = await DB.get('ayar', 'lisans').catch(() => null), el = $('ku-lic');
+  const rec = await loadLicense(), el = $('ku-lic'), v = lic;
   $('ku-lic-del').hidden = !rec;
-  if (!rec) { el.textContent = 'Lisans yüklenmedi. Beta süresince bütün özellikler ücretsiz ve açıktır.'; return; }
-  const v = await verifyLicense(rec.metin);
-  let t = v.ok ? `Lisanslı: ${v.mesaj}.` : v.mesaj;
+  const free = `Ücretsiz sürüm ${FREE_STUDENTS} öğrenciye kadar bütün özellikleri içerir${limitActive() ? '' : '; beta süresince bu sınır uygulanmıyor'}.`;
+  if (!rec) { el.textContent = `Lisans yüklenmedi. ${free}`; return; }
+  let t = v.ok ? `Lisanslı: ${v.mesaj}.` : `${v.mesaj} ${free}`;
   if (v.ok && v.kalanGun <= 30) t += ` Süre bitimine ${v.kalanGun} gün kaldı; yenilemek için 4D1A ile iletişime geçin.`;
-  if (v.ok && v.data.ogrenci && students.length > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${students.length}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor.`;
+  if (v.ok && v.data.ogrenci && students.length > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${students.length}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor; yeni öğrenci eklenemez.`;
   el.textContent = t;
 }
 $('ku-lic-file').addEventListener('change', async () => {
@@ -687,6 +704,7 @@ $('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); kurum 
 
 /* ---------- yükleme ---------- */
 async function loadAll() {
+  await loadLicense();
   [students, exams] = await Promise.all([DB.all('ogrenci'), DB.all('sinav')]);
   kurum = (await DB.get('ayar', 'kurum')) || kurum;
   resultCounts = new Map(); for (const r of await DB.all('sonuc')) resultCounts.set(r.sinavId, (resultCounts.get(r.sinavId) || 0) + 1);

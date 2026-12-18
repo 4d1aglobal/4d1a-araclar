@@ -90,4 +90,33 @@ test.describe('Optik okuma kurum lisansı', () => {
     const v = await page.evaluate(async ({ text, pub }) => (await import('/optik-okuma/kurum/lisans.js')).verifyLicense(text, [pub]), { text, pub });
     expect(v).toMatchObject({ ok: true, data: { kurum: 'Örnek Kurs Merkezi', ogrenci: 500, paket: 'Kurum 500' } });
   });
+
+  test('ücretsiz sürüm 50 öğrenciye kadar; lisansla sınır kalkar, var olan veri kilitlenmez', async ({ page }) => {
+    await page.route('**/optik-okuma/kurum/lisans.js', async (route) => {
+      const res = await route.fetch(); const body = (await res.text()).replace('export const PUBLIC_KEYS = [];', `export const PUBLIC_KEYS = ['${PUB}'];`);
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto('/optik-okuma/kurum/');
+    const csv = (from: number, n: number) => 'No;Ad Soyad;Sınıf\n' + Array.from({ length: n }, (_, i) => `${from + i};Öğrenci ${from + i};9-A`).join('\n') + '\n';
+    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from(csv(1000, 52)) });
+    await expect(page.locator('#st-import-info')).toContainText('50 öğrenci eklendi');
+    await expect(page.locator('#st-import-info')).toContainText('2 öğrenci eklenmedi: ücretsiz sürüm 50 öğrenciye kadardır');
+    await expect(page.locator('#st-rows tr')).toHaveCount(50);
+    // güncelleme sınıra takılmaz
+    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from(csv(1000, 3)) });
+    await expect(page.locator('#st-import-info')).toContainText('0 öğrenci eklendi, 3 öğrenci güncellendi');
+    // elle ekleme de durur
+    await page.locator('#st-no').fill('2000'); await page.locator('#st-ad').fill('Fazla Öğrenci');
+    await page.locator('#st-save').click();
+    await expect(page.locator('#kp-error')).toContainText('Yeni öğrenci eklenemedi');
+    // 250 öğrencilik lisans
+    await page.locator('#tab-kurum').click();
+    await expect(page.locator('#ku-lic')).toContainText('Ücretsiz sürüm 50 öğrenciye kadar bütün özellikleri içerir.');
+    await page.locator('#ku-lic-file').setInputFiles({ name: 'k.lisans', mimeType: 'text/plain', buffer: Buffer.from(lic({ no: 'L-5', kurum: 'Büyük Kurs', ogrenci: 250, baslangic: iso(earlier), bitis: iso(later) })) });
+    await expect(page.locator('#ku-lic')).toContainText('Lisanslı: Büyük Kurs');
+    await page.locator('#tab-ogrenci').click();
+    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from(csv(1000, 52)) });
+    await expect(page.locator('#st-import-info')).toContainText('2 öğrenci eklendi, 50 öğrenci güncellendi');
+    await expect(page.locator('#st-rows tr')).toHaveCount(52);
+  });
 });
