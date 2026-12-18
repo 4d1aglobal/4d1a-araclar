@@ -1,0 +1,102 @@
+// Doğruluk testi kiti: test kâğıtlarının beklenen işaretleri ve okuma sonucunun karşılaştırılması.
+// Saf hesap; DOM'a ve ağa dokunmaz. Beklenen işaretler kit kodu ve kâğıt sırasından yeniden üretilir,
+// böylece karekod yalnızca "kit kodu + kâğıt no" taşır ve kâğıtta başka bilgi gerekmez.
+import { rng } from '../form.js';
+import { LET } from '../logic.js';
+
+export const KIT_TAG = 'DT'; // karekoddaki sınav kodu: "DT" + 4 haneli kit kodu
+
+/** İşaret türleri: talimattaki adı ve doğru sayılan okuma. */
+export const KINDS = {
+  tek: 'Normal işaret',
+  bos: 'Boş bırakılan',
+  soluk: 'Çok hafif işaret',
+  yarim: 'Yarım doldurulmuş',
+  silinti: 'Silinip değiştirilen',
+  cift: 'İki şık işaretli',
+};
+
+/** Yeni kit kodu (4 hane, harf ve rakam; karışmasın diye 0/O, 1/I yok). */
+export function newKitCode(rand = Math.random) {
+  const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(rand() * A.length)];
+  return s;
+}
+const seedOf = (kit, idx) => { let h = 0x811c9dc5; for (const ch of `${kit}|${idx}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h | 0; };
+
+/**
+ * Bir test kâğıdının planı. Her kâğıtta işaret türleri aynı oranda bulunur ama yerleri ve şıkları farklıdır.
+ * Döner: { kit, idx, n, choices, no (kodlanacak 6 haneli numara), booklet, items: [{ kind, pick, alt }] }
+ *   pick: doğru sayılacak şık (cift'te ilk şık), alt: silinti'de silinen, cift'te ikinci şık.
+ */
+export function plan(kit, idx, n = 40, choices = 5) {
+  const R = rng(seedOf(kit, idx));
+  const mix = [['bos', 0.10], ['soluk', 0.08], ['yarim', 0.06], ['silinti', 0.08], ['cift', 0.05]];
+  const kinds = new Array(n).fill('tek');
+  const slots = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+  let p = 0;
+  for (const [k, f] of mix) for (let c = Math.max(1, Math.round(n * f)); c > 0 && p < n; c--) kinds[slots[p++]] = k;
+  const items = kinds.map((kind) => {
+    const pick = Math.floor(R() * choices);
+    const alt = (pick + 1 + Math.floor(R() * (choices - 1))) % choices;
+    return kind === 'bos' ? { kind, pick: -1, alt: -1 } : { kind, pick, alt: kind === 'silinti' || kind === 'cift' ? alt : -1 };
+  });
+  let no = ''; for (let i = 0; i < 6; i++) no += Math.floor(R() * 10);
+  return { kit, idx, n, choices, no, booklet: R() < 0.5 ? 'A' : 'B', items };
+}
+
+/** Talimat metni (kâğıdı dolduracak kişi için). */
+export function instruction(it) {
+  const L = (k) => LET[k];
+  switch (it.kind) {
+    case 'bos': return 'boş bırakın';
+    case 'soluk': return `${L(it.pick)} · çok hafif, bastırmadan`;
+    case 'yarim': return `${L(it.pick)} · yuvarlağın yarısını doldurun`;
+    case 'silinti': return `önce ${L(it.alt)}, silgiyle silip ${L(it.pick)}`;
+    case 'cift': return `${L(Math.min(it.pick, it.alt))} ve ${L(Math.max(it.pick, it.alt))} · ikisini de`;
+    default: return L(it.pick);
+  }
+}
+
+/**
+ * Tek sorunun değerlendirmesi. a: okuyucunun cevabı { pick, st }.
+ * Döner: 'dogru' (kendiliğinden doğru), 'kuyruk' (kontrol kuyruğuna düştü, operatör görür), 'hata' (sessiz hata: yanlış ve işaretlenmedi).
+ */
+export function judge(it, a) {
+  const flagged = a.st === 'supheli';
+  if (it.kind === 'cift') return a.pick === -2 || a.st === 'cift' ? 'dogru' : flagged ? 'kuyruk' : 'hata';
+  if (it.kind === 'bos') return a.pick === -1 && a.st === 'bos' ? 'dogru' : flagged ? 'kuyruk' : 'hata';
+  if (a.st === 'cift') return 'kuyruk'; // tek işaret çift okunduysa kuyruğa düşer, sessiz hata değildir
+  if (a.pick === it.pick) return flagged ? 'kuyruk' : 'dogru';
+  return flagged ? 'kuyruk' : 'hata';
+}
+
+/**
+ * Okunan kâğıdın planla karşılaştırılması. read: readCanvas sonucu ({ ok, answers, no, booklet, qr }).
+ * Döner: { idx, q: [{ i, kind, sonuc, beklenen, okunan }], no: { beklenen, okunan, ok }, booklet: {...} }
+ */
+export function compare(p, read) {
+  const q = p.items.map((it, i) => {
+    const a = read.answers[i] || { pick: -1, st: 'bos' };
+    return { i, kind: it.kind, sonuc: judge(it, a), beklenen: instruction(it), okunan: a.pick >= 0 ? LET[a.pick] : a.pick === -2 ? 'çift' : 'boş', st: a.st };
+  });
+  return {
+    idx: p.idx, q,
+    no: { beklenen: p.no, okunan: read.no || '', ok: (read.no || '') === p.no },
+    booklet: { beklenen: p.booklet, okunan: read.booklet || '', ok: read.booklet === p.booklet },
+  };
+}
+
+/** Bütün kâğıtların özeti: tür başına ve toplam doğru / kuyruk / sessiz hata sayıları. */
+export function summarize(results) {
+  const by = {}, tot = { n: 0, dogru: 0, kuyruk: 0, hata: 0 };
+  for (const k of Object.keys(KINDS)) by[k] = { n: 0, dogru: 0, kuyruk: 0, hata: 0 };
+  let noOk = 0, bkOk = 0;
+  for (const r of results) {
+    for (const x of r.q) { by[x.kind].n++; by[x.kind][x.sonuc]++; tot.n++; tot[x.sonuc]++; }
+    if (r.no.ok) noOk++; if (r.booklet.ok) bkOk++;
+  }
+  const errors = results.flatMap((r) => r.q.filter((x) => x.sonuc === 'hata').map((x) => ({ kagit: r.idx, soru: x.i + 1, tur: KINDS[x.kind], beklenen: x.beklenen, okunan: x.okunan })));
+  return { kagit: results.length, tot, by, noOk, bkOk, errors };
+}

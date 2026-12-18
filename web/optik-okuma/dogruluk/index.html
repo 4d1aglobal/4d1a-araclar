@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optik Okuma Doğruluk Testi – 4D1A</title>
+  <meta name="description" content="Optik okumanın gerçek kurşun kalem ve gerçek tarayıcıyla ne kadar doğru çalıştığını ölçen test kiti: test formu, doldurma talimatı ve otomatik karşılaştırma raporu.">
+  <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/ba.css">
+  <meta name="theme-color" content="#1e3a8a">
+  <style>
+    .dt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+    .dt-tiles div { background: var(--ba-surface-2); border: 1px solid var(--ba-border); border-radius: var(--ba-radius); padding: 10px 14px; }
+    .dt-tiles span { display: block; font-size: .8rem; color: var(--ba-text-muted); }
+    .dt-tiles b { font: 600 1.25rem var(--ba-mono); font-variant-numeric: tabular-nums; }
+    .dt-wrap { overflow-x: auto; }
+    .dt-table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 6px 0 16px; }
+    .dt-table th { text-align: left; font-size: .78rem; color: var(--ba-text-muted); padding: 6px 8px; border-bottom: 1px solid var(--ba-border); }
+    .dt-table td { padding: 6px 8px; border-bottom: 1px solid var(--ba-border); }
+    .dt-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .dt-bad { color: var(--ba-danger); font-weight: 700; }
+    .dt-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .dt-row .ba-field { margin: 0; flex: 0 1 170px; }
+    #dt-drop { border: 2px dashed var(--ba-border); border-radius: var(--ba-radius); padding: 22px; text-align: center; display: grid; gap: 6px; justify-items: center; cursor: pointer; margin: 10px 0; }
+    #dt-drop.is-over { border-color: var(--ba-primary); background: var(--ba-primary-soft); }
+    .dt-verdict { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a href="../../#hesapla" class="ba-nav-optional">Hesaplayıcılar</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
+
+  <main>
+    <div class="ba-container"><section class="ba-tool" aria-labelledby="dt-title">
+      <ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li><a href="../">Optik Okuma</a></li><li><a href="../kurum/">Kurum Paneli</a></li></ol>
+      <h1 id="dt-title">Optik okuma doğruluk testi</h1>
+      <p>Okumanın sizin kaleminiz, kâğıdınız ve tarayıcınızla ne kadar doğru çalıştığını ölçer. Her test formunda hangi soruya ne işaretleneceği önceden bellidir: normal işaretler, boş sorular, çok hafif ve yarım işaretler, silinip değiştirilen ve iki şıkkı işaretlenen sorular. Taranan formlar okunur ve beklenenle tek tek karşılaştırılır.</p>
+      <div id="dt-error" class="ba-error" role="alert"></div>
+
+      <h2>1. Test kitini hazırlayın</h2>
+      <div class="dt-row">
+        <div class="ba-field"><label for="dt-kit">Kit kodu</label><input id="dt-kit" maxlength="4" autocomplete="off" spellcheck="false"></div>
+        <div class="ba-field"><label for="dt-count">Kâğıt sayısı</label><input id="dt-count" type="number" min="1" max="40" value="12" inputmode="numeric"></div>
+        <div class="ba-field"><label for="dt-n">Soru sayısı</label><select id="dt-n"><option value="40">40</option><option value="90">90</option><option value="120">120 (sık düzen)</option></select></div>
+        <div class="ba-actions"><button id="dt-new" class="ba-btn" type="button">Yeni kod</button></div>
+      </div>
+      <div class="ba-actions"><button id="dt-forms" class="ba-btn ba-btn-primary" type="button">Test formlarını indir (PDF)</button><button id="dt-guide" class="ba-btn" type="button">Doldurma talimatlarını indir (PDF)</button></div>
+      <p id="dt-status" class="ba-note" role="status"></p>
+      <ol class="ba-steps">
+        <li>İki PDF'i de yazdırın. Formları her zamanki yazıcınızla düz A4 kâğıda basın; isterseniz birkaçını fotokopiyle çoğaltın, fotokopiye dayanıklılık da ölçülmüş olur.</li>
+        <li>Her formu aynı numaralı talimat sayfasına bakarak kurşun kalemle doldurun. Farklı kişilere, farklı kalemlerle doldurtmak gerçek sınava daha yakın sonuç verir.</li>
+        <li>Yalnızca formları, sınavda kullanacağınız tarayıcıyla ve aynı ayarlarla tarayın (önerilen 200 dpi, gri ton).</li>
+      </ol>
+
+      <h2>2. Taranan formları okutun</h2>
+      <div id="dt-drop"><strong>Taranan test formlarını buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG · talimat sayfalarını eklemeyin</small><span class="ba-btn">Dosya seç</span></div>
+      <div id="dt-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
+
+      <div id="dt-report" hidden>
+        <h2>3. Sonuç</h2>
+        <p id="dt-verdict" class="dt-verdict" role="status"></p>
+        <div id="dt-tiles" class="dt-tiles"></div>
+        <h3>İşaret türüne göre</h3>
+        <div class="dt-wrap"><table class="dt-table"><thead><tr><th>Tür</th><th class="n">Soru</th><th class="n">Kendiliğinden doğru</th><th class="n">Kuyruğa düştü</th><th class="n">Sessiz hata</th></tr></thead><tbody id="dt-kinds"></tbody></table></div>
+        <h3>Sessiz hatalar</h3>
+        <p id="dt-errors-none" class="ba-note" hidden>Sessiz hata yok.</p>
+        <div class="dt-wrap"><table class="dt-table"><thead><tr><th>Kâğıt</th><th>Soru</th><th>Tür</th><th>Beklenen</th><th>Okunan</th></tr></thead><tbody id="dt-errors"></tbody></table></div>
+        <h3>Sayfalar</h3>
+        <div class="dt-wrap"><table class="dt-table"><thead><tr><th>Dosya</th><th>Test kâğıdı</th><th>Çözünürlük</th><th>Durum</th></tr></thead><tbody id="dt-pages"></tbody></table></div>
+        <div class="ba-actions"><button id="dt-json" class="ba-btn ba-btn-primary" type="button">Raporu indir (JSON)</button><button id="dt-csv" class="ba-btn" type="button">Soru soru CSV</button><button id="dt-clear" class="ba-btn" type="button">Temizle</button></div>
+        <p class="ba-note">Rapor kâğıt görüntüsü ve kişisel bilgi içermez; yalnızca hangi işaretin nasıl okunduğunu taşır. Geliştiriciyle paylaşmak için JSON dosyasını kullanın.</p>
+      </div>
+
+      <h2>Sonuçlar nasıl okunur?</h2>
+      <p><strong>Kendiliğinden doğru</strong>: işaret insan bakmadan doğru okundu. <strong>Kuyruğa düştü</strong>: okuyucu emin olamadı ve soruyu kontrol kuyruğuna aldı; operatör kâğıdın görüntüsüne bakıp karar verir, bu yüzden sonuca hata girmez ama iş yükü artar. <strong>Sessiz hata</strong>: işaret yanlış okundu ve kuyruğa da düşmedi; bu, sonuca hata girmesi demektir ve en önemli ölçüttür. İki şık işaretli soruların çift olarak, silinip değiştirilen soruların son işaretle okunması beklenir; çok hafif ve yarım işaretlerin doğru şıkla okunması ya da kuyruğa düşmesi kabul edilir.</p>
+      <p>Bu test yalnızca kullandığınız kâğıt, kalem ve tarayıcı için geçerlidir. Taramalar bu bilgisayarda okunur, hiçbir yere gönderilmez.</p>
+    </section></div>
+  </main>
+  <footer class="ba-footer">
+    <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ba-container ba-footer-grid">
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın projesi; kodu GitHub'da incelenebilir.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../pdf-bol/">PDF Böl</a></li><li><a href="../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../qr-kod/">QR Kod Oluşturucu</a></li><li><a href="../../resim-kucult/">Resim Küçült</a></li><li><a href="../../">Tüm araçlar</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
+  </footer>
+
+  <script type="module" src="sayfa.js"></script>
+</body>
+</html>
