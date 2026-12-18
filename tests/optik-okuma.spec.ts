@@ -254,4 +254,112 @@ test.describe('Optik Okuma', () => {
     });
     expect(prims).toEqual([false, true]);
   });
+  test('kontrol kuyruğu: şüpheli sorular klavyeyle karara bağlanır, geri alınabilir', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/');
+    await page.locator('#demo').click();
+    await expect(page.locator('#rows tr')).toHaveCount(3);
+    const btn = page.locator('#review');
+    await expect(btn).toBeVisible();
+    const total = Number(/\((\d+)\)/.exec((await btn.textContent())!)![1]);
+    expect(total).toBeGreaterThanOrEqual(1);
+    await expect(page.locator('#queue-warn')).toContainText(`${total} soru`);
+    await btn.click();
+    const panel = page.locator('#review-panel');
+    await expect(panel).toBeFocused();
+    await expect(page.locator('#rv-info')).toContainText('18. soru · çift işaret');
+    await expect(page.locator('#rv-canvas')).toBeVisible();
+    await page.keyboard.press('b');
+    await expect(page.locator('#rows tr').nth(0)).toContainText('Temiz');
+    await expect(page.locator('#rv-info')).toContainText(`${total - 1} soru kaldı`.replace(/^0 soru kaldı/, 'Kuyruk boş'));
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#rows tr').nth(0)).toContainText('1 soru kontrol');
+    for (let i = 0; i < total; i++) await page.keyboard.press('Enter');
+    await expect(page.locator('#rv-info')).toContainText(`Kuyruk boş. ${total} soru karara bağlandı.`);
+    await expect(page.locator('#queue-warn')).toBeHidden();
+    await expect(page.locator('#t-flag')).toHaveText('0');
+    // çift işaret okunduğu gibi bırakıldı: geçersiz sayılır
+    await page.locator('#rows tr').nth(0).click();
+    await expect(page.locator('#flags .oo-flag').first()).toContainText('18. soru · elle düzeltildi');
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+  });
+
+  test('sabit sütunlu TXT/DAT: düzen çözülür, satırlar doğru genişlikte iner', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const r = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js');
+      const L = O.parseLayout('sira:3\nno0:6\nkitapçık\nboşluk:2\ncevaplar:6\nsabit:#\nfoo');
+      const rec = { no: '1042', booklet: 'B', answers: [{ pick: 0 }, { pick: -1 }, { pick: -2 }, { pick: 4 }] };
+      return { errors: L.errors, line: O.fixedLine(L.fields, rec, 7), noLine: O.fixedLine(O.parseLayout('no:6').fields, { no: '12?4' }, 1) };
+    });
+    expect(r.errors).toEqual(['7. satır anlaşılamadı: "foo".']);
+    expect(r.line).toBe('007001042B  A *E  #');
+    expect(r.noLine).toBe('12 4  ');
+    await page.locator('#demo').click();
+    await expect(page.locator('#rows tr')).toHaveCount(3);
+    await page.locator('#fixed summary').click();
+    await page.locator('#opt-layout').fill('no0:6\nkitapcik\ncevaplar');
+    await expect(page.locator('#layout-info')).toContainText('Satır uzunluğu 47 karakter');
+    await expect(page.locator('#layout-preview')).toContainText('001042');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#fixed-dat').click()]);
+    expect(dl.suggestedFilename()).toBe('optik-sonuclar.dat');
+    const lines = readFileSync((await dl.path())!, 'utf8').split('\r\n').filter(Boolean);
+    expect(lines).toHaveLength(3);
+    expect(lines[0].startsWith('001042')).toBe(true);
+    for (const l of lines) expect(l).toHaveLength(47);
+    expect(lines[0][6 + 1 + 17]).toBe('*'); // 18. soru çift işaret
+  });
+
+  test('tarama klasörü izlenir: klasöre düşen yeni kâğıt kendiliğinden okunur', async ({ page }) => {
+    // Chrome'un klasör seçicisini taklit eden sahte dizin: dosyalar window.__files dizisinden gelir
+    await page.addInitScript(() => {
+      const w = window as any; w.__files = [];
+      w.__files.push(new File([new Uint8Array([1, 2, 3])], 'eski.png', { type: 'image/png', lastModified: 1 }));
+      w.showDirectoryPicker = async () => ({
+        name: 'Taramalar',
+        async *entries() { for (const f of w.__files) yield [f.name, { kind: 'file', getFile: async () => f }]; },
+      });
+    });
+    await page.goto('/optik-okuma/');
+    await expect(page.locator('#watch-box')).toBeVisible();
+    await page.locator('#watch').click();
+    await expect(page.locator('#watch-status')).toContainText('zaten bulunan 1 dosya atlandı');
+    await expect(page.locator('#watch')).toHaveText('İzlemeyi durdur');
+    await page.evaluate(async () => {
+      const F = await import('/optik-okuma/form.js');
+      const s = F.sample(20, 5, 'ABCDEABCDEABCDEABCDE', 5, { no: '777', name: 'Deniz' });
+      const blob: Blob = await new Promise((r) => s.canvas.toBlob((b: Blob) => r(b), 'image/png'));
+      (window as any).__files.push(new File([blob], 'tarama-001.png', { type: 'image/png', lastModified: Date.now() }));
+    });
+    await expect(page.locator('#rows tr')).toHaveCount(1, { timeout: 15_000 });
+    await expect(page.locator('#rows tr').nth(0)).toContainText('777');
+    await expect(page.locator('#watch-status')).toContainText('1 yeni dosya okundu');
+    await page.locator('#watch').click();
+    await expect(page.locator('#watch-status')).toHaveText('İzleme durduruldu.');
+  });
+  test('120 soruluk sık düzen okunur; öğrenciye özel formda basılı numara okunur', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const r = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js'), F = await import('/optik-okuma/form.js');
+      const key = Array.from({ length: 120 }, (_, i) => 'ABCDE'[(i * 7) % 5]).join('');
+      const out: any[] = [];
+      for (const [n, opts] of [[120, { seed: 3, rot: 1.2 }], [40, { seed: 9, student: { name: 'Elif Kaya', no: '2048', cls: '12-A' } }]] as any) {
+        const s = F.sample(n, 5, key.slice(0, n), opts.seed, opts), c = s.canvas, x = c.getContext('2d');
+        const d = x.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
+        for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+        const p = O.readPage(g, c.width, c.height, null);
+        const wrong = p.ok ? p.answers.filter((a: any, i: number) => a.pick !== s.truth[i]).length : -1;
+        out.push({ ok: p.ok, n: p.n, cfgOk: p.cfgOk, wrong, no: p.no });
+      }
+      // kişiye özel PDF: öğrenci başına bir sayfa
+      const pdf = await F.studentFormsPdf(20, 5, 'Deneme', [{ name: 'A', no: '1' }, { name: 'B', no: '2' }, { name: 'C', no: '3' }]);
+      out.push((await pdf.text()).match(/\/Count (\d+)/)![1]);
+      return out;
+    });
+    expect(r[0]).toMatchObject({ ok: true, n: 120, cfgOk: true, wrong: 0 });
+    expect(r[1]).toMatchObject({ ok: true, n: 40, wrong: 0, no: '2048' });
+    expect(r[2]).toBe('3');
+  });
 });

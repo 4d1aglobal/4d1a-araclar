@@ -10,7 +10,7 @@ let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPendin
 
 /* ---- ayarlar ve önizleme ---- */
 function readCfg() {
-  cfg.n = Math.max(5, Math.min(100, parseInt($('opt-n').value, 10) || 40));
+  cfg.n = Math.max(5, Math.min(O.MAXQ, parseInt($('opt-n').value, 10) || 40));
   cfg.choices = Number($('opt-choices').value);
   cfg.title = $('opt-title').value.trim();
   cfg.booklet = $('opt-booklet').checked;
@@ -183,6 +183,7 @@ function render() {
   $('results').hidden = sheets.length === 0;
   $('demo-note').hidden = !sheets.some((s) => s.sample);
   if (!sheets.some((s) => s.id === selId)) { $('detail').hidden = true; selId = null; }
+  queueUi(); layoutInfo();
 }
 
 /* ---- kâğıt ayrıntısı: işaretlerin kâğıt üzerinde gösterimi ve elle düzeltme ---- */
@@ -201,7 +202,7 @@ function showDetail(s) {
         else if (a.st === 'supheli' && a.sc[k] >= O.MAYBE) col = '#e08a00';
         else if (a.pick === k) col = a.st === 'supheli' ? '#e08a00' : '#1f9d55';
         if (!col) continue;
-        const b = O.bubble(q, k), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.ANS.r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
+        const b = O.bubble(q, k, s.n), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.geom(s.n).r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
         x.strokeStyle = col; x.beginPath(); x.arc(p[0] * sc, p[1] * sc, r, 0, Math.PI * 2); x.stroke();
       }
     });
@@ -269,6 +270,165 @@ function rowsText(sep) {
     out.push(row.join(sep));
   });
   return out.join('\r\n');
+}
+
+/* ---- kontrol kuyruğu: şüpheli işaretler tek tek, klavyeyle karara bağlanır ---- */
+let rvHist = [], rvCache = null;
+function queueUi() {
+  const n = O.reviewQueue(sheets).length, bad = sheets.filter((s) => !s.ok).length;
+  $('review').hidden = n === 0 && $('review-panel').hidden;
+  $('review').textContent = n ? `Şüphelileri geç (${n})` : 'Kuyruk boş';
+  const w = [];
+  if (n) w.push(`Kontrol kuyruğunda ${n} soru var; dışa aktarılan dosyalarda bu sorular okunduğu gibi yer alır.`);
+  if (bad) w.push(`${bad} sayfa okunamadı; bu sayfalar TXT ve DAT dosyasına yazılmaz.`);
+  $('queue-warn').hidden = !w.length; $('queue-warn').textContent = w.join(' ');
+}
+/** Kâğıdın taramasını bir kez çözüp piksellerini saklar (yalnızca o anki kâğıt için). */
+async function pixelsOf(s) {
+  if (rvCache && rvCache.id === s.id) return rvCache;
+  const im = new Image(); im.src = s.img; await im.decode();
+  const c = makeCanvas(s.w, s.h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, s.w, s.h);
+  rvCache = { id: s.id, d: x.getImageData(0, 0, s.w, s.h).data };
+  return rvCache;
+}
+/** Sorunun satırını düzeltilmiş (döndürülmüş) olarak çizer ve şüpheli yuvarlakları halkayla gösterir. */
+async function drawRow(s, q) {
+  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.bubble(q, 0, s.n), bl = O.bubble(q, s.choices - 1, s.n);
+  const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
+  c.width = 640; c.height = Math.round(box.h * ppm);
+  const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
+  for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {
+    const p = O.project(s.H, box.x + (xx + 0.5) / ppm, box.y + (yy + 0.5) / ppm), ix = Math.round(p[0]), iy = Math.round(p[1]), o = (yy * c.width + xx) * 4;
+    if (ix < 0 || iy < 0 || ix >= s.w || iy >= s.h) { id.data[o] = id.data[o + 1] = id.data[o + 2] = 255; }
+    else { const k = (iy * s.w + ix) * 4; id.data[o] = px.d[k]; id.data[o + 1] = px.d[k + 1]; id.data[o + 2] = px.d[k + 2]; }
+    id.data[o + 3] = 255;
+  }
+  x.putImageData(id, 0, 0);
+  const a = s.answers[q]; x.lineWidth = 3;
+  for (let k = 0; k < s.choices; k++) {
+    if (a.sc[k] < O.MAYBE) continue;
+    const b = O.bubble(q, k, s.n); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
+    x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.geom(s.n).r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
+  }
+}
+function rvCurrent() {
+  const it = O.reviewQueue(sheets)[0]; if (!it) return null;
+  return { s: sheets.find((x) => x.id === it.id), q: it.q };
+}
+async function showReview() {
+  const p = $('review-panel'), cur = rvCurrent(), bt = $('rv-buttons'); bt.textContent = '';
+  const btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ba-btn' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', fn); bt.appendChild(b); return b; };
+  if (!cur) {
+    $('rv-info').textContent = rvHist.length ? `Kuyruk boş. ${rvHist.length} soru karara bağlandı.` : 'Kontrol gerektiren soru yok.';
+    $('rv-canvas').hidden = true;
+    if (rvHist.length) btn('Geri al', undoReview);
+    btn('Kapat', closeReview);
+    return;
+  }
+  const { s, q } = cur, a = s.answers[q], left = O.reviewQueue(sheets).length, i = sheets.indexOf(s) + 1;
+  $('rv-info').textContent = `${left} soru kaldı · ${i}. kâğıt (${s.label}${s.no ? ', no ' + s.no : ''}) · ${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}${a.pick >= 0 ? ` · okunan: ${O.LET[a.pick]}` : ''}`;
+  $('rv-canvas').hidden = false;
+  for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
+  btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2));
+  btn('Okunduğu gibi bırak', () => decide(a.pick));
+  if (rvHist.length) btn('Geri al', undoReview);
+  btn('Kapat', closeReview);
+  p.hidden = false;
+  await drawRow(s, q);
+}
+function decide(pick) {
+  const cur = rvCurrent(); if (!cur) return;
+  const a = cur.s.answers[cur.q];
+  rvHist.push({ s: cur.s, q: cur.q, pick: a.pick, st: a.st });
+  a.pick = pick; a.st = 'elle';
+  afterReview(cur.s);
+}
+function undoReview() {
+  const h = rvHist.pop(); if (!h) return;
+  Object.assign(h.s.answers[h.q], { pick: h.pick, st: h.st });
+  afterReview(h.s);
+}
+function afterReview(s) {
+  render(); if (selId === s.id) showDetail(s);
+  showReview(); $('review-panel').focus();
+}
+function openReview() { rvHist = []; $('review-panel').hidden = false; showReview(); $('review-panel').focus(); }
+function closeReview() { $('review-panel').hidden = true; rvCache = null; queueUi(); $('review').focus(); }
+$('review').addEventListener('click', openReview);
+$('review-panel').addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  const cur = rvCurrent(), k = e.key.toUpperCase(), li = O.LET.indexOf(k);
+  if (e.key === 'Escape') closeReview();
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') undoReview();
+  else if (!cur) return;
+  else if (k.length === 1 && li >= 0 && li < cur.s.choices) decide(li);
+  else if (e.key === '0' || (e.key === ' ' && e.target === $('review-panel'))) decide(-1);
+  else if (k === 'X') decide(-2);
+  else if (e.key === 'Enter' && e.target === $('review-panel')) decide(cur.s.answers[cur.q].pick);
+  else return;
+  e.preventDefault();
+});
+
+/* ---- sabit sütunlu TXT / DAT ---- */
+function layoutInfo() {
+  const L = O.parseLayout($('opt-layout').value), first = sheets.find((s) => s.ok);
+  const rec = first || { no: '1042', booklet: 'A', answers: Array.from({ length: cfg.n }, (_, i) => ({ pick: i % cfg.choices })) };
+  const line = O.fixedLine(L.fields, rec, 1);
+  $('layout-info').textContent = L.errors.length ? L.errors.join(' ') : `Satır uzunluğu ${line.length} karakter${first ? '' : ' (örnek kâğıda göre)'}.`;
+  $('layout-preview').textContent = line.replace(/ /g, '·') || ' ';
+}
+function fixedText() {
+  const L = O.parseLayout($('opt-layout').value);
+  return sheets.filter((s) => s.ok).map((s, i) => O.fixedLine(L.fields, s, i + 1)).join('\r\n') + '\r\n';
+}
+for (const ext of ['txt', 'dat']) $('fixed-' + ext).addEventListener('click', () => {
+  if (sheets.some((s) => s.ok)) downloadBlob(new Blob([fixedText()], { type: 'text/plain' }), `optik-sonuclar.${ext}`);
+});
+$('opt-layout').addEventListener('input', layoutInfo);
+
+/* ---- tarama klasörünü izleme (Chrome ve Edge): tarayıcının kaydettiği her yeni dosya kendiliğinden okunur ---- */
+let watchDir = null, watchTimer = null, watchSeen = new Set(), watchSize = new Map(), watchCount = 0;
+const WATCH_RE = /\.(pdf|jpe?g|png)$/i;
+async function scanDir(markOnly) {
+  const fresh = [];
+  for await (const [name, h] of watchDir.entries()) {
+    if (h.kind !== 'file' || !WATCH_RE.test(name)) continue;
+    const f = await h.getFile(), key = `${name}|${f.size}|${f.lastModified}`;
+    if (watchSeen.has(key)) continue;
+    if (markOnly) { watchSeen.add(key); continue; }
+    // dosya hâlâ yazılıyor olabilir: boyutu iki turda aynı kalınca okunur
+    if (watchSize.get(name) !== f.size) { watchSize.set(name, f.size); continue; }
+    watchSize.delete(name); watchSeen.add(key); fresh.push(f);
+  }
+  fresh.sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name, 'tr'));
+  return fresh;
+}
+async function pollWatch() {
+  if (!watchDir || busy) return;
+  try {
+    const fresh = await scanDir(false);
+    if (fresh.length) { watchCount += fresh.length; await readFiles(fresh); watchMsg(); }
+  } catch (err) { console.error(err); stopWatch('Klasöre erişim kesildi; izlemeyi yeniden başlatın.'); }
+}
+function watchMsg(extra) {
+  $('watch-status').textContent = `"${watchDir.name}" izleniyor · ${watchCount} yeni dosya okundu.${extra ? ' ' + extra : ''}`;
+}
+function stopWatch(msg) {
+  clearInterval(watchTimer); watchTimer = null; watchDir = null;
+  $('watch').textContent = 'Tarama klasörünü izle';
+  $('watch-status').textContent = msg || 'İzleme durduruldu.';
+}
+if ('showDirectoryPicker' in window) {
+  $('watch-box').hidden = false;
+  $('watch').addEventListener('click', async () => {
+    if (watchDir) { stopWatch(); return; }
+    try { watchDir = await window.showDirectoryPicker({ id: 'optik-tarama', mode: 'read' }); } catch { return; }
+    watchSeen = new Set(); watchSize = new Map(); watchCount = 0;
+    await scanDir(true);
+    $('watch').textContent = 'İzlemeyi durdur';
+    watchMsg(watchSeen.size ? `Klasörde zaten bulunan ${watchSeen.size} dosya atlandı; onları okumak için yükleme alanına bırakın.` : '');
+    watchTimer = setInterval(pollWatch, 1500);
+  });
 }
 
 /* ---- örnek kâğıtlar ---- */
