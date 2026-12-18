@@ -109,7 +109,7 @@ namespace Kopru
                     TWFix32 dpi = (float)a.Dpi;
                     if (c.ICapXResolution.IsSupported) Dene(() => c.ICapXResolution.SetValue(dpi));
                     if (c.ICapYResolution.IsSupported) Dene(() => c.ICapYResolution.SetValue(dpi));
-                    if (c.ICapAutoDiscardBlankPages.IsSupported) Dene(() => c.ICapAutoDiscardBlankPages.SetValue(a.BosAtla ? BlankPage.Auto : BlankPage.Disabled));
+                    if (c.ICapAutoDiscardBlankPages.IsSupported) Dene(() => c.ICapAutoDiscardBlankPages.SetValue(a.BosAtla ? BlankPage.Auto : (BlankPage)(-2) /* TWBP_DISABLE */));
 
                     var rc = kaynak.Enable(SourceEnableMode.NoUI, false, IntPtr.Zero);
                     if (rc != ReturnCode.Success) throw new InvalidOperationException("Tarayıcı taramayı başlatmadı. Cihazın açık olduğunu ve besleyicide kâğıt bulunduğunu kontrol edin.");

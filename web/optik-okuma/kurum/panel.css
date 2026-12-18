@@ -44,3 +44,5 @@
 .oo-check { font-weight: 400 !important; }
 .kp-chart { width: 100%; max-width: 720px; height: auto; display: block; }
 .kp-chart text { font: 11px sans-serif; fill: var(--ba-text-muted); }
+
+.kp-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }

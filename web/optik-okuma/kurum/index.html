@@ -105,6 +105,11 @@
           <button id="rd-watch" class="ba-btn" type="button" hidden>Tarama klasörünü izle</button>
           <button id="rd-camera" class="ba-btn" type="button">Kamerayla oku</button>
         </div>
+        <div id="rd-bridge-opts" class="kp-bar" hidden>
+          <div class="ba-field kp-grow"><label for="rd-device">Tarayıcı</label><select id="rd-device"></select></div>
+          <label id="rd-duplex-box" class="kp-check" hidden><input id="rd-duplex" type="checkbox"> Çift yüz tara</label>
+          <label id="rd-blank-box" class="kp-check" hidden><input id="rd-blank" type="checkbox" checked> Boş sayfaları at</label>
+        </div>
         <p id="rd-source-info" class="kp-muted" role="status"></p>
         <div id="rd-camera-box" class="kp-card" hidden><video id="rd-video" muted playsinline aria-label="Kamera görüntüsü"></video><p id="rd-camera-state" class="kp-muted" role="status"></p><div class="ba-actions"><button id="rd-snap" class="ba-btn" type="button">Şimdi çek</button><button id="rd-camera-stop" class="ba-btn" type="button">Kamerayı kapat</button></div></div>
         <div id="rd-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>

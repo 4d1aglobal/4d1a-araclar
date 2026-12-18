@@ -5,7 +5,7 @@ import * as O from '../logic.js';
 import { formPdf, studentFormsPdf, makeCanvas } from '../form.js';
 import { readCanvas, eachPage, canvasOfImage, drawRow, pixelsOf } from '../okuyucu.js';
 import { startCamera } from '../kamera.js';
-import { bridgeStatus, bridgeScan } from '../kopru.js';
+import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
@@ -342,16 +342,44 @@ $('rd-review-panel').addEventListener('keydown', (e) => {
 });
 
 /* kaynaklar: tarama köprüsü, klasör izleme, kamera */
+const NO_BRIDGE = 'Tarama köprüsü bu bilgisayarda çalışmıyor ya da tarayıcı yerel bağlantıya izin vermedi. Windows için köprüyü kurup çalıştırın; Chrome veya Edge "yerel ağdaki cihazlara erişim" izni sorarsa İzin ver deyin. Köprü yoksa tarayıcınızın "klasöre tara" özelliğiyle kaydettiği klasörü izletin.';
+async function bridgeReady() {
+  let st = await bridgeStatus();
+  if (!st) { $('rd-source-info').textContent = NO_BRIDGE; return null; }
+  if (!st.eslesik) {
+    $('rd-source-info').textContent = 'Köprü bu sayfayı ilk kez görüyor. Ekranda açılan "4D1A Tarama Köprüsü · Eşleştirme" penceresinde Evet deyin…';
+    try { await bridgePair(); } catch (err) { $('rd-source-info').textContent = err.message; return null; }
+    st = await bridgeStatus();
+    if (!st || !st.eslesik) { $('rd-source-info').textContent = 'Eşleştirme tamamlanamadı. Köprüyü yeniden başlatıp tekrar deneyin.'; return null; }
+  }
+  if (!st.cihazlar || !st.cihazlar.length) { $('rd-source-info').textContent = 'Köprü çalışıyor ama bağlı tarayıcı bulunamadı. Cihazın açık, bilgisayara bağlı ve sürücüsünün kurulu olduğunu kontrol edin.'; return null; }
+  const sel = $('rd-device'), prev = sel.value;
+  sel.replaceChildren(...st.cihazlar.map((c) => new Option(c.ad, c.id)));
+  if (st.cihazlar.some((c) => c.id === prev)) sel.value = prev;
+  if ($('rd-bridge-opts').hidden) { $('rd-bridge-opts').hidden = false; await showCaps(); }
+  return st;
+}
+async function showCaps() {
+  $('rd-duplex-box').hidden = true; $('rd-blank-box').hidden = true;
+  try {
+    const y = await bridgeCaps($('rd-device').value);
+    $('rd-duplex-box').hidden = !y.cift; $('rd-blank-box').hidden = !y.bos;
+    // çift yüz yalnızca boş arka yüzler atılabiliyorsa varsayılan açık olur
+    $('rd-duplex').checked = !!(y.cift && y.bos);
+  } catch { /* yetenek okunamadı: varsayılanlarla taranır */ }
+}
+$('rd-device').addEventListener('change', showCaps);
 $('rd-bridge').addEventListener('click', async () => {
   if (busy) return;
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
-  const st = await bridgeStatus();
-  if (!st) { $('rd-source-info').textContent = 'Tarama köprüsü bu bilgisayarda çalışmıyor. Windows için köprüyü kurun ya da tarayıcınızın "klasöre tara" özelliğiyle kaydettiği klasörü izletin.'; return; }
-  if (!st.cihazlar || !st.cihazlar.length) { $('rd-source-info').textContent = 'Köprü çalışıyor ama bağlı tarayıcı bulunamadı. Cihazın açık ve bilgisayara bağlı olduğunu kontrol edin.'; return; }
+  const st = await bridgeReady();
+  if (!st) return;
+  const dev = st.cihazlar.find((c) => c.id === $('rd-device').value) || st.cihazlar[0];
+  const opt = { cihaz: dev.id, dpi: 200, renk: 'gri', cift: !$('rd-duplex-box').hidden && $('rd-duplex').checked, bos: $('rd-blank-box').hidden || $('rd-blank').checked };
   busy = true; let n = 0;
   try {
-    $('rd-source-info').textContent = `${st.cihazlar[0].ad} ile taranıyor…`;
-    await bridgeScan({ cihaz: st.cihazlar[0].id, dpi: 200, renk: 'gri' }, async (blob, k) => { await addCanvas(await canvasOfImage(blob), `Tarama · s.${k}`); n = k; }, (x) => { $('rd-source-info').textContent = `${st.cihazlar[0].ad}: ${x.sayfa} sayfa tarandı${x.durum === 'bitti' ? '.' : '…'}`; });
+    $('rd-source-info').textContent = `${dev.ad} ile taranıyor…`;
+    await bridgeScan(opt, async (blob, k) => { await addCanvas(await canvasOfImage(blob), `Tarama · s.${k}`); n = k; }, (x) => { $('rd-source-info').textContent = `${dev.ad}: ${x.sayfa} sayfa tarandı${x.durum === 'bitti' ? '.' : '…'}${x.hata && x.durum === 'bitti' ? ' ' + x.hata : ''}`; });
     status(`${n} sayfa tarandı ve okundu.`);
   } catch (err) { fail(err); }
   busy = false; renderRead();
@@ -597,7 +625,7 @@ $('im-run').addEventListener('click', async () => {
 function renderKurum() {
   $('ku-ad').value = kurum.ad || ''; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {});
-  bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
+  bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
 async function logoData(file) {
   const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
