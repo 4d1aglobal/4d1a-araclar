@@ -49,3 +49,7 @@
 .kp-cols { columns: 3 220px; margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
 .kp-table tr.kp-edit td { white-space: normal; background: var(--ba-surface-2); }
 .kp-table tr.kp-edit .kp-inline { margin: 4px 0; }
+.kp-rv-name { display: block; max-width: 100%; height: 48px; background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); margin: 8px 0; }
+.kp-rv-list { width: 100%; max-width: 520px; font: inherit; padding: 4px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
+.kp-warn { border-color: #d08a00; background: #fff8e6; }
+.kp-warn p { margin: 0 0 8px; color: #6b4700; }

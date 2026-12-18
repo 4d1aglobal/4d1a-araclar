@@ -272,7 +272,7 @@ async function saveSheet(s, force = false) {
   s.conflict = null;
   let base = mine;
   if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force; s.replaced = force; } }
-  const rec = { ...(base || {}), sinavId: ex.id, no: s.no, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kaynak: s.label, tarih: new Date().toISOString() };
+  const rec = { ...(base || {}), sinavId: ex.id, no: s.no, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kaynak: s.label, tarih: new Date().toISOString() };
   s.resultId = await DB.put('sonuc', rec);
   return true;
 }
@@ -342,15 +342,43 @@ function renderRead() {
 }
 createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
 
-/* kontrol kuyruğu */
+/* kontrol kuyruğu: şüpheli işaretler + öğrencisi belirsiz kâğıtlar (okunamayan numara, kayıtsız numara, numara çakışması) */
 let rvHist = [], rvPx = null;
-const queue = () => O.reviewQueue(session);
+const idIssue = (s, known) => s.ok && !s.idSkip && !!(s.conflict || !s.no || /\?/.test(s.no) || !known.has(s.no));
+function queue() {
+  const known = new Set(students.map((x) => x.no)), byId = new Map();
+  for (const it of O.reviewQueue(session)) { if (!byId.has(it.id)) byId.set(it.id, []); byId.get(it.id).push(it); }
+  const out = [];
+  for (const s of session) { if (idIssue(s, known)) out.push({ id: s.id, kind: 'kimlik' }); out.push(...(byId.get(s.id) || [])); }
+  return out;
+}
+const idWhy = (s) => (s.conflict ? `${s.conflict.no} numarası başka bir kâğıtta kayıtlı` : !s.no ? 'öğrenci numarası okunamadı' : /\?/.test(s.no) ? `numara eksik okundu (${s.no})` : `${s.no} numarası öğrenci listesinde yok`);
+function fillIdList(q) {
+  const list = $('rd-rv-list'); list.textContent = '';
+  const t = String(q || '').trim().toLocaleLowerCase('tr-TR');
+  const hits = students.filter((x) => !t || x.no.includes(t) || x.ad.toLocaleLowerCase('tr-TR').includes(t)).sort((a, b) => collator.compare(a.ad, b.ad)).slice(0, 200);
+  for (const x of hits) list.add(new Option(`${x.ad} (${x.no}${x.sinif ? ', ' + x.sinif : ''})`, x.no));
+  if (hits.length) list.selectedIndex = 0;
+}
 async function showReview() {
   const it = queue()[0], bt = $('rd-rv-buttons'); bt.textContent = '';
   const btn = (l, fn, cls) => { const b = el('button', l, 'ba-btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.addEventListener('click', fn); bt.append(b); };
-  if (!it) { $('rd-rv-info').textContent = rvHist.length ? `Kuyruk boş. ${rvHist.length} soru karara bağlandı.` : 'Kontrol gerektiren soru yok.'; $('rd-rv-canvas').hidden = true; if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview); return; }
-  const s = session.find((x) => x.id === it.id), a = s.answers[it.q];
-  $('rd-rv-info').textContent = `${queue().length} soru kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · ${it.q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}`;
+  $('rd-rv-id').hidden = true; $('rd-rv-keys').hidden = false;
+  if (!it) { $('rd-rv-info').textContent = rvHist.length ? `Kuyruk boş. ${rvHist.length} karar verildi.` : 'Kontrol gerektiren kâğıt yok.'; $('rd-rv-canvas').hidden = true; if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview); return; }
+  const s = session.find((x) => x.id === it.id);
+  if (it.kind === 'kimlik') {
+    $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label} · öğrenci belirsiz: ${idWhy(s)}`;
+    $('rd-rv-canvas').hidden = true; $('rd-rv-id').hidden = false; $('rd-rv-keys').hidden = true;
+    const im = $('rd-rv-name'); im.hidden = !s.name; if (s.name) im.src = s.name;
+    $('rd-rv-search').value = ''; fillIdList('');
+    btn('Bu öğrenciye yaz', () => decideId($('rd-rv-list').value), 'ba-btn-primary');
+    if (s.conflict) btn(`Kayıtlı sonucu sil, ${s.conflict.no} numarasına yaz`, () => decideId('__force'));
+    btn(s.no && !/\?/.test(s.no) && !s.conflict ? 'Kayıtsız numarayla bırak' : 'Atla (kaydedilmez)', () => decideId(null));
+    if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview);
+    return;
+  }
+  const a = s.answers[it.q];
+  $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · ${it.q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}`;
   $('rd-rv-canvas').hidden = false;
   for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
   btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2)); btn('Okunduğu gibi', () => decide(a.pick));
@@ -359,23 +387,52 @@ async function showReview() {
   drawRow($('rd-rv-canvas'), s, it.q, rvPx.d);
 }
 async function decide(pick) {
-  const it = queue()[0]; if (!it) return;
+  const it = queue()[0]; if (!it || it.kind) return;
   const s = session.find((x) => x.id === it.id), a = s.answers[it.q];
   rvHist.push({ s, q: it.q, pick: a.pick, st: a.st }); a.pick = pick; a.st = 'elle';
-  await saveSheet(s); renderRead(); await showReview(); $('rd-review-panel').focus();
+  await saveSheet(s); renderRead(); await showReview(); focusReview();
+}
+/** Öğrencisi belirsiz kâğıt için karar: no (öğrenci numarası), '__force' (kayıtlı sonucun yerine yaz) ya da null (atla). */
+async function decideId(no) {
+  const it = queue()[0]; if (!it || it.kind !== 'kimlik') return;
+  const s = session.find((x) => x.id === it.id);
+  if (no === '') return;
+  const h = { s, kind: 'kimlik', no: s.no, conflict: s.conflict, skip: s.idSkip, rid: s.resultId };
+  showError($('kp-error'), null);
+  if (no === null) s.idSkip = true;
+  else {
+    if (no !== '__force') s.no = no;
+    if (!(await saveSheet(s, no === '__force'))) { showError($('kp-error'), `${no} numaralı öğrencinin bu sınavda başka bir kâğıdı kayıtlı. Başka öğrenci seçin ya da kayıtlı sonucu silip bu kâğıdı yazın.`); if (h.rid == null) { s.no = h.no; s.conflict = h.conflict; } renderRead(); await showReview(); return; }
+  }
+  rvHist.push(h); renderRead(); await showReview(); focusReview();
 }
 async function undo() {
   const h = rvHist.pop(); if (!h) return;
-  Object.assign(h.s.answers[h.q], { pick: h.pick, st: h.st }); await saveSheet(h.s); renderRead(); await showReview(); $('rd-review-panel').focus();
+  if (h.kind === 'kimlik') {
+    if (h.rid == null && h.s.resultId != null) { await DB.del('sonuc', h.s.resultId); h.s.resultId = null; }
+    Object.assign(h.s, { no: h.no, conflict: h.conflict, idSkip: h.skip });
+    if (h.rid != null) await saveSheet(h.s);
+  } else { Object.assign(h.s.answers[h.q], { pick: h.pick, st: h.st }); await saveSheet(h.s); }
+  renderRead(); await showReview(); focusReview();
 }
 function closeReview() { $('rd-review-panel').hidden = true; rvPx = null; renderRead(); $('rd-review').focus(); }
-$('rd-review').addEventListener('click', () => { rvHist = []; $('rd-review-panel').hidden = false; showReview(); $('rd-review-panel').focus(); });
+const focusReview = () => { if (!$('rd-rv-id').hidden) $('rd-rv-search').focus(); else $('rd-review-panel').focus(); };
+$('rd-review').addEventListener('click', async () => { rvHist = []; $('rd-review-panel').hidden = false; $('rd-review-panel').focus(); await showReview(); focusReview(); });
+$('rd-rv-search').addEventListener('input', () => fillIdList($('rd-rv-search').value));
+$('rd-rv-search').addEventListener('keydown', (e) => {
+  const L = $('rd-rv-list');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); if (L.length) L.selectedIndex = Math.max(0, Math.min(L.length - 1, L.selectedIndex + (e.key === 'ArrowDown' ? 1 : -1))); }
+  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (L.value) decideId(L.value); }
+});
+$('rd-rv-list').addEventListener('dblclick', () => decideId($('rd-rv-list').value));
 $('rd-review-panel').addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { closeReview(); e.preventDefault(); return; }
+  // öğrenci arama kutusunda ve listede harfler aramaya gider
+  if (e.target.closest && e.target.closest('#rd-rv-id')) return;
   const it = queue()[0], k = e.key.toUpperCase(), li = O.LET.indexOf(k), s = it && session.find((x) => x.id === it.id);
-  if (e.key === 'Escape') closeReview();
-  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') undo();
-  else if (!it) return;
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') undo();
+  else if (!it || it.kind) return;
   else if (k.length === 1 && li >= 0 && li < s.choices) decide(li);
   else if (e.key === '0') decide(-1);
   else if (k === 'X') decide(-2);
@@ -503,7 +560,8 @@ async function renderResults() {
       try { await DB.del('sonuc', x.id); status(`${x.ad || x.no} sonucu silindi.`); await loadAll(); if (!$('p-sonuc').hidden) await renderResults(); } catch (err) { fail(err); }
     });
     if (x.ev.ok) act.append(k, document.createTextNode(' · ')); act.append(ed, document.createTextNode(' · '), dl);
-    const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), x.ad || el('td', 'kayıtlı değil', 'kp-flag'), x.sinif, ...(ex.booklet ? [x.booklet || '–'] : [])];
+    const adCell = x.ad ? el('td', x.ad) : el('td', 'kayıtlı değil', 'kp-flag'); if (x.kontrol > 0) adCell.append(el('span', ` · ${x.kontrol} soru kontrol bekliyor`, 'kp-flag'));
+    const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), adCell, x.sinif, ...(ex.booklet ? [x.booklet || '–'] : [])];
     if (x.ev.ok) cells.push(tdN(x.ev.D), tdN(x.ev.Y), tdN(x.ev.B), tdN(fmt(x.ev.net)), ...x.ev.secs.map((s) => tdN(fmt(s.net))), ...(ex.scoreType ? [tdN(fmt(x.ev.puan))] : []));
     else cells.push(el('td', ex.booklet && !x.booklet ? 'kitapçık türü yok' : 'anahtar yok', 'kp-flag'), '', '', '', ...secs.map(() => ''), ...(ex.scoreType ? [''] : []));
     cells.push(act); tb.append(trOf(cells));
@@ -511,8 +569,37 @@ async function renderResults() {
   const ipList = Object.entries(ex.iptal || {}).filter(([, q]) => q.length);
   const ipNote = ipList.length ? ` İptal edilen sorular: ${ipList.map(([L, q]) => `${ex.booklet ? L + ' ' : ''}${q.join(', ')}`).join(' · ')} (${ex.iptalKural === 'dogru' ? 'herkese doğru sayıldı' : 'değerlendirme dışı'}).` : '';
   renderAbsent(ex, all, sinif);
+  renderPending(ex, rows);
   $('rs-info').textContent = rows.length ? `${ex.scoreType ? 'Puanlar yaklaşıktır; resmî puan standart sapmayla hesaplanır.' : ''}${ipNote}`.trim() : 'Bu sınav için henüz sonuç yok. Okuma sekmesinden kâğıtları okutun.';
 }
+/* Yayın öncesi denetim: kontrol bekleyen işaret ve kayıtsız numara varken karne ve veli bağlantısı uyarıyla verilir. */
+let pendingOf = { exId: null, kontrol: 0, kayitsiz: 0 }, publishAck = null;
+function renderPending(ex, all) {
+  const k = all.filter((r) => r.kontrol > 0), u = all.filter((r) => !r.ad);
+  pendingOf = { exId: ex.id, kontrol: k.length, kayitsiz: u.length };
+  const box = $('rs-warn'); box.hidden = !k.length && !u.length;
+  const parts = [];
+  if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri geç" ile karara bağlayın; kâğıtlar artık ekranda değilse okunduğu gibi kabul edebilirsiniz.`);
+  if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış; "Düzelt" ile doğru öğrenciye taşıyın.`);
+  $('rs-warn-text').textContent = parts.join(' ');
+  $('rs-accept').hidden = !k.length;
+}
+/** Karne ve veli bağlantısından önce: bekleyen kontrol varsa ilk basışta uyarır, ikinci basışta devam eder. */
+function publishOk(ex) {
+  if (pendingOf.exId !== ex.id || (!pendingOf.kontrol && !pendingOf.kayitsiz) || publishAck === ex.id) return true;
+  publishAck = ex.id;
+  showError($('kp-error'), `Bu sınavda ${pendingOf.kontrol ? `${pendingOf.kontrol} kâğıt kontrol bekliyor` : ''}${pendingOf.kontrol && pendingOf.kayitsiz ? ', ' : ''}${pendingOf.kayitsiz ? `${pendingOf.kayitsiz} sonuç kayıtsız numarada` : ''}. Yanlış sonuç veliye gitmesin diye önce bunları düzeltin. Yine de devam etmek için düğmeye bir kez daha basın.`);
+  return false;
+}
+$('rs-accept').addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex) return;
+  try {
+    const list = (await DB.byExam(ex.id)).filter((r) => r.kontrol > 0);
+    await DB.putMany('sonuc', list.map((r) => ({ ...r, kontrol: 0, kabul: new Date().toISOString() })));
+    for (const s of session) if (list.some((r) => r.id === s.resultId)) for (const a of s.answers) if (a.st === 'supheli' || a.st === 'cift') a.st = 'elle';
+    status(`${list.length} kâğıttaki şüpheli işaretler okunduğu gibi kabul edildi.`); renderRead(); await renderResults();
+  } catch (err) { fail(err); }
+});
 /** Sınava girmeyen öğrenciler (şube süzgeciyle). */
 function renderAbsent(ex, all, sinif) {
   const list = absentees(students, all, sinif).sort((a, b) => collator.compare(a.sinif || '', b.sinif || '') || collator.compare(a.ad, b.ad));
@@ -592,9 +679,9 @@ async function downloadReports(ex, rows, all) {
     status(`${items.length} karne hazırlandı.`);
   } finally { b.disabled = false; }
 }
-$('rs-karne').addEventListener('click', async () => { const ex = curResExam(); if (!ex) return; downloadReports(ex, lastRows, await examRows(ex)).catch(fail); });
+$('rs-karne').addEventListener('click', async () => { const ex = curResExam(); if (!ex || !publishOk(ex)) return; downloadReports(ex, lastRows, await examRows(ex)).catch(fail); });
 $('rs-links').addEventListener('click', async () => {
-  const ex = curResExam(); if (!ex) return;
+  const ex = curResExam(); if (!ex || !publishOk(ex)) return;
   try {
     const items = await reportItems(ex, lastRows, await examRows(ex)), tb = $('rs-links-rows'); tb.textContent = '';
     for (const it of items) {

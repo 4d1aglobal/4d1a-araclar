@@ -61,6 +61,9 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await page.locator('#rd-review').click();
     await expect(page.locator('#rd-rv-info')).toContainText('6. soru · çift işaret');
     await page.keyboard.press('x');
+    // kayıtsız numaralı kâğıt da kuyruğa girer; kayıtsız numarayla bırakılır
+    await expect(page.locator('#rd-rv-info')).toContainText('öğrenci belirsiz: 999 numarası öğrenci listesinde yok');
+    await page.getByRole('button', { name: 'Kayıtsız numarayla bırak' }).click();
     await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
     await page.keyboard.press('Escape');
     // sonuçlar
@@ -426,5 +429,79 @@ test.describe('Optik Okuma veri bütünlüğü', () => {
     });
     expect(r.same).toBe(1); expect(r.near).toBe(0.9); expect(r.diff).toBeLessThan(0.6); expect(r.empty).toBe(1);
     expect(r.abs).toEqual(['3']);
+  });
+});
+
+test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
+  test('öğrencisi belirsiz kâğıt kuyrukta aranarak eşlenir, geri alınır; kontrol bitmeden karne uyarı verir', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    await page.locator('#tab-okuma').click();
+    // numarasız kâğıt (öğrenci numara kodlamamış) + soluk işaretli kayıtlı kâğıt
+    const a = await sheet(page, { n: 40, key: KEY, seed: 61, name: 'Zeynep A.' });
+    const b = await sheet(page, { n: 40, key: KEY, seed: 62, no: '101', name: 'Elif K.', faint: 7, dbl: 12 });
+    await page.locator('#rd-drop input[type=file]').setInputFiles([{ name: 'a.png', mimeType: 'image/png', buffer: a }, { name: 'b.png', mimeType: 'image/png', buffer: b }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(2, { timeout: 30_000 });
+    // kontrol bitmeden sonuçlar: uyarı kutusu ve iki basışlı karne
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-warn')).toBeVisible();
+    await expect(page.locator('#rs-warn-text')).toContainText('1 kâğıtta karara bağlanmamış şüpheli işaret var');
+    await expect(page.locator('#rs-rows')).toContainText('soru kontrol bekliyor');
+    let downloaded = false; page.on('download', () => { downloaded = true; });
+    await page.locator('#rs-karne').click();
+    await expect(page.locator('#kp-error')).toContainText('1 kâğıt kontrol bekliyor');
+    expect(downloaded).toBe(false);
+    // kuyruk: önce numarasız kâğıdın öğrencisi
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-review').click();
+    await expect(page.locator('#rd-rv-info')).toContainText('a.png · öğrenci belirsiz: öğrenci numarası okunamadı');
+    await expect(page.locator('#rd-rv-name')).toBeVisible();
+    await expect(page.locator('#rd-rv-search')).toBeFocused();
+    await page.keyboard.type('zey');
+    await expect(page.locator('#rd-rv-list option')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
+    // sonra b.png'nin soruları; geri al ile öğrenci kararına dönülür
+    await expect(page.locator('#rd-rv-info')).toContainText('b.png');
+    await page.locator('#rd-review-panel').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#rd-rv-info')).toContainText('a.png · öğrenci belirsiz');
+    await expect(page.locator('#rd-rows tr').nth(0).locator('select')).toHaveCount(1);
+    await page.locator('#rd-rv-search').fill('203');
+    await page.getByRole('button', { name: 'Bu öğrenciye yaz' }).click();
+    await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
+    // kalan sorular okunduğu gibi
+    for (let i = 0; i < 4; i++) {
+      if (await page.locator('#rd-rv-info').textContent().then((t) => t!.includes('Kuyruk boş'))) break;
+      await page.locator('#rd-review-panel').focus(); await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
+    await page.keyboard.press('Escape');
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+    await expect(page.locator('#rs-warn')).toBeHidden();
+    const [kr] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-karne').click()]);
+    expect(readFileSync((await kr.path())!, 'latin1')).toMatch(/\/Count 2\b/);
+    expect(errors).toEqual([]);
+  });
+
+  test('ekranda olmayan kâğıtların şüpheli işaretleri okunduğu gibi kabul edilebilir', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    await page.locator('#tab-okuma').click();
+    const b = await sheet(page, { n: 40, key: KEY, seed: 64, no: '102', faint: 3 });
+    await page.locator('#rd-drop input[type=file]').setInputFiles([{ name: 'b.png', mimeType: 'image/png', buffer: b }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await page.reload(); // oturum kapandı, kâğıt görüntüsü yok
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-warn')).toBeVisible();
+    await page.locator('#rs-accept').click();
+    await expect(page.locator('#kp-status')).toContainText('1 kâğıttaki şüpheli işaretler okunduğu gibi kabul edildi');
+    await expect(page.locator('#rs-warn')).toBeHidden();
+    await expect(page.locator('#rs-rows')).not.toContainText('kontrol bekliyor');
   });
 });
