@@ -232,7 +232,8 @@ $('ex-student-pdf').addEventListener('click', async () => {
   if (!list.length) { showError($('kp-error'), 'Öğrenci listesi boş. Önce Öğrenciler sekmesinden öğrenci ekleyin.'); return; }
   b.disabled = true;
   try {
-    const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif })), { booklet: x.booklet }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
+    const code = O.examCode(x.ad, x.tarih);
+    const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif, qr: O.qrText({ exam: code, no: s.no }) })), { booklet: x.booklet }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
     downloadBlob(pdf, `kisiye-ozel-formlar-${fileSafe(x.ad)}${sinif ? '-' + fileSafe(sinif) : ''}.pdf`); status(`${list.length} öğrenciye özel form hazırlandı.`);
   } catch (err) { fail(err); }
   b.disabled = false;
@@ -254,6 +255,12 @@ async function addCanvas(c, label) {
   const ex = curExam();
   const s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices } : null), { id: ++seq, label });
   if (s.ok && ex && s.n !== ex.n) { s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
+  // kişiye özel formda karekod esastır: öğrenci numarası yuvarlaklardan değil karekoddan alınır
+  if (s.ok && s.qr) {
+    if (s.qr.no && s.qr.no !== s.no) { s.noRead = s.no; s.no = s.qr.no; s.qrFix = true; }
+    if (s.qr.booklet && !s.booklet) s.booklet = s.qr.booklet;
+    if (ex && s.qr.exam && s.qr.exam !== O.examCode(ex.ad, ex.tarih)) s.warn = 'Bu form başka bir sınav için basılmış; sınav seçimini kontrol edin.';
+  }
   session.push(s);
   if (s.ok) await saveSheet(s);
   renderRead();
@@ -289,9 +296,11 @@ function renderRead() {
       who.append(sel);
     } else who.textContent = st ? `${st.ad}${st.sinif ? ' · ' + st.sinif : ''}` : '–';
     const f = flagsOf(s); if (s.ok) ok++; if (f) fl++;
-    const state = el('td', !s.ok ? 'Okunamadı' : f ? `${f} soru kontrol` : s.warn || (s.dup ? 'Tekrar okundu, güncellendi' : 'Kaydedildi'), !s.ok ? 'kp-low' : f || s.warn ? 'kp-flag' : '');
+    const okText = s.dup ? 'Tekrar okundu, güncellendi' : s.qrFix ? `Numara karekoddan alındı (yuvarlaklarda ${s.noRead || 'boş'})` : 'Kaydedildi';
+    const state = el('td', !s.ok ? 'Okunamadı' : f ? `${f} soru kontrol` : s.warn || okText, !s.ok ? 'kp-low' : f || s.warn ? 'kp-flag' : '');
     if (!s.ok) state.title = s.error;
-    tb.append(trOf([tdN(i + 1), s.label, nm, tdN(s.ok ? s.no || '–' : '–'), who, s.ok ? (s.booklet || '–') : '–', state]));
+    const noCell = tdN(s.ok ? s.no || '–' : '–'); if (s.ok && s.qr) noCell.title = 'Öğrenci karekoddan tanındı';
+    tb.append(trOf([tdN(i + 1), s.label, nm, noCell, who, s.ok ? (s.booklet || '–') : '–', state]));
   });
   const q = queue().length;
   $('rd-summary').textContent = session.length ? `${session.length} sayfa: ${ok} okundu, ${session.length - ok} okunamadı, ${fl} kâğıtta kontrol gereken soru, ${unk} kâğıt öğrenciyle eşleşmedi.` : '';

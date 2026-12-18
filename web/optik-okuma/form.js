@@ -1,6 +1,16 @@
 // Cevap kâğıdının çizimi, PDF olarak üretilmesi ve deneme için örnek (doldurulmuş) kâğıt üretimi.
 // Hiçbir veri ağa gitmez.
 import { PW, PH, NAME, LET, BOOKS, formPrims, bubble, digitBubble, bookletBubble } from './logic.js';
+import { loadScript } from '../assets/js/ba.js';
+
+const VENDOR = new URL('../vendor/', import.meta.url).href;
+/** Karekod metnini modül tablosuna çevirir: { size, data } (qrcode kütüphanesi, yerelden yüklenir). */
+export async function qrModules(text) {
+  if (!window.QRCode) await loadScript(`${VENDOR}qrcode@1.5.1/qrcode.min.js`);
+  const m = window.QRCode.create(text, { errorCorrectionLevel: 'M' }).modules, data = new Uint8Array(m.size * m.size);
+  for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) data[r * m.size + c] = m.get(r, c) ? 1 : 0;
+  return { size: m.size, data };
+}
 
 export const makeCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -58,12 +68,16 @@ export async function formPdf(n, choices, title, opts) {
   return pagesPdf([c]);
 }
 
-/** Öğrenci listesinden her öğrenciye adı basılı, numarası kodlanmış form (200 dpi, öğrenci başına bir sayfa). */
+/**
+ * Öğrenci listesinden her öğrenciye adı basılı, numarası kodlanmış form (200 dpi, öğrenci başına bir sayfa).
+ * Öğrencide qr (karekod metni) varsa forma karekod da basılır.
+ */
 export async function studentFormsPdf(n, choices, title, students, opts = {}, onProgress) {
   const ppm = 200 / 25.4, pages = [];
   for (let i = 0; i < students.length; i++) {
-    const c = makeCanvas(Math.round(PW * ppm), Math.round(PH * ppm));
-    drawForm(c.getContext('2d'), n, choices, title, ppm, { ...opts, student: { ...students[i], exam: students[i].exam || title } });
+    const c = makeCanvas(Math.round(PW * ppm), Math.round(PH * ppm)), st = { ...students[i], exam: students[i].exam || title };
+    if (st.qr) st.qrm = await qrModules(st.qr);
+    drawForm(c.getContext('2d'), n, choices, title, ppm, { ...opts, student: st });
     pages.push(c);
     if (onProgress) onProgress(i + 1, students.length);
     if (i % 10 === 9) await new Promise((r) => setTimeout(r, 0));
