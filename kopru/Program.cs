@@ -1,5 +1,5 @@
 // 4D1A Tarama Köprüsü: sistem tepsisinde çalışır, 127.0.0.1:47115 adresinde küçük bir HTTP sunucusu açar.
-// Yalnızca izin verilen sayfalardan (araclar.4d1a.com ve yerel geliştirme) gelen isteklere yanıt verir.
+// Yalnızca araclar.4d1a.com sayfalarından ve kullanıcının bir kez onayladığı (eşleştirdiği) sayfalardan gelen isteklere yanıt verir.
 // İnternete bağlanmaz; taranan sayfalar yalnızca bellekte tutulur ve sayfa aldıktan sonra silinir.
 using System;
 using System.Drawing;
@@ -12,7 +12,7 @@ namespace Kopru
     internal static class Program
     {
         public const int Port = 47115;
-        public const string Surum = "1.0.0";
+        public const string Surum = "1.1.0";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunName = "4D1A Tarama Kopru";
 
@@ -27,7 +27,14 @@ namespace Kopru
                 Application.SetCompatibleTextRenderingDefault(false);
 
                 var tarayici = new Tarayici();
-                var sunucu = new Sunucu(Port, tarayici);
+                // Eşleştirme sorusu arayüz iş parçacığında, en üstte açılan bir pencereyle sorulur.
+                var ui = new Form { ShowInTaskbar = false, TopMost = true, Width = 0, Height = 0, FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.CenterScreen };
+                ui.CreateControl(); var _h = ui.Handle;
+                var eslesme = new Eslesme();
+                eslesme.Sor = kaynak => (bool)ui.Invoke(new Func<bool>(() =>
+                    MessageBox.Show(ui, kaynak + " adresindeki sayfa bu bilgisayardaki tarayıcıyı kullanmak istiyor.\n\nBu isteği siz başlattıysanız İzin ver (Evet) deyin. Taranan sayfalar yalnızca bu sayfaya, bilgisayarın içinden verilir.",
+                        "4D1A Tarama Köprüsü · Eşleştirme", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes));
+                var sunucu = new Sunucu(Port, tarayici, eslesme);
                 try { sunucu.Baslat(); }
                 catch (Exception ex)
                 {
@@ -41,15 +48,17 @@ namespace Kopru
                 cihazlar.Click += (s, e) =>
                 {
                     var list = tarayici.Cihazlar();
-                    var metin = list.Count == 0 ? "Bağlı tarayıcı bulunamadı. Cihazın açık ve bilgisayara bağlı olduğunu, sürücüsünün kurulu olduğunu kontrol edin." : string.Join("\n", list.ConvertAll(c => "• " + c.Ad));
+                    var metin = list.Count == 0 ? "Bağlı tarayıcı bulunamadı. Cihazın açık ve bilgisayara bağlı olduğunu, sürücüsünün kurulu olduğunu kontrol edin." : string.Join("\n", list.ConvertAll(c => "• " + c.Ad + (c.Yol == "twain" ? " (TWAIN)" : "")));
                     MessageBox.Show(metin, "Bağlı tarayıcılar");
                 };
                 var ac = new ToolStripMenuItem("Optik okuma kurum panelini aç");
                 ac.Click += (s, e) => System.Diagnostics.Process.Start("https://araclar.4d1a.com/optik-okuma/kurum/");
                 var baslangic = new ToolStripMenuItem("Windows açılışında başlat") { Checked = AcilistaMi(), CheckOnClick = true };
                 baslangic.CheckedChanged += (s, e) => AcilistaAyarla(baslangic.Checked);
+                var sifirla = new ToolStripMenuItem("Sayfa eşleşmelerini sıfırla");
+                sifirla.Click += (s, e) => { eslesme.Sifirla(); MessageBox.Show("Eşleşmeler silindi. Sayfa bir sonraki taramada yeniden izin isteyecek.", "4D1A Tarama Köprüsü"); };
                 var cik = new ToolStripMenuItem("Kapat");
-                menu.Items.AddRange(new ToolStripItem[] { durum, new ToolStripSeparator(), cihazlar, ac, baslangic, new ToolStripSeparator(), cik });
+                menu.Items.AddRange(new ToolStripItem[] { durum, new ToolStripSeparator(), cihazlar, ac, baslangic, sifirla, new ToolStripSeparator(), cik });
 
                 var simge = new NotifyIcon { Icon = SystemIcons.Application, Text = "4D1A Tarama Köprüsü", ContextMenuStrip = menu, Visible = true };
                 simge.DoubleClick += (s, e) => System.Diagnostics.Process.Start("https://araclar.4d1a.com/optik-okuma/kurum/");
@@ -57,7 +66,7 @@ namespace Kopru
                 simge.ShowBalloonTip(4000, "4D1A Tarama Köprüsü", "Köprü çalışıyor. Kurum panelindeki \"Tarayıcıdan tara\" düğmesi cihazınızı çalıştırır.", ToolTipIcon.Info);
 
                 Application.Run();
-                simge.Dispose();
+                simge.Dispose(); ui.Dispose();
             }
         }
 

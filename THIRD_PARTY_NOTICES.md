@@ -38,3 +38,4 @@ Kopya `web/vendor/<paket>@<sürüm>/` altında; lisans dosyası yanında durur.
 | lichess-puzzles | 2026 | CC0-1.0 | Satranç Bulmacaları |
 | js-yaml | 4.3.2 | MIT | JSON YAML Dönüştürücü |
 | sql-formatter | 15.9.0 | MIT | SQL Biçimlendirici |
+| NTwain (NuGet, web dışı) | 3.7.6 | MIT | Windows Tarama Köprüsü (`kopru/`), lisans metni `kopru/UCUNCU_TARAF.txt` |

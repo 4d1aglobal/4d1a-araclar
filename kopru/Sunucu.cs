@@ -1,9 +1,15 @@
-// Yalnızca 127.0.0.1'de dinleyen küçük HTTP sunucusu. İstekler yalnızca izin verilen sayfalardan kabul edilir
-// (Origin denetimi + CORS + Chrome'un yerel ağ erişimi ön isteği).
-//   GET  /durum            → {"surum":"1.0.0","cihazlar":[{"id":"…","ad":"…"}]}
-//   POST /tara             {"cihaz":"…","dpi":200,"renk":"gri","cift":false} → {"is":"…"}
-//   GET  /is/{id}          → {"durum":"taraniyor|bitti|hata","sayfa":3,"hata":null}
-//   GET  /is/{id}/{sıra}   → image/jpeg (1'den başlar)
+// Yalnızca 127.0.0.1'de dinleyen küçük HTTP sunucusu. Üç katmanlı koruma:
+//  1) Host başlığı yalnızca 127.0.0.1:47115 / localhost:47115 olabilir (DNS rebinding koruması).
+//  2) Origin yalnızca https://araclar.4d1a.com (geliştirici modunda ayrıca localhost).
+//  3) Eşleştirme: bir sayfa ilk kez bağlandığında köprü kullanıcıya sorar; izin verilirse o sayfaya bir anahtar
+//     verilir ve sonraki her istek X-Kopru-Anahtar başlığıyla gelir.
+//   GET    /durum            → {"surum":"…","eslesik":true,"cihazlar":[{"id":"…","ad":"…","yol":"twain|wia"}]}
+//   POST   /eslestir         → {"anahtar":"…"} (kullanıcı onaylarsa)
+//   POST   /yetenek          {"cihaz":"…"} → {"besleyici":true,"cift":true,"bos":true}
+//   POST   /tara             {"cihaz":"…","dpi":200,"renk":"gri","cift":false,"bos":true} → {"is":"…"}
+//   GET    /is/{id}          → {"durum":"taraniyor|bitti|hata","sayfa":3,"hata":null}
+//   GET    /is/{id}/{sıra}   → image/jpeg (1'den başlar)
+//   DELETE /is/{id}          → sayfalar bellekten silinir
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,9 +28,21 @@ namespace Kopru
         private TcpListener dinleyici;
         private volatile bool calis;
 
-        private static readonly Regex IzinliKaynak = new Regex(@"^(https://araclar\.4d1a\.com|http://(localhost|127\.0\.0\.1)(:\d+)?)$", RegexOptions.IgnoreCase);
+        private readonly Eslesme eslesme;
+        private static readonly Regex YayinKaynagi = new Regex(@"^https://araclar\.4d1a\.com$", RegexOptions.IgnoreCase);
+        private static readonly Regex YerelKaynak = new Regex(@"^http://(localhost|127\.0\.0\.1)(:\d+)?$", RegexOptions.IgnoreCase);
+        private readonly Regex izinliHost;
 
-        public Sunucu(int port, Tarayici tarayici) { this.port = port; this.tarayici = tarayici; }
+        public Sunucu(int port, Tarayici tarayici, Eslesme eslesme)
+        {
+            this.port = port; this.tarayici = tarayici; this.eslesme = eslesme;
+            izinliHost = new Regex(@"^(127\.0\.0\.1|localhost):" + port + "$", RegexOptions.IgnoreCase);
+        }
+
+        private bool KaynakIzinli(string kaynak)
+        {
+            return YayinKaynagi.IsMatch(kaynak) || (Ayarlar.GelistiriciModu && YerelKaynak.IsMatch(kaynak));
+        }
 
         public void Baslat()
         {
@@ -53,38 +71,73 @@ namespace Kopru
                     var s = c.GetStream();
                     string yontem, yol; Dictionary<string, string> basliklar; byte[] govde;
                     if (!Oku(s, out yontem, out yol, out basliklar, out govde)) return;
+                    string host; basliklar.TryGetValue("host", out host);
+                    if (host == null || !izinliHost.IsMatch(host)) { Yaz(s, 403, "application/json", Json("{\"hata\":\"Geçersiz adres.\"}"), null); return; }
                     string kaynak; basliklar.TryGetValue("origin", out kaynak);
-                    bool izinli = kaynak == null || IzinliKaynak.IsMatch(kaynak);
-                    if (!izinli) { Yaz(s, 403, "application/json", Json("{\"hata\":\"Bu sayfanın köprüyü kullanma izni yok.\"}"), null); return; }
+                    if (kaynak == null || !KaynakIzinli(kaynak)) { Yaz(s, 403, "application/json", Json("{\"hata\":\"Bu sayfanın köprüyü kullanma izni yok.\"}"), null); return; }
 
                     if (yontem == "OPTIONS") { Yaz(s, 204, null, new byte[0], kaynak, true); return; }
+                    string anahtar; basliklar.TryGetValue("x-kopru-anahtar", out anahtar);
+                    bool eslesik = eslesme.Gecerli(kaynak, anahtar);
+                    if (yontem == "POST" && yol == "/eslestir")
+                    {
+                        if (eslesik) { Yaz(s, 200, "application/json", Json("{\"anahtar\":" + Str(anahtar) + "}"), kaynak); return; }
+                        var yeni = eslesme.Iste(kaynak);
+                        if (yeni == null) { Yaz(s, 403, "application/json", Json("{\"hata\":\"Eşleştirme onaylanmadı. Köprünün sorduğu pencerede İzin ver'i seçin.\"}"), kaynak); return; }
+                        Yaz(s, 200, "application/json", Json("{\"anahtar\":" + Str(yeni) + "}"), kaynak); return;
+                    }
                     if (yontem == "GET" && yol == "/durum")
                     {
-                        var sb = new StringBuilder("{\"surum\":\"" + Program.Surum + "\",\"cihazlar\":[");
-                        var list = new List<Cihaz>();
-                        try { list = tarayici.Cihazlar(); } catch { }
-                        for (int i = 0; i < list.Count; i++) sb.Append(i > 0 ? "," : "").Append("{\"id\":").Append(Str(list[i].Id)).Append(",\"ad\":").Append(Str(list[i].Ad)).Append("}");
-                        sb.Append("]}");
+                        var sb = new StringBuilder("{\"surum\":\"" + Program.Surum + "\",\"eslesik\":" + (eslesik ? "true" : "false"));
+                        if (eslesik)
+                        {
+                            sb.Append(",\"cihazlar\":[");
+                            var list = new List<Cihaz>();
+                            try { list = tarayici.Cihazlar(); } catch { }
+                            for (int i = 0; i < list.Count; i++) sb.Append(i > 0 ? "," : "").Append("{\"id\":").Append(Str(list[i].Id)).Append(",\"ad\":").Append(Str(list[i].Ad)).Append(",\"yol\":").Append(Str(list[i].Yol)).Append("}");
+                            sb.Append("]");
+                        }
+                        sb.Append("}");
                         Yaz(s, 200, "application/json", Json(sb.ToString()), kaynak); return;
                     }
-                    if (kaynak == null) { Yaz(s, 403, "application/json", Json("{\"hata\":\"Tarama yalnızca optik okuma sayfasından başlatılabilir.\"}"), null); return; }
+                    if (!eslesik) { Yaz(s, 401, "application/json", Json("{\"hata\":\"Köprü bu sayfayla eşleşmemiş.\"}"), kaynak); return; }
+                    if (yontem == "POST" && yol == "/yetenek")
+                    {
+                        var g = Encoding.UTF8.GetString(govde ?? new byte[0]);
+                        try
+                        {
+                            var y = tarayici.Yetenekler(Alan(g, "cihaz"));
+                            Yaz(s, 200, "application/json", Json("{\"besleyici\":" + B(y.Besleyici) + ",\"cift\":" + B(y.CiftYuz) + ",\"bos\":" + B(y.BosAtla) + "}"), kaynak);
+                        }
+                        catch (Exception ex) { Yaz(s, 409, "application/json", Json("{\"hata\":" + Str(ex.Message) + "}"), kaynak); }
+                        return;
+                    }
                     if (yontem == "POST" && yol == "/tara")
                     {
                         var g = Encoding.UTF8.GetString(govde ?? new byte[0]);
                         var cihaz = Alan(g, "cihaz");
                         int dpi; if (!int.TryParse(Alan(g, "dpi") ?? "200", out dpi)) dpi = 200;
-                        dpi = Math.Max(100, Math.Min(400, dpi));
-                        var renkli = (Alan(g, "renk") ?? "gri") == "renkli";
-                        var cift = (Alan(g, "cift") ?? "false") == "true";
+                        var ayar = new TaramaAyari
+                        {
+                            Dpi = Math.Max(100, Math.Min(400, dpi)),
+                            Renkli = (Alan(g, "renk") ?? "gri") == "renkli",
+                            Cift = (Alan(g, "cift") ?? "false") == "true",
+                            BosAtla = (Alan(g, "bos") ?? "true") == "true"
+                        };
                         try
                         {
-                            var isi = tarayici.Baslat(cihaz, dpi, renkli, cift);
+                            var isi = tarayici.Baslat(cihaz, ayar);
                             Yaz(s, 200, "application/json", Json("{\"is\":\"" + isi.Id + "\"}"), kaynak);
                         }
                         catch (InvalidOperationException ex) { Yaz(s, 409, "application/json", Json("{\"hata\":" + Str(ex.Message) + "}"), kaynak); }
                         return;
                     }
                     var m = Regex.Match(yol, @"^/is/([0-9a-f]{12})(?:/(\d+))?$");
+                    if (yontem == "DELETE" && m.Success && !m.Groups[2].Success)
+                    {
+                        tarayici.Sil(m.Groups[1].Value);
+                        Yaz(s, 204, null, new byte[0], kaynak); return;
+                    }
                     if (yontem == "GET" && m.Success)
                     {
                         var isi = tarayici.Is(m.Groups[1].Value);
@@ -137,20 +190,21 @@ namespace Kopru
         private static void Yaz(Stream s, int kod, string tur, byte[] govde, string kaynak, bool onIstek = false)
         {
             var sb = new StringBuilder();
-            sb.Append("HTTP/1.1 ").Append(kod).Append(' ').Append(kod == 200 ? "OK" : kod == 204 ? "No Content" : kod == 403 ? "Forbidden" : kod == 404 ? "Not Found" : kod == 409 ? "Conflict" : "Error").Append("\r\n");
+            sb.Append("HTTP/1.1 ").Append(kod).Append(' ').Append(kod == 200 ? "OK" : kod == 204 ? "No Content" : kod == 401 ? "Unauthorized" : kod == 403 ? "Forbidden" : kod == 404 ? "Not Found" : kod == 409 ? "Conflict" : "Error").Append("\r\n");
             if (tur != null) sb.Append("Content-Type: ").Append(tur).Append(tur.StartsWith("application/json") ? "; charset=utf-8" : "").Append("\r\n");
             sb.Append("Content-Length: ").Append(govde.Length).Append("\r\n");
             sb.Append("Cache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n");
             if (kaynak != null)
             {
                 sb.Append("Access-Control-Allow-Origin: ").Append(kaynak).Append("\r\nVary: Origin\r\n");
-                if (onIstek) sb.Append("Access-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, Accept\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Max-Age: 600\r\n");
+                if (onIstek) sb.Append("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, Accept, X-Kopru-Anahtar\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Max-Age: 600\r\n");
             }
             sb.Append("\r\n");
             var h = Encoding.ASCII.GetBytes(sb.ToString());
             s.Write(h, 0, h.Length); s.Write(govde, 0, govde.Length); s.Flush();
         }
 
+        private static string B(bool b) { return b ? "true" : "false"; }
         private static byte[] Json(string j) { return Encoding.UTF8.GetBytes(j); }
         private static string Str(string v)
         {
