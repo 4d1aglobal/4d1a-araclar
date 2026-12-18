@@ -99,3 +99,22 @@ export function parseDat(text, fields, n) {
   });
   return { list: out, errors };
 }
+
+/* ---------- dışa aktarım: sabit sütunlu TXT/DAT ---------- */
+/** Hazır sütun düzenleri (kurumun otomasyonu hangi düzeni bekliyorsa ona göre seçilir ya da elle yazılır). */
+export const EXPORT_PRESETS = [
+  { id: 'basit', ad: 'Numara, kitapçık, cevaplar', duzen: 'no:10\nkitapcik:1\ncevaplar' },
+  { id: 'tam', ad: 'Sıfırlı numara, ad, şube, kitapçık, cevaplar', duzen: 'no0:6\nad:20\nsinif:4\nkitapcik:1\ncevaplar' },
+  { id: 'sirali', ad: 'Sıra, numara, ad, cevaplar', duzen: 'sira:4\nno:10\nad:25\ncevaplar' },
+];
+// Windows-1254 (Türkçe) karşılıkları: eski otomasyon programlarının çoğu bu kodlamayı bekler.
+const CP1254 = { 'Ç': 0xC7, 'ç': 0xE7, 'Ğ': 0xD0, 'ğ': 0xF0, 'İ': 0xDD, 'ı': 0xFD, 'Ö': 0xD6, 'ö': 0xF6, 'Ş': 0xDE, 'ş': 0xFE, 'Ü': 0xDC, 'ü': 0xFC, 'Â': 0xC2, 'â': 0xE2, 'Î': 0xCE, 'î': 0xEE, 'Û': 0xDB, 'û': 0xFB };
+/** Metni Windows-1254 baytlarına çevirir; karşılığı olmayan karakter "?" olur (satır genişliği korunur). */
+export function encode1254(text) {
+  const out = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], c = ch.charCodeAt(0);
+    out[i] = c < 0x80 ? c : (CP1254[ch] ?? 0x3F);
+  }
+  return out;
+}

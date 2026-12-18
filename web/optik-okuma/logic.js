@@ -390,13 +390,14 @@ function scoreSections(answers, key, penalty, sections) {
 //   no:10  öğrenci numarası (sola dayalı, boşlukla doldurulur)   no0:10  sağa dayalı, sıfırla doldurulur
 //   kitapcik:1   cevaplar (genişlik verilmezse soru sayısı)   sira:4   bosluk:3   sabit:METİN
 // Cevaplarda boş soru boşluk, çift işaret * olur.
-var LAYOUT_FIELDS = ['no', 'no0', 'kitapcik', 'cevaplar', 'sira', 'bosluk', 'sabit'];
+//   ad:20  ad soyad (büyük harf; kurum panelinde)   sinif:4  sınıf / şube (kurum panelinde)
+var LAYOUT_FIELDS = ['no', 'no0', 'kitapcik', 'cevaplar', 'sira', 'bosluk', 'sabit', 'ad', 'sinif'];
 function parseLayout(text) {
   var fields = [], errors = [];
   String(text || '').split(/\r?\n/).forEach(function (raw, i) {
     var line = raw.trim(); if (!line) return;
     var m = /^([a-zçğıöşü0]+)\s*(?::\s*(.*))?$/i.exec(line);
-    var name = m ? m[1].toLocaleLowerCase('tr-TR').replace('kitapçık', 'kitapcik').replace('boşluk', 'bosluk').replace('sıra', 'sira') : '';
+    var name = m ? m[1].toLocaleLowerCase('tr-TR').replace('kitapçık', 'kitapcik').replace('boşluk', 'bosluk').replace('sıra', 'sira').replace('sınıf', 'sinif').replace('şube', 'sinif') : '';
     if (!m || LAYOUT_FIELDS.indexOf(name) < 0) { errors.push((i + 1) + '. satır anlaşılamadı: "' + line + '".'); return; }
     var arg = m[2] === undefined ? '' : m[2];
     if (name === 'sabit') { fields.push({ f: name, text: arg }); return; }
@@ -412,7 +413,7 @@ function fit(s, w, right, padCh) {
   var pad = new Array(w - s.length + 1).join(padCh);
   return right ? pad + s : s + pad;
 }
-/* rec: { no, booklet, answers:[{pick}], n }, idx: 1'den başlayan sıra */
+/* rec: { no, booklet, answers:[{pick}], n, ad, sinif }, idx: 1'den başlayan sıra */
 function fixedLine(fields, rec, idx) {
   var out = '';
   fields.forEach(function (x) {
@@ -422,6 +423,8 @@ function fixedLine(fields, rec, idx) {
     else if (x.f === 'no') out += fit((rec.no || '').replace(/\?/g, ' '), x.w);
     else if (x.f === 'no0') out += fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0');
     else if (x.f === 'kitapcik') out += fit(/^[A-D]$/.test(rec.booklet || '') ? rec.booklet : '', x.w);
+    else if (x.f === 'ad') out += fit(String(rec.ad || '').toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim(), x.w);
+    else if (x.f === 'sinif') out += fit(String(rec.sinif || '').trim(), x.w);
     else if (x.f === 'cevaplar') {
       var a = (rec.answers || []).map(function (q) { return q.pick >= 0 ? LET[q.pick] : q.pick === -2 ? '*' : ' '; }).join('');
       out += fit(a, x.w || a.length);

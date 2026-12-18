@@ -149,7 +149,19 @@
         </div>
         <div id="rs-tiles" class="oo-tiles"></div>
         <div id="rs-warn" class="kp-card kp-warn" role="status" hidden><p id="rs-warn-text"></p><div class="ba-actions"><button id="rs-accept" class="ba-btn" type="button">Şüphelileri okunduğu gibi kabul et</button></div></div>
-        <div class="ba-actions"><button id="rs-xlsx" class="ba-btn ba-btn-success" type="button">Excel indir</button><button id="rs-csv" class="ba-btn" type="button">CSV indir</button><button id="rs-karne" class="ba-btn ba-btn-primary" type="button">Karneleri indir (PDF)</button><button id="rs-links" class="ba-btn" type="button">Veli bağlantıları</button></div>
+        <div class="ba-actions"><button id="rs-xlsx" class="ba-btn ba-btn-success" type="button">Excel indir</button><button id="rs-csv" class="ba-btn" type="button">CSV indir</button><button id="rs-fixed" class="ba-btn" type="button" aria-expanded="false" aria-controls="rs-fixed-box">TXT / DAT (otomasyona)</button><button id="rs-karne" class="ba-btn ba-btn-primary" type="button">Karneleri indir (PDF)</button><button id="rs-links" class="ba-btn" type="button">Veli bağlantıları</button></div>
+        <div id="rs-fixed-box" class="kp-card" hidden>
+          <h3 class="kp-h3">Otomasyon için sabit sütunlu dosya</h3>
+          <p class="kp-muted">Kurumunuzun otomasyon programı optik okuyucunun TXT ya da DAT dosyasını hangi düzende bekliyorsa onu yazın; düzen bu bilgisayarda saklanır. Her satıra bir alan: <code>no:10</code> numara (sola dayalı), <code>no0:6</code> numara (sıfırla doldurulur), <code>ad:20</code> ad soyad (büyük harf), <code>sinif:4</code> şube, <code>kitapcik:1</code>, <code>cevaplar</code> (boş soru boşluk, çift işaret *), <code>sira:4</code> satır sırası, <code>bosluk:3</code>, <code>sabit:METİN</code>.</p>
+          <div class="kp-bar">
+            <div class="ba-field kp-grow"><label for="rs-preset">Hazır düzen</label><select id="rs-preset"><option value="">Seçin…</option></select></div>
+            <div class="ba-field"><label for="rs-enc">Karakter kodlaması</label><select id="rs-enc"><option value="1254">Windows-1254 (Türkçe, çoğu otomasyon)</option><option value="utf8">UTF-8</option></select></div>
+          </div>
+          <div class="ba-field"><label for="rs-layout">Sütun düzeni</label><textarea id="rs-layout" rows="5" spellcheck="false" autocomplete="off" class="kp-mono"></textarea><div class="hint" id="rs-layout-info"></div></div>
+          <p class="kp-muted">İlk satırın görünümü (boşluklar · ile gösterilir)</p>
+          <pre id="rs-layout-preview" class="kp-pre"></pre>
+          <div class="ba-actions"><button id="rs-txt" class="ba-btn ba-btn-primary" type="button">TXT indir</button><button id="rs-dat" class="ba-btn" type="button">DAT indir</button></div>
+        </div>
         <p id="rs-info" class="kp-muted" role="status"></p>
         <div id="rs-links-box" class="kp-card" hidden><h3 class="kp-h3">Veli bağlantıları</h3><p class="kp-muted">Her bağlantı yalnızca o öğrencinin sonucunu taşır ve sonucu sunucuya göndermeden telefonda açar. Yalnızca öğrencinin velisine iletin.</p><div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Öğrenci</th><th>Bağlantı</th></tr></thead><tbody id="rs-links-rows"></tbody></table></div></div>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-rows"></tbody></table></div>
@@ -209,7 +221,7 @@
     <article class="ba-content">
       <h2>Kurum paneli ne işe yarar?</h2>
       <p>Optik okuma aracı tek bir sınavın kâğıtlarını okuyup net hesaplar. Bir dershane ya da kursun ihtiyacı ise bundan geniştir: yüzlerce öğrencinin listesi, her hafta yapılan denemeler, şube ve kurum sıralaması, velilere giden karneler ve hangi konuda geride kalındığını gösteren analizler. Kurum paneli bu işlerin hepsini tek sayfada toplar. Öğrenci listesini bir kez girersiniz; her deneme için şablonu seçip anahtarı yazarsınız; kâğıtları okutursunuz ve sonuçlar öğrencilerle kendiliğinden eşleşir. Sınavlar arşivde kalır, böylece bir öğrencinin denemeler boyunca nasıl ilerlediğini görebilirsiniz.</p>
-      <p>Panel, kurumunuzun kullandığı otomasyon programının yerine geçmek için değil, ona veri vermek için tasarlandı. Taksit, tahsilat, yoklama gibi işler otomasyonunuzda kalır; okuma, değerlendirme ve analiz burada yapılır, sonuçlar Excel, CSV ya da sabit sütunlu TXT/DAT olarak otomasyona aktarılır.</p>
+      <p>Panel, kurumunuzun kullandığı otomasyon programının yerine geçmek için değil, ona veri vermek için tasarlandı. Taksit, tahsilat, yoklama gibi işler otomasyonunuzda kalır; okuma, değerlendirme ve analiz burada yapılır, sonuçlar Excel, CSV ya da sabit sütunlu TXT/DAT olarak otomasyona aktarılır. TXT/DAT düzenini (numara, ad, şube, kitapçık ve cevap sütunlarının yeri ve genişliği) otomasyonunuzun beklediği biçimde bir kez yazarsınız; panel düzeni saklar ve her sınavda aynı dosyayı üretir. Türkçe karakterler varsayılan olarak eski programların çoğunun okuduğu Windows-1254 kodlamasıyla yazılır.</p>
 
       <h2>Bir denemenin akışı</h2>
       <ol class="ba-steps">

@@ -505,3 +505,54 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await expect(page.locator('#rs-rows')).not.toContainText('kontrol bekliyor');
   });
 });
+
+test.describe('Optik Okuma kurum TXT/DAT dışa aktarımı', () => {
+  test('düzen hazır şablondan seçilir, saklanır; dosya Windows-1254 ya da UTF-8 iner', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    await page.locator('#tab-aktar').click();
+    const line = (no: string, ad: string, bk: string, ans: string) => no.padStart(6, '0') + ad.padEnd(20) + bk + ans.padEnd(40);
+    await page.locator('#im-fmt').setInputFiles({ name: 'f.fmt', mimeType: 'text/plain', buffer: Buffer.from('NO,1,6\nAD,7,20\nKITAPCIK,27,1\nCEVAP,28,40\n') });
+    await page.locator('#im-file').setInputFiles({ name: 'o.dat', mimeType: 'text/plain', buffer: Buffer.from([line('101', 'ELIF KAYA', 'A', KEY), line('203', 'ZEYNEP', 'A', 'AB*D' + ' '.repeat(36))].join('\r\n')) });
+    await page.locator('#im-run').click();
+    await expect(page.locator('#kp-status')).toContainText('2 sonuç');
+    await page.locator('#tab-sonuc').click();
+    await page.locator('#rs-sort').selectOption('no');
+    await page.locator('#rs-fixed').click();
+    await expect(page.locator('#rs-fixed-box')).toBeVisible();
+    // varsayılan: sıfırlı numara + ad + şube + kitapçık + cevaplar
+    await expect(page.locator('#rs-layout')).toHaveValue('no0:6\nad:20\nsinif:4\nkitapcik:1\ncevaplar');
+    await expect(page.locator('#rs-layout-info')).toContainText('Satır uzunluğu 71 karakter');
+    await expect(page.locator('#rs-layout-preview')).toContainText('000101ELİF·KAYA');
+    const [d1] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-txt').click()]);
+    expect(d1.suggestedFilename()).toBe('sonuclar-deneme-1.txt');
+    const b1 = readFileSync((await d1.path())!);
+    const lines = b1.toString('latin1').split('\r\n');
+    expect(lines.length).toBe(3); // iki satır + son satır sonu
+    expect(lines[0].length).toBe(71);
+    expect(b1.indexOf(0xDD)).toBe(8); // "ELİF" içindeki İ, Windows-1254'te 0xDD
+    expect(lines[1].slice(0, 6)).toBe('000203');
+    expect(lines[1].slice(26, 30)).toBe('12-B');
+    expect(lines[1].slice(31, 35)).toBe('AB*D');
+    // elle düzen + UTF-8; düzen yeniden açılışta saklı kalır
+    await page.locator('#rs-layout').fill('sira:3\nno:8\nsabit:|\ncevaplar:10');
+    await page.locator('#rs-layout').blur();
+    await page.locator('#rs-enc').selectOption('utf8');
+    const [d2] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-dat').click()]);
+    expect(d2.suggestedFilename()).toBe('sonuclar-deneme-1.dat');
+    expect(readFileSync((await d2.path())!, 'utf8').split('\r\n')[0]).toBe('001101     |' + KEY.slice(0, 10));
+    await page.locator('#rs-layout').fill('bilinmeyen:3');
+    await expect(page.locator('#rs-layout-info')).toContainText('anlaşılamadı');
+    await page.locator('#rs-layout').fill('sira:3\nno:8\nsabit:|\ncevaplar:10');
+    await page.locator('#rs-layout').blur();
+    await page.reload();
+    await page.locator('#tab-sonuc').click();
+    await page.locator('#rs-fixed').click();
+    await expect(page.locator('#rs-layout')).toHaveValue('sira:3\nno:8\nsabit:|\ncevaplar:10');
+    await expect(page.locator('#rs-enc')).toHaveValue('utf8');
+    expect(errors).toEqual([]);
+  });
+});

@@ -10,7 +10,7 @@ import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
-import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
+import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
 const VENDOR = new URL('../../vendor/', import.meta.url).href;
@@ -569,6 +569,7 @@ async function renderResults() {
   const ipList = Object.entries(ex.iptal || {}).filter(([, q]) => q.length);
   const ipNote = ipList.length ? ` İptal edilen sorular: ${ipList.map(([L, q]) => `${ex.booklet ? L + ' ' : ''}${q.join(', ')}`).join(' · ')} (${ex.iptalKural === 'dogru' ? 'herkese doğru sayıldı' : 'değerlendirme dışı'}).` : '';
   renderAbsent(ex, all, sinif);
+  if (!$('rs-fixed-box').hidden) fixedPreview();
   renderPending(ex, rows);
   $('rs-info').textContent = rows.length ? `${ex.scoreType ? 'Puanlar yaklaşıktır; resmî puan standart sapmayla hesaplanır.' : ''}${ipNote}`.trim() : 'Bu sınav için henüz sonuç yok. Okuma sekmesinden kâğıtları okutun.';
 }
@@ -653,6 +654,39 @@ $('rs-xlsx').addEventListener('click', () => {
   xlsxDownload(resultAoa(ex, lastRows), `sonuclar-${fileSafe(ex.ad)}.xlsx`, ex.ad, extra).catch(fail);
 });
 $('rs-csv').addEventListener('click', () => { const ex = curResExam(); if (ex && lastRows.length) downloadBlob(new Blob([csvOf(resultAoa(ex, lastRows))], { type: 'text/csv' }), `sonuclar-${fileSafe(ex.ad)}.csv`); });
+
+/* otomasyon için sabit sütunlu TXT/DAT: düzen ve kodlama bu bilgisayarda ('ayar' deposu, id 'aktarim') saklanır */
+let aktarim = { id: 'aktarim', duzen: EXPORT_PRESETS[1].duzen, enc: '1254' };
+for (const p of EXPORT_PRESETS) $('rs-preset').add(new Option(p.ad, p.id));
+const fixedRec = (x) => ({ no: x.no, booklet: x.booklet, ad: x.ad, sinif: x.sinif, answers: Array.from(x.answers || '').map((ch) => ({ pick: ch === '*' ? -2 : O.LET.indexOf(ch) })) });
+function fixedPreview() {
+  const ex = curResExam(), L = O.parseLayout($('rs-layout').value);
+  const sample = lastRows[0] || { no: '1042', booklet: 'A', ad: 'Ayşe Yılmaz', sinif: '12-A', answers: 'ABCDE'.repeat(Math.ceil((ex ? ex.n : 40) / 5)).slice(0, ex ? ex.n : 40) };
+  const line = O.fixedLine(L.fields, fixedRec(sample), 1);
+  $('rs-layout-info').textContent = L.errors.length ? L.errors.join(' ') : `Satır uzunluğu ${line.length} karakter${lastRows[0] ? '' : ' (örnek öğrenciyle)'}.`;
+  $('rs-layout-preview').textContent = line.replace(/ /g, '·') || ' ';
+  return L;
+}
+async function saveAktarim() { aktarim = { ...aktarim, duzen: $('rs-layout').value, enc: $('rs-enc').value }; await DB.put('ayar', aktarim).catch(() => {}); }
+$('rs-fixed').addEventListener('click', () => {
+  const box = $('rs-fixed-box'); box.hidden = !box.hidden; $('rs-fixed').setAttribute('aria-expanded', String(!box.hidden));
+  if (!box.hidden) { $('rs-layout').value = aktarim.duzen; $('rs-enc').value = aktarim.enc; fixedPreview(); }
+});
+$('rs-preset').addEventListener('change', () => { const p = EXPORT_PRESETS.find((x) => x.id === $('rs-preset').value); if (p) { $('rs-layout').value = p.duzen; fixedPreview(); saveAktarim(); } });
+$('rs-layout').addEventListener('input', () => { $('rs-preset').value = ''; fixedPreview(); });
+$('rs-layout').addEventListener('change', saveAktarim);
+$('rs-enc').addEventListener('change', saveAktarim);
+for (const ext of ['txt', 'dat']) $('rs-' + ext).addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex) return;
+  const L = fixedPreview();
+  if (L.errors.length || !L.fields.length) { showError($('kp-error'), L.errors.join(' ') || 'Sütun düzeni boş.'); return; }
+  if (!lastRows.length) { showError($('kp-error'), 'Bu sınav için sonuç yok.'); return; }
+  await saveAktarim();
+  const text = lastRows.map((x, i) => O.fixedLine(L.fields, fixedRec(x), i + 1)).join('\r\n') + '\r\n';
+  const body = aktarim.enc === 'utf8' ? text : encode1254(text);
+  downloadBlob(new Blob([body], { type: 'text/plain' }), `sonuclar-${fileSafe(ex.ad)}${$('rs-sinif').value ? '-' + fileSafe($('rs-sinif').value) : ''}.${ext}`);
+  status(`${lastRows.length} satırlık ${ext.toUpperCase()} dosyası indirildi (${aktarim.enc === 'utf8' ? 'UTF-8' : 'Windows-1254'}).`);
+});
 
 /** Karne verisi: şube ve kurum ortalamaları, gelişim, zayıf kazanımlar. */
 async function reportItems(ex, rows, all) {
@@ -839,6 +873,7 @@ $('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); kurum 
 async function loadAll() {
   [students, exams] = await Promise.all([DB.all('ogrenci'), DB.all('sinav')]);
   kurum = (await DB.get('ayar', 'kurum')) || kurum;
+  aktarim = { ...aktarim, ...((await DB.get('ayar', 'aktarim')) || {}) };
   resultCounts = new Map(); for (const r of await DB.all('sonuc')) resultCounts.set(r.sinavId, (resultCounts.get(r.sinavId) || 0) + 1);
   fillSinifSelects(); fillExamSelects(); renderStudents(); renderExams(); renderRead();
   const sel = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
