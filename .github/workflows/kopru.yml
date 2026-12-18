@@ -1,0 +1,36 @@
+name: Tarama köprüsü
+
+on:
+  push:
+    paths: ['kopru/**', '.github/workflows/kopru.yml']
+    tags: ['kopru-v*']
+  pull_request:
+    paths: ['kopru/**', '.github/workflows/kopru.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Derle
+        run: dotnet build kopru/Kopru.csproj -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Tarama-Kopru
+          path: |
+            out/4D1A-Tarama-Kopru.exe
+            out/4D1A-Tarama-Kopru.exe.config
+      - name: Sürüm yayımla
+        if: startsWith(github.ref, 'refs/tags/kopru-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/4D1A-Tarama-Kopru.exe
+          name: 4D1A Tarama Köprüsü ${{ github.ref_name }}
+          body: Optik Okuma Kurum Paneli için Windows tarama köprüsü. İndirip çalıştırın; saatin yanındaki simgeden yönetilir.
