@@ -10,6 +10,7 @@ import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
+import { verifyLicense, parseLicense } from './lisans.js';
 import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -634,8 +635,33 @@ $('im-run').addEventListener('click', async () => {
 function renderKurum() {
   $('ku-ad').value = kurum.ad || ''; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {});
+  renderLicense();
   bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
+/* lisans: imza bu bilgisayarda doğrulanır, dosya hiçbir yere gönderilmez */
+async function renderLicense() {
+  const rec = await DB.get('ayar', 'lisans').catch(() => null), el = $('ku-lic');
+  $('ku-lic-del').hidden = !rec;
+  if (!rec) { el.textContent = 'Lisans yüklenmedi. Beta süresince bütün özellikler ücretsiz ve açıktır.'; return; }
+  const v = await verifyLicense(rec.metin);
+  let t = v.ok ? `Lisanslı: ${v.mesaj}.` : v.mesaj;
+  if (v.ok && v.kalanGun <= 30) t += ` Süre bitimine ${v.kalanGun} gün kaldı; yenilemek için 4D1A ile iletişime geçin.`;
+  if (v.ok && v.data.ogrenci && students.length > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${students.length}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor.`;
+  el.textContent = t;
+}
+$('ku-lic-file').addEventListener('change', async () => {
+  const f = $('ku-lic-file').files[0]; $('ku-lic-file').value = ''; if (!f) return;
+  try {
+    if (f.size > 16384) throw new Error('Bu dosya lisans dosyası olamayacak kadar büyük.');
+    const p = parseLicense(await f.text());
+    if (!p) throw new Error('Bu dosya 4D1A optik okuma lisansı değil ya da bozulmuş.');
+    const v = await verifyLicense(p.raw);
+    if (!v.ok && (v.durum === 'imza-gecersiz' || v.durum === 'bozuk' || v.durum === 'anahtar-yok')) throw new Error(v.mesaj);
+    await DB.put('ayar', { id: 'lisans', metin: p.raw, yuklendi: new Date().toISOString() });
+    await renderLicense(); status(v.ok ? 'Lisans yüklendi.' : `Lisans kaydedildi ama geçerli değil: ${v.mesaj}`);
+  } catch (err) { fail(err); }
+});
+$('ku-lic-del').addEventListener('click', async () => { await DB.del('ayar', 'lisans'); await renderLicense(); status('Lisans bu bilgisayardan kaldırıldı.'); });
 async function logoData(file) {
   const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/png');
