@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
+  <title>Optik Okuma Kurum Paneli – Dershane ve Kurslar İçin Sınav Değerlendirme</title>
+  <meta name="description" content="Dershane ve kurslar için optik okuma paneli: öğrenci listesi, öğrenciye özel cevap kâğıdı, LGS-TYT-AYT-KPSS şablonları, sıralama, soru ve kazanım analizi, karne ve veli bağlantısı. Veriler bilgisayarınızda kalır.">
+  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/kurum/">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/ba.css">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="stylesheet" href="panel.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Optik Okuma Kurum Paneli – 4D1A","applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"url":"https://araclar.4d1a.com/optik-okuma/kurum/"}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Optik Okuma","item":"https://araclar.4d1a.com/optik-okuma/"},{"@type":"ListItem","position":3,"name":"Kurum Paneli","item":"https://araclar.4d1a.com/optik-okuma/kurum/"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Öğrenci listesi ve sonuçlar nerede saklanıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Bu bilgisayardaki tarayıcının kendi deposunda (IndexedDB). Hiçbir sunucuya gönderilmez. Tarayıcı verisi silinirse ya da başka bilgisayara geçerseniz kaybolmaması için Kurum sekmesinden düzenli olarak yedek dosyası indirin; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz."}}, {"@type": "Question", "name": "Öğrenci listesini Excel'den alabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İlk satırında No, Ad Soyad ve Sınıf başlıkları olan bir Excel (XLSX) ya da CSV dosyası yükleyin; isteğe bağlı Veli Telefonu sütunu da okunur. Aynı numaralı öğrenci varsa bilgileri güncellenir."}}, {"@type": "Question", "name": "Öğrenciye özel form ne işe yarar?", "acceptedAnswer": {"@type": "Answer", "text": "Her öğrenci için adı, sınıfı ve sınav adı basılı, numarası yuvarlaklara kodlanmış bir cevap kâğıdı çıkar. Öğrenci numara kodlamaz, yanlış kodlama riski kalmaz; okunan kâğıt doğrudan öğrenciyle eşleşir."}}, {"@type": "Question", "name": "LGS, TYT, AYT ve KPSS puanı resmî puanla aynı mı?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, yaklaşıktır. Resmî puanlar adayların ortalaması ve standart sapmasıyla hesaplanır; panel ise sitedeki puan hesaplama araçlarının katsayılarıyla tahmini bir puan verir. Kurum içi sıralama ve gelişim takibi için yeterlidir; resmî puan yerine kullanılmamalıdır."}}, {"@type": "Question", "name": "Veli bağlantısı nasıl çalışır, güvenli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Bağlantı, öğrencinin sonucunu adresin # işaretinden sonraki kısmında sıkıştırılmış olarak taşır. Tarayıcılar bu kısmı sunucuya göndermez; sonuç yalnızca bağlantıyı açan telefonda gösterilir. Bağlantıyı kime gönderirseniz o kişi sonucu görebilir; bu yüzden yalnızca öğrencinin velisine iletin."}}, {"@type": "Question", "name": "Elimizdeki optik okuyucu cihazın dosyasını kullanabilir miyiz?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. İçe aktar sekmesinde cihazın ürettiği TXT ya da DAT dosyasını seçin. Alan düzenini cihazın FMT tanımındaki başlangıç ve uzunluk değerleriyle yazabilir ya da dosyadan otomatik tahmin ettirebilirsiniz. Böylece karne, sıralama ve analizleri mevcut cihazınızla okunan sınavlar için de kullanırsınız."}}, {"@type": "Question", "name": "Tarayıcıyı doğrudan bu sayfadan çalıştırabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Windows'ta 4D1A Tarama Köprüsü kuruluysa evet: Okuma sekmesinde \"Tara\" düğmesi besleyicideki kâğıtları tarar ve sayfalar geldikçe okunur. Köprü yoksa tarayıcınızın \"klasöre tara\" özelliğiyle kaydettiği klasörü izletebilir ya da PDF'i sürükleyip bırakabilirsiniz."}}, {"@type": "Question", "name": "Telefonla okuma yapılabilir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Okuma sekmesinde \"Kamerayla oku\" düğmesine basın ve kâğıdı kameraya tutun; dört köşe işareti görününce kâğıt kendiliğinden çekilir ve okunur. Toplu okuma için tarayıcı daha hızlı ve daha güvenilirdir."}}]}
+  </script>
+</head>
+<body>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../">Tüm Araçlar</a><a href="../../#hesapla" class="ba-nav-optional">Hesaplayıcılar</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
+
+  <main>
+    <section class="ba-hero ba-hero-tool"><div class="ba-container"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../">Araçlar</a></li><li><a href="../">Optik Okuma</a></li></ol>
+      <h1><span class="ba-grad">Optik Okuma Kurum Paneli</span></h1>
+      <p class="lead">Öğrenci listesinden kişiye özel cevap kâğıdına, okumadan karneye ve veli bağlantısına kadar bir denemenin bütün işi tek sayfada. Kâğıtlar ve öğrenci verileri bilgisayarınızdan çıkmaz.</p>
+      <ul class="ba-badges" aria-label="Güvence"><li>%100 ücretsiz</li><li>Kayıt yok</li><li>Dosyanız bilgisayarınızdan çıkmaz</li></ul>
+    </div></section>
+
+    <div class="ba-container">
+    <section class="ba-tool kp" aria-label="Kurum paneli">
+      <div class="kp-tabs" role="tablist" aria-label="Panel bölümleri">
+        <button role="tab" id="tab-ogrenci" aria-controls="p-ogrenci" aria-selected="true">Öğrenciler</button>
+        <button role="tab" id="tab-sinav" aria-controls="p-sinav" aria-selected="false" tabindex="-1">Sınavlar</button>
+        <button role="tab" id="tab-okuma" aria-controls="p-okuma" aria-selected="false" tabindex="-1">Okuma</button>
+        <button role="tab" id="tab-sonuc" aria-controls="p-sonuc" aria-selected="false" tabindex="-1">Sonuçlar ve karne</button>
+        <button role="tab" id="tab-analiz" aria-controls="p-analiz" aria-selected="false" tabindex="-1">Analiz</button>
+        <button role="tab" id="tab-aktar" aria-controls="p-aktar" aria-selected="false" tabindex="-1">İçe aktar</button>
+        <button role="tab" id="tab-kurum" aria-controls="p-kurum" aria-selected="false" tabindex="-1">Kurum ve yedek</button>
+      </div>
+      <div id="kp-error" class="ba-error" role="alert"></div>
+      <p id="kp-status" class="kp-status" role="status"></p>
+
+      <section id="p-ogrenci" role="tabpanel" aria-labelledby="tab-ogrenci">
+        <div class="kp-bar">
+          <div class="ba-field"><label for="st-filter">Şube</label><select id="st-filter"><option value="">Tümü</option></select></div>
+          <div class="ba-field kp-grow"><label for="st-search">Ara</label><input id="st-search" type="search" placeholder="Ad ya da numara"></div>
+          <div class="ba-actions"><label class="ba-btn" for="st-file">Excel / CSV'den al</label><input id="st-file" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"><button id="st-export" class="ba-btn" type="button">Listeyi indir</button></div>
+        </div>
+        <p id="st-import-info" class="kp-muted"></p>
+        <form id="st-form" class="kp-inline" autocomplete="off">
+          <div class="ba-field"><label for="st-no">No</label><input id="st-no" inputmode="numeric" maxlength="6" required></div>
+          <div class="ba-field kp-grow"><label for="st-ad">Ad soyad</label><input id="st-ad" maxlength="60" required></div>
+          <div class="ba-field"><label for="st-sinif">Sınıf / şube</label><input id="st-sinif" maxlength="14" list="sinif-list"></div>
+          <div class="ba-field"><label for="st-tel">Veli telefonu</label><input id="st-tel" inputmode="tel" maxlength="20"></div>
+          <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit" id="st-save">Ekle</button><button class="ba-btn" type="button" id="st-cancel" hidden>Vazgeç</button></div>
+        </form>
+        <datalist id="sinif-list"></datalist>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">No</th><th>Ad soyad</th><th>Sınıf</th><th>Veli telefonu</th><th><span class="visually-hidden">İşlem</span></th></tr></thead><tbody id="st-rows"></tbody></table></div>
+        <p id="st-count" class="kp-muted"></p>
+      </section>
+
+      <section id="p-sinav" role="tabpanel" aria-labelledby="tab-sinav" hidden>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Sınav</th><th>Tarih</th><th>Tür</th><th class="n">Soru</th><th class="n">Okunan</th><th><span class="visually-hidden">İşlem</span></th></tr></thead><tbody id="ex-rows"></tbody></table></div>
+        <div class="ba-actions"><button id="ex-new" class="ba-btn ba-btn-primary" type="button">Yeni sınav</button></div>
+        <form id="ex-form" class="kp-card" hidden autocomplete="off">
+          <h2 class="kp-h" id="ex-form-title">Yeni sınav</h2>
+          <div class="kp-grid">
+            <div class="ba-field"><label for="ex-tpl">Şablon</label><select id="ex-tpl"></select></div>
+            <div class="ba-field kp-grow"><label for="ex-ad">Sınav adı</label><input id="ex-ad" maxlength="40" required placeholder="TYT Deneme 3"></div>
+            <div class="ba-field"><label for="ex-tarih">Tarih</label><input id="ex-tarih" type="date"></div>
+            <div class="ba-field"><label for="ex-n">Soru sayısı</label><input id="ex-n" type="number" min="5" max="120" value="40" inputmode="numeric"></div>
+            <div class="ba-field"><label for="ex-choices">Şık</label><select id="ex-choices"><option value="4">4 (A–D)</option><option value="5" selected>5 (A–E)</option></select></div>
+            <div class="ba-field"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
+            <div class="ba-field"><label for="ex-score">Puan türü</label><select id="ex-score"><option value="">Yok (yalnızca net)</option></select></div>
+          </div>
+          <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> A/B kitapçık türü kullanılacak</label></div>
+          <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false"></textarea><div class="hint" id="ex-sections-info"></div></div>
+          <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyA-info"></div></div>
+          <div class="ba-field" id="ex-keyB-field" hidden><label for="ex-keyB">B kitapçığı anahtarı</label><textarea id="ex-keyB" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyB-info"></div></div>
+          <div class="ba-actions"><label class="ba-btn" for="ex-keyfile">Anahtarı Excel / CSV'den al</label><input id="ex-keyfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
+          <div class="ba-field"><label for="ex-kazanim">Kazanımlar (isteğe bağlı: "1-5: T.8.1.1" ya da her satıra bir kod)</label><textarea id="ex-kazanim" rows="3" spellcheck="false"></textarea><div class="hint" id="ex-kazanim-info"></div></div>
+          <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ex-cancel">Vazgeç</button></div>
+          <div class="kp-sep"></div>
+          <h3 class="kp-h3">Cevap kâğıdı</h3>
+          <div class="kp-bar">
+            <div class="ba-actions"><button class="ba-btn" type="button" id="ex-form-pdf">Boş form PDF</button></div>
+            <div class="ba-field"><label for="ex-form-sinif">Öğrenciye özel formlar</label><select id="ex-form-sinif"><option value="">Bütün öğrenciler</option></select></div>
+            <div class="ba-actions"><button class="ba-btn" type="button" id="ex-student-pdf">Kişiye özel formları indir</button></div>
+          </div>
+        </form>
+      </section>
+
+      <section id="p-okuma" role="tabpanel" aria-labelledby="tab-okuma" hidden>
+        <div class="kp-bar"><div class="ba-field kp-grow"><label for="rd-exam">Okunacak sınav</label><select id="rd-exam"></select></div></div>
+        <div id="rd-drop"><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG</small><span class="ba-btn">Dosya seç</span></div>
+        <div class="ba-actions kp-sources">
+          <button id="rd-bridge" class="ba-btn" type="button">Tarayıcıdan tara</button>
+          <button id="rd-watch" class="ba-btn" type="button" hidden>Tarama klasörünü izle</button>
+          <button id="rd-camera" class="ba-btn" type="button">Kamerayla oku</button>
+        </div>
+        <p id="rd-source-info" class="kp-muted" role="status"></p>
+        <div id="rd-camera-box" class="kp-card" hidden><video id="rd-video" muted playsinline aria-label="Kamera görüntüsü"></video><p id="rd-camera-state" class="kp-muted" role="status"></p><div class="ba-actions"><button id="rd-snap" class="ba-btn" type="button">Şimdi çek</button><button id="rd-camera-stop" class="ba-btn" type="button">Kamerayı kapat</button></div></div>
+        <div id="rd-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
+        <div class="kp-bar"><p id="rd-summary" class="kp-muted"></p><div class="ba-actions"><button id="rd-review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri geç</button></div></div>
+        <div id="rd-review-panel" class="oo-review" tabindex="-1" hidden>
+          <p id="rd-rv-info" aria-live="polite"></p>
+          <canvas id="rd-rv-canvas" role="img" aria-label="Kontrol edilen sorunun kâğıttaki satırı"></canvas>
+          <div id="rd-rv-buttons" class="ba-actions"></div>
+          <p class="kp-muted">Klavye: <kbd>A</kbd>–<kbd>E</kbd> şık, <kbd>0</kbd> boş, <kbd>X</kbd> geçersiz, <kbd>Enter</kbd> okunduğu gibi, <kbd>←</kbd> geri al, <kbd>Esc</kbd> kapat.</p>
+        </div>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">#</th><th>Kaynak</th><th>Kâğıttaki ad</th><th class="n">No</th><th>Öğrenci</th><th>Kitapçık</th><th>Durum</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+      </section>
+
+      <section id="p-sonuc" role="tabpanel" aria-labelledby="tab-sonuc" hidden>
+        <div class="kp-bar">
+          <div class="ba-field kp-grow"><label for="rs-exam">Sınav</label><select id="rs-exam"></select></div>
+          <div class="ba-field"><label for="rs-sinif">Şube</label><select id="rs-sinif"><option value="">Tümü</option></select></div>
+          <div class="ba-field"><label for="rs-sort">Sıralama</label><select id="rs-sort"><option value="net">Nete göre</option><option value="puan">Puana göre</option><option value="no">Numaraya göre</option></select></div>
+        </div>
+        <div id="rs-tiles" class="oo-tiles"></div>
+        <div class="ba-actions"><button id="rs-xlsx" class="ba-btn ba-btn-success" type="button">Excel indir</button><button id="rs-csv" class="ba-btn" type="button">CSV indir</button><button id="rs-karne" class="ba-btn ba-btn-primary" type="button">Karneleri indir (PDF)</button><button id="rs-links" class="ba-btn" type="button">Veli bağlantıları</button></div>
+        <p id="rs-info" class="kp-muted" role="status"></p>
+        <div id="rs-links-box" class="kp-card" hidden><h3 class="kp-h3">Veli bağlantıları</h3><p class="kp-muted">Her bağlantı yalnızca o öğrencinin sonucunu taşır ve sonucu sunucuya göndermeden telefonda açar. Yalnızca öğrencinin velisine iletin.</p><div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Öğrenci</th><th>Bağlantı</th></tr></thead><tbody id="rs-links-rows"></tbody></table></div></div>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-rows"></tbody></table></div>
+      </section>
+
+      <section id="p-analiz" role="tabpanel" aria-labelledby="tab-analiz" hidden>
+        <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-exam">Sınav</label><select id="an-exam"></select></div></div>
+        <h2 class="kp-h">Şube ortalamaları</h2>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="an-avg-head"></tr></thead><tbody id="an-avg-rows"></tbody></table></div>
+        <h2 class="kp-h">Soru analizi</h2>
+        <p class="kp-muted" id="an-item-note"></p>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="an-item-head"></tr></thead><tbody id="an-item-rows"></tbody></table></div>
+        <h2 class="kp-h">Kazanım analizi</h2>
+        <p class="kp-muted" id="an-out-note"></p>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Kazanım</th><th>Sorular</th><th class="n">Kurum başarısı</th></tr></thead><tbody id="an-out-rows"></tbody></table></div>
+        <h2 class="kp-h">Öğrenci gelişimi</h2>
+        <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-student">Öğrenci</label><select id="an-student"></select></div></div>
+        <div id="an-progress"></div>
+      </section>
+
+      <section id="p-aktar" role="tabpanel" aria-labelledby="tab-aktar" hidden>
+        <p class="kp-muted">Kurumunuzdaki optik okuyucu cihazın ürettiği sabit sütunlu TXT ya da DAT dosyasını seçili sınava aktarın; karne, sıralama ve analizler bu sonuçlar için de çalışır.</p>
+        <div class="kp-bar">
+          <div class="ba-field kp-grow"><label for="im-exam">Aktarılacak sınav</label><select id="im-exam"></select></div>
+          <div class="ba-actions"><label class="ba-btn" for="im-file">TXT / DAT dosyası seç</label><input id="im-file" type="file" accept=".txt,.dat,.csv,text/plain" class="visually-hidden"><label class="ba-btn" for="im-fmt">FMT tanımı seç</label><input id="im-fmt" type="file" accept=".fmt,.txt" class="visually-hidden"></div>
+        </div>
+        <div class="ba-field"><label for="im-def">Alan tanımı (her satıra "Alan adı başlangıç uzunluk", örneğin "Öğrenci No 1 10")</label><textarea id="im-def" rows="5" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="im-def-info"></div></div>
+        <div class="ba-actions"><button id="im-guess" class="ba-btn" type="button">Dosyadan tahmin et</button><button id="im-run" class="ba-btn ba-btn-primary" type="button">Sınava aktar</button></div>
+        <p class="kp-muted">Önizleme (ilk satırlar)</p>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">No</th><th>Ad</th><th>Kitapçık</th><th>Cevaplar</th></tr></thead><tbody id="im-rows"></tbody></table></div>
+      </section>
+
+      <section id="p-kurum" role="tabpanel" aria-labelledby="tab-kurum" hidden>
+        <form id="ku-form" class="kp-grid" autocomplete="off">
+          <div class="ba-field kp-grow"><label for="ku-ad">Kurum adı (karnede görünür)</label><input id="ku-ad" maxlength="60"></div>
+          <div class="ba-field"><label for="ku-logo">Logo (PNG ya da JPG)</label><input id="ku-logo" type="file" accept="image/png,image/jpeg"></div>
+          <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ku-logo-del">Logoyu kaldır</button></div>
+        </form>
+        <img id="ku-logo-img" alt="Kurum logosu" hidden>
+        <div class="kp-sep"></div>
+        <h2 class="kp-h">Yedek</h2>
+        <p class="kp-muted">Veriler bu bilgisayarın tarayıcısında saklanır. Tarayıcı verisini temizlemek ya da bilgisayar değiştirmek verileri siler; her hafta yedek alın.</p>
+        <div class="ba-actions"><button id="ku-backup" class="ba-btn ba-btn-success" type="button">Yedeği indir</button><label class="ba-btn" for="ku-restore">Yedekten geri yükle</label><input id="ku-restore" type="file" accept=".json,application/json" class="visually-hidden"><button id="ku-persist" class="ba-btn" type="button">Kalıcı depolama iste</button></div>
+        <p id="ku-storage" class="kp-muted"></p>
+        <div class="kp-sep"></div>
+        <h2 class="kp-h">Tarama köprüsü</h2>
+        <p class="kp-muted" id="ku-bridge">Köprü durumu denetleniyor…</p>
+        <div class="kp-sep"></div>
+        <h2 class="kp-h">Bütün verileri sil</h2>
+        <div class="ba-actions"><button id="ku-wipe" class="ba-btn" type="button">Verileri sil</button><button id="ku-wipe-yes" class="ba-btn kp-danger" type="button" hidden>Evet, öğrenciler, sınavlar ve sonuçlar silinsin</button></div>
+      </section>
+    </section>
+
+    <div class="ba-ad" data-slot="optik-kurum-a" aria-label="Reklam"></div>
+
+    <article class="ba-content">
+      <h2>Kurum paneli ne işe yarar?</h2>
+      <p>Optik okuma aracı tek bir sınavın kâğıtlarını okuyup net hesaplar. Bir dershane ya da kursun ihtiyacı ise bundan geniştir: yüzlerce öğrencinin listesi, her hafta yapılan denemeler, şube ve kurum sıralaması, velilere giden karneler ve hangi konuda geride kalındığını gösteren analizler. Kurum paneli bu işlerin hepsini tek sayfada toplar. Öğrenci listesini bir kez girersiniz; her deneme için şablonu seçip anahtarı yazarsınız; kâğıtları okutursunuz ve sonuçlar öğrencilerle kendiliğinden eşleşir. Sınavlar arşivde kalır, böylece bir öğrencinin denemeler boyunca nasıl ilerlediğini görebilirsiniz.</p>
+      <p>Panel, kurumunuzun kullandığı otomasyon programının yerine geçmek için değil, ona veri vermek için tasarlandı. Taksit, tahsilat, yoklama gibi işler otomasyonunuzda kalır; okuma, değerlendirme ve analiz burada yapılır, sonuçlar Excel, CSV ya da sabit sütunlu TXT/DAT olarak otomasyona aktarılır.</p>
+
+      <h2>Bir denemenin akışı</h2>
+      <ol class="ba-steps">
+        <li><strong>Öğrenciler:</strong> Excel ya da CSV dosyasından öğrenci listesini alın. Her öğrencinin numarası, adı, şubesi ve isterseniz veli telefonu kaydedilir.</li>
+        <li><strong>Sınav:</strong> "Yeni sınav" ile LGS, TYT, AYT, KPSS ya da serbest şablonu seçin. Soru sayısı, şık sayısı, yanlış kuralı ve ders aralıkları şablondan gelir; isterseniz değiştirirsiniz. Cevap anahtarını yazın ya da Excel'den alın, kitapçıklı sınavda iki anahtar girin.</li>
+        <li><strong>Cevap kâğıdı:</strong> Boş formu indirip çoğaltabilir ya da her öğrenciye adı basılı, numarası kodlanmış kişiye özel form çıkarabilirsiniz. Kişiye özel formda öğrenci numara kodlamaz; okunan kâğıt doğrudan doğru öğrenciye yazılır.</li>
+        <li><strong>Okuma:</strong> Taranan PDF'i bırakın, tarayıcınızın kaydettiği klasörü izletin, Windows'ta tarama köprüsüyle cihazı doğrudan çalıştırın ya da kamerayla okuyun. Şüpheli işaretler kontrol kuyruğunda tek tuşla karara bağlanır.</li>
+        <li><strong>Sonuç ve karne:</strong> Nete ya da puana göre kurum ve şube sırası, ders netleri ve yaklaşık puan hazırdır. Bütün şubenin karnelerini tek PDF olarak indirin; her karnede veliye özel bir QR kod bulunur.</li>
+        <li><strong>Analiz:</strong> Şube ortalamalarını, her sorunun doğru oranını, şıkların dağılımını, ayırt edicilik değerini ve kazanım başarısını görün.</li>
+      </ol>
+
+      <h2>Hazır sınav şablonları ve puanlar</h2>
+      <p>LGS şablonu 90 soruluk sözel ve sayısal oturumu (Türkçe, İnkılap Tarihi, Din Kültürü, İngilizce, Matematik, Fen Bilimleri) ve 3 yanlışın 1 doğruyu götürdüğü kuralı kullanır. TYT şablonu 120 soruluk dört testi, AYT şablonları Sayısal, Eşit Ağırlık ve Sözel alan testlerini, KPSS şablonu Genel Yetenek ve Genel Kültür'ü içerir. 100 sorudan uzun sınavlarda cevap kâğıdı sütun başına 30 soruluk sık düzene geçer, böylece TYT ve KPSS tek sayfaya sığar. Puanlar sitedeki <a href="../../lgs-puan-hesapla/">LGS</a>, <a href="../../tyt-puan-hesapla/">TYT</a>, <a href="../../ayt-puan-hesapla/">AYT</a> ve <a href="../../kpss-puan-hesapla/">KPSS</a> puan hesaplama araçlarının katsayılarıyla hesaplanır ve yaklaşıktır: resmî puan, sınava giren bütün adayların ortalaması ve standart sapmasıyla bulunur. Kurum içi sıralama ve gelişim takibi için bu tahmin yeterlidir.</p>
+
+      <div class="ba-ad" data-slot="optik-kurum-b" aria-label="Reklam"></div>
+
+      <h2>Soru ve kazanım analizi nasıl okunur?</h2>
+      <p>Soru analizinde her sorunun doğru cevaplanma oranı, her şıkkın kaç kez işaretlendiği ve ayırt edicilik değeri görünür. Ayırt edicilik, sınavda en başarılı yüzde 27'lik grupla en başarısız yüzde 27'lik grubun o soruyu doğru cevaplama oranları arasındaki farktır. Değer 0,30'un üzerindeyse soru iyi öğrenciyi zayıf öğrenciden ayırıyor demektir. Değer sıfıra yakın ya da eksiyse soru ya çok kolay ya çok zordur ya da anahtarda bir hata olabilir; panel bu soruları "gözden geçirin" diye işaretler. Bir yanlış şık doğru şıktan çok işaretlenmişse anahtarı kontrol etmek iyi bir alışkanlıktır.</p>
+      <p>Kazanım analizi için sınav tanımında her sorunun kazanım kodunu yazarsınız; "1-5: T.8.1.1" gibi aralıklarla ya da her satıra bir kodla. Panel her kazanım için kurumun başarı oranını hesaplar ve en zayıftan güçlüye sıralar. Karnede de o öğrencinin en düşük kazanımları "tekrar edilmesi önerilen" başlığıyla yer alır.</p>
+
+      <h2>Veriler nerede durur?</h2>
+      <p>Öğrenci listesi, sınavlar ve sonuçlar bu bilgisayardaki tarayıcının kendi deposunda tutulur; hiçbir sunucuya gönderilmez. Taranan kâğıtlar yalnızca okuma sırasında bellekte bulunur, kaydedilmez. Bunun bir sonucu var: tarayıcının verisini temizlerseniz ya da başka bir bilgisayara geçerseniz kayıtlar gelmez. Bu yüzden "Kurum ve yedek" sekmesinden düzenli olarak yedek dosyası indirin ve güvenli bir yerde saklayın; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz. "Kalıcı depolama iste" düğmesi, tarayıcının yer darlığında verileri kendiliğinden silmemesini ister.</p>
+      <p>Öğrencilerin çoğu reşit değildir ve sınav sonuçları kişisel veridir. Veli bağlantısı bu yüzden sonucu sunucuya koymaz: sonuç bağlantının kendisinde, adresin # işaretinden sonraki kısmında taşınır ve tarayıcılar bu kısmı sunucuya göndermez. Bağlantıyı kime iletirseniz o kişi sonucu görebilir; bağlantıları yalnızca ilgili veliye gönderin, sınıf gruplarında paylaşmayın.</p>
+
+      <h2>Tarayıcıyı sayfadan çalıştırma: Tarama Köprüsü</h2>
+      <p>Windows'ta 4D1A Tarama Köprüsü küçük bir programdır; bilgisayarınızdaki tarayıcı ya da fotokopi makinesini Windows'un kendi tarama altyapısıyla (WIA) çalıştırır ve taranan sayfaları yalnızca bu sayfaya, bilgisayarın içinden verir. Köprü kuruluyken Okuma sekmesindeki "Tarayıcıdan tara" düğmesi besleyicideki bütün kâğıtları tarar; sayfalar geldikçe okunur ve tabloya düşer. Köprü internete bağlanmaz ve yalnızca bu sitenin sayfalarından gelen isteklere yanıt verir. Köprü kurulu değilse tarayıcınızın "klasöre tara" özelliğiyle kaydettiği klasörü izletmek de aynı işi görür.</p>
+
+      <h2>Sık sorulan sorular</h2>
+      <div class="ba-faq">
+        <details><summary>Öğrenci listesi ve sonuçlar nerede saklanıyor?</summary><p>Bu bilgisayardaki tarayıcının kendi deposunda (IndexedDB). Hiçbir sunucuya gönderilmez. Tarayıcı verisi silinirse ya da başka bilgisayara geçerseniz kaybolmaması için Kurum sekmesinden düzenli olarak yedek dosyası indirin; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz.</p></details>
+        <details><summary>Öğrenci listesini Excel'den alabilir miyim?</summary><p>Evet. İlk satırında No, Ad Soyad ve Sınıf başlıkları olan bir Excel (XLSX) ya da CSV dosyası yükleyin; isteğe bağlı Veli Telefonu sütunu da okunur. Aynı numaralı öğrenci varsa bilgileri güncellenir.</p></details>
+        <details><summary>Öğrenciye özel form ne işe yarar?</summary><p>Her öğrenci için adı, sınıfı ve sınav adı basılı, numarası yuvarlaklara kodlanmış bir cevap kâğıdı çıkar. Öğrenci numara kodlamaz, yanlış kodlama riski kalmaz; okunan kâğıt doğrudan öğrenciyle eşleşir.</p></details>
+        <details><summary>LGS, TYT, AYT ve KPSS puanı resmî puanla aynı mı?</summary><p>Hayır, yaklaşıktır. Resmî puanlar adayların ortalaması ve standart sapmasıyla hesaplanır; panel ise sitedeki puan hesaplama araçlarının katsayılarıyla tahmini bir puan verir. Kurum içi sıralama ve gelişim takibi için yeterlidir; resmî puan yerine kullanılmamalıdır.</p></details>
+        <details><summary>Veli bağlantısı nasıl çalışır, güvenli mi?</summary><p>Bağlantı, öğrencinin sonucunu adresin # işaretinden sonraki kısmında sıkıştırılmış olarak taşır. Tarayıcılar bu kısmı sunucuya göndermez; sonuç yalnızca bağlantıyı açan telefonda gösterilir. Bağlantıyı kime gönderirseniz o kişi sonucu görebilir; bu yüzden yalnızca öğrencinin velisine iletin.</p></details>
+        <details><summary>Elimizdeki optik okuyucu cihazın dosyasını kullanabilir miyiz?</summary><p>Evet. İçe aktar sekmesinde cihazın ürettiği TXT ya da DAT dosyasını seçin. Alan düzenini cihazın FMT tanımındaki başlangıç ve uzunluk değerleriyle yazabilir ya da dosyadan otomatik tahmin ettirebilirsiniz. Böylece karne, sıralama ve analizleri mevcut cihazınızla okunan sınavlar için de kullanırsınız.</p></details>
+        <details><summary>Tarayıcıyı doğrudan bu sayfadan çalıştırabilir miyim?</summary><p>Windows'ta 4D1A Tarama Köprüsü kuruluysa evet: Okuma sekmesinde "Tara" düğmesi besleyicideki kâğıtları tarar ve sayfalar geldikçe okunur. Köprü yoksa tarayıcınızın "klasöre tara" özelliğiyle kaydettiği klasörü izletebilir ya da PDF'i sürükleyip bırakabilirsiniz.</p></details>
+        <details><summary>Telefonla okuma yapılabilir mi?</summary><p>Evet. Okuma sekmesinde "Kamerayla oku" düğmesine basın ve kâğıdı kameraya tutun; dört köşe işareti görününce kâğıt kendiliğinden çekilir ve okunur. Toplu okuma için tarayıcı daha hızlı ve daha güvenilirdir.</p></details>
+      </div>
+
+      <h2>İlgili araçlar</h2>
+      <ul class="ba-related">
+        <li><a href="../">Optik Okuma (tek sınav)</a></li>
+        <li><a href="../../net-hesaplama/">Net Hesaplama</a></li>
+        <li><a href="../../lgs-puan-hesapla/">LGS Puan Hesaplama</a></li>
+        <li><a href="../../tyt-puan-hesapla/">TYT Puan Hesaplama</a></li>
+        <li><a href="../../kpss-puan-hesapla/">KPSS Puan Hesaplama</a></li>
+        <li><a href="../../csv-excel/">CSV - Excel Dönüştürücü</a></li>
+      </ul>
+    </article>
+
+    <div class="ba-ad" data-slot="optik-kurum-c" aria-label="Reklam"></div>
+    </div>
+  </main>
+
+  <footer class="ba-footer">
+    <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ba-container ba-footer-grid">
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın projesi; kodu GitHub'da incelenebilir.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../pdf-bol/">PDF Böl</a></li><li><a href="../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../qr-kod/">QR Kod Oluşturucu</a></li><li><a href="../../resim-kucult/">Resim Küçült</a></li><li><a href="../../">Tüm araçlar</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../hakkimizda/">Hakkımızda</a></li><li><a href="../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
+  </footer>
+
+  <script src="../../assets/js/ads.js" defer></script>
+  <script type="module" src="../../assets/js/pwa.js"></script>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

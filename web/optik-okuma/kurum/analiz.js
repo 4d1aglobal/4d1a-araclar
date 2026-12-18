@@ -1,0 +1,152 @@
+// Sonuç hesapları ve analizler: puanlama, sıralama, soru analizi, kazanım analizi, gelişim.
+// Saf hesap; DOM'a ve ağa dokunmaz.
+import { score, scoreSections, LET } from '../logic.js';
+import { scoreOf } from './sablon.js';
+
+/** Kayıtlı cevap dizgisi ↔ okuyucu cevap listesi. Dizgide: A–E şık, boşluk boş, * çift/geçersiz. */
+export const ansToStr = (answers) => answers.map((a) => (a.pick >= 0 ? LET[a.pick] : a.pick === -2 ? '*' : ' ')).join('');
+export const strToAns = (s) => Array.from(String(s || '')).map((ch) => ({ pick: ch === '*' ? -2 : LET.indexOf(ch) }));
+
+/** Kâğıdın puanlanacağı anahtar (kitapçıklı sınavda kâğıttaki türe göre). */
+export function keyOf(exam, r) {
+  if (!exam.booklet) return exam.keyA || '';
+  return r.booklet === 'B' ? exam.keyB || '' : r.booklet === 'A' ? exam.keyA || '' : '';
+}
+
+/** Tek sonucun değerlendirmesi. P: puan türü parametreleri (yoksa puan hesaplanmaz). */
+export function evaluate(exam, r, P) {
+  const key = keyOf(exam, r), ans = strToAns(r.answers);
+  if (!key) return { ok: false, D: 0, Y: 0, B: 0, net: 0, yuzde: 0, secs: [], puan: null };
+  const t = score(ans, key, exam.penalty);
+  const secs = (exam.sections || []).length ? scoreSections(ans, key, exam.penalty, exam.sections).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
+  const nets = {}; secs.forEach((x) => { if (x.code) nets[x.code] = (nets[x.code] || 0) + x.net; });
+  const puan = exam.scoreType && P ? scoreOf(exam.scoreType, nets, P) : null;
+  return { ok: true, D: t.D, Y: t.Y, B: t.B, net: t.net, yuzde: t.puan, secs, puan };
+}
+
+/** Sıralama: aynı değere aynı sıra (1, 2, 2, 4). by: 'puan' ya da 'net'. Şube sırası da eklenir. */
+export function rank(rows, by = 'net') {
+  const val = (x) => (by === 'puan' && x.ev.puan != null ? x.ev.puan : x.ev.net);
+  const assign = (list, field) => {
+    const s = list.filter((x) => x.ev.ok).sort((a, b) => val(b) - val(a));
+    s.forEach((x, i) => { x[field] = i > 0 && Math.abs(val(x) - val(s[i - 1])) < 1e-9 ? s[i - 1][field] : i + 1; });
+    return s.length;
+  };
+  const total = assign(rows, 'sira');
+  const groups = new Map();
+  rows.forEach((x) => { const g = x.sinif || '—'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); });
+  for (const [, list] of groups) { const n = assign(list, 'subeSira'); list.forEach((x) => { x.subeN = n; }); }
+  rows.forEach((x) => { x.kurumN = total; });
+  return rows;
+}
+
+const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+/** Grup ortalamaları: genel ve ders netleri. */
+export function averages(rows) {
+  const ok = rows.filter((x) => x.ev.ok);
+  const secN = ok.length ? ok[0].ev.secs.length : 0, secs = [];
+  for (let i = 0; i < secN; i++) secs.push(avg(ok.map((x) => x.ev.secs[i].net)));
+  const puanlar = ok.map((x) => x.ev.puan).filter((p) => p != null);
+  return { n: ok.length, net: avg(ok.map((x) => x.ev.net)), secs, puan: puanlar.length ? avg(puanlar) : null, max: ok.length ? Math.max(...ok.map((x) => x.ev.net)) : 0 };
+}
+
+/**
+ * Soru analizi. Kitapçıklı sınavda yalnızca A kitapçığı (ve türü boş olmayan) kâğıtlar katılır, çünkü B'de soru sırası farklıdır.
+ * Döner: her soru için { q, key, dogru (oran), dagilim: {A:..,E:..,bos,gecersiz}, ayirt (üst %27 − alt %27 doğru oranı), zorluk }.
+ */
+export function itemAnalysis(exam, rows) {
+  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A'));
+  const key = exam.keyA || '', n = exam.n, out = [];
+  if (!use.length) return out;
+  const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
+  const top = sorted.slice(0, k), bot = sorted.slice(-k);
+  const right = (x, q) => x.answers[q] === key[q];
+  for (let q = 0; q < n; q++) {
+    if (!LET.includes(key[q] || '-')) { out.push({ q, key: '-', iptal: true }); continue; }
+    const d = { bos: 0, gecersiz: 0 }; for (const ch of LET.slice(0, exam.choices)) d[ch] = 0;
+    use.forEach((x) => { const a = x.answers[q] || ' '; if (a === ' ') d.bos++; else if (a === '*') d.gecersiz++; else d[a] = (d[a] || 0) + 1; });
+    const dogru = (d[key[q]] || 0) / use.length;
+    const ayirt = top.filter((x) => right(x, q)).length / top.length - bot.filter((x) => right(x, q)).length / bot.length;
+    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
+  }
+  return out;
+}
+
+/**
+ * Kazanım analizi. exam.kazanim: soru sırasına göre kazanım kodları dizisi ('' kazanımsız).
+ * Döner: [{ kod, sorular:[q..], basari (kurum oranı), ogrenci: Map(no → oran) }]
+ */
+export function outcomeAnalysis(exam, rows) {
+  const codes = exam.kazanim || [], map = new Map();
+  codes.forEach((c, q) => { c = String(c || '').trim(); if (!c) return; if (!map.has(c)) map.set(c, []); map.get(c).push(q); });
+  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A')), key = exam.keyA || '';
+  const out = [];
+  for (const [kod, qs] of map) {
+    const valid = qs.filter((q) => LET.includes(key[q] || '-'));
+    const per = new Map(); let tot = 0;
+    use.forEach((x) => { const r = valid.length ? valid.filter((q) => x.answers[q] === key[q]).length / valid.length : 0; per.set(x.no, r); tot += r; });
+    out.push({ kod, sorular: qs, basari: use.length ? tot / use.length : 0, ogrenci: per });
+  }
+  return out.sort((a, b) => a.basari - b.basari);
+}
+
+/** "1-5: T.8.1.1" ya da her satıra bir kod (soru sırasıyla) biçimindeki metni kazanım dizisine çevirir. */
+export function parseOutcomes(text, n) {
+  const out = new Array(n).fill(''), errors = [];
+  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const ranged = lines.some((l) => /^\d+\s*(-\s*\d+)?\s*[:;\t]/.test(l));
+  if (!ranged) { lines.slice(0, n).forEach((l, i) => { out[i] = l; }); return { list: out, errors }; }
+  lines.forEach((l, i) => {
+    const m = /^(\d+)\s*(?:-\s*(\d+))?\s*[:;\t]\s*(.+)$/.exec(l);
+    if (!m) { errors.push(`${i + 1}. satır anlaşılamadı: "${l}".`); return; }
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || b > n || a > b) { errors.push(`${i + 1}. satırdaki aralık 1–${n} dışında.`); return; }
+    for (let q = a; q <= b; q++) out[q - 1] = m[3].trim();
+  });
+  return { list: out, errors };
+}
+
+/** Öğrencinin sınavlar boyunca gelişimi: [{ examId, ad, tarih, net, puan, sira, kurumN }] tarih sırasıyla. */
+export function progressOf(no, examRows) {
+  const out = [];
+  for (const { exam, rows } of examRows) {
+    const x = rows.find((r) => r.no === no); if (!x || !x.ev.ok) continue;
+    out.push({ examId: exam.id, ad: exam.ad, tarih: exam.tarih || '', net: x.ev.net, puan: x.ev.puan, sira: x.sira, kurumN: x.kurumN, secs: x.ev.secs });
+  }
+  return out.sort((a, b) => String(a.tarih).localeCompare(String(b.tarih)));
+}
+
+/** Öğrenci listesi dosyasından (CSV/Excel satırları) öğrenci kayıtları çıkarır. rows: dizi dizisi (ilk satır başlık olabilir). */
+export function studentsFromRows(rows) {
+  const norm = (s) => String(s ?? '').trim();
+  const low = (s) => norm(s).toLocaleLowerCase('tr-TR');
+  let head = rows[0] || [], start = 1;
+  let iNo = head.findIndex((h) => /^(öğrenci )?(no|numara|okul no|öğrenci numarası)$/.test(low(h)));
+  let iAd = head.findIndex((h) => /ad|isim/.test(low(h)) && !/veli/.test(low(h)));
+  let iSinif = head.findIndex((h) => /sınıf|şube|sinif|sube/.test(low(h)));
+  let iTel = head.findIndex((h) => /veli|telefon|tel/.test(low(h)));
+  if (iNo < 0 && iAd < 0) { iNo = 0; iAd = 1; iSinif = 2; iTel = 3; start = 0; }
+  const out = [], errors = [];
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i]; if (!r || r.every((c) => !norm(c))) continue;
+    const no = norm(r[iNo]).replace(/\.0$/, ''), ad = norm(r[iAd]);
+    if (!/^\d{1,6}$/.test(no)) { errors.push(`${i + 1}. satır: öğrenci numarası 1–6 haneli bir sayı olmalı ("${no}").`); continue; }
+    if (!ad) { errors.push(`${i + 1}. satır: ad soyad boş.`); continue; }
+    out.push({ no, ad, sinif: iSinif >= 0 ? norm(r[iSinif]) : '', veliTel: iTel >= 0 ? norm(r[iTel]) : '' });
+  }
+  return { list: out, errors };
+}
+
+/** Cevap anahtarı dosyasından (CSV/Excel) anahtar dizgisi: tek hücrede "ABCD…" ya da her satırda soru-cevap. */
+export function keyFromRows(rows) {
+  const cells = rows.flat().map((c) => String(c ?? '').trim().toLocaleUpperCase('tr-TR')).filter(Boolean);
+  const long = cells.find((c) => /^[A-E-]{5,}$/.test(c.replace(/\s/g, '')));
+  if (long) return long.replace(/\s/g, '');
+  let key = '';
+  for (const r of rows) {
+    const a = String(r[0] ?? '').trim(), b = String(r[1] ?? '').trim().toLocaleUpperCase('tr-TR');
+    if (/^\d+$/.test(a) && /^[A-E-]?$/.test(b)) key = key.padEnd(+a - 1, '-').slice(0, +a - 1) + (b || '-');
+    else if (/^[A-E-]$/.test(a.toLocaleUpperCase('tr-TR')) && r.length === 1) key += a.toLocaleUpperCase('tr-TR');
+  }
+  return key;
+}

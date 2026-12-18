@@ -1,0 +1,101 @@
+// Başka bir optik okuyucunun (cihaz) ürettiği sabit sütunlu TXT/DAT dosyasını içe alma.
+// Alan tanımı üç yoldan gelir: (1) "no:10 / kitapcik:1 / cevaplar:40" düzeni, (2) alan adı + başlangıç + uzunluk
+// satırlarından oluşan FMT benzeri tanım, (3) dosyanın kendisinden otomatik tahmin. Saf hesap.
+import { parseLayout } from '../logic.js';
+
+// büyük harfli FMT adları (KITAPCIK, OGRENCI) için ı/i farkı yok sayılır
+const low = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
+/** Alan adını türe çevirir. */
+function kindOf(name) {
+  const n = low(name);
+  if (/kitap|booklet|tür|tur$/.test(n)) return 'kitapcik';
+  if (/(^|\s)(no|numara|okul ?no|(öğr|ogr)(enci)? ?no)|number|numarasi/.test(n)) return 'no';
+  if (/ad|isim|soyad|name/.test(n)) return 'ad';
+  if (/sinif|şube|sube|class/.test(n)) return 'sinif';
+  if (/bos|boş|bosluk|filler|tc|kimlik|tarih|okul kodu|kod/.test(n)) return 'atla';
+  return 'cevap'; // ders adları (Türkçe, Matematik…) ve "cevap" alanları
+}
+
+/** "no:10" düzenini başlangıç/uzunluk alanlarına çevirir. n: soru sayısı. */
+export function fieldsFromLayout(text, n) {
+  const L = parseLayout(text), out = []; let pos = 1;
+  for (const x of L.fields) {
+    const w = x.f === 'sabit' ? x.text.length : x.f === 'cevaplar' ? (x.w || n) : x.w;
+    const kind = { no: 'no', no0: 'no', kitapcik: 'kitapcik', cevaplar: 'cevap' }[x.f] || 'atla';
+    out.push({ kind, name: x.f, start: pos, len: w }); pos += w;
+  }
+  return { fields: out, errors: L.errors };
+}
+
+/** FMT benzeri tanım: her satırda bir alan adı ve iki tamsayı (başlangıç, uzunluk). Ayraç boşluk, virgül, noktalı virgül ya da sekme. */
+export function fieldsFromDef(text) {
+  const out = [], errors = [];
+  String(text || '').split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim(); if (!line || /^[#;/]/.test(line)) return;
+    const m = /^(.*?)[\s,;=:\t]+(\d+)[\s,;\t-]+(\d+)\s*$/.exec(line);
+    if (!m || !m[1].trim()) { if (/\d/.test(line)) errors.push(`${i + 1}. satır anlaşılamadı: "${line}".`); return; }
+    const start = +m[2], len = +m[3];
+    if (start < 1 || len < 1 || len > 500) { errors.push(`${i + 1}. satırda başlangıç ya da uzunluk geçersiz.`); return; }
+    out.push({ kind: kindOf(m[1]), name: m[1].trim(), start, len });
+  });
+  return { fields: out, errors };
+}
+
+/** Dosyadaki satırlardan alanları tahmin eder: baştaki rakam bloğu numara, en uzun A–E/boşluk bloğu cevaplar. */
+export function guessFields(lines) {
+  lines = lines.filter((l) => l.trim()); if (!lines.length) return [];
+  const W = Math.max(...lines.map((l) => l.length)), cls = [];
+  for (let c = 0; c < W; c++) {
+    let dig = 0, ans = 0, sp = 0, other = 0;
+    for (const l of lines) { const ch = l[c] || ' '; if (/\d/.test(ch)) dig++; else if (/[A-Ea-e*]/.test(ch)) ans++; else if (ch === ' ') sp++; else other++; }
+    cls.push(other > lines.length * 0.05 ? 'x' : dig > 0 && dig + sp === lines.length ? 'd' : ans > 0 && ans + sp === lines.length ? 'a' : sp === lines.length ? ' ' : 'x');
+  }
+  const runs = []; let i = 0;
+  while (i < W) { let j = i; while (j < W && cls[j] === cls[i]) j++; runs.push({ t: cls[i], s: i, e: j }); i = j; }
+  const out = [];
+  const dRun = runs.find((r) => r.t === 'd');
+  if (dRun) out.push({ kind: 'no', name: 'Öğrenci no', start: dRun.s + 1, len: dRun.e - dRun.s });
+  // cevap bloğu: aralarında kısa boşluk olan a-blokları birleştir
+  let best = null;
+  for (let k = 0; k < runs.length; k++) {
+    if (runs[k].t !== 'a' || runs[k].e - runs[k].s === 1) continue; // tek sütun cevap bloğu başlatmaz (kitapçık olabilir)
+    let s = runs[k].s, e = runs[k].e, m = k + 1;
+    while (m + 1 < runs.length && runs[m].t === ' ' && runs[m + 1].t === 'a') { e = runs[m + 1].e; m += 2; }
+    if (!best || e - s > best.e - best.s) best = { s, e };
+  }
+  if (best) {
+    // tek sütunluk A/B bloğu cevap bloğunun hemen önündeyse kitapçık türüdür
+    const pre = runs.find((r) => r.t === 'a' && r.e - r.s === 1 && r.e <= best.s && best.s - r.e <= 3 && r.s !== best.s);
+    if (pre && best.e - best.s > 3) out.push({ kind: 'kitapcik', name: 'Kitapçık', start: pre.s + 1, len: 1 });
+    out.push({ kind: 'cevap', name: 'Cevaplar', start: best.s + 1, len: best.e - best.s });
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/** Tek satırı alanlara göre çözer. Döner: { no, ad, sinif, booklet, answers (A–E, boşluk, *) }. */
+export function parseLine(line, fields, n) {
+  const take = (f) => line.substr(f.start - 1, f.len);
+  const r = { no: '', ad: '', sinif: '', booklet: '', answers: '' };
+  for (const f of fields.slice().sort((a, b) => a.start - b.start)) {
+    const v = take(f);
+    if (f.kind === 'no') r.no = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    else if (f.kind === 'ad') r.ad = v.trim();
+    else if (f.kind === 'sinif') r.sinif = v.trim();
+    else if (f.kind === 'kitapcik') { const b = v.trim().toUpperCase(); r.booklet = b === 'A' || b === 'B' ? b : ''; }
+    else if (f.kind === 'cevap') r.answers += v.padEnd(f.len, ' ').toUpperCase().replace(/[^A-E* ]/g, '*');
+  }
+  r.answers = r.answers.slice(0, n).padEnd(n, ' ');
+  return r;
+}
+
+/** Bütün dosyayı çözer. Numarası okunamayan satırlar hata listesine düşer. */
+export function parseDat(text, fields, n) {
+  const out = [], errors = [];
+  String(text).split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim()) return;
+    const r = parseLine(l, fields, n);
+    if (!r.no) { errors.push(`${i + 1}. satırda öğrenci numarası yok.`); return; }
+    out.push(r);
+  });
+  return { list: out, errors };
+}

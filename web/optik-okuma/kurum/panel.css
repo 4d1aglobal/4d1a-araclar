@@ -1,0 +1,46 @@
+/* Kurum paneli: sekmeler, tablolar, kartlar. Renkler ba.css token'larından gelir. */
+.kp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--ba-border); padding-bottom: 10px; }
+.kp-tabs button { font: inherit; font-weight: 600; font-size: .92rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ba-border); background: var(--ba-surface-2); color: var(--ba-text); cursor: pointer; min-height: 40px; }
+.kp-tabs button[aria-selected="true"] { background: var(--ba-primary); border-color: var(--ba-primary); color: #fff; }
+.kp-tabs button:focus-visible { outline: 3px solid var(--ba-primary-soft); outline-offset: 2px; }
+.kp-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 10px 0; }
+.kp-bar .ba-field { margin: 0; min-width: 0; flex: 0 1 180px; }
+.kp-bar .ba-actions { margin: 0; }
+.kp-grow { flex: 1 1 220px !important; }
+.kp-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; padding: 12px; border: 1px dashed var(--ba-border); border-radius: var(--ba-radius); }
+.kp-inline .ba-field { margin: 0; flex: 0 1 140px; min-width: 0; }
+.kp-inline .ba-actions { margin: 0; }
+.kp-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.kp-grid .ba-field { margin: 0; flex: 0 1 160px; min-width: 0; }
+.kp-card { border: 1px solid var(--ba-border); border-radius: var(--ba-radius); padding: 14px; margin: 14px 0; background: var(--ba-surface-2); }
+.kp-h { font-size: 1.1rem; margin: 22px 0 8px; }
+.kp-h3 { font-size: 1rem; margin: 12px 0 6px; }
+.kp-sep { height: 1px; background: var(--ba-border); margin: 18px 0; }
+.kp-muted, .kp-status { color: var(--ba-text-muted); font-size: .92rem; }
+.kp-mono { font-family: var(--ba-mono); text-transform: none; letter-spacing: 0; }
+.kp-tablewrap { overflow-x: auto; }
+.kp-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.kp-table th { text-align: left; font-size: .78rem; color: var(--ba-text-muted); padding: 7px 8px; border-bottom: 1px solid var(--ba-border); white-space: nowrap; }
+.kp-table td { padding: 6px 8px; border-bottom: 1px solid var(--ba-border); white-space: nowrap; vertical-align: middle; }
+.kp-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+.kp-table td.n { font-family: var(--ba-mono); }
+.kp-table td img { height: 24px; display: block; background: #fff; border-radius: 3px; }
+.kp-table .kp-low { color: var(--ba-danger); font-weight: 600; }
+.kp-table .kp-flag { color: #a85d00; font-weight: 600; }
+.kp-table button.kp-link { font: inherit; background: none; border: 0; color: var(--ba-primary); cursor: pointer; padding: 2px 6px; text-decoration: underline; }
+.kp-table select { max-width: 220px; }
+.kp-danger { border-color: var(--ba-danger) !important; color: var(--ba-danger) !important; }
+#ku-logo-img { max-height: 60px; margin-top: 8px; background: #fff; padding: 4px; border-radius: 6px; }
+#rd-drop { border: 2px dashed var(--ba-border); border-radius: var(--ba-radius); padding: 22px; text-align: center; display: grid; gap: 6px; justify-items: center; cursor: pointer; }
+#rd-drop.is-over { border-color: var(--ba-primary); background: var(--ba-primary-soft); }
+#rd-video { width: 100%; max-width: 640px; border-radius: var(--ba-radius-sm); background: #000; display: block; }
+.oo-review { border: 2px solid var(--ba-primary); border-radius: var(--ba-radius); padding: 14px; margin: 14px 0; background: var(--ba-surface-2); }
+.oo-review canvas { width: 100%; max-width: 640px; height: auto; display: block; background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); margin: 8px 0; }
+.oo-review kbd { font: .8rem var(--ba-mono); border: 1px solid var(--ba-border); border-radius: 4px; padding: 0 5px; }
+.oo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+.oo-tiles div { background: var(--ba-surface-2); border: 1px solid var(--ba-border); border-radius: var(--ba-radius); padding: 10px 14px; }
+.oo-tiles span { display: block; font-size: .8rem; color: var(--ba-text-muted); }
+.oo-tiles b { font: 600 1.3rem var(--ba-mono); font-variant-numeric: tabular-nums; }
+.oo-check { font-weight: 400 !important; }
+.kp-chart { width: 100%; max-width: 720px; height: auto; display: block; }
+.kp-chart text { font: 11px sans-serif; fill: var(--ba-text-muted); }
