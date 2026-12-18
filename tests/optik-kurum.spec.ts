@@ -314,3 +314,49 @@ test.describe('Optik Okuma dört kitapçık (A–D)', () => {
     }
   });
 });
+
+test.describe('Optik Okuma soru iptali', () => {
+  test('iptal edilen soru değerlendirme dışı ya da herkese doğru sayılır; sonuçlar kendiliğinden yeniden hesaplanır', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const pure = await page.evaluate(async () => {
+      const A = await import('/optik-okuma/kurum/analiz.js');
+      return { p: A.parseCancelled('3, 5-6\nB: 2', 10, 2), bad: A.parseCancelled('0, 11, x\nC: 1', 10, 2).errors.length };
+    });
+    expect(pure.p.map).toEqual({ A: [3, 5, 6], B: [2] });
+    expect(pure.bad).toBe(4);
+    await setupStudents(page);
+    await createExam(page, 'İptal denemesi');
+    const r = await page.evaluate(async (key) => {
+      const F = await import('/optik-okuma/form.js');
+      const s = F.sample(40, 5, key, 11, { no: '101', name: 'Elif Kaya' });
+      return { b64: s.canvas.toDataURL('image/png').split(',')[1], truth: s.truth };
+    }, KEY);
+    const ok = (q: number) => r.truth[q] >= 0 && 'ABCDE'[r.truth[q]] === KEY[q];
+    const D0 = r.truth.filter((_: number, q: number) => ok(q)).length;
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-drop input[type=file]').setInputFiles({ name: 'k.png', mimeType: 'image/png', buffer: Buffer.from(r.b64, 'base64') });
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await page.locator('#tab-sonuc').click();
+    const dCell = page.locator('#rs-rows tr').first().locator('td').nth(5);
+    await expect(dCell).toHaveText(String(D0));
+    // 1–4 iptal: değerlendirme dışı
+    const cancelled = [0, 1, 2, 3], lost = cancelled.filter(ok).length;
+    await page.locator('#tab-sinav').click();
+    await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
+    await page.locator('#ex-iptal').fill('1-4');
+    await expect(page.locator('#ex-iptal-info')).toContainText('İptal: 1, 2, 3, 4');
+    await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('1 sonuç yeniden hesaplandı');
+    await page.locator('#tab-sonuc').click();
+    await expect(dCell).toHaveText(String(D0 - lost));
+    await expect(page.locator('#rs-info')).toContainText('İptal edilen sorular: 1, 2, 3, 4 (değerlendirme dışı)');
+    // herkese doğru
+    await page.locator('#tab-sinav').click();
+    await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
+    await page.locator('#ex-iptal-kural').selectOption('dogru');
+    await page.locator('#ex-form button[type=submit]').click();
+    await page.locator('#tab-sonuc').click();
+    await expect(dCell).toHaveText(String(D0 - lost + 4));
+    await expect(page.locator('#rs-info')).toContainText('herkese doğru sayıldı');
+  });
+});

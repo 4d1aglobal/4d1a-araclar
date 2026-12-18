@@ -1,6 +1,6 @@
 // Sonuç hesapları ve analizler: puanlama, sıralama, soru analizi, kazanım analizi, gelişim.
 // Saf hesap; DOM'a ve ağa dokunmaz.
-import { score, scoreSections, LET } from '../logic.js';
+import { score, LET } from '../logic.js';
 import { scoreOf } from './sablon.js';
 
 /** Kayıtlı cevap dizgisi ↔ okuyucu cevap listesi. Dizgide: A–E şık, boşluk boş, * çift/geçersiz. */
@@ -9,9 +9,48 @@ export const strToAns = (s) => Array.from(String(s || '')).map((ch) => ({ pick: 
 
 /** Kâğıdın puanlanacağı anahtar (kitapçıklı sınavda kâğıttaki türe göre). */
 export function keyOf(exam, r) {
-  if (!exam.booklet) return exam.keyA || '';
+  if (!exam.booklet) return effKey(exam, 'A');
   const ok = (exam.books === 4 ? 'ABCD' : 'AB').includes(r.booklet || 'x') && r.booklet;
-  return ok ? exam[`key${r.booklet}`] || '' : '';
+  return ok ? effKey(exam, r.booklet) : '';
+}
+
+/**
+ * İptal edilen sorular. Metin: "5, 12" (kitapçıksız ya da A kitapçığı), kitapçıklı sınavda ayrıca "B: 7, 30" satırları.
+ * Aralık yazılabilir: "5-7". Döner: { map: { A:[5,12], B:[7,30] } (1'den başlar), errors }.
+ */
+export function parseCancelled(text, n, books = 0) {
+  const map = {}, errors = [], allowed = books === 4 ? 'ABCD' : books ? 'AB' : 'A';
+  String(text || '').split(/\n|;/).forEach((line) => {
+    const t = line.trim(); if (!t) return;
+    const m = /^([A-Da-d])\s*[:)]\s*(.*)$/.exec(t);
+    const L = m ? m[1].toUpperCase() : 'A', rest = m ? m[2] : t;
+    if (!allowed.includes(L)) { errors.push(`${L} kitapçığı bu sınavda yok.`); return; }
+    for (const part of rest.split(/[\s,]+/).filter(Boolean)) {
+      const r = /^(\d+)(?:-(\d+))?$/.exec(part);
+      if (!r) { errors.push(`"${part}" soru numarası değil.`); continue; }
+      const a = +r[1], b = r[2] ? +r[2] : a;
+      if (a < 1 || b > n || b < a) { errors.push(`${part}: soru numarası 1–${n} arasında olmalı.`); continue; }
+      for (let q = a; q <= b; q++) { (map[L] = map[L] || []); if (!map[L].includes(q)) map[L].push(q); }
+    }
+  });
+  for (const L in map) map[L].sort((x, y) => x - y);
+  return { map, errors };
+}
+/** Kitapçığın puanlamada kullanılan anahtarı: iptal edilen sorular "-" olur (asıl anahtar değişmez). */
+export function effKey(exam, L) {
+  const key = String(exam[`key${L}`] || ''), iptal = (exam.iptal && exam.iptal[L]) || [];
+  if (!iptal.length) return key;
+  const a = key.split(''); for (const q of iptal) if (q - 1 < a.length) a[q - 1] = '-';
+  return a.join('');
+}
+/** İptal kuralına göre puanlama: 'dogru' ise iptal edilen sorular herkese doğru sayılır, değilse değerlendirme dışı kalır. */
+function scoreRule(ans, key, penalty, rule) {
+  const t = score(ans, key, penalty);
+  if (rule !== 'dogru') return t;
+  let k = 0; for (let i = 0; i < ans.length; i++) if (key[i] === '-') k++;
+  if (!k) return t;
+  const D = t.D + k, cnt = t.cnt + k, net = penalty ? D - t.Y / penalty : D;
+  return { ...t, D, cnt, net, puan: cnt ? Math.max(0, net) / cnt * 100 : 0 };
 }
 /** Sınavın kitapçık sayısı: 0 (yok), 2 (A–B) ya da 4 (A–D). */
 export const bookCount = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 4 : 2) : 0);
@@ -22,8 +61,8 @@ export const bookletOpt = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 
 export function evaluate(exam, r, P) {
   const key = keyOf(exam, r), ans = strToAns(r.answers);
   if (!key) return { ok: false, D: 0, Y: 0, B: 0, net: 0, yuzde: 0, secs: [], puan: null };
-  const t = score(ans, key, exam.penalty);
-  const secs = (exam.sections || []).length ? scoreSections(ans, key, exam.penalty, exam.sections).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
+  const rule = exam.iptalKural, t = scoreRule(ans, key, exam.penalty, rule);
+  const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
   const nets = {}; secs.forEach((x) => { if (x.code) nets[x.code] = (nets[x.code] || 0) + x.net; });
   const puan = exam.scoreType && P ? scoreOf(exam.scoreType, nets, P) : null;
   return { ok: true, D: t.D, Y: t.Y, B: t.B, net: t.net, yuzde: t.puan, secs, puan };
@@ -61,7 +100,7 @@ export function averages(rows) {
  */
 export function itemAnalysis(exam, rows) {
   const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A'));
-  const key = exam.keyA || '', n = exam.n, out = [];
+  const key = effKey(exam, 'A'), n = exam.n, out = [];
   if (!use.length) return out;
   const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
   const top = sorted.slice(0, k), bot = sorted.slice(-k);
@@ -84,7 +123,7 @@ export function itemAnalysis(exam, rows) {
 export function outcomeAnalysis(exam, rows) {
   const codes = exam.kazanim || [], map = new Map();
   codes.forEach((c, q) => { c = String(c || '').trim(); if (!c) return; if (!map.has(c)) map.set(c, []); map.get(c).push(q); });
-  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A')), key = exam.keyA || '';
+  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A')), key = effKey(exam, 'A');
   const out = [];
   for (const [kod, qs] of map) {
     const valid = qs.filter((q) => LET.includes(key[q] || '-'));
