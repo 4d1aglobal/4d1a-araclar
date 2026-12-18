@@ -10,7 +10,7 @@ import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
-import { verifyLicense, parseLicense, FREE_STUDENTS, PUBLIC_KEYS } from './lisans.js';
+import { verifyLicense, parseLicense, licenseStatus, release, clearToken, FREE_STUDENTS, PUBLIC_KEYS, TOKEN_KEYS } from './lisans.js';
 import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -648,8 +648,13 @@ function renderKurum() {
 /* lisans: imza bu bilgisayarda doğrulanır, dosya hiçbir yere gönderilmez.
    Ücretsiz sürüm FREE_STUDENTS öğrenciye kadardır; sınır yalnızca yeni öğrenci eklemeyi durdurur, var olan veri hiçbir zaman kilitlenmez.
    4D1A açık anahtarını yayımlayana kadar (beta) sınır uygulanmaz. */
-let lic = null;
-async function loadLicense() { const rec = await DB.get('ayar', 'lisans').catch(() => null); lic = rec ? await verifyLicense(rec.metin) : null; return rec; }
+let lic, licRec = null;
+async function loadLicense(force = false) {
+  if (lic !== undefined && !force) return licRec;
+  licRec = await DB.get('ayar', 'lisans').catch(() => null);
+  lic = licRec ? await licenseStatus(licRec.metin) : null;
+  return licRec;
+}
 const limitActive = () => PUBLIC_KEYS.length > 0;
 const studentLimit = () => (lic && lic.ok ? Math.max(FREE_STUDENTS, lic.data.ogrenci || 0) : FREE_STUDENTS);
 function roomFor() { return limitActive() ? Math.max(0, studentLimit() - students.length) : Infinity; }
@@ -657,11 +662,11 @@ function limitMsg() {
   return lic && lic.ok ? `lisansınız ${studentLimit()} öğrenciye kadar. Daha büyük paket için 4D1A ile iletişime geçin.` : `ücretsiz sürüm ${FREE_STUDENTS} öğrenciye kadardır. Daha fazla öğrenci için kurum lisansını Kurum ve yedek sekmesinden yükleyin.`;
 }
 async function renderLicense() {
-  const rec = await loadLicense(), el = $('ku-lic'), v = lic;
+  const rec = await loadLicense(true), el = $('ku-lic'), v = lic;
   $('ku-lic-del').hidden = !rec;
   const free = `Ücretsiz sürüm ${FREE_STUDENTS} öğrenciye kadar bütün özellikleri içerir${limitActive() ? '' : '; beta süresince bu sınır uygulanmıyor'}.`;
   if (!rec) { el.textContent = `Lisans yüklenmedi. ${free}`; return; }
-  let t = v.ok ? `Lisanslı: ${v.mesaj}.` : `${v.mesaj} ${free}`;
+  let t = v.ok ? `Lisanslı: ${v.mesaj}.${v.etkin ? ' Bu bilgisayarda etkin.' : ''}` : `${v.mesaj} ${free}`;
   if (v.ok && v.kalanGun <= 30) t += ` Süre bitimine ${v.kalanGun} gün kaldı; yenilemek için 4D1A ile iletişime geçin.`;
   if (v.ok && v.data.ogrenci && students.length > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${students.length}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor; yeni öğrenci eklenemez.`;
   el.textContent = t;
@@ -674,11 +679,19 @@ $('ku-lic-file').addEventListener('change', async () => {
     if (!p) throw new Error('Bu dosya 4D1A optik okuma lisansı değil ya da bozulmuş.');
     const v = await verifyLicense(p.raw);
     if (!v.ok && (v.durum === 'imza-gecersiz' || v.durum === 'bozuk' || v.durum === 'anahtar-yok')) throw new Error(v.mesaj);
+    clearToken();
     await DB.put('ayar', { id: 'lisans', metin: p.raw, yuklendi: new Date().toISOString() });
-    await renderLicense(); status(v.ok ? 'Lisans yüklendi.' : `Lisans kaydedildi ama geçerli değil: ${v.mesaj}`);
+    await renderLicense(); status(lic && lic.ok ? `Lisans yüklendi${lic.etkin ? ' ve bu bilgisayarda etkinleştirildi' : ''}.` : `Lisans kaydedildi ama geçerli değil: ${lic ? lic.mesaj : v.mesaj}`);
   } catch (err) { fail(err); }
 });
-$('ku-lic-del').addEventListener('click', async () => { await DB.del('ayar', 'lisans'); await renderLicense(); status('Lisans bu bilgisayardan kaldırıldı.'); });
+$('ku-lic-del').addEventListener('click', async () => {
+  const rec = await DB.get('ayar', 'lisans').catch(() => null);
+  if (rec && TOKEN_KEYS.length && lic && lic.etkin) {
+    // bilgisayar hakkını sunucuda boşalt; internet yoksa lisans yerinde kalır
+    try { await release(rec.metin); } catch (err) { fail(new Error(`Lisans bırakılamadı: ${err.message}`)); return; }
+  }
+  clearToken(); await DB.del('ayar', 'lisans'); await renderLicense(); status('Lisans bu bilgisayardan kaldırıldı; başka bir bilgisayarda kullanılabilir.');
+});
 async function logoData(file) {
   const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/png');

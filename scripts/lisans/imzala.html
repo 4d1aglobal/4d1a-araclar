@@ -43,6 +43,7 @@
   <label for="no">Lisans no</label><input id="no" required placeholder="L-2027-0001">
   <label for="kurum">Kurum adı (karnede ve panelde görünür)</label><input id="kurum" required>
   <label for="ogrenci">Öğrenci sınırı</label><input id="ogrenci" type="number" min="1" step="1" required value="250">
+  <label for="cihaz">Bilgisayar sınırı (lisansın aynı anda etkin olabileceği bilgisayar sayısı)</label><input id="cihaz" type="number" min="1" max="50" step="1" required value="2">
   <label for="paket">Paket adı</label><input id="paket" placeholder="Kurum 250">
   <label for="baslangic">Başlangıç</label><input id="baslangic" type="date" required>
   <label for="bitis">Bitiş</label><input id="bitis" type="date" required>
@@ -105,7 +106,7 @@ $('form').addEventListener('submit', async (e) => {
   const st = $('sign-state');
   if (!priv) { st.className = 'err'; st.textContent = 'Önce anahtar üretin ya da özel anahtar dosyasını açın.'; return; }
   if ($('bitis').value <= $('baslangic').value) { st.className = 'err'; st.textContent = 'Bitiş tarihi başlangıçtan sonra olmalı.'; return; }
-  const data = { t: '4d1a-optik-lisans', v: 1, no: $('no').value.trim(), kurum: $('kurum').value.trim(), ogrenci: Math.max(1, parseInt($('ogrenci').value, 10) || 1), paket: $('paket').value.trim(), baslangic: $('baslangic').value, bitis: $('bitis').value };
+  const data = { t: '4d1a-optik-lisans', v: 1, no: $('no').value.trim(), kurum: $('kurum').value.trim(), ogrenci: Math.max(1, parseInt($('ogrenci').value, 10) || 1), cihaz: Math.max(1, parseInt($('cihaz').value, 10) || 2), paket: $('paket').value.trim(), baslangic: $('baslangic').value, bitis: $('bitis').value };
   const json = JSON.stringify(data), sig = await crypto.subtle.sign({ name: 'Ed25519' }, priv, enc.encode(json));
   const text = `-----BEGIN 4D1A OPTIK LISANS-----\n${b64u(enc.encode(json))}.${b64u(sig)}\n-----END 4D1A OPTIK LISANS-----\n`;
   const name = `${data.no || 'lisans'}-${data.kurum}`.replace(/[^\p{L}\p{N}-]+/gu, '-').replace(/-+/g, '-').slice(0, 80) + '.lisans';

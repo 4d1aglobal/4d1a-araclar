@@ -83,3 +83,92 @@ export function trDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   return m ? `${m[3]}.${m[2]}.${m[1]}` : String(iso || '');
 }
+
+/* ---------- bilgisayara bağlama (etkinleştirme) ----------
+   Lisans ilk yüklemede internetle bir kez etkinleştirilir: sunucuya yalnızca lisans dosyası ve bu tarayıcının ürettiği
+   rastgele cihaz kimliği gider (öğrenci verisi asla gitmez). Sunucu, lisanstaki bilgisayar sınırını aşmadan 45 gün geçerli
+   imzalı bir belge verir; panel 30 günde bir yeniler, internet yokken belge süresince çalışır. */
+
+/** Lisans sunucusunun adresi. */
+export const ACTIVATION_URL = 'https://lisans.4d1a.com';
+/** Etkinleştirme belgesini imzalayan sunucu anahtarlarının açık kısımları. Boşken (beta) etkinleştirme istenmez. */
+export const TOKEN_KEYS = [];
+const DEV_KEY = 'optik-cihaz', TOKEN_KEY = 'optik-lisans-belge', RENEW_DAYS = 30;
+
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* özel pencere */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* boş */ } } };
+
+/** Bu tarayıcıya özgü rastgele kimlik. Yedek dosyasına girmez; başka bilgisayara taşınmaz. */
+export function deviceId() {
+  let id = ls.get(DEV_KEY);
+  if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) { id = b64u(crypto.getRandomValues(new Uint8Array(18))); ls.set(DEV_KEY, id); }
+  return id;
+}
+export const storedToken = () => ls.get(TOKEN_KEY);
+export const clearToken = () => ls.del(TOKEN_KEY);
+
+/** Etkinleştirme belgesini doğrular: imza, lisans no, bu cihaz ve süre. */
+export async function verifyToken(token, licData, keys = TOKEN_KEYS, today = new Date()) {
+  const m = /^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(token || ''));
+  if (!m) return { ok: false };
+  let data; try { data = JSON.parse(dec.decode(unb64u(m[1]))); } catch { return { ok: false }; }
+  if (!data || data.t !== '4d1a-optik-etkin') return { ok: false };
+  let valid = false;
+  for (const k of keys) {
+    try {
+      const key = await crypto.subtle.importKey('raw', unb64u(k), { name: 'Ed25519' }, false, ['verify']);
+      if (await crypto.subtle.verify({ name: 'Ed25519' }, key, unb64u(m[2]), unb64u(m[1]))) { valid = true; break; }
+    } catch { /* desteklenmiyor ya da bozuk anahtar */ }
+  }
+  if (!valid || data.no !== licData.no || data.cihaz !== deviceId() || day(today) > data.gecerli) return { ok: false, data };
+  const age = (today - new Date(data.verildi)) / 864e5;
+  return { ok: true, data, renew: age >= RENEW_DAYS };
+}
+
+async function post(path, body, url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(url + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal, cache: 'no-store', credentials: 'omit' });
+    let j = {}; try { j = await r.json(); } catch { /* boş */ }
+    if (!r.ok) { const e = new Error(j.hata || `Lisans sunucusu hata verdi (${r.status}).`); e.status = r.status; throw e; }
+    return j;
+  } catch (err) {
+    if (err.status) throw err;
+    const e = new Error('Lisans sunucusuna bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.'); e.network = true; throw e;
+  } finally { clearTimeout(t); }
+}
+
+/** Lisansı bu bilgisayarda etkinleştirir (ya da belgeyi yeniler). */
+export async function activate(licText, url = ACTIVATION_URL) {
+  const j = await post('/etkinlestir', { lisans: licText, cihaz: deviceId() }, url);
+  if (!j.belge) throw new Error('Lisans sunucusu belge vermedi.');
+  ls.set(TOKEN_KEY, j.belge);
+  return j;
+}
+/** Lisansı bu bilgisayardan bırakır; başka bilgisayarda etkinleştirilebilir. */
+export async function release(licText, url = ACTIVATION_URL) {
+  await post('/birak', { lisans: licText, cihaz: deviceId() }, url);
+  clearToken();
+}
+
+/**
+ * Lisansın bu bilgisayardaki durumu: imza + süre + (etkinleştirme açıksa) bu cihaz için geçerli belge.
+ * Belge yoksa etkinleştirir, eskiyse sessizce yeniler; internet yoksa belge süresince çalışır.
+ */
+export async function licenseStatus(licText, { keys = PUBLIC_KEYS, tokenKeys = TOKEN_KEYS, url = ACTIVATION_URL, today = new Date() } = {}) {
+  const v = await verifyLicense(licText, keys, today);
+  if (!v.ok || !tokenKeys.length) return v;
+  const tok = storedToken(), t = tok ? await verifyToken(tok, v.data, tokenKeys, today) : null;
+  if (t && t.ok) {
+    if (t.renew) activate(licText, url).catch(() => { /* çevrimdışı: belge süresince devam */ });
+    return { ...v, etkin: true, etkinBitis: t.data.gecerli };
+  }
+  try {
+    await activate(licText, url);
+    const t2 = await verifyToken(storedToken(), v.data, tokenKeys, today);
+    if (!t2.ok) throw new Error('Etkinleştirme belgesi doğrulanamadı.');
+    return { ...v, etkin: true, etkinBitis: t2.data.gecerli };
+  } catch (err) {
+    const why = t && t.data && t.data.no === v.data.no ? 'Lisansın bu bilgisayardaki etkinleştirmesi sona erdi ve yenilenemedi. ' : 'Lisans bu bilgisayarda etkinleştirilemedi. ';
+    return { ok: false, durum: 'etkin-degil', mesaj: why + err.message, data: v.data, network: !!err.network };
+  }
+}
