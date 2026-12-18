@@ -1,13 +1,13 @@
 // Cevap kâğıdının çizimi, PDF olarak üretilmesi ve deneme için örnek (doldurulmuş) kâğıt üretimi.
 // Hiçbir veri ağa gitmez.
-import { PW, PH, NAME, LET, formPrims, bubble, digitBubble } from './logic.js';
+import { PW, PH, NAME, LET, BOOKS, formPrims, bubble, digitBubble, bookletBubble } from './logic.js';
 
 export const makeCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-/** Formu verilen çözünürlükte (ppm: milimetre başına piksel) kanvasa çizer. */
-export function drawForm(ctx, n, choices, title, ppm) {
+/** Formu verilen çözünürlükte (ppm: milimetre başına piksel) kanvasa çizer. opts.booklet: kitapçık türü alanı. */
+export function drawForm(ctx, n, choices, title, ppm, opts) {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW * ppm, PH * ppm);
-  for (const p of formPrims(n, choices, title)) {
+  for (const p of formPrims(n, choices, title, opts)) {
     if (p.t === 'rect') {
       if (p.fill) { ctx.fillStyle = p.fill; ctx.fillRect(p.x * ppm, p.y * ppm, p.w * ppm, p.h * ppm); }
       if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = p.sw * ppm; ctx.strokeRect(p.x * ppm, p.y * ppm, p.w * ppm, p.h * ppm); }
@@ -24,9 +24,9 @@ export function drawForm(ctx, n, choices, title, ppm) {
 export const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
 
 /** Tek sayfalık A4 PDF: form 300 dpi JPEG olarak gömülür (yazı tipi bağımlılığı olmasın diye). */
-export async function formPdf(n, choices, title) {
+export async function formPdf(n, choices, title, opts) {
   const ppm = 300 / 25.4, c = makeCanvas(Math.round(PW * ppm), Math.round(PH * ppm));
-  drawForm(c.getContext('2d'), n, choices, title, ppm);
+  drawForm(c.getContext('2d'), n, choices, title, ppm, opts);
   const jpg = new Uint8Array(await (await toBlob(c, 'image/jpeg', 0.95)).arrayBuffer());
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -53,12 +53,13 @@ export function rng(seed) {
 
 /**
  * Doldurulmuş ve taranmış gibi görünen örnek kâğıt üretir (150 dpi).
- * o: { name, no, rot (derece), scale, dx, dy, dbl (çift işaretlenecek soru), faint (soluk işaretlenecek soru), erase }
+ * o: { name, no, rot (derece), scale, dx, dy, dbl (çift işaretlenecek soru), faint (soluk işaretlenecek soru), erase,
+ *      booklet ('A' / 'B': kitapçıklı form basılır ve o yuvarlak işaretlenir; '-': alan basılır ama boş bırakılır) }
  * Döner: { canvas, truth } — truth[q]: 0..4 şık, -1 boş, -2 çift işaret.
  */
 export function sample(n, choices, key, seed, o = {}) {
   const R = rng(seed), ppm = 150 / 25.4, W = Math.round(PW * ppm), H = Math.round(PH * ppm), c = makeCanvas(W, H), x = c.getContext('2d');
-  drawForm(x, n, choices, o.title || 'Örnek sınav', ppm);
+  drawForm(x, n, choices, o.title || 'Örnek sınav', ppm, { booklet: !!o.booklet });
   const mark = (p, rad, al) => { x.fillStyle = `rgba(40,42,48,${al})`; x.beginPath(); x.arc((p[0] + (R() - .5) * .5) * ppm, (p[1] + (R() - .5) * .5) * ppm, rad * ppm, 0, Math.PI * 2); x.fill(); };
   const truth = [];
   for (let q = 0; q < n; q++) {
@@ -69,6 +70,7 @@ export function sample(n, choices, key, seed, o = {}) {
     if (pick >= 0) { mark(bubble(q, pick), 1.75 + R() * 0.3, 0.7 + R() * 0.25); if (o.erase && R() < 0.08) mark(bubble(q, (pick + 1) % choices), 1.8, 0.07); }
     truth.push(pick);
   }
+  if (o.booklet && BOOKS.includes(o.booklet)) mark(bookletBubble(BOOKS.indexOf(o.booklet)), 1.9, 0.85);
   const no = o.no || ''; for (let i = 0; i < no.length; i++) mark(digitBubble(i, +no[i]), 1.6, 0.85);
   x.fillStyle = '#1c2a55'; x.font = `italic ${5.2 * ppm}px "Segoe Print","Bradley Hand","Comic Sans MS",cursive`; x.textAlign = 'left';
   x.fillText(o.name || '', (NAME.x + 4) * ppm, (NAME.y + 9.6) * ppm);
