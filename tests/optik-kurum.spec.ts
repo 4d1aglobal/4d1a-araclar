@@ -167,4 +167,44 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     expect(r.g.map((f: any) => [f.kind, f.start, f.len])).toEqual([['no', 1, 6], ['kitapcik', 17, 1], ['cevap', 19, 5]]);
     for (const [id, n, last] of r.tpl) expect(last, id).toBe(n); // ders aralıkları soru sayısıyla biter
   });
+
+  test('tarama köprüsü: eşleştirme, cihaz seçimi, çift yüz ve sayfaların okunup köprüden silinmesi', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    const png = await sheet(page, { n: 40, key: KEY, seed: 7, student: { name: 'Elif Kaya', no: '101', cls: '' } });
+    const log: string[] = []; let paired = false; let scanBody: any = null;
+    await page.route('http://127.0.0.1:47115/**', async (route) => {
+      const req = route.request(), url = new URL(req.url()), key = req.headers()['x-kopru-anahtar'];
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+      const json = (status: number, body: any) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      log.push(`${req.method()} ${url.pathname}`);
+      const ok = paired && key === 'anahtar-1';
+      if (url.pathname === '/durum') return json(200, ok ? { surum: '1.1.0', eslesik: true, cihazlar: [{ id: 'twain:fi-7160', ad: 'fi-7160', yol: 'twain' }, { id: 'wia:x', ad: 'MFP (WIA)', yol: 'wia' }] } : { surum: '1.1.0', eslesik: false });
+      if (url.pathname === '/eslestir') { paired = true; return json(200, { anahtar: 'anahtar-1' }); }
+      if (!ok) return json(401, { hata: 'Köprü bu sayfayla eşleşmemiş.' });
+      if (url.pathname === '/yetenek') { const c = JSON.parse(req.postData() || '{}').cihaz; return json(200, c.startsWith('twain:') ? { besleyici: true, cift: true, bos: true } : { besleyici: true, cift: false, bos: false }); }
+      if (url.pathname === '/tara') { scanBody = JSON.parse(req.postData() || '{}'); return json(200, { is: 'abcdef123456' }); }
+      if (url.pathname === '/is/abcdef123456' && req.method() === 'GET') return json(200, { durum: 'bitti', sayfa: 1, hata: null });
+      if (url.pathname === '/is/abcdef123456/1') return route.fulfill({ status: 200, headers: cors, contentType: 'image/jpeg', body: png });
+      if (url.pathname === '/is/abcdef123456' && req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors });
+      return json(404, { hata: 'yok' });
+    });
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-bridge').click();
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').first()).toContainText('Elif Kaya');
+    expect(log).toContain('POST /eslestir');
+    expect(await page.evaluate(() => localStorage.getItem('optik-kopru-anahtar'))).toBe('anahtar-1');
+    // TWAIN cihazı önce gelir; çift yüz ve boş sayfa atma görünür, ikisi de açık
+    await expect(page.locator('#rd-device option')).toHaveCount(2);
+    await expect(page.locator('#rd-duplex-box')).toBeVisible();
+    expect(scanBody).toMatchObject({ cihaz: 'twain:fi-7160', dpi: 200, renk: 'gri', cift: true, bos: true });
+    await expect.poll(() => log.includes('DELETE /is/abcdef123456')).toBe(true);
+    // WIA cihazında çift yüz seçeneği gizlenir
+    await page.locator('#rd-device').selectOption('wia:x');
+    await expect(page.locator('#rd-duplex-box')).toBeHidden();
+    await expect(page.locator('#rd-blank-box')).toBeHidden();
+  });
 });
