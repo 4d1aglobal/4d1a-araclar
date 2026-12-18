@@ -3,7 +3,9 @@
 import { createDropzone, setProgress, downloadBlob, showError, friendlyError, loadScript, tick } from '../../assets/js/ba.js';
 import * as O from '../logic.js';
 import { formPdf, studentFormsPdf, makeCanvas } from '../form.js';
-import { readCanvas, eachPage, canvasOfImage, drawRow, pixelsOf } from '../okuyucu.js';
+import { readCanvas, readTemplateCanvas, eachPage, canvasOfImage, drawRow, pixelsOf } from '../okuyucu.js';
+import { initForms } from './formlar.js';
+import { templateInfo } from '../sablon-okuyucu.js';
 import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
@@ -23,7 +25,7 @@ const collator = new Intl.Collator('tr', { numeric: true });
 const status = (m) => { $('kp-status').textContent = m || ''; };
 const fail = (err) => { console.error(err); showError($('kp-error'), (err && err.message && /[çğıöşüÇĞİÖŞÜ]/.test(err.message)) ? err.message : friendlyError(err)); };
 
-let students = [], exams = [], kurum = { id: 'kurum', ad: '', logo: '' };
+let students = [], exams = [], forms = [], kurum = { id: 'kurum', ad: '', logo: '' };
 
 /* ---------- sekmeler ---------- */
 const tabs = Array.from(document.querySelectorAll('.kp-tabs [role=tab]'));
@@ -128,6 +130,26 @@ for (const t of TEMPLATES) $('ex-tpl').add(new Option(t.ad, t.id));
 for (const [id, t] of Object.entries(SCORE_TYPES)) $('ex-score').add(new Option(t.ad, id));
 let editingExam = null, resultCounts = new Map();
 const examLabel = (x) => `${x.ad}${x.tarih ? ' · ' + new Date(x.tarih).toLocaleDateString('tr-TR') : ''}`;
+const formOf = (x) => (x && x.formId ? forms.find((f) => f.id === x.formId) || null : null);
+function fillFormSelect() {
+  const sel = $('ex-formid'), cur = sel.value; sel.length = 1;
+  for (const f of forms) sel.add(new Option(f.ad, String(f.id)));
+  if (forms.some((f) => String(f.id) === cur)) sel.value = cur;
+}
+/** Seçilen form şablonuna göre soru/şık/kitapçık ayarını uyarlar ve 4D1A formu düğmelerini gizler. */
+function applyFormChoice(fromUser) {
+  const f = forms.find((x) => String(x.id) === $('ex-formid').value) || null;
+  $('ex-form-own').hidden = !!f; $('ex-form-note').hidden = !f;
+  if (!f) return;
+  const info = templateInfo(f);
+  $('ex-form-note').textContent = `Bu sınav "${f.ad}" formuyla okunur (${info.n} soru, ${info.choices} şık${info.kitapcik ? ', kitapçık ' + info.kitapcik.secenek.split('').join('/') : ''}${info.numara ? '' : ', numara alanı yok: öğrenci okumadan sonra elle seçilir'}). Kâğıtları yayınevinden ya da kendi baskınızdan kullanın.`;
+  if (fromUser) {
+    if ((parseInt($('ex-n').value, 10) || 0) > info.n || !$('ex-n').value) $('ex-n').value = String(info.n);
+    $('ex-choices').value = String(info.choices >= 5 ? 5 : 4);
+    if (info.kitapcik) { $('ex-booklet').checked = true; $('ex-books').value = info.kitapcik.secenek.length === 4 ? '4' : '2'; }
+    examFormInfo();
+  }
+}
 function fillExamSelects() {
   const sorted = exams.slice().sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
   for (const id of ['rd-exam', 'rs-exam', 'an-exam', 'im-exam']) {
@@ -187,10 +209,14 @@ function openExam(x) {
     for (const L of 'ABCD') $(`ex-key${L}`).value = x[`key${L}`] || '';
     $('ex-kazanim').value = (x.kazanimText || '');
     $('ex-iptal').value = x.iptalText || ''; $('ex-iptal-kural').value = x.iptalKural || '';
+    $('ex-formid').value = x.formId && forms.some((f) => f.id === x.formId) ? String(x.formId) : '';
     examFormInfo();
   } else { $('ex-tarih').value = new Date().toISOString().slice(0, 10); applyTemplate(tplById('serbest')); }
+  if (!x) $('ex-formid').value = '';
+  applyFormChoice(false);
   $('ex-ad').focus();
 }
+$('ex-formid').addEventListener('change', () => applyFormChoice(true));
 $('ex-new').addEventListener('click', () => openExam(null));
 $('ex-cancel').addEventListener('click', () => { $('ex-form').hidden = true; editingExam = null; });
 $('ex-tpl').addEventListener('change', () => { const t = tplById($('ex-tpl').value); applyTemplate(t); if (!$('ex-ad').value) $('ex-ad').value = t.ad.replace(/ \(.*/, ''); });
@@ -221,6 +247,7 @@ function examFromForm() {
     booklet: $('ex-booklet').checked, books: $('ex-booklet').checked && $('ex-books').value === '4' ? 4 : 2,
     keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value), keyC: keyClean($('ex-keyC').value), keyD: keyClean($('ex-keyD').value),
     sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
+    formId: $('ex-formid').value ? Number($('ex-formid').value) : null,
     iptal: parseCancelled($('ex-iptal').value, n, $('ex-booklet').checked ? ($('ex-books').value === '4' ? 4 : 2) : 0).map, iptalText: $('ex-iptal').value, iptalKural: $('ex-iptal-kural').value,
   };
 }
@@ -228,6 +255,8 @@ $('ex-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
   const x = examFromForm();
   if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
+  const fx = formOf(x);
+  if (fx && x.n > templateInfo(fx).n) { showError($('kp-error'), `"${fx.ad}" formunda ${templateInfo(fx).n} soru var; sınavın soru sayısı bundan fazla olamaz.`); return; }
   const ipChanged = editingExam && (JSON.stringify(editingExam.iptal || {}) !== JSON.stringify(x.iptal || {}) || (editingExam.iptalKural || '') !== x.iptalKural);
   try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
 });
@@ -263,8 +292,16 @@ async function saveSheet(s) {
 }
 async function addCanvas(c, label) {
   const ex = curExam();
-  const s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null), { id: ++seq, label });
-  if (s.ok && ex && s.n !== ex.n) { s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
+  const fx = formOf(ex);
+  let s;
+  if (fx) {
+    // yayınevi formu: şablonla oku, sınavın soru sayısına kırp (formda fazladan soru olabilir)
+    s = Object.assign(await readTemplateCanvas(c, fx), { id: ++seq, label });
+    if (s.ok && s.n > ex.n) { s.answers = s.answers.slice(0, ex.n); s.geo = s.geo.slice(0, ex.n); s.n = ex.n; }
+  } else {
+    s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null), { id: ++seq, label });
+    if (s.ok && ex && s.n !== ex.n) { s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
+  }
   // kişiye özel formda karekod esastır: öğrenci numarası yuvarlaklardan değil karekoddan alınır
   if (s.ok && s.qr) {
     if (s.qr.no && s.qr.no !== s.no) { s.noRead = s.no; s.no = s.qr.no; s.qrFix = true; }
@@ -435,6 +472,7 @@ async function stopCam() { if (cam) cam.stop(); cam = null; $('rd-camera-box').h
 $('rd-camera').addEventListener('click', async () => {
   if (cam) { stopCam(); return; }
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
+  if (formOf(curExam())) { showError($('kp-error'), 'Kamerayla okuma yalnızca 4D1A formunda çalışır. Yayınevi formlarını tarayıcıyla tarayın.'); return; }
   $('rd-camera-box').hidden = false;
   try {
     let k = 0;
@@ -671,9 +709,13 @@ $('ku-persist').addEventListener('click', async () => {
 $('ku-wipe').addEventListener('click', () => { $('ku-wipe-yes').hidden = false; $('ku-wipe-yes').focus(); });
 $('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); kurum = { id: 'kurum', ad: '', logo: '' }; $('ku-wipe-yes').hidden = true; await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
 
+/* ---------- yayınevi formları ---------- */
+const formsUi = initForms({ status, fail, onChange: () => loadAll() });
+
 /* ---------- yükleme ---------- */
 async function loadAll() {
-  [students, exams] = await Promise.all([DB.all('ogrenci'), DB.all('sinav')]);
+  [students, exams, forms] = await Promise.all([DB.all('ogrenci'), DB.all('sinav'), DB.all('form')]);
+  formsUi.render(forms); fillFormSelect();
   kurum = (await DB.get('ayar', 'kurum')) || kurum;
   resultCounts = new Map(); for (const r of await DB.all('sonuc')) resultCounts.set(r.sinavId, (resultCounts.get(r.sinavId) || 0) + 1);
   fillSinifSelects(); fillExamSelects(); renderStudents(); renderExams(); renderRead();
