@@ -10,7 +10,7 @@ let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPendin
 
 /* ---- ayarlar ve önizleme ---- */
 function readCfg() {
-  cfg.n = Math.max(5, Math.min(100, parseInt($('opt-n').value, 10) || 40));
+  cfg.n = Math.max(5, Math.min(O.MAXQ, parseInt($('opt-n').value, 10) || 40));
   cfg.choices = Number($('opt-choices').value);
   cfg.title = $('opt-title').value.trim();
   cfg.booklet = $('opt-booklet').checked;
@@ -202,7 +202,7 @@ function showDetail(s) {
         else if (a.st === 'supheli' && a.sc[k] >= O.MAYBE) col = '#e08a00';
         else if (a.pick === k) col = a.st === 'supheli' ? '#e08a00' : '#1f9d55';
         if (!col) continue;
-        const b = O.bubble(q, k), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.ANS.r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
+        const b = O.bubble(q, k, s.n), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.geom(s.n).r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
         x.strokeStyle = col; x.beginPath(); x.arc(p[0] * sc, p[1] * sc, r, 0, Math.PI * 2); x.stroke();
       }
     });
@@ -293,7 +293,7 @@ async function pixelsOf(s) {
 }
 /** Sorunun satırını düzeltilmiş (döndürülmüş) olarak çizer ve şüpheli yuvarlakları halkayla gösterir. */
 async function drawRow(s, q) {
-  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.bubble(q, 0), bl = O.bubble(q, s.choices - 1);
+  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.bubble(q, 0, s.n), bl = O.bubble(q, s.choices - 1, s.n);
   const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
   c.width = 640; c.height = Math.round(box.h * ppm);
   const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
@@ -307,8 +307,8 @@ async function drawRow(s, q) {
   const a = s.answers[q]; x.lineWidth = 3;
   for (let k = 0; k < s.choices; k++) {
     if (a.sc[k] < O.MAYBE) continue;
-    const b = O.bubble(q, k); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
-    x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.ANS.r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
+    const b = O.bubble(q, k, s.n); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
+    x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.geom(s.n).r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
   }
 }
 function rvCurrent() {

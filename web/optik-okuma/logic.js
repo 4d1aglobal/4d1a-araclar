@@ -6,15 +6,20 @@ var ORI = { x: 21, y: 9.5, w: 14, h: 5 };
 var BIT = { x0: 44, pitch: 5, y: 12, size: 4, count: 11 };
 var NAME = { x: 18, y: 31, w: 98, h: 12 };
 var NO = { x0: 150, dx: 6, y0: 41, dy: 4.5, r: 1.9, cols: 6 };
-var ANS = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 95, dy: 7, gap: 2, r: 2.2, perCol: 25 };
+var ANS = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 95, dy: 7, gap: 2, r: 2.2, perCol: 25, samp: 1.5, num: 3.1, let: 2.6 };
+// 100'den fazla soru (en çok 120: TYT, KPSS) için sütun başına 30 soruluk sık düzen. Düzen soru sayısından anlaşılır.
+var ANS2 = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 92, dy: 5.7, gap: 1.4, r: 1.95, perCol: 30, samp: 1.3, num: 2.8, let: 2.3 };
+var MAXQ = 120;
+function geom(n) { return n > 100 ? ANS2 : ANS; }
 var BOOK = { x0: 126, dx: 10, y: 33, r: 2.2 }; // kitapçık türü yuvarlakları (A, B); yalnızca kitapçıklı formda basılır
 var BOOKS = 'AB';
 var LET = 'ABCDE';
 var FILL = 0.30, MAYBE = 0.14;
 
-function bubble(q, k) {
-  var b = Math.floor(q / ANS.perCol), row = q % ANS.perCol;
-  return [ANS.x0 + ANS.bw * b + ANS.first + ANS.dx * k, ANS.y0 + ANS.dy * row + ANS.gap * Math.floor(row / 5)];
+/* q. sorunun k. şıkkının merkezi (mm). n: kâğıttaki soru sayısı (verilmezse 100'lük düzen) */
+function bubble(q, k, n) {
+  var G = geom(n || 0), b = Math.floor(q / G.perCol), row = q % G.perCol;
+  return [G.x0 + G.bw * b + G.first + G.dx * k, G.y0 + G.dy * row + G.gap * Math.floor(row / 5)];
 }
 function digitBubble(c, d) { return [NO.x0 + NO.dx * c, NO.y0 + NO.dy * d]; }
 function bookletBubble(k) { return [BOOK.x0 + BOOK.dx * k, BOOK.y]; }
@@ -67,16 +72,30 @@ function formPrims(n, choices, title, opts) {
     }
   }
   p.push({ t: 'rect', x: 18, y: 88, w: 174, h: 0.35, fill: '#000' });
+  var G = geom(n);
   for (i = 0; i < n; i++) {
-    var b0 = bubble(i, 0);
-    p.push({ t: 'text', x: b0[0] - 4.2, y: b0[1] + 1.15, s: String(i + 1), size: 3.1, weight: 700, color: '#000', anchor: 'end' });
+    var b0 = bubble(i, 0, n);
+    p.push({ t: 'text', x: b0[0] - 4.2, y: b0[1] + G.num * 0.37, s: String(i + 1), size: G.num, weight: 700, color: '#000', anchor: 'end' });
     for (k = 0; k < choices; k++) {
-      var bb = bubble(i, k);
-      p.push({ t: 'circle', cx: bb[0], cy: bb[1], r: ANS.r, stroke: '#000', sw: 0.22 });
-      p.push({ t: 'text', x: bb[0], y: bb[1] + 0.95, s: LET[k], size: 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+      var bb = bubble(i, k, n);
+      p.push({ t: 'circle', cx: bb[0], cy: bb[1], r: G.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: bb[0], y: bb[1] + G.let * 0.365, s: LET[k], size: G.let, weight: 400, color: '#a6a6a6', anchor: 'middle' });
     }
   }
-  p.push({ t: 'text', x: 20, y: 286.2, s: 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
+  // öğrenciye özel form: ad, sınıf ve sınav adı basılır, öğrenci numarası yuvarlaklara kodlanır
+  var st = opts && opts.student;
+  if (st) {
+    if (st.name) p.push({ t: 'text', x: NAME.x + 3, y: NAME.y + 9.3, s: String(st.name).slice(0, 34), size: 4.6, weight: 700, color: '#000' });
+    if (st.cls) p.push({ t: 'text', x: 21, y: 56.3, s: String(st.cls).slice(0, 14), size: 3.8, weight: 700, color: '#000' });
+    if (st.exam) p.push({ t: 'text', x: 70.5, y: 56.3, s: String(st.exam).slice(0, 22), size: 3.0, weight: 400, color: '#000' });
+    var no = String(st.no || '').replace(/\D/g, '').slice(0, NO.cols);
+    for (c = 0; c < no.length; c++) {
+      var nb = digitBubble(c, +no[c]);
+      p.push({ t: 'text', x: NO.x0 + NO.dx * c, y: 34.4, s: no[c], size: 3.6, weight: 700, color: '#000', anchor: 'middle' });
+      p.push({ t: 'circle', cx: nb[0], cy: nb[1], r: NO.r, fill: '#000' });
+    }
+  }
+  p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
   return p;
 }
 
@@ -249,12 +268,12 @@ function readPage(g, w, h, fallback) {
   var bits = [];
   for (i = 0; i < BIT.count; i++) bits.push(dk(S2.rect(BIT.x0 + BIT.pitch * i - 1.2, BIT.y - 1.2, 2.4, 2.4)) > 0.5 ? 1 : 0);
   var par = 0, n = 0; for (i = 1; i <= 7; i++) { n = n * 2 + bits[i]; par ^= bits[i]; } par ^= bits[8];
-  var cfgOk = bits[0] === 1 && bits[10] === 1 && par === bits[9] && n >= 1 && n <= 100;
+  var cfgOk = bits[0] === 1 && bits[10] === 1 && par === bits[9] && n >= 1 && n <= MAXQ;
   var choices = bits[8] ? 5 : 4;
   if (!cfgOk) { if (!fallback) return { ok: false, error: 'Form ayarı okunamadı.' }; n = fallback.n; choices = fallback.choices; }
 
   var vals = [], all = [];
-  for (i = 0; i < n; i++) { var row = []; for (k = 0; k < choices; k++) { var b = bubble(i, k), v = dk(S2.disc(b[0], b[1], 1.5)); row.push(v); all.push(v); } vals.push(row); }
+  for (i = 0; i < n; i++) { var row = []; for (k = 0; k < choices; k++) { var b = bubble(i, k, n), v = dk(S2.disc(b[0], b[1], geom(n).samp)); row.push(v); all.push(v); } vals.push(row); }
   all.sort(function (a, b) { return a - b; });
   var base = all[Math.floor(all.length / 2)];
   var answers = [];
@@ -389,4 +408,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { PW, PH, NAME, ANS, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
