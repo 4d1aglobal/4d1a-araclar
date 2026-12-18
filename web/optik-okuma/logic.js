@@ -13,6 +13,9 @@ var MAXQ = 120;
 function geom(n) { return n > 100 ? ANS2 : ANS; }
 var BOOK = { x0: 126, dx: 10, y: 33, r: 2.2 }; // kitapçık türü yuvarlakları (A, B); yalnızca kitapçıklı formda basılır
 var BOOKS = 'AB';
+// Öğrenciye özel formda karekod kutusu (mm). İçinde yalnızca sınav kodu, öğrenci numarası ve kitapçık türü bulunur; ad yok (KVKK).
+var QRB = { x: 122, y: 59, s: 18 };
+var QR_TAG = '4D1A-OK1';
 var LET = 'ABCDE';
 var FILL = 0.30, MAYBE = 0.14;
 
@@ -89,6 +92,14 @@ function formPrims(n, choices, title, opts) {
     if (st.cls) p.push({ t: 'text', x: 21, y: 56.3, s: String(st.cls).slice(0, 14), size: 3.8, weight: 700, color: '#000' });
     if (st.exam) p.push({ t: 'text', x: 70.5, y: 56.3, s: String(st.exam).slice(0, 22), size: 3.0, weight: 400, color: '#000' });
     var no = String(st.no || '').replace(/\D/g, '').slice(0, NO.cols);
+    // karekod: form.js modülleri hesaplayıp st.qrm = { size, data } olarak verir
+    if (st.qrm && st.qrm.size) {
+      var cell = QRB.s / st.qrm.size;
+      p.push({ t: 'text', x: QRB.x + QRB.s / 2, y: QRB.y - 1.3, s: 'KAREKOD · karalamayın', size: 2.0, weight: 700, color: '#666', anchor: 'middle' });
+      for (var qr = 0; qr < st.qrm.size; qr++) for (var qc = 0; qc < st.qrm.size; qc++) {
+        if (st.qrm.data[qr * st.qrm.size + qc]) p.push({ t: 'rect', x: QRB.x + qc * cell, y: QRB.y + qr * cell, w: cell + 0.02, h: cell + 0.02, fill: '#000' });
+      }
+    }
     for (c = 0; c < no.length; c++) {
       var nb = digitBubble(c, +no[c]);
       p.push({ t: 'text', x: NO.x0 + NO.dx * c, y: 34.4, s: no[c], size: 3.6, weight: 700, color: '#000', anchor: 'middle' });
@@ -97,6 +108,21 @@ function formPrims(n, choices, title, opts) {
   }
   p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
   return p;
+}
+
+/* ---------- karekod içeriği ---------- */
+/* Sınavın kısa kodu: ad + tarihten türetilir (FNV-1a, 6 hane). Form sınav kaydedilmeden de basılabilsin diye kimliğe bağlı değil. */
+function examCode(name, date) {
+  var str = String(name || '').trim().toLocaleLowerCase('tr-TR') + '|' + String(date || ''), h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('00000' + h.toString(36)).slice(-6);
+}
+function qrText(o) { return [QR_TAG, o.exam || '', String(o.no || '').replace(/\D/g, '').slice(0, NO.cols), o.booklet || ''].join('|'); }
+/* Okunan karekod metnini çözer; bizim formumuza ait değilse null. */
+function parseQr(t) {
+  var p = String(t || '').split('|');
+  if (p[0] !== QR_TAG || p.length < 3 || !/^\d*$/.test(p[2])) return null;
+  return { exam: p[1], no: p[2], booklet: BOOKS.indexOf(p[3]) >= 0 && p[3] ? p[3] : '' };
 }
 
 /* ---------- görüntü işleme ---------- */
@@ -408,4 +434,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };

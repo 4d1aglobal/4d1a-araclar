@@ -208,3 +208,56 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await expect(page.locator('#rd-blank-box')).toBeHidden();
   });
 });
+
+test.describe('Optik Okuma karekodlu kişiye özel form', () => {
+  test('karekod içeriği: sınav kodu ve numara, ad yok; yabancı metin reddedilir (saf işlevler)', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js');
+      const code = O.examCode('Deneme 1', '2026-12-01');
+      const t = O.qrText({ exam: code, no: '00101' });
+      return { code, same: O.examCode(' DENEME 1 ', '2026-12-01') === code, other: O.examCode('Deneme 2', '2026-12-01') !== code, t, back: O.parseQr(t), bad: O.parseQr('https://ornek.com'), bad2: O.parseQr('4D1A-OK1|x|12a') };
+    });
+    expect(r.code).toMatch(/^[0-9a-z]{6}$/);
+    expect(r.same).toBe(true);
+    expect(r.other).toBe(true);
+    expect(r.t).toBe(`4D1A-OK1|${r.code}|00101|`);
+    expect(r.back).toEqual({ exam: r.code, no: '00101', booklet: '' });
+    expect(r.bad).toBeNull();
+    expect(r.bad2).toBeNull();
+  });
+
+  test('numara karekoddan alınır; başka sınavın formu uyarı verir; dış istek yok', async ({ page }) => {
+    const external = trackExternalRequests(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    // form PDF'i karekodla iner
+    const [fd] = await Promise.all([page.waitForEvent('download'), page.locator('#ex-student-pdf').click()]);
+    expect(readFileSync((await fd.path())!, 'latin1')).toMatch(/\/Count 3\b/);
+    await page.locator('#tab-okuma').click();
+    const mk = (o: any) => page.evaluate(async (o) => {
+      const F = await import('/optik-okuma/form.js'), O = await import('/optik-okuma/logic.js');
+      const qrm = await F.qrModules(O.qrText({ exam: O.examCode(o.exam, '2026-12-01'), no: o.qrNo }));
+      // basılı numara yok; öğrenci yuvarlaklara yanlış numara kodlamış
+      return F.sample(40, 5, o.key, o.seed, { rot: o.rot, no: o.scribble, student: { name: o.name, no: '', cls: '', qrm } }).canvas.toDataURL('image/png').split(',')[1];
+    }, o).then((b) => Buffer.from(b, 'base64'));
+    const files = [
+      { name: 'q1.png', mimeType: 'image/png', buffer: await mk({ exam: 'Deneme 1', qrNo: '102', scribble: '777', name: 'Mert Yıldız', key: KEY, seed: 71, rot: 1.1 }) },
+      { name: 'q2.png', mimeType: 'image/png', buffer: await mk({ exam: 'Başka Sınav', qrNo: '203', scribble: '', name: 'Zeynep Arslan', key: KEY, seed: 72, rot: -0.7 }) },
+    ];
+    await page.locator('#rd-drop input[type=file]').setInputFiles(files);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(2, { timeout: 30_000 });
+    const r1 = page.locator('#rd-rows tr').nth(0), r2 = page.locator('#rd-rows tr').nth(1);
+    await expect(r1).toContainText('Mert Yıldız');
+    await expect(r1).toContainText('102');
+    await expect(r1).toContainText(/karekoddan alındı|soru kontrol/);
+    await expect(r2).toContainText('Zeynep Arslan');
+    await expect(r2).toContainText('başka bir sınav için basılmış');
+    await expect(page.locator('#rd-summary')).toContainText('0 kâğıt öğrenciyle eşleşmedi');
+    expect(errors).toEqual([]);
+    expect(external).toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 // Ortak okuma hattı: PDF/JPG/PNG dosyası ya da kanvas → sayfa okuması. Kurum paneli kullanır.
 // Hiçbir veri ağa gitmez; pdf.js aynı origin'deki vendor/ klasöründen yüklenir.
-import { getPdfJs, tick } from '../assets/js/ba.js';
+import { getPdfJs, tick, loadScript } from '../assets/js/ba.js';
 import * as O from './logic.js';
 import { makeCanvas, toBlob } from './form.js';
 
@@ -10,12 +10,25 @@ export function grayOf(c) {
   return g;
 }
 
+/** Düzeltilmiş karekod kutusunu keser ve çözer. Karekod yoksa ya da bizim formumuza ait değilse null. */
+export async function readQr(g, w, h, H) {
+  try {
+    if (!window.jsQR) await loadScript(new URL('../vendor/jsqr@1.4.0/jsQR.js', import.meta.url).href);
+    const m = 3, cr = O.crop(g, w, h, H, { x: O.QRB.x - m, y: O.QRB.y - m, w: O.QRB.s + 2 * m, h: O.QRB.s + 2 * m }, 10);
+    const rgba = new Uint8ClampedArray(cr.w * cr.h * 4);
+    for (let i = 0; i < cr.g.length; i++) { rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = cr.g[i]; rgba[i * 4 + 3] = 255; }
+    const code = window.jsQR(rgba, cr.w, cr.h, { inversionAttempts: 'dontInvert' });
+    return code ? O.parseQr(code.data) : null;
+  } catch { return null; }
+}
+
 /** Kanvastaki sayfayı okur. Döner: okuma sonucu + ad kutusu resmi + küçültülmüş tarama (inceleme için). */
 export async function readCanvas(c, fallback) {
   const g = grayOf(c), r = O.readPage(g, c.width, c.height, fallback || null);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
     Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk });
+    s.qr = await readQr(g, c.width, c.height, r.H);
     const cr = O.crop(g, c.width, c.height, r.H, { x: O.NAME.x + 0.6, y: O.NAME.y + 3.6, w: O.NAME.w - 1.2, h: O.NAME.h - 4.2 }, 4);
     const nc = makeCanvas(cr.w, cr.h), id = nc.getContext('2d').createImageData(cr.w, cr.h);
     for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
