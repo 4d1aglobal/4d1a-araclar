@@ -1,0 +1,210 @@
+import { test, expect, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { trackExternalRequests } from './helpers';
+
+const KEY = 'ABCDEEDCBAABCDEEDCBAABCDEEDCBAABCDEEDCBA'; // 40 soru
+
+/** Sayfadaki form.js ile öğrenciye özel, doldurulmuş ve taranmış gibi görünen kâğıt (PNG). */
+async function sheet(page: Page, o: any) {
+  const b64 = await page.evaluate(async (opts) => {
+    const F = await import('/optik-okuma/form.js');
+    return F.sample(opts.n, 5, opts.key, opts.seed, opts).canvas.toDataURL('image/png').split(',')[1];
+  }, o);
+  return Buffer.from(b64, 'base64');
+}
+
+async function setupStudents(page: Page) {
+  const csv = 'No;Ad Soyad;Sınıf;Veli Telefonu\n101;Elif Kaya;12-A;05321112233\n102;Mert Yıldız;12-A;\n203;Zeynep Arslan;12-B;\n';
+  await page.locator('#st-file').setInputFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.locator('#st-import-info')).toContainText('3 öğrenci eklendi');
+  await expect(page.locator('#st-rows tr')).toHaveCount(3);
+}
+async function createExam(page: Page, name = 'Deneme 1', date = '2026-12-01') {
+  await page.locator('#tab-sinav').click();
+  await page.locator('#ex-new').click();
+  await page.locator('#ex-ad').fill(name);
+  await page.locator('#ex-tarih').fill(date);
+  await page.locator('#ex-n').fill('40');
+  await page.locator('#ex-penalty').selectOption('4');
+  await page.locator('#ex-sections').fill('Türkçe 1-20\nMatematik 21-40');
+  await page.locator('#ex-keyA').fill(KEY);
+  await page.locator('#ex-kazanim').fill('1-10: T.1 Paragraf\n11-20: T.2 Dil bilgisi\n21-40: M.1 Problemler');
+  await expect(page.locator('#ex-kazanim-info')).toContainText('40 soruya kazanım atandı');
+  await page.locator('#ex-form button[type=submit]').click();
+  await expect(page.locator('#kp-status')).toContainText(`"${name}" kaydedildi`);
+}
+
+test.describe('Optik Okuma Kurum Paneli', () => {
+  test('öğrenci listesi, sınav, kişiye özel form, okuma, sonuç, karne, veli bağlantısı ve analiz', async ({ page, context }) => {
+    const external = trackExternalRequests(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    await expect(page.locator('#ex-rows tr')).toHaveCount(1);
+    // kişiye özel formlar: 3 sayfa
+    const [fd] = await Promise.all([page.waitForEvent('download'), page.locator('#ex-student-pdf').click()]);
+    expect(readFileSync((await fd.path())!, 'latin1')).toMatch(/\/Count 3\b/);
+    // okuma: 3 öğrenciye özel kâğıt + 1 kayıtsız numara
+    await page.locator('#tab-okuma').click();
+    const files = [];
+    for (const [i, st] of [['101', 'Elif Kaya'], ['102', 'Mert Yıldız'], ['203', 'Zeynep Arslan'], ['999', 'Misafir']].entries()) {
+      files.push({ name: `k${i}.png`, mimeType: 'image/png', buffer: await sheet(page, { n: 40, key: KEY, seed: 50 + i, rot: i % 2 ? -0.8 : 0.9, student: { name: st[1], no: st[0], cls: '' }, dbl: i === 0 ? 5 : undefined }) });
+    }
+    await page.locator('#rd-drop input[type=file]').setInputFiles(files);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(4, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Elif Kaya');
+    await expect(page.locator('#rd-rows tr').nth(0)).toContainText('1 soru kontrol');
+    await expect(page.locator('#rd-summary')).toContainText('1 kâğıt öğrenciyle eşleşmedi');
+    // kayıtsız numaralı kâğıdı elle öğrenciye bağlama yerine yok sayıyoruz; kuyruk: çift işaret geçersiz kalsın
+    await page.locator('#rd-review').click();
+    await expect(page.locator('#rd-rv-info')).toContainText('6. soru · çift işaret');
+    await page.keyboard.press('x');
+    await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
+    await page.keyboard.press('Escape');
+    // sonuçlar
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-rows tr')).toHaveCount(4);
+    await expect(page.locator('#rs-rows tr').first().locator('td').first()).toHaveText('1');
+    await expect(page.locator('#rs-head')).toContainText('Türkçe');
+    await page.locator('#rs-sinif').selectOption('12-A');
+    await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+    const [xl] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-xlsx').click()]);
+    expect(xl.suggestedFilename()).toBe('sonuclar-deneme-1.xlsx');
+    const [kr] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-karne').click()]);
+    const pdf = readFileSync((await kr.path())!, 'latin1');
+    expect(pdf.startsWith('%PDF')).toBe(true);
+    expect(pdf).toMatch(/\/Count 2\b/);
+    // veli bağlantısı karne sayfasında açılır
+    await page.locator('#rs-links').click();
+    await expect(page.locator('#rs-links-rows tr')).toHaveCount(2);
+    const href = await page.locator('#rs-links-rows tr').first().locator('a').first().getAttribute('href');
+    expect(href).toContain('/optik-okuma/karne/#');
+    const v = await context.newPage();
+    const vext = trackExternalRequests(v);
+    await v.goto(href!);
+    await expect(v.locator('#kr-body')).toContainText('Öğrenci no');
+    await expect(v.locator('#kr-body')).toContainText('Matematik');
+    await expect(v.locator('.kr-ans span')).toHaveCount(40);
+    expect(vext).toEqual([]);
+    await v.close();
+    // analiz
+    await page.locator('#tab-analiz').click();
+    await expect(page.locator('#an-avg-rows tr')).toHaveCount(4); // 12-A, 12-B, şubesiz (999 kayıtsız), kurum geneli
+    await expect(page.locator('#an-item-rows tr')).toHaveCount(40);
+    await expect(page.locator('#an-out-rows tr')).toHaveCount(3);
+    await page.locator('#an-student').selectOption('101');
+    await expect(page.locator('#an-progress svg')).toBeVisible();
+    expect(external).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('cihazın DAT dosyası FMT tanımıyla içe alınır; yedek alınıp geri yüklenir', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page, 'Cihaz denemesi');
+    await page.locator('#tab-aktar').click();
+    const line = (no: string, ad: string, bk: string, ans: string) => no.padStart(6, '0') + ad.padEnd(20) + bk + ans.padEnd(40);
+    const dat = [line('101', 'ELIF KAYA', 'A', KEY), line('102', 'MERT YILDIZ', 'A', KEY.slice(0, 30)), line('305', 'YENI OGRENCI', 'A', 'A'.repeat(40))].join('\r\n');
+    await page.locator('#im-fmt').setInputFiles({ name: 'form.fmt', mimeType: 'text/plain', buffer: Buffer.from('OGRENCI NO,1,6\nAD SOYAD,7,20\nKITAPCIK,27,1\nTURKCE,28,20\nMATEMATIK,48,20\n') });
+    await expect(page.locator('#im-def')).toHaveValue(/OGRENCI NO 1 6/);
+    await page.locator('#im-file').setInputFiles({ name: 'okuma.dat', mimeType: 'text/plain', buffer: Buffer.from(dat) });
+    await expect(page.locator('#im-def-info')).toContainText('3 satır çözüldü');
+    await expect(page.locator('#im-rows tr').first()).toContainText('101');
+    await page.locator('#im-run').click();
+    await expect(page.locator('#kp-status')).toContainText('3 sonuç "Cihaz denemesi" sınavına aktarıldı, 1 yeni öğrenci');
+    // tahmin: alan tanımı dosyadan çıkarılır
+    await page.locator('#im-guess').click();
+    await expect(page.locator('#im-def')).toHaveValue(/Öğrenci no 1 6/);
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-rows tr')).toHaveCount(3);
+    await expect(page.locator('#rs-rows tr').first()).toContainText('Elif Kaya');
+    await expect(page.locator('#rs-rows tr').first()).toContainText('40,00');
+    // yedek → sil → geri yükle
+    await page.locator('#tab-kurum').click();
+    await page.locator('#ku-ad').fill('Örnek Kurs');
+    await page.locator('#ku-form button[type=submit]').click();
+    const [bk] = await Promise.all([page.waitForEvent('download'), page.locator('#ku-backup').click()]);
+    const backup = readFileSync((await bk.path())!);
+    await page.locator('#ku-wipe').click(); await page.locator('#ku-wipe-yes').click();
+    await expect(page.locator('#kp-status')).toContainText('Bütün veriler silindi');
+    await page.locator('#tab-ogrenci').click();
+    await expect(page.locator('#st-rows tr')).toHaveCount(0);
+    await page.locator('#tab-kurum').click();
+    await page.locator('#ku-restore').setInputFiles({ name: 'yedek.json', mimeType: 'application/json', buffer: backup });
+    await expect(page.locator('#kp-status')).toContainText('Yedek geri yüklendi');
+    await expect(page.locator('#ku-ad')).toHaveValue('Örnek Kurs');
+    await page.locator('#tab-ogrenci').click();
+    await expect(page.locator('#st-rows tr')).toHaveCount(4);
+    expect(errors).toEqual([]);
+  });
+
+  test('şablon, puan ve analiz hesapları (saf işlevler)', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const S = await import('/optik-okuma/kurum/sablon.js'), A = await import('/optik-okuma/kurum/analiz.js'), K = await import('/optik-okuma/kurum/karne.js'), T = await import('/optik-okuma/kurum/aktar.js');
+      const P = await S.loadParams('tyt');
+      const full = S.scoreOf('tyt', { turkce: 40, sosyal: 20, mat: 40, fen: 20 }, P), none = S.scoreOf('tyt', { turkce: 0.25, mat: 0 }, P);
+      const lgs = S.scoreOf('lgs', { turkce: 20, inkilap: 10, din: 10, ingilizce: 10, mat: 20, fen: 20 }, await S.loadParams('lgs'));
+      const rows = [5, 3, 3, 1].map((n, i) => ({ no: String(i), sinif: i < 2 ? 'A' : 'B', ev: { ok: true, net: n, puan: null, secs: [] } }));
+      A.rank(rows, 'net');
+      const kz = A.parseOutcomes('1-2: K1\n3: K2', 4);
+      const enc = K.encodeReport({ a: 'Çağrı Öğüt', n: [1, 2] });
+      const g = T.guessFields(['000101ELIF      A ABCDE', '000102MERT      B EDCBA']);
+      const key = A.keyFromRows([['1', 'A'], ['2', 'c'], ['3', '']]);
+      return { full, none, lgs, ranks: rows.map((x: any) => [x.sira, x.subeSira]), kz: kz.list, dec: K.decodeReport(enc), g, key, tpl: S.TEMPLATES.map((t: any) => [t.id, t.n, t.sections.length ? t.sections[t.sections.length - 1][2] : t.n]) };
+    });
+    expect(r.full).toBe(500);
+    expect(r.none).toBeNull();
+    expect(r.lgs).toBe(500);
+    expect(r.ranks).toEqual([[1, 1], [2, 2], [2, 1], [4, 2]]);
+    expect(r.kz).toEqual(['K1', 'K1', 'K2', '']);
+    expect(r.dec).toEqual({ a: 'Çağrı Öğüt', n: [1, 2] });
+    expect(r.key).toBe('AC-');
+    expect(r.g.map((f: any) => [f.kind, f.start, f.len])).toEqual([['no', 1, 6], ['kitapcik', 17, 1], ['cevap', 19, 5]]);
+    for (const [id, n, last] of r.tpl) expect(last, id).toBe(n); // ders aralıkları soru sayısıyla biter
+  });
+
+  test('tarama köprüsü: eşleştirme, cihaz seçimi, çift yüz ve sayfaların okunup köprüden silinmesi', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    const png = await sheet(page, { n: 40, key: KEY, seed: 7, student: { name: 'Elif Kaya', no: '101', cls: '' } });
+    const log: string[] = []; let paired = false; let scanBody: any = null;
+    await page.route('http://127.0.0.1:47115/**', async (route) => {
+      const req = route.request(), url = new URL(req.url()), key = req.headers()['x-kopru-anahtar'];
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+      const json = (status: number, body: any) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      log.push(`${req.method()} ${url.pathname}`);
+      const ok = paired && key === 'anahtar-1';
+      if (url.pathname === '/durum') return json(200, ok ? { surum: '1.1.0', eslesik: true, cihazlar: [{ id: 'twain:fi-7160', ad: 'fi-7160', yol: 'twain' }, { id: 'wia:x', ad: 'MFP (WIA)', yol: 'wia' }] } : { surum: '1.1.0', eslesik: false });
+      if (url.pathname === '/eslestir') { paired = true; return json(200, { anahtar: 'anahtar-1' }); }
+      if (!ok) return json(401, { hata: 'Köprü bu sayfayla eşleşmemiş.' });
+      if (url.pathname === '/yetenek') { const c = JSON.parse(req.postData() || '{}').cihaz; return json(200, c.startsWith('twain:') ? { besleyici: true, cift: true, bos: true } : { besleyici: true, cift: false, bos: false }); }
+      if (url.pathname === '/tara') { scanBody = JSON.parse(req.postData() || '{}'); return json(200, { is: 'abcdef123456' }); }
+      if (url.pathname === '/is/abcdef123456' && req.method() === 'GET') return json(200, { durum: 'bitti', sayfa: 1, hata: null });
+      if (url.pathname === '/is/abcdef123456/1') return route.fulfill({ status: 200, headers: cors, contentType: 'image/jpeg', body: png });
+      if (url.pathname === '/is/abcdef123456' && req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors });
+      return json(404, { hata: 'yok' });
+    });
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-bridge').click();
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').first()).toContainText('Elif Kaya');
+    expect(log).toContain('POST /eslestir');
+    expect(await page.evaluate(() => localStorage.getItem('optik-kopru-anahtar'))).toBe('anahtar-1');
+    // TWAIN cihazı önce gelir; çift yüz ve boş sayfa atma görünür, ikisi de açık
+    await expect(page.locator('#rd-device option')).toHaveCount(2);
+    await expect(page.locator('#rd-duplex-box')).toBeVisible();
+    expect(scanBody).toMatchObject({ cihaz: 'twain:fi-7160', dpi: 200, renk: 'gri', cift: true, bos: true });
+    await expect.poll(() => log.includes('DELETE /is/abcdef123456')).toBe(true);
+    // WIA cihazında çift yüz seçeneği gizlenir
+    await page.locator('#rd-device').selectOption('wia:x');
+    await expect(page.locator('#rd-duplex-box')).toBeHidden();
+    await expect(page.locator('#rd-blank-box')).toBeHidden();
+  });
+});

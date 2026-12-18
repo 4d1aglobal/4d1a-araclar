@@ -1,0 +1,663 @@
+// Optik Okuma Kurum Paneli: öğrenciler, sınavlar, okuma, sonuçlar/karne, analiz, içe aktarma, yedek.
+// Bütün veri bu bilgisayarda (IndexedDB) tutulur; hiçbir şey sunucuya gönderilmez.
+import { createDropzone, setProgress, downloadBlob, showError, friendlyError, loadScript, tick } from '../../assets/js/ba.js';
+import * as O from '../logic.js';
+import { formPdf, studentFormsPdf, makeCanvas } from '../form.js';
+import { readCanvas, eachPage, canvasOfImage, drawRow, pixelsOf } from '../okuyucu.js';
+import { startCamera } from '../kamera.js';
+import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
+import * as DB from './db.js';
+import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
+import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
+import { reportData, parentLink, reportsPdf } from './karne.js';
+import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
+
+const $ = (id) => document.getElementById(id);
+const VENDOR = new URL('../../vendor/', import.meta.url).href;
+const fmt = (x) => (x == null ? '–' : Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const pct = (x) => `%${Math.round(x * 100)}`;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+const trOf = (cells) => { const tr = document.createElement('tr'); for (const c of cells) tr.append(c instanceof Node ? c : el('td', c)); return tr; };
+const tdN = (v) => el('td', v, 'n');
+const collator = new Intl.Collator('tr', { numeric: true });
+const status = (m) => { $('kp-status').textContent = m || ''; };
+const fail = (err) => { console.error(err); showError($('kp-error'), (err && err.message && /[çğıöşüÇĞİÖŞÜ]/.test(err.message)) ? err.message : friendlyError(err)); };
+
+let students = [], exams = [], kurum = { id: 'kurum', ad: '', logo: '' };
+
+/* ---------- sekmeler ---------- */
+const tabs = Array.from(document.querySelectorAll('.kp-tabs [role=tab]'));
+function selectTab(t, focus) {
+  for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; }
+  if (focus) t.focus();
+  showError($('kp-error'), null);
+  const id = t.id.slice(4);
+  if (id === 'sonuc') renderResults().catch(fail);
+  if (id === 'analiz') renderAnalysis().catch(fail);
+  if (id === 'kurum') renderKurum();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true);
+  });
+});
+
+/* ---------- ortak: dosya okuma (CSV / Excel) ---------- */
+async function rowsOfFile(file) {
+  if (/\.xlsx?$/i.test(file.name)) {
+    await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
+    const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    return window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+  }
+  let text = await file.text();
+  if (text.includes('\uFFFD')) text = new TextDecoder('windows-1254').decode(await file.arrayBuffer());
+  const sep = (text.match(/;/g) || []).length > (text.match(/,/g) || []).length ? ';' : text.includes('\t') ? '\t' : ',';
+  return text.split(/\r?\n/).map((l) => l.split(sep).map((c) => c.replace(/^"|"$/g, '').trim()));
+}
+async function xlsxDownload(aoa, name, sheet) {
+  await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
+  const X = window.XLSX, wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), sheet.slice(0, 31));
+  downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
+}
+const csvOf = (aoa) => '\uFEFF' + aoa.map((r) => r.map((c) => { c = String(c ?? ''); return /[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(';')).join('\r\n');
+const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/gi, '-').replace(/^-|-$/g, '') || 'sinav';
+
+/* ---------- öğrenciler ---------- */
+const sinifList = () => [...new Set(students.map((s) => s.sinif).filter(Boolean))].sort(collator.compare);
+function fillSinifSelects() {
+  const list = sinifList();
+  for (const id of ['st-filter', 'rs-sinif', 'ex-form-sinif']) {
+    const sel = $(id), cur = sel.value; sel.length = 1;
+    for (const c of list) sel.add(new Option(c, c));
+    sel.value = list.includes(cur) ? cur : '';
+  }
+  const dl = $('sinif-list'); dl.textContent = ''; for (const c of list) dl.append(new Option(c));
+}
+let editingStudent = null;
+function renderStudents() {
+  const f = $('st-filter').value, q = $('st-search').value.trim().toLocaleLowerCase('tr-TR'), tb = $('st-rows'); tb.textContent = '';
+  const list = students.filter((s) => (!f || s.sinif === f) && (!q || s.ad.toLocaleLowerCase('tr-TR').includes(q) || s.no.includes(q)))
+    .sort((a, b) => collator.compare(a.sinif || '', b.sinif || '') || collator.compare(a.no, b.no));
+  for (const s of list.slice(0, 1000)) {
+    const act = el('td'), e = el('button', 'Düzenle', 'kp-link'), d = el('button', 'Sil', 'kp-link');
+    e.type = d.type = 'button'; e.setAttribute('aria-label', `${s.ad} düzenle`); d.setAttribute('aria-label', `${s.ad} sil`);
+    e.addEventListener('click', () => editStudent(s));
+    d.addEventListener('click', async () => { await DB.del('ogrenci', s.id); await loadAll(); status(`${s.ad} silindi.`); });
+    act.append(e, d);
+    tb.append(trOf([tdN(s.no), s.ad, s.sinif || '', s.veliTel || '', act]));
+  }
+  $('st-count').textContent = students.length ? `${list.length} öğrenci gösteriliyor (toplam ${students.length}).${list.length > 1000 ? ' İlk 1000 satır gösterildi; aramayı daraltın.' : ''}` : 'Henüz öğrenci yok. Excel ya da CSV dosyasından alın veya tek tek ekleyin.';
+}
+function editStudent(s) {
+  editingStudent = s; $('st-no').value = s.no; $('st-ad').value = s.ad; $('st-sinif').value = s.sinif || ''; $('st-tel').value = s.veliTel || '';
+  $('st-save').textContent = 'Güncelle'; $('st-cancel').hidden = false; $('st-ad').focus();
+}
+function resetStudentForm() { editingStudent = null; $('st-form').reset(); $('st-save').textContent = 'Ekle'; $('st-cancel').hidden = true; }
+$('st-cancel').addEventListener('click', resetStudentForm);
+$('st-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); showError($('kp-error'), null);
+  const no = $('st-no').value.trim(), ad = $('st-ad').value.trim();
+  if (!/^\d{1,6}$/.test(no)) { showError($('kp-error'), 'Öğrenci numarası 1–6 haneli bir sayı olmalı; cevap kâğıdında 6 hane kodlanabilir.'); return; }
+  const other = students.find((s) => s.no === no && (!editingStudent || s.id !== editingStudent.id));
+  if (other) { showError($('kp-error'), `${no} numarası ${other.ad} adına kayıtlı.`); return; }
+  const rec = { ...(editingStudent || {}), no, ad, sinif: $('st-sinif').value.trim(), veliTel: $('st-tel').value.trim() };
+  try { await DB.put('ogrenci', rec); status(`${ad} ${editingStudent ? 'güncellendi' : 'eklendi'}.`); resetStudentForm(); await loadAll(); $('st-no').focus(); } catch (err) { fail(err); }
+});
+$('st-filter').addEventListener('change', renderStudents);
+$('st-search').addEventListener('input', renderStudents);
+$('st-file').addEventListener('change', async () => {
+  const f = $('st-file').files[0]; $('st-file').value = ''; if (!f) return;
+  try {
+    const { list, errors } = studentsFromRows(await rowsOfFile(f));
+    const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0;
+    const recs = list.map((s) => { const old = byNo.get(s.no); if (old) upd++; else add++; return old ? { ...old, ...s, veliTel: s.veliTel || old.veliTel } : s; });
+    if (recs.length) await DB.putMany('ogrenci', recs);
+    $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}`;
+    await loadAll();
+  } catch (err) { fail(new Error('Dosya okunamadı. İlk satırında No, Ad Soyad ve Sınıf başlıkları olan bir Excel ya da CSV dosyası seçin.')); }
+});
+$('st-export').addEventListener('click', () => {
+  const aoa = [['No', 'Ad Soyad', 'Sınıf', 'Veli Telefonu'], ...students.slice().sort((a, b) => collator.compare(a.no, b.no)).map((s) => [s.no, s.ad, s.sinif || '', s.veliTel || ''])];
+  xlsxDownload(aoa, 'ogrenci-listesi.xlsx', 'Öğrenciler').catch(fail);
+});
+
+/* ---------- sınavlar ---------- */
+for (const t of TEMPLATES) $('ex-tpl').add(new Option(t.ad, t.id));
+for (const [id, t] of Object.entries(SCORE_TYPES)) $('ex-score').add(new Option(t.ad, id));
+let editingExam = null, resultCounts = new Map();
+const examLabel = (x) => `${x.ad}${x.tarih ? ' · ' + new Date(x.tarih).toLocaleDateString('tr-TR') : ''}`;
+function fillExamSelects() {
+  const sorted = exams.slice().sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
+  for (const id of ['rd-exam', 'rs-exam', 'an-exam', 'im-exam']) {
+    const sel = $(id), cur = sel.value; sel.length = 0;
+    if (!sorted.length) sel.add(new Option('Önce Sınavlar sekmesinden bir sınav ekleyin', ''));
+    for (const x of sorted) sel.add(new Option(examLabel(x), String(x.id)));
+    if (sorted.some((x) => String(x.id) === cur)) sel.value = cur;
+  }
+}
+function renderExams() {
+  const tb = $('ex-rows'); tb.textContent = '';
+  const sorted = exams.slice().sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
+  for (const x of sorted) {
+    const act = el('td'), open = el('button', 'Düzenle', 'kp-link'), read = el('button', 'Oku', 'kp-link'), res = el('button', 'Sonuçlar', 'kp-link'), del = el('button', 'Sil', 'kp-link');
+    [open, read, res, del].forEach((b) => { b.type = 'button'; });
+    open.addEventListener('click', () => openExam(x));
+    read.addEventListener('click', () => { $('rd-exam').value = String(x.id); selectTab($('tab-okuma')); });
+    res.addEventListener('click', () => { $('rs-exam').value = String(x.id); selectTab($('tab-sonuc')); });
+    del.addEventListener('click', async () => {
+      if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Sonuçlarıyla birlikte silinsin mi? Evet'; return; }
+      await DB.deleteExam(x.id); await loadAll(); status(`"${x.ad}" ve sonuçları silindi.`);
+    });
+    act.append(open, read, res, del);
+    tb.append(trOf([x.ad, x.tarih ? new Date(x.tarih).toLocaleDateString('tr-TR') : '', tplById(x.sablon).ad.replace(/ \(.*/, ''), tdN(x.n), tdN(resultCounts.get(x.id) || 0), act]));
+  }
+  if (!exams.length) tb.append(trOf([el('td', 'Henüz sınav yok.', 'kp-muted')]));
+}
+const keyClean = (v) => v.toUpperCase().replace(/[^A-E-]/g, '');
+function examFormInfo() {
+  const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), booklet = $('ex-booklet').checked;
+  $('ex-keyB-field').hidden = !booklet;
+  $('ex-keyA-label').textContent = booklet ? 'A kitapçığı anahtarı' : 'Cevap anahtarı';
+  const line = (k) => (k.length ? `${k.length} / ${n} soru girildi${k.length !== n ? ' (soru sayısıyla aynı olmalı)' : ''}.` : 'Anahtar girilmeden sonuçlar hesaplanmaz.');
+  $('ex-keyA-info').textContent = line(keyClean($('ex-keyA').value));
+  $('ex-keyB-info').textContent = line(keyClean($('ex-keyB').value));
+  const sec = O.parseSections($('ex-sections').value, n);
+  $('ex-sections-info').textContent = [sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1}`).join(' · '), ...sec.errors].filter(Boolean).join(' ') || 'Ders yazılmazsa yalnızca toplam net hesaplanır.';
+  const k = parseOutcomes($('ex-kazanim').value, n);
+  const cnt = k.list.filter(Boolean).length;
+  $('ex-kazanim-info').textContent = k.errors.length ? k.errors.join(' ') : cnt ? `${cnt} soruya kazanım atandı.` : '';
+}
+function applyTemplate(t) {
+  $('ex-n').value = t.n; $('ex-choices').value = String(t.choices); $('ex-penalty').value = String(t.penalty);
+  $('ex-sections').value = sectionsText(t); $('ex-score').value = t.puan || '';
+  examFormInfo();
+}
+function openExam(x) {
+  editingExam = x || null; const f = $('ex-form'); f.hidden = false; f.reset();
+  $('ex-form-title').textContent = x ? `Sınavı düzenle: ${x.ad}` : 'Yeni sınav';
+  if (x) {
+    $('ex-tpl').value = x.sablon || 'serbest'; $('ex-ad').value = x.ad; $('ex-tarih').value = x.tarih || ''; $('ex-n').value = x.n;
+    $('ex-choices').value = String(x.choices); $('ex-penalty').value = String(x.penalty); $('ex-score').value = x.scoreType || '';
+    $('ex-booklet').checked = !!x.booklet; $('ex-sections').value = (x.sections || []).map((s) => `${s.name} ${s.from}-${s.to}`).join('\n');
+    $('ex-keyA').value = x.keyA || ''; $('ex-keyB').value = x.keyB || '';
+    $('ex-kazanim').value = (x.kazanimText || '');
+    examFormInfo();
+  } else { $('ex-tarih').value = new Date().toISOString().slice(0, 10); applyTemplate(tplById('serbest')); }
+  $('ex-ad').focus();
+}
+$('ex-new').addEventListener('click', () => openExam(null));
+$('ex-cancel').addEventListener('click', () => { $('ex-form').hidden = true; editingExam = null; });
+$('ex-tpl').addEventListener('change', () => { const t = tplById($('ex-tpl').value); applyTemplate(t); if (!$('ex-ad').value) $('ex-ad').value = t.ad.replace(/ \(.*/, ''); });
+['ex-n', 'ex-keyA', 'ex-keyB', 'ex-sections', 'ex-kazanim'].forEach((id) => $(id).addEventListener('input', examFormInfo));
+$('ex-booklet').addEventListener('change', examFormInfo);
+$('ex-keyfile').addEventListener('change', async () => {
+  const f = $('ex-keyfile').files[0]; $('ex-keyfile').value = ''; if (!f) return;
+  try {
+    const key = keyFromRows(await rowsOfFile(f));
+    if (!key) throw new Error('Dosyada cevap anahtarı bulunamadı. Tek hücrede "ABCD…" ya da her satırda soru numarası ve cevap olmalı.');
+    const target = $('ex-booklet').checked && keyClean($('ex-keyA').value) ? 'ex-keyB' : 'ex-keyA';
+    $(target).value = key; examFormInfo(); status(`Anahtar dosyadan alındı (${key.length} soru).`);
+  } catch (err) { fail(err); }
+});
+/** Formdaki bilgilerden sınav kaydı. Ders kodları şablondaki ders adlarıyla eşleştirilir (puan türü için). */
+function examFromForm() {
+  const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), tpl = tplById($('ex-tpl').value);
+  const sec = O.parseSections($('ex-sections').value, n);
+  const same = (s, name) => s[3] && s[0].toLocaleLowerCase('tr-TR') === name.toLocaleLowerCase('tr-TR');
+  const codeOf = (name) => (tpl.sections.find((s) => same(s, name)) || TEMPLATES.flatMap((t) => t.sections).find((s) => same(s, name)) || [])[3] || '';
+  const kz = parseOutcomes($('ex-kazanim').value, n);
+  return {
+    ...(editingExam || {}), sablon: tpl.id, ad: $('ex-ad').value.trim(), tarih: $('ex-tarih').value, n,
+    choices: Number($('ex-choices').value), penalty: Number($('ex-penalty').value), scoreType: $('ex-score').value,
+    booklet: $('ex-booklet').checked, keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value),
+    sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
+  };
+}
+$('ex-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); showError($('kp-error'), null);
+  const x = examFromForm();
+  if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
+  try { const id = await DB.put('sinav', x); status(`"${x.ad}" kaydedildi.`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
+});
+$('ex-form-pdf').addEventListener('click', async () => {
+  const x = examFromForm(), b = $('ex-form-pdf'); b.disabled = true;
+  try { downloadBlob(await formPdf(x.n, x.choices, x.ad, { booklet: x.booklet }), `cevap-kagidi-${fileSafe(x.ad)}.pdf`); } catch (err) { fail(err); }
+  b.disabled = false;
+});
+$('ex-student-pdf').addEventListener('click', async () => {
+  const x = examFromForm(), sinif = $('ex-form-sinif').value, b = $('ex-student-pdf');
+  const list = students.filter((s) => !sinif || s.sinif === sinif).sort((a, b2) => collator.compare(a.sinif || '', b2.sinif || '') || collator.compare(a.ad, b2.ad));
+  if (!list.length) { showError($('kp-error'), 'Öğrenci listesi boş. Önce Öğrenciler sekmesinden öğrenci ekleyin.'); return; }
+  b.disabled = true;
+  try {
+    const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif })), { booklet: x.booklet }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
+    downloadBlob(pdf, `kisiye-ozel-formlar-${fileSafe(x.ad)}${sinif ? '-' + fileSafe(sinif) : ''}.pdf`); status(`${list.length} öğrenciye özel form hazırlandı.`);
+  } catch (err) { fail(err); }
+  b.disabled = false;
+});
+
+/* ---------- okuma ---------- */
+let session = [], seq = 0, busy = false;
+const curExam = () => exams.find((x) => String(x.id) === $('rd-exam').value) || null;
+const flagsOf = (s) => (s.ok ? s.answers.filter((a) => a.st === 'supheli' || a.st === 'cift').length : 0);
+/** Okunan sayfayı sınava kaydeder: aynı numaralı eski sonuç güncellenir. */
+async function saveSheet(s) {
+  const ex = curExam(); if (!ex || !s.ok || !s.no || /\?/.test(s.no)) return;
+  const old = (await DB.byExam(ex.id)).find((r) => r.no === s.no);
+  const rec = { ...(old || {}), sinavId: ex.id, no: s.no, booklet: s.booklet === 'A' || s.booklet === 'B' ? s.booklet : '', answers: ansToStr(s.answers), kaynak: s.label, tarih: new Date().toISOString() };
+  if (s.resultId == null) s.dup = !!old;
+  s.resultId = await DB.put('sonuc', rec);
+}
+async function addCanvas(c, label) {
+  const ex = curExam();
+  const s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices } : null), { id: ++seq, label });
+  if (s.ok && ex && s.n !== ex.n) { s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
+  session.push(s);
+  if (s.ok) await saveSheet(s);
+  renderRead();
+  return s;
+}
+async function readFiles(files) {
+  if (busy || !files.length) return;
+  if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin (Sınavlar sekmesinden ekleyebilirsiniz).'); return; }
+  busy = true; showError($('kp-error'), null); const bad = []; let n = 0;
+  try {
+    for (const f of files) {
+      try { n += await eachPage(f, async (c, label, p, tot) => { setProgress($('rd-progress'), (p - 1) / tot * 100, `${label} okunuyor…`); await addCanvas(c, label); }); }
+      catch (err) { bad.push(err.message); }
+    }
+    status(`${n} sayfa okundu ve "${curExam().ad}" sınavına kaydedildi.`);
+    if (bad.length) showError($('kp-error'), bad.join(' '));
+  } catch (err) { fail(err); }
+  setProgress($('rd-progress'), null); busy = false; renderRead();
+}
+function renderRead() {
+  const tb = $('rd-rows'), byNo = new Map(students.map((s) => [s.no, s])); tb.textContent = '';
+  let ok = 0, fl = 0, unk = 0;
+  session.forEach((s, i) => {
+    const st = s.ok ? byNo.get(s.no) : null, nm = el('td');
+    if (s.name) { const im = el('img'); im.src = s.name; im.alt = 'Kâğıttaki ad soyad'; nm.append(im); }
+    const who = el('td');
+    if (s.ok && !st) {
+      unk++;
+      const sel = el('select'); sel.setAttribute('aria-label', `${i + 1}. kâğıdın öğrencisi`);
+      sel.add(new Option(s.no ? `${s.no} kayıtlı değil, seçin` : 'Numara okunamadı, seçin', ''));
+      for (const x of students.slice().sort((a, b) => collator.compare(a.ad, b.ad))) sel.add(new Option(`${x.ad} (${x.no}${x.sinif ? ', ' + x.sinif : ''})`, x.no));
+      sel.addEventListener('change', async () => { if (!sel.value) return; s.no = sel.value; await saveSheet(s); renderRead(); });
+      who.append(sel);
+    } else who.textContent = st ? `${st.ad}${st.sinif ? ' · ' + st.sinif : ''}` : '–';
+    const f = flagsOf(s); if (s.ok) ok++; if (f) fl++;
+    const state = el('td', !s.ok ? 'Okunamadı' : f ? `${f} soru kontrol` : s.warn || (s.dup ? 'Tekrar okundu, güncellendi' : 'Kaydedildi'), !s.ok ? 'kp-low' : f || s.warn ? 'kp-flag' : '');
+    if (!s.ok) state.title = s.error;
+    tb.append(trOf([tdN(i + 1), s.label, nm, tdN(s.ok ? s.no || '–' : '–'), who, s.ok ? (s.booklet || '–') : '–', state]));
+  });
+  const q = queue().length;
+  $('rd-summary').textContent = session.length ? `${session.length} sayfa: ${ok} okundu, ${session.length - ok} okunamadı, ${fl} kâğıtta kontrol gereken soru, ${unk} kâğıt öğrenciyle eşleşmedi.` : '';
+  $('rd-review').hidden = !q && $('rd-review-panel').hidden; $('rd-review').textContent = q ? `Şüphelileri geç (${q})` : 'Kuyruk boş';
+}
+createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
+
+/* kontrol kuyruğu */
+let rvHist = [], rvPx = null;
+const queue = () => O.reviewQueue(session);
+async function showReview() {
+  const it = queue()[0], bt = $('rd-rv-buttons'); bt.textContent = '';
+  const btn = (l, fn, cls) => { const b = el('button', l, 'ba-btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.addEventListener('click', fn); bt.append(b); };
+  if (!it) { $('rd-rv-info').textContent = rvHist.length ? `Kuyruk boş. ${rvHist.length} soru karara bağlandı.` : 'Kontrol gerektiren soru yok.'; $('rd-rv-canvas').hidden = true; if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview); return; }
+  const s = session.find((x) => x.id === it.id), a = s.answers[it.q];
+  $('rd-rv-info').textContent = `${queue().length} soru kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · ${it.q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}`;
+  $('rd-rv-canvas').hidden = false;
+  for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
+  btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2)); btn('Okunduğu gibi', () => decide(a.pick));
+  if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview);
+  if (!rvPx || rvPx.id !== s.id) rvPx = { id: s.id, d: await pixelsOf(s) };
+  drawRow($('rd-rv-canvas'), s, it.q, rvPx.d);
+}
+async function decide(pick) {
+  const it = queue()[0]; if (!it) return;
+  const s = session.find((x) => x.id === it.id), a = s.answers[it.q];
+  rvHist.push({ s, q: it.q, pick: a.pick, st: a.st }); a.pick = pick; a.st = 'elle';
+  await saveSheet(s); renderRead(); await showReview(); $('rd-review-panel').focus();
+}
+async function undo() {
+  const h = rvHist.pop(); if (!h) return;
+  Object.assign(h.s.answers[h.q], { pick: h.pick, st: h.st }); await saveSheet(h.s); renderRead(); await showReview(); $('rd-review-panel').focus();
+}
+function closeReview() { $('rd-review-panel').hidden = true; rvPx = null; renderRead(); $('rd-review').focus(); }
+$('rd-review').addEventListener('click', () => { rvHist = []; $('rd-review-panel').hidden = false; showReview(); $('rd-review-panel').focus(); });
+$('rd-review-panel').addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const it = queue()[0], k = e.key.toUpperCase(), li = O.LET.indexOf(k), s = it && session.find((x) => x.id === it.id);
+  if (e.key === 'Escape') closeReview();
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') undo();
+  else if (!it) return;
+  else if (k.length === 1 && li >= 0 && li < s.choices) decide(li);
+  else if (e.key === '0') decide(-1);
+  else if (k === 'X') decide(-2);
+  else if (e.key === 'Enter' && e.target === $('rd-review-panel')) decide(s.answers[it.q].pick);
+  else return;
+  e.preventDefault();
+});
+
+/* kaynaklar: tarama köprüsü, klasör izleme, kamera */
+const NO_BRIDGE = 'Tarama köprüsü bu bilgisayarda çalışmıyor ya da tarayıcı yerel bağlantıya izin vermedi. Windows için köprüyü kurup çalıştırın; Chrome veya Edge "yerel ağdaki cihazlara erişim" izni sorarsa İzin ver deyin. Köprü yoksa tarayıcınızın "klasöre tara" özelliğiyle kaydettiği klasörü izletin.';
+async function bridgeReady() {
+  let st = await bridgeStatus();
+  if (!st) { $('rd-source-info').textContent = NO_BRIDGE; return null; }
+  if (!st.eslesik) {
+    $('rd-source-info').textContent = 'Köprü bu sayfayı ilk kez görüyor. Ekranda açılan "4D1A Tarama Köprüsü · Eşleştirme" penceresinde Evet deyin…';
+    try { await bridgePair(); } catch (err) { $('rd-source-info').textContent = err.message; return null; }
+    st = await bridgeStatus();
+    if (!st || !st.eslesik) { $('rd-source-info').textContent = 'Eşleştirme tamamlanamadı. Köprüyü yeniden başlatıp tekrar deneyin.'; return null; }
+  }
+  if (!st.cihazlar || !st.cihazlar.length) { $('rd-source-info').textContent = 'Köprü çalışıyor ama bağlı tarayıcı bulunamadı. Cihazın açık, bilgisayara bağlı ve sürücüsünün kurulu olduğunu kontrol edin.'; return null; }
+  const sel = $('rd-device'), prev = sel.value;
+  sel.replaceChildren(...st.cihazlar.map((c) => new Option(c.ad, c.id)));
+  if (st.cihazlar.some((c) => c.id === prev)) sel.value = prev;
+  if ($('rd-bridge-opts').hidden) { $('rd-bridge-opts').hidden = false; await showCaps(); }
+  return st;
+}
+async function showCaps() {
+  $('rd-duplex-box').hidden = true; $('rd-blank-box').hidden = true;
+  try {
+    const y = await bridgeCaps($('rd-device').value);
+    $('rd-duplex-box').hidden = !y.cift; $('rd-blank-box').hidden = !y.bos;
+    // çift yüz yalnızca boş arka yüzler atılabiliyorsa varsayılan açık olur
+    $('rd-duplex').checked = !!(y.cift && y.bos);
+  } catch { /* yetenek okunamadı: varsayılanlarla taranır */ }
+}
+$('rd-device').addEventListener('change', showCaps);
+$('rd-bridge').addEventListener('click', async () => {
+  if (busy) return;
+  if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
+  const st = await bridgeReady();
+  if (!st) return;
+  const dev = st.cihazlar.find((c) => c.id === $('rd-device').value) || st.cihazlar[0];
+  const opt = { cihaz: dev.id, dpi: 200, renk: 'gri', cift: !$('rd-duplex-box').hidden && $('rd-duplex').checked, bos: $('rd-blank-box').hidden || $('rd-blank').checked };
+  busy = true; let n = 0;
+  try {
+    $('rd-source-info').textContent = `${dev.ad} ile taranıyor…`;
+    await bridgeScan(opt, async (blob, k) => { await addCanvas(await canvasOfImage(blob), `Tarama · s.${k}`); n = k; }, (x) => { $('rd-source-info').textContent = `${dev.ad}: ${x.sayfa} sayfa tarandı${x.durum === 'bitti' ? '.' : '…'}${x.hata && x.durum === 'bitti' ? ' ' + x.hata : ''}`; });
+    status(`${n} sayfa tarandı ve okundu.`);
+  } catch (err) { fail(err); }
+  busy = false; renderRead();
+});
+let watch = null;
+if ('showDirectoryPicker' in window) {
+  $('rd-watch').hidden = false;
+  $('rd-watch').addEventListener('click', async () => {
+    if (watch) { clearInterval(watch.t); watch = null; $('rd-watch').textContent = 'Tarama klasörünü izle'; $('rd-source-info').textContent = 'İzleme durduruldu.'; return; }
+    if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
+    let dir; try { dir = await window.showDirectoryPicker({ id: 'optik-tarama', mode: 'read' }); } catch { return; }
+    const seen = new Set(), size = new Map(), RE = /\.(pdf|jpe?g|png)$/i;
+    for await (const [name, h] of dir.entries()) if (h.kind === 'file' && RE.test(name)) { const f = await h.getFile(); seen.add(`${name}|${f.size}|${f.lastModified}`); }
+    let count = 0;
+    watch = { t: setInterval(async () => {
+      if (busy || !watch) return;
+      try {
+        const fresh = [];
+        for await (const [name, h] of dir.entries()) {
+          if (h.kind !== 'file' || !RE.test(name)) continue;
+          const f = await h.getFile(), key = `${name}|${f.size}|${f.lastModified}`; if (seen.has(key)) continue;
+          if (size.get(name) !== f.size) { size.set(name, f.size); continue; }
+          size.delete(name); seen.add(key); fresh.push(f);
+        }
+        if (fresh.length) { count += fresh.length; await readFiles(fresh.sort((a, b) => a.lastModified - b.lastModified)); $('rd-source-info').textContent = `"${dir.name}" izleniyor · ${count} yeni dosya okundu.`; }
+      } catch { clearInterval(watch.t); watch = null; $('rd-watch').textContent = 'Tarama klasörünü izle'; $('rd-source-info').textContent = 'Klasöre erişim kesildi; izlemeyi yeniden başlatın.'; }
+    }, 1500) };
+    $('rd-watch').textContent = 'İzlemeyi durdur';
+    $('rd-source-info').textContent = `"${dir.name}" izleniyor. Klasöre düşen her yeni kâğıt kendiliğinden okunur${seen.size ? ` (önceden bulunan ${seen.size} dosya atlandı)` : ''}.`;
+  });
+}
+let cam = null;
+async function stopCam() { if (cam) cam.stop(); cam = null; $('rd-camera-box').hidden = true; }
+$('rd-camera').addEventListener('click', async () => {
+  if (cam) { stopCam(); return; }
+  if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
+  $('rd-camera-box').hidden = false;
+  try {
+    let k = 0;
+    const msg = { ara: 'Kâğıdı dört köşesi görünecek şekilde kameraya tutun.', bekle: 'Kâğıt okundu. Sıradaki kâğıda geçin.', hazir: 'Hazır: sıradaki kâğıdı tutun.', cekildi: 'Çekildi, okunuyor…' };
+    cam = await startCamera($('rd-video'), { onSheet: async (c) => { k++; await addCanvas(c, `Kamera · ${k}`); }, onState: (s) => { $('rd-camera-state').textContent = msg[s] || ''; } });
+    $('rd-camera-state').textContent = msg.ara;
+  } catch (err) { $('rd-camera-box').hidden = true; fail(new Error(err && err.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Tarayıcının adres çubuğundan kamera iznini açın.' : (err.message || 'Kamera açılamadı.'))); }
+});
+$('rd-snap').addEventListener('click', () => cam && cam.snap());
+$('rd-camera-stop').addEventListener('click', stopCam);
+
+/* ---------- sonuçlar ---------- */
+/** Sınavın satırları: öğrenci bilgisi + değerlendirme + sıralar. */
+async function examRows(ex) {
+  const P = ex.scoreType ? await loadParams(ex.scoreType).catch(() => null) : null;
+  const byNo = new Map(students.map((s) => [s.no, s]));
+  const rows = (await DB.byExam(ex.id)).map((r) => { const st = byNo.get(r.no) || {}; return { ...r, ad: st.ad || '', sinif: st.sinif || '', veliTel: st.veliTel || '', key: keyOf(ex, r), ev: evaluate(ex, r, P) }; });
+  return rank(rows, ex.scoreType && P ? 'puan' : 'net');
+}
+const curResExam = () => exams.find((x) => String(x.id) === $('rs-exam').value) || null;
+let lastRows = [];
+async function renderResults() {
+  const ex = curResExam(), head = $('rs-head'), tb = $('rs-rows'), tiles = $('rs-tiles'); head.textContent = ''; tb.textContent = ''; tiles.textContent = ''; $('rs-links-box').hidden = true;
+  if (!ex) { $('rs-info').textContent = 'Sınav yok.'; lastRows = []; return; }
+  const all = await examRows(ex), sinif = $('rs-sinif').value, sort = $('rs-sort').value;
+  let rows = all.filter((x) => !sinif || x.sinif === sinif);
+  rows.sort(sort === 'no' ? (a, b) => collator.compare(a.no, b.no) : (a, b) => (a.sira || 1e9) - (b.sira || 1e9));
+  lastRows = rows;
+  const av = averages(rows), hasP = rows.some((x) => x.ev.puan != null);
+  for (const [l, v] of [['Öğrenci', av.n], ['Ortalama net', fmt(av.net)], ['En yüksek net', fmt(av.max)], ...(hasP ? [['Ortalama puan', fmt(av.puan)]] : [])]) { const d = el('div'); d.append(el('span', l), el('b', String(v))); tiles.append(d); }
+  const secs = ex.sections || [];
+  const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [SCORE_TYPES[ex.scoreType].ad] : []), ''];
+  for (const c of cols) head.append(el('th', c, /Sıra|No|^D$|^Y$|^B$|Net|puan|katkı|P3/.test(c) || secs.some((s) => s.name === c) ? 'n' : ''));
+  for (const x of rows) {
+    const act = el('td'), k = el('button', 'Karne', 'kp-link'); k.type = 'button'; k.setAttribute('aria-label', `${x.ad || x.no} karnesi`);
+    k.addEventListener('click', () => downloadReports(ex, [x], all).catch(fail)); act.append(k);
+    const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), x.ad || el('td', 'kayıtlı değil', 'kp-flag'), x.sinif, ...(ex.booklet ? [x.booklet || '–'] : [])];
+    if (x.ev.ok) cells.push(tdN(x.ev.D), tdN(x.ev.Y), tdN(x.ev.B), tdN(fmt(x.ev.net)), ...x.ev.secs.map((s) => tdN(fmt(s.net))), ...(ex.scoreType ? [tdN(fmt(x.ev.puan))] : []));
+    else cells.push(el('td', ex.booklet && !x.booklet ? 'kitapçık türü yok' : 'anahtar yok', 'kp-flag'), '', '', '', ...secs.map(() => ''), ...(ex.scoreType ? [''] : []));
+    cells.push(act); tb.append(trOf(cells));
+  }
+  $('rs-info').textContent = rows.length ? (ex.scoreType ? 'Puanlar yaklaşıktır; resmî puan standart sapmayla hesaplanır.' : '') : 'Bu sınav için henüz sonuç yok. Okuma sekmesinden kâğıtları okutun.';
+}
+['rs-exam', 'rs-sinif', 'rs-sort'].forEach((id) => $(id).addEventListener('change', () => renderResults().catch(fail)));
+function resultAoa(ex, rows) {
+  const secs = ex.sections || [];
+  const head = ['Sıra', 'Şube Sırası', 'No', 'Ad Soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'Doğru', 'Yanlış', 'Boş', 'Net', ...secs.flatMap((s) => [`${s.name} D`, `${s.name} Y`, `${s.name} B`, `${s.name} Net`]), ...(ex.scoreType ? ['Puan (yaklaşık)'] : []), 'Cevaplar'];
+  const r2 = (v) => (v == null ? '' : Math.round(v * 100) / 100);
+  return [head, ...rows.map((x) => [x.sira || '', x.subeSira || '', x.no, x.ad, x.sinif, ...(ex.booklet ? [x.booklet] : []), x.ev.D, x.ev.Y, x.ev.B, r2(x.ev.net), ...x.ev.secs.flatMap((s) => [s.D, s.Y, s.B, r2(s.net)]), ...(ex.scoreType ? [r2(x.ev.puan)] : []), x.answers])];
+}
+$('rs-xlsx').addEventListener('click', () => { const ex = curResExam(); if (ex && lastRows.length) xlsxDownload(resultAoa(ex, lastRows), `sonuclar-${fileSafe(ex.ad)}.xlsx`, ex.ad).catch(fail); });
+$('rs-csv').addEventListener('click', () => { const ex = curResExam(); if (ex && lastRows.length) downloadBlob(new Blob([csvOf(resultAoa(ex, lastRows))], { type: 'text/csv' }), `sonuclar-${fileSafe(ex.ad)}.csv`); });
+
+/** Karne verisi: şube ve kurum ortalamaları, gelişim, zayıf kazanımlar. */
+async function reportItems(ex, rows, all) {
+  const avgK = averages(all), avgS = new Map();
+  for (const x of all) if (!avgS.has(x.sinif)) avgS.set(x.sinif, averages(all.filter((y) => y.sinif === x.sinif)));
+  const outcomes = outcomeAnalysis(ex, all);
+  const others = [];
+  for (const e2 of exams) if (e2.id !== ex.id && (e2.tarih || '') <= (ex.tarih || '9999')) others.push({ exam: e2, rows: await examRows(e2) });
+  others.push({ exam: ex, rows: all });
+  const scoreName = ex.scoreType ? SCORE_TYPES[ex.scoreType].ad : '';
+  return rows.filter((x) => x.ev.ok).map((row) => {
+    const weak = outcomes.map((o) => ({ kod: o.kod, oran: o.ogrenci.get(row.no) ?? 1 })).filter((w) => w.oran < 0.75).sort((a, b) => a.oran - b.oran);
+    const data = reportData({ kurum: kurum.ad, exam: ex, row, avgSube: avgS.get(row.sinif), avgKurum: avgK, progress: progressOf(row.no, others), weak, scoreName });
+    return { data, link: parentLink(data), row };
+  });
+}
+async function downloadReports(ex, rows, all) {
+  if (!rows.some((x) => x.ev.ok)) { showError($('kp-error'), 'Karne için anahtarla puanlanmış sonuç gerekiyor.'); return; }
+  const b = $('rs-karne'); b.disabled = true;
+  try {
+    const items = await reportItems(ex, rows, all);
+    const pdf = await reportsPdf(items, { logo: kurum.logo }, (i, n) => status(`Karneler hazırlanıyor: ${i} / ${n}`));
+    downloadBlob(pdf, rows.length === 1 ? `karne-${fileSafe(ex.ad)}-${rows[0].no}.pdf` : `karneler-${fileSafe(ex.ad)}${$('rs-sinif').value ? '-' + fileSafe($('rs-sinif').value) : ''}.pdf`);
+    status(`${items.length} karne hazırlandı.`);
+  } finally { b.disabled = false; }
+}
+$('rs-karne').addEventListener('click', async () => { const ex = curResExam(); if (!ex) return; downloadReports(ex, lastRows, await examRows(ex)).catch(fail); });
+$('rs-links').addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex) return;
+  try {
+    const items = await reportItems(ex, lastRows, await examRows(ex)), tb = $('rs-links-rows'); tb.textContent = '';
+    for (const it of items) {
+      const td = el('td'), copy = el('button', 'Kopyala', 'kp-link'), open = el('a', 'Aç'); copy.type = 'button';
+      open.href = it.link; open.target = '_blank'; open.rel = 'noopener noreferrer';
+      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(it.link); copy.textContent = 'Kopyalandı'; } catch { copy.textContent = 'Kopyalanamadı'; } setTimeout(() => { copy.textContent = 'Kopyala'; }, 1500); });
+      td.append(copy, document.createTextNode(' · '), open);
+      const tel = String(it.row.veliTel || '').replace(/\D/g, '').replace(/^0/, '90');
+      if (tel.length >= 11) { const wa = el('a', 'WhatsApp ile gönder'); wa.href = `https://wa.me/${tel}?text=${encodeURIComponent(`${it.row.ad} – ${ex.ad} sonucu: ${it.link}`)}`; wa.target = '_blank'; wa.rel = 'noopener noreferrer'; td.append(document.createTextNode(' · '), wa); }
+      tb.append(trOf([`${it.row.ad || it.row.no}${it.row.sinif ? ' · ' + it.row.sinif : ''}`, td]));
+    }
+    $('rs-links-box').hidden = false;
+  } catch (err) { fail(err); }
+});
+
+/* ---------- analiz ---------- */
+async function renderAnalysis() {
+  const ex = exams.find((x) => String(x.id) === $('an-exam').value);
+  for (const id of ['an-avg-head', 'an-avg-rows', 'an-item-head', 'an-item-rows', 'an-out-rows', 'an-progress']) $(id).textContent = '';
+  if (!ex) return;
+  const all = await examRows(ex), secs = ex.sections || [];
+  // şube ortalamaları
+  for (const c of ['Şube', 'Öğrenci', 'Ortalama net', ...secs.map((s) => s.name), ...(ex.scoreType ? ['Ortalama puan'] : [])]) $('an-avg-head').append(el('th', c, c === 'Şube' ? '' : 'n'));
+  const groups = [...new Set(all.map((x) => x.sinif))].sort(collator.compare);
+  const kurumAv = averages(all);
+  for (const g of [...groups, null]) {
+    const av = g === null ? kurumAv : averages(all.filter((x) => x.sinif === g));
+    const tr = trOf([g === null ? 'Kurum geneli' : g || '(şubesiz)', tdN(av.n), tdN(fmt(av.net)), ...av.secs.map((v, i) => { const c = tdN(fmt(v)); if (g !== null && v < kurumAv.secs[i]) c.classList.add('kp-low'); return c; }), ...(ex.scoreType ? [tdN(fmt(av.puan))] : [])]);
+    if (g === null) tr.style.fontWeight = '600';
+    $('an-avg-rows').append(tr);
+  }
+  // soru analizi
+  const items = itemAnalysis(ex, all);
+  $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${ex.booklet ? ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.' : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
+  const L = O.LET.slice(0, ex.choices).split('');
+  for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt/.test(c) ? 'n' : ''));
+  for (const it of items) {
+    const sec = secs.find((s) => it.q + 1 >= s.from && it.q + 1 <= s.to);
+    if (it.iptal) { $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', 'iptal'])); continue; }
+    const maxWrong = Math.max(...L.filter((ch) => ch !== it.key).map((ch) => it.dagilim[ch] || 0));
+    const notes = []; if (it.ayirt < 0.2) notes.push('gözden geçirin'); if (maxWrong > (it.dagilim[it.key] || 0)) notes.push('anahtarı kontrol edin');
+    $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
+  }
+  // kazanım
+  const outs = outcomeAnalysis(ex, all);
+  $('an-out-note').textContent = outs.length ? 'En zayıf kazanım en üstte.' : 'Bu sınavda kazanım tanımlanmamış. Sınavlar sekmesinde "Kazanımlar" kutusuna yazabilirsiniz.';
+  for (const o of outs) { const c = tdN(pct(o.basari)); if (o.basari < 0.5) c.classList.add('kp-low'); $('an-out-rows').append(trOf([o.kod, o.sorular.map((q) => q + 1).join(', '), c])); }
+  // gelişim seçimi
+  const sel = $('an-student'), cur = sel.value; sel.length = 0; sel.add(new Option('Öğrenci seçin', ''));
+  for (const x of all.filter((r) => r.ev.ok).sort((a, b) => collator.compare(a.ad || a.no, b.ad || b.no))) sel.add(new Option(`${x.ad || 'kayıtsız'} (${x.no})`, x.no));
+  sel.value = [...sel.options].some((o) => o.value === cur) ? cur : '';
+  if (sel.value) renderProgress(sel.value);
+}
+async function renderProgress(no) {
+  const box = $('an-progress'); box.textContent = ''; if (!no) return;
+  const er = []; for (const e2 of exams) er.push({ exam: e2, rows: await examRows(e2) });
+  const pr = progressOf(no, er);
+  if (!pr.length) { box.append(el('p', 'Bu öğrencinin puanlanmış sonucu yok.', 'kp-muted')); return; }
+  // basit çizgi grafik (SVG)
+  const W = 720, H = 200, pad = 36, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * pad) / (pr.length - 1) : 0;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kp-chart'); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Net gelişimi: ${pr.map((p) => `${p.ad} ${fmt(p.net)}`).join(', ')}`);
+  const pt = (i) => [pad + i * step, H - pad - (Math.max(0, pr[i].net) / max) * (H - 2 * pad)];
+  const path = document.createElementNS(ns, 'polyline'); path.setAttribute('points', pr.map((_, i) => pt(i).join(',')).join(' ')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--ba-primary)'); path.setAttribute('stroke-width', '3'); svg.append(path);
+  pr.forEach((p, i) => {
+    const [x, y] = pt(i), c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5); c.setAttribute('fill', 'var(--ba-primary)'); svg.append(c);
+    const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = fmt(p.net); svg.append(t);
+    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = p.ad.slice(0, 16); svg.append(l);
+  });
+  box.append(svg);
+  const t = el('table', null, 'kp-table'), hr = t.createTHead().insertRow();
+  for (const c of ['Sınav', 'Tarih', 'Net', 'Fark', 'Puan', 'Kurum sırası']) hr.append(el('th', c, c === 'Sınav' || c === 'Tarih' ? '' : 'n'));
+  const tb = t.createTBody();
+  pr.forEach((p, i) => { const d = i ? p.net - pr[i - 1].net : null, dc = tdN(d == null ? '–' : (d > 0 ? '+' : '') + fmt(d)); if (d != null && d < 0) dc.classList.add('kp-low'); tb.append(trOf([p.ad, p.tarih ? new Date(p.tarih).toLocaleDateString('tr-TR') : '', tdN(fmt(p.net)), dc, tdN(fmt(p.puan)), tdN(p.sira ? `${p.sira}/${p.kurumN}` : '–')])); });
+  const w = el('div', null, 'kp-tablewrap'); w.append(t); box.append(w);
+}
+$('an-exam').addEventListener('change', () => renderAnalysis().catch(fail));
+$('an-student').addEventListener('change', () => renderProgress($('an-student').value).catch(fail));
+
+/* ---------- içe aktar (cihaz TXT/DAT) ---------- */
+let datText = '';
+const imExam = () => exams.find((x) => String(x.id) === $('im-exam').value) || null;
+function imPreview() {
+  const ex = imExam(), tb = $('im-rows'); tb.textContent = ''; if (!ex || !datText) { $('im-def-info').textContent = datText ? '' : 'Önce TXT ya da DAT dosyasını seçin.'; return null; }
+  const def = fieldsFromDef($('im-def').value);
+  if (!def.fields.length) { $('im-def-info').textContent = def.errors.join(' ') || 'Alan tanımı boş. FMT dosyasını seçin, elle yazın ya da "Dosyadan tahmin et"e basın.'; return null; }
+  const res = parseDat(datText, def.fields, ex.n);
+  $('im-def-info').textContent = `${res.list.length} satır çözüldü.${res.errors.length ? ` ${res.errors.length} satır atlandı.` : ''} ${def.errors.join(' ')}`;
+  for (const r of res.list.slice(0, 8)) tb.append(trOf([tdN(r.no), r.ad, r.booklet || '–', el('td', r.answers.replace(/ /g, '·'), 'n')]));
+  return res;
+}
+$('im-file').addEventListener('change', async () => {
+  const f = $('im-file').files[0]; $('im-file').value = ''; if (!f) return;
+  let t = await f.text(); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1254').decode(await f.arrayBuffer());
+  datText = t; if (!$('im-def').value.trim()) guess(); else imPreview();
+});
+$('im-fmt').addEventListener('change', async () => {
+  const f = $('im-fmt').files[0]; $('im-fmt').value = ''; if (!f) return;
+  let t = await f.text(); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1254').decode(await f.arrayBuffer());
+  const def = fieldsFromDef(t);
+  if (!def.fields.length) { showError($('kp-error'), 'FMT dosyasında başlangıç ve uzunluk içeren alan satırı bulunamadı. Alanları elle yazın ya da dosyadan tahmin ettirin.'); return; }
+  $('im-def').value = def.fields.map((x) => `${x.name} ${x.start} ${x.len}`).join('\n'); imPreview();
+});
+function guess() {
+  const g = guessFields(datText.split(/\r?\n/).slice(0, 200));
+  if (!g.length) { $('im-def-info').textContent = 'Dosyadan alan tahmin edilemedi; alanları elle yazın.'; return; }
+  $('im-def').value = g.map((x) => `${x.name} ${x.start} ${x.len}`).join('\n'); imPreview();
+}
+$('im-guess').addEventListener('click', () => { if (datText) guess(); else $('im-def-info').textContent = 'Önce TXT ya da DAT dosyasını seçin.'; });
+$('im-def').addEventListener('input', imPreview);
+$('im-exam').addEventListener('change', imPreview);
+$('im-run').addEventListener('click', async () => {
+  const ex = imExam(), res = imPreview(); if (!ex || !res || !res.list.length) return;
+  try {
+    const old = new Map((await DB.byExam(ex.id)).map((r) => [r.no, r]));
+    await DB.putMany('sonuc', res.list.map((r) => ({ ...(old.get(r.no) || {}), sinavId: ex.id, no: r.no, booklet: r.booklet, answers: r.answers, kaynak: 'cihaz dosyası', tarih: new Date().toISOString() })));
+    // dosyada ad varsa ve öğrenci kayıtlı değilse listeye eklenir
+    const known = new Set(students.map((s) => s.no)), add = res.list.filter((r) => r.ad && !known.has(r.no)).map((r) => ({ no: r.no, ad: r.ad, sinif: r.sinif || '', veliTel: '' }));
+    if (add.length) await DB.putMany('ogrenci', add);
+    status(`${res.list.length} sonuç "${ex.ad}" sınavına aktarıldı${add.length ? `, ${add.length} yeni öğrenci listeye eklendi` : ''}.`);
+    await loadAll();
+  } catch (err) { fail(err); }
+});
+
+/* ---------- kurum ve yedek ---------- */
+function renderKurum() {
+  $('ku-ad').value = kurum.ad || ''; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {});
+  bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
+}
+async function logoData(file) {
+  const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/png');
+}
+$('ku-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { const f = $('ku-logo').files[0]; if (f) kurum.logo = await logoData(f); kurum.ad = $('ku-ad').value.trim(); await DB.put('ayar', kurum); $('ku-logo').value = ''; renderKurum(); status('Kurum bilgisi kaydedildi.'); } catch (err) { fail(new Error('Logo okunamadı; PNG ya da JPG seçin.')); }
+});
+$('ku-logo-del').addEventListener('click', async () => { kurum.logo = ''; await DB.put('ayar', kurum); renderKurum(); });
+$('ku-backup').addEventListener('click', async () => {
+  try { const d = await DB.backup(); downloadBlob(new Blob([JSON.stringify(d)], { type: 'application/json' }), `optik-kurum-yedek-${new Date().toISOString().slice(0, 10)}.json`); status('Yedek indirildi. Dosyayı güvenli bir yerde saklayın; öğrenci bilgileri içerir.'); } catch (err) { fail(err); }
+});
+$('ku-restore').addEventListener('change', async () => {
+  const f = $('ku-restore').files[0]; $('ku-restore').value = ''; if (!f) return;
+  try { await DB.restore(JSON.parse(await f.text())); await loadAll(); renderKurum(); status('Yedek geri yüklendi.'); } catch (err) { fail(err instanceof SyntaxError ? new Error('Yedek dosyası okunamadı.') : err); }
+});
+$('ku-persist').addEventListener('click', async () => {
+  if (!navigator.storage || !navigator.storage.persist) { status('Bu tarayıcı kalıcı depolamayı desteklemiyor.'); return; }
+  const ok = await navigator.storage.persist(); status(ok ? 'Kalıcı depolama açıldı; tarayıcı yer darlığında verileri kendiliğinden silmez.' : 'Tarayıcı kalıcı depolama izni vermedi. Düzenli yedek almayı unutmayın.'); renderKurum();
+});
+$('ku-wipe').addEventListener('click', () => { $('ku-wipe-yes').hidden = false; $('ku-wipe-yes').focus(); });
+$('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); kurum = { id: 'kurum', ad: '', logo: '' }; $('ku-wipe-yes').hidden = true; await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
+
+/* ---------- yükleme ---------- */
+async function loadAll() {
+  [students, exams] = await Promise.all([DB.all('ogrenci'), DB.all('sinav')]);
+  kurum = (await DB.get('ayar', 'kurum')) || kurum;
+  resultCounts = new Map(); for (const r of await DB.all('sonuc')) resultCounts.set(r.sinavId, (resultCounts.get(r.sinavId) || 0) + 1);
+  fillSinifSelects(); fillExamSelects(); renderStudents(); renderExams(); renderRead();
+  const sel = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+  if (sel && sel.id === 'tab-sonuc') await renderResults(); if (sel && sel.id === 'tab-analiz') await renderAnalysis();
+}
+loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
+await tick();
