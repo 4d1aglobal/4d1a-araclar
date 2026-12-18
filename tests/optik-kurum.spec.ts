@@ -360,3 +360,71 @@ test.describe('Optik Okuma soru iptali', () => {
     await expect(page.locator('#rs-info')).toContainText('herkese doğru sayıldı');
   });
 });
+
+test.describe('Optik Okuma veri bütünlüğü', () => {
+  test('aynı numaralı farklı kâğıt üzerine yazılmaz; sonuç düzeltilir, silinir; girmeyenler listelenir', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await createExam(page);
+    await page.locator('#tab-okuma').click();
+    const elif = { name: 'Elif Kaya', no: '101', cls: '' };
+    const k1 = await sheet(page, { n: 40, key: KEY, seed: 71, student: elif });
+    const k2 = await sheet(page, { n: 40, key: KEY, seed: 93, student: elif }); // başka öğrenci aynı numarayı kodlamış
+    await page.locator('#rd-drop input[type=file]').setInputFiles([{ name: 'a.png', mimeType: 'image/png', buffer: k1 }, { name: 'b.png', mimeType: 'image/png', buffer: k2 }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(2, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Kaydedildi');
+    await expect(page.locator('#rd-rows tr').nth(1)).toContainText('Numara çakışması: kaydedilmedi (kayıtlı kâğıt: a.png)');
+    await expect(page.locator('#rd-summary')).toContainText('1 kâğıtta numara çakışması');
+    // aynı kâğıdın yeniden taranması çakışma sayılmaz
+    await page.locator('#rd-drop input[type=file]').setInputFiles([{ name: 'a2.png', mimeType: 'image/png', buffer: k1 }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').nth(2)).toContainText('Tekrar okundu, güncellendi');
+    // çakışan kâğıt doğru öğrenciye (102) bağlanır
+    await page.locator('#rd-rows tr').nth(1).locator('select').selectOption('102');
+    await expect(page.locator('#rd-rows tr').nth(1)).toContainText('Mert Yıldız');
+    await expect(page.locator('#rd-summary')).not.toContainText('çakışması');
+    // sonuçlar: 2 kâğıt, 203 girmedi
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+    await expect(page.locator('#rs-absent-title')).toHaveText('Sınava girmeyenler (1)');
+    await expect(page.locator('#rs-absent-list')).toContainText('203 · Zeynep Arslan');
+    // düzelt: Mert'in sonucu aslında Zeynep'in
+    const mert = page.locator('#rs-rows tr', { hasText: 'Mert Yıldız' });
+    await mert.getByRole('button', { name: 'Mert Yıldız sonucunu düzelt' }).click();
+    await page.locator('#rs-rows tr.kp-edit select').selectOption('101');
+    await page.locator('#rs-rows tr.kp-edit').getByRole('button', { name: 'Kaydet' }).click();
+    await expect(page.locator('#kp-error')).toContainText('101 numaralı öğrencinin bu sınavda zaten bir sonucu var');
+    await page.locator('#rs-rows tr.kp-edit select').selectOption('203');
+    await page.locator('#rs-rows tr.kp-edit').getByRole('button', { name: 'Kaydet' }).click();
+    await expect(page.locator('#kp-status')).toContainText('Sonuç düzeltildi');
+    await expect(page.locator('#rs-rows')).toContainText('Zeynep Arslan');
+    await expect(page.locator('#rs-absent-list')).toContainText('102 · Mert Yıldız');
+    // Excel'de girmeyenler sayfası
+    const [xl] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-xlsx').click()]);
+    const names = await page.evaluate(async (b64) => { const X = (window as any).XLSX; return X.read(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { type: 'array' }).SheetNames; }, readFileSync((await xl.path())!).toString('base64'));
+    expect(names).toEqual(['Deneme 1', 'Girmeyenler']);
+    // sil: iki adımlı
+    const del = page.getByRole('button', { name: 'Zeynep Arslan sonucunu sil' });
+    await del.click();
+    await expect(del).toHaveText('Silinsin mi? Evet');
+    await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+    await del.click();
+    await expect(page.locator('#kp-status')).toContainText('Zeynep Arslan sonucu silindi');
+    await expect(page.locator('#rs-rows tr')).toHaveCount(1);
+    await expect(page.locator('#rs-absent-title')).toHaveText('Sınava girmeyenler (2)');
+    expect(errors).toEqual([]);
+  });
+
+  test('aynı kâğıt benzerliği ve girmeyenler (saf işlevler)', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const A = await import('/optik-okuma/kurum/analiz.js');
+      return { same: A.sameSheet('ABCDE ABC', 'ABCDE ABC'), near: A.sameSheet('ABCDEABCDE', 'ABCDEABCDA'), diff: A.sameSheet('ABCDEABCDE', 'BACDEEDCBA'), empty: A.sameSheet('   ', ''),
+        abs: A.absentees([{ no: '1', sinif: 'A' }, { no: '2', sinif: 'B' }, { no: '3', sinif: 'A' }], [{ no: '1' }], 'A').map((s: any) => s.no) };
+    });
+    expect(r.same).toBe(1); expect(r.near).toBe(0.9); expect(r.diff).toBeLessThan(0.6); expect(r.empty).toBe(1);
+    expect(r.abs).toEqual(['3']);
+  });
+});

@@ -143,6 +143,7 @@
         <p id="rs-info" class="kp-muted" role="status"></p>
         <div id="rs-links-box" class="kp-card" hidden><h3 class="kp-h3">Veli bağlantıları</h3><p class="kp-muted">Her bağlantı yalnızca o öğrencinin sonucunu taşır ve sonucu sunucuya göndermeden telefonda açar. Yalnızca öğrencinin velisine iletin.</p><div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Öğrenci</th><th>Bağlantı</th></tr></thead><tbody id="rs-links-rows"></tbody></table></div></div>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-rows"></tbody></table></div>
+        <div id="rs-absent" class="kp-card" hidden><h3 class="kp-h3" id="rs-absent-title">Sınava girmeyenler</h3><p class="kp-muted">Öğrenci listesinde olup bu sınavda kâğıdı okunmayanlar. Kâğıdı okunduğu hâlde burada görünen öğrenci varsa sonucu yanlış numaraya yazılmış olabilir; sonuç satırındaki "Düzelt" ile öğrenciyi değiştirin.</p><ul id="rs-absent-list" class="kp-cols"></ul></div>
       </section>
 
       <section id="p-analiz" role="tabpanel" aria-labelledby="tab-analiz" hidden>
@@ -205,8 +206,8 @@
         <li><strong>Öğrenciler:</strong> Excel ya da CSV dosyasından öğrenci listesini alın. Her öğrencinin numarası, adı, şubesi ve isterseniz veli telefonu kaydedilir.</li>
         <li><strong>Sınav:</strong> "Yeni sınav" ile LGS, TYT, AYT, KPSS ya da serbest şablonu seçin. Soru sayısı, şık sayısı, yanlış kuralı ve ders aralıkları şablondan gelir; isterseniz değiştirirsiniz. Cevap anahtarını yazın ya da Excel'den alın, kitapçıklı sınavda iki anahtar girin.</li>
         <li><strong>Cevap kâğıdı:</strong> Boş formu indirip çoğaltabilir ya da her öğrenciye adı basılı, numarası kodlanmış kişiye özel form çıkarabilirsiniz. Kişiye özel formda öğrenci numara kodlamaz; formdaki karekod öğrenciyi kesin tanıdığı için okunan kâğıt doğrudan doğru öğrenciye yazılır. Karekodda yalnızca sınav kodu ve öğrenci numarası bulunur, ad soyad bulunmaz. Öğrenci numara yuvarlaklarını karalasa bile numara karekoddan alınır; form başka bir sınava aitse uyarı çıkar.</li>
-        <li><strong>Okuma:</strong> Taranan PDF'i bırakın, tarayıcınızın kaydettiği klasörü izletin, Windows'ta tarama köprüsüyle cihazı doğrudan çalıştırın ya da kamerayla okuyun. Şüpheli işaretler kontrol kuyruğunda tek tuşla karara bağlanır.</li>
-        <li><strong>Sonuç ve karne:</strong> Nete ya da puana göre kurum ve şube sırası, ders netleri ve yaklaşık puan hazırdır. Bütün şubenin karnelerini tek PDF olarak indirin; her karnede veliye özel bir QR kod bulunur.</li>
+        <li><strong>Okuma:</strong> Taranan PDF'i bırakın, tarayıcınızın kaydettiği klasörü izletin, Windows'ta tarama köprüsüyle cihazı doğrudan çalıştırın ya da kamerayla okuyun. Şüpheli işaretler kontrol kuyruğunda tek tuşla karara bağlanır. İki farklı kâğıtta aynı öğrenci numarası kodlanmışsa ikinci kâğıt öncekinin üzerine yazılmaz; "numara çakışması" olarak bekletilir ve doğru öğrenciyi listeden seçersiniz. Aynı kâğıdı yeniden taramak ise kaydı yalnızca günceller.</li>
+        <li><strong>Sonuç ve karne:</strong> Nete ya da puana göre kurum ve şube sırası, ders netleri ve yaklaşık puan hazırdır. Bütün şubenin karnelerini tek PDF olarak indirin; her karnede veliye özel bir QR kod bulunur. Sınava girmeyen öğrenciler tablonun altında listelenir; yanlış öğrenciye yazılmış bir sonucu "Düzelt" ile doğru öğrenciye taşıyabilir, hatalı okunan bir kâğıdı silebilirsiniz.</li>
         <li><strong>Analiz:</strong> Şube ortalamalarını, her sorunun doğru oranını, şıkların dağılımını, ayırt edicilik değerini ve kazanım başarısını görün.</li>
       </ol>
 

@@ -194,3 +194,26 @@ export function keyFromRows(rows) {
   }
   return key;
 }
+
+/**
+ * İki cevap dizgisinin aynı kâğıda ait olma oranı: en az birinde işaret bulunan sorulardan kaçında aynı cevap var.
+ * Aynı kâğıdın yeniden taranması ~1 verir; aynı numarayı kodlamış iki farklı öğrenci genellikle 0,6'nın altında kalır.
+ */
+export function sameSheet(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let both = 0, eq = 0;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || ' ', y = b[i] || ' ';
+    if (x === ' ' && y === ' ') continue;
+    both++; if (x === y) eq++;
+  }
+  return both ? eq / both : 1;
+}
+/** Yeniden okunan kâğıt kayıtlı sonuçla aynı kâğıt sayılır mı (eşik 0,9). */
+export const SAME_SHEET = 0.9;
+
+/** Sınava girmeyen öğrenciler: listede olup sonucu bulunmayanlar (şube süzgeciyle). */
+export function absentees(students, rows, sinif = '') {
+  const has = new Set(rows.map((r) => r.no));
+  return students.filter((s) => !has.has(s.no) && (!sinif || s.sinif === sinif));
+}

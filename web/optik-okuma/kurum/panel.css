@@ -46,3 +46,6 @@
 .kp-chart text { font: 11px sans-serif; fill: var(--ba-text-muted); }
 
 .kp-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.kp-cols { columns: 3 220px; margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
+.kp-table tr.kp-edit td { white-space: normal; background: var(--ba-surface-2); }
+.kp-table tr.kp-edit .kp-inline { margin: 4px 0; }
