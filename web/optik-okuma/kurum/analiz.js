@@ -10,8 +10,13 @@ export const strToAns = (s) => Array.from(String(s || '')).map((ch) => ({ pick: 
 /** Kâğıdın puanlanacağı anahtar (kitapçıklı sınavda kâğıttaki türe göre). */
 export function keyOf(exam, r) {
   if (!exam.booklet) return exam.keyA || '';
-  return r.booklet === 'B' ? exam.keyB || '' : r.booklet === 'A' ? exam.keyA || '' : '';
+  const ok = (exam.books === 4 ? 'ABCD' : 'AB').includes(r.booklet || 'x') && r.booklet;
+  return ok ? exam[`key${r.booklet}`] || '' : '';
 }
+/** Sınavın kitapçık sayısı: 0 (yok), 2 (A–B) ya da 4 (A–D). */
+export const bookCount = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 4 : 2) : 0);
+/** Form çiziminde kullanılan kitapçık seçeneği. */
+export const bookletOpt = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 4 : true) : false);
 
 /** Tek sonucun değerlendirmesi. P: puan türü parametreleri (yoksa puan hesaplanmaz). */
 export function evaluate(exam, r, P) {

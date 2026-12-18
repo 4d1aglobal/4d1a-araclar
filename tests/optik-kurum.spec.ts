@@ -261,3 +261,56 @@ test.describe('Optik Okuma karekodlu kişiye özel form', () => {
     expect(external).toEqual([]);
   });
 });
+
+test.describe('Optik Okuma dört kitapçık (A–D)', () => {
+  test('A–D kitapçıklı sınav: form dört yuvarlak basar, kâğıttaki türe göre ayrı anahtarla puanlanır; A/B formu değişmez', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    // geometri: dört kitapçık yuvarlağı ad ve numara kutularına taşmaz; A/B düzeni eskisiyle aynı
+    const g = await page.evaluate(async () => {
+      const O = await import('/optik-okuma/logic.js');
+      const four = [0, 1, 2, 3].map((k) => O.bookletBubble(k, 4)), two = [0, 1].map((k) => O.bookletBubble(k, 2));
+      return { four, two, nameEnd: O.NAME.x + O.NAME.w, noStart: O.NO.x0 - 2.6, r: O.BOOK4.r };
+    });
+    expect(g.two).toEqual([[126, 33], [136, 33]]);
+    expect(g.four[0][0] - 4.5).toBeGreaterThan(g.nameEnd); // kutu kenarı
+    expect(g.four[3][0] + 4.5).toBeLessThan(g.noStart);
+    await setupStudents(page);
+    const KEYS: Record<string, string> = { A: KEY, B: KEY.slice(10) + KEY.slice(0, 10), C: KEY.slice(20) + KEY.slice(0, 20), D: KEY.split('').reverse().join('') };
+    await page.locator('#tab-sinav').click();
+    await page.locator('#ex-new').click();
+    await page.locator('#ex-ad').fill('Dört kitapçık');
+    await page.locator('#ex-n').fill('40');
+    await page.locator('#ex-booklet').check();
+    await page.locator('#ex-books').selectOption('4');
+    for (const L of 'ABCD') await page.locator(`#ex-key${L}`).fill(KEYS[L]);
+    await expect(page.locator('#ex-keyD-info')).toContainText('40 / 40');
+    await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('"Dört kitapçık" kaydedildi');
+    // boş form PDF'i
+    const [fd] = await Promise.all([page.waitForEvent('download'), page.locator('#ex-form-pdf').click()]);
+    expect((await fd.path())).toBeTruthy();
+    // üç öğrenci: C, D ve B kitapçığı
+    const plan = [['101', 'Elif Kaya', 'C'], ['102', 'Mert Yıldız', 'D'], ['203', 'Zeynep Arslan', 'B']];
+    const files = [], expected: Record<string, number> = {};
+    for (const [i, [no, name, L]] of plan.entries()) {
+      const r = await page.evaluate(async (o) => {
+        const F = await import('/optik-okuma/form.js');
+        const s = F.sample(40, 5, o.key, o.seed, { booklet: o.L, books: 4, no: o.no, name: o.name, rot: o.rot });
+        return { b64: s.canvas.toDataURL('image/png').split(',')[1], truth: s.truth };
+      }, { key: KEYS[L], seed: 300 + i, L, no, name, rot: i === 1 ? -0.7 : 0.6 });
+      expected[no] = r.truth.filter((p: number, q: number) => p >= 0 && 'ABCDE'[p] === KEYS[L][q]).length;
+      files.push({ name: `k${i}.png`, mimeType: 'image/png', buffer: Buffer.from(r.b64, 'base64') });
+    }
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-drop input[type=file]').setInputFiles(files);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3, { timeout: 30_000 });
+    for (const [i, [, , L]] of plan.entries()) await expect(page.locator('#rd-rows tr').nth(i)).toContainText(L);
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#rs-rows tr')).toHaveCount(3);
+    for (const [no, , L] of plan) {
+      const row = page.locator('#rs-rows tr', { hasText: no });
+      await expect(row.locator('td').nth(5)).toHaveText(L);
+      await expect(row.locator('td').nth(6)).toHaveText(String(expected[no]));
+    }
+  });
+});

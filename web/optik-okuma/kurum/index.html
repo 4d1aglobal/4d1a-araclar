@@ -80,10 +80,15 @@
             <div class="ba-field"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
             <div class="ba-field"><label for="ex-score">Puan türü</label><select id="ex-score"><option value="">Yok (yalnızca net)</option></select></div>
           </div>
-          <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> A/B kitapçık türü kullanılacak</label></div>
+          <div class="kp-bar">
+            <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> Kitapçık türü kullanılacak</label></div>
+            <div class="ba-field" id="ex-books-field" hidden><label for="ex-books">Kitapçık sayısı</label><select id="ex-books"><option value="2">A ve B</option><option value="4">A, B, C ve D</option></select></div>
+          </div>
           <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false"></textarea><div class="hint" id="ex-sections-info"></div></div>
           <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyA-info"></div></div>
           <div class="ba-field" id="ex-keyB-field" hidden><label for="ex-keyB">B kitapçığı anahtarı</label><textarea id="ex-keyB" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyB-info"></div></div>
+          <div class="ba-field" id="ex-keyC-field" hidden><label for="ex-keyC">C kitapçığı anahtarı</label><textarea id="ex-keyC" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyC-info"></div></div>
+          <div class="ba-field" id="ex-keyD-field" hidden><label for="ex-keyD">D kitapçığı anahtarı</label><textarea id="ex-keyD" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyD-info"></div></div>
           <div class="ba-actions"><label class="ba-btn" for="ex-keyfile">Anahtarı Excel / CSV'den al</label><input id="ex-keyfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
           <div class="ba-field"><label for="ex-kazanim">Kazanımlar (isteğe bağlı: "1-5: T.8.1.1" ya da her satıra bir kod)</label><textarea id="ex-kazanim" rows="3" spellcheck="false"></textarea><div class="hint" id="ex-kazanim-info"></div></div>
           <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ex-cancel">Vazgeç</button></div>
@@ -202,7 +207,7 @@
       </ol>
 
       <h2>Hazır sınav şablonları ve puanlar</h2>
-      <p>LGS şablonu 90 soruluk sözel ve sayısal oturumu (Türkçe, İnkılap Tarihi, Din Kültürü, İngilizce, Matematik, Fen Bilimleri) ve 3 yanlışın 1 doğruyu götürdüğü kuralı kullanır. TYT şablonu 120 soruluk dört testi, AYT şablonları Sayısal, Eşit Ağırlık ve Sözel alan testlerini, KPSS şablonu Genel Yetenek ve Genel Kültür'ü içerir. 100 sorudan uzun sınavlarda cevap kâğıdı sütun başına 30 soruluk sık düzene geçer, böylece TYT ve KPSS tek sayfaya sığar. Puanlar sitedeki <a href="../../lgs-puan-hesapla/">LGS</a>, <a href="../../tyt-puan-hesapla/">TYT</a>, <a href="../../ayt-puan-hesapla/">AYT</a> ve <a href="../../kpss-puan-hesapla/">KPSS</a> puan hesaplama araçlarının katsayılarıyla hesaplanır ve yaklaşıktır: resmî puan, sınava giren bütün adayların ortalaması ve standart sapmasıyla bulunur. Kurum içi sıralama ve gelişim takibi için bu tahmin yeterlidir.</p>
+      <p>LGS şablonu 90 soruluk sözel ve sayısal oturumu (Türkçe, İnkılap Tarihi, Din Kültürü, İngilizce, Matematik, Fen Bilimleri) ve 3 yanlışın 1 doğruyu götürdüğü kuralı kullanır. TYT şablonu 120 soruluk dört testi, AYT şablonları Sayısal, Eşit Ağırlık ve Sözel alan testlerini, KPSS şablonu Genel Yetenek ve Genel Kültür'ü içerir. 100 sorudan uzun sınavlarda cevap kâğıdı sütun başına 30 soruluk sık düzene geçer, böylece TYT ve KPSS tek sayfaya sığar. Puanlar sitedeki <a href="../../lgs-puan-hesapla/">LGS</a>, <a href="../../tyt-puan-hesapla/">TYT</a>, <a href="../../ayt-puan-hesapla/">AYT</a> ve <a href="../../kpss-puan-hesapla/">KPSS</a> puan hesaplama araçlarının katsayılarıyla hesaplanır ve yaklaşıktır: resmî puan, sınava giren bütün adayların ortalaması ve standart sapmasıyla bulunur. Kurum içi sıralama ve gelişim takibi için bu tahmin yeterlidir. Kitapçıklı sınavlarda A–B ya da A–B–C–D seçilir; her kitapçığın anahtarı ayrı girilir ve kâğıt, öğrencinin işaretlediği kitapçığın anahtarıyla puanlanır.</p>
 
       <div class="ba-ad" data-slot="optik-kurum-b" aria-label="Reklam"></div>
 

@@ -81,7 +81,7 @@ export function parseLine(line, fields, n) {
     if (f.kind === 'no') r.no = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
     else if (f.kind === 'ad') r.ad = v.trim();
     else if (f.kind === 'sinif') r.sinif = v.trim();
-    else if (f.kind === 'kitapcik') { const b = v.trim().toUpperCase(); r.booklet = b === 'A' || b === 'B' ? b : ''; }
+    else if (f.kind === 'kitapcik') { const b = v.trim().toUpperCase(); r.booklet = /^[A-D]$/.test(b) ? b : ''; }
     else if (f.kind === 'cevap') r.answers += v.padEnd(f.len, ' ').toUpperCase().replace(/[^A-E* ]/g, '*');
   }
   r.answers = r.answers.slice(0, n).padEnd(n, ' ');

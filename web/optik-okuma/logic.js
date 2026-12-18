@@ -12,7 +12,11 @@ var ANS2 = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 92, dy: 5.7, gap: 1.4, r:
 var MAXQ = 120;
 function geom(n) { return n > 100 ? ANS2 : ANS; }
 var BOOK = { x0: 126, dx: 10, y: 33, r: 2.2 }; // kitapçık türü yuvarlakları (A, B); yalnızca kitapçıklı formda basılır
-var BOOKS = 'AB';
+// Dört kitapçıklı (A–D) sınavın formu. Hangi düzenin basıldığını sınav ayarı söyler (okurken fallback.books = 4);
+// iki kitapçıklı formun yerleşimi değişmediği için daha önce basılmış A/B formları aynen okunur.
+var BOOK4 = { x0: 122, dx: 6, y: 33, r: 2.0 };
+var BOOKS = 'ABCD';
+function bookGeom(nb) { return nb === 4 ? BOOK4 : BOOK; }
 // Öğrenciye özel formda karekod kutusu (mm). İçinde yalnızca sınav kodu, öğrenci numarası ve kitapçık türü bulunur; ad yok (KVKK).
 var QRB = { x: 122, y: 59, s: 18 };
 var QR_TAG = '4D1A-OK1';
@@ -25,7 +29,7 @@ function bubble(q, k, n) {
   return [G.x0 + G.bw * b + G.first + G.dx * k, G.y0 + G.dy * row + G.gap * Math.floor(row / 5)];
 }
 function digitBubble(c, d) { return [NO.x0 + NO.dx * c, NO.y0 + NO.dy * d]; }
-function bookletBubble(k) { return [BOOK.x0 + BOOK.dx * k, BOOK.y]; }
+function bookletBubble(k, nb) { var G = bookGeom(nb); return [G.x0 + G.dx * k, G.y]; }
 function configBits(n, choices) {
   var bits = [1], par = 0, i;
   for (i = 6; i >= 0; i--) { var b = (n >> i) & 1; bits.push(b); par ^= b; }
@@ -34,7 +38,7 @@ function configBits(n, choices) {
   return bits;
 }
 
-/* Formun çizim listesi: rect, circle, text. opts.booklet: kitapçık türü (A/B) alanını bas */
+/* Formun çizim listesi: rect, circle, text. opts.booklet: kitapçık türü alanını bas (true / 2: A–B, 4: A–D) */
 function formPrims(n, choices, title, opts) {
   var p = [], i, k, c, d;
   for (i = 0; i < 4; i++) p.push({ t: 'rect', x: MC[i][0] - MK / 2, y: MC[i][1] - MK / 2, w: MK, h: MK, fill: '#000' });
@@ -57,12 +61,13 @@ function formPrims(n, choices, title, opts) {
   for (i = 0; i < tips.length; i++) p.push({ t: 'text', x: 18, y: 66.5 + i * 4.4, s: '•  ' + tips[i], size: 2.5, weight: 400, color: '#333' });
 
   if (opts && opts.booklet) {
-    p.push({ t: 'text', x: BOOK.x0 + BOOK.dx / 2, y: 25.5, s: 'KİTAPÇIK', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
-    p.push({ t: 'rect', x: BOOK.x0 - 4.5, y: 28.5, w: BOOK.dx + 9, h: 9, stroke: '#000', sw: 0.3 });
-    for (k = 0; k < BOOKS.length; k++) {
-      var kb = bookletBubble(k);
-      p.push({ t: 'circle', cx: kb[0], cy: kb[1], r: BOOK.r, stroke: '#000', sw: 0.22 });
-      p.push({ t: 'text', x: kb[0], y: kb[1] + 0.95, s: BOOKS[k], size: 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+    var nb = opts.booklet === 4 ? 4 : 2, BG = bookGeom(nb), span = BG.dx * (nb - 1);
+    p.push({ t: 'text', x: BG.x0 + span / 2, y: 25.5, s: 'KİTAPÇIK', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
+    p.push({ t: 'rect', x: BG.x0 - 4.5, y: 28.5, w: span + 9, h: 9, stroke: '#000', sw: 0.3 });
+    for (k = 0; k < nb; k++) {
+      var kb = bookletBubble(k, nb);
+      p.push({ t: 'circle', cx: kb[0], cy: kb[1], r: BG.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: kb[0], y: kb[1] + 0.95, s: BOOKS[k], size: nb === 4 ? 2.4 : 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
     }
   }
   p.push({ t: 'text', x: NO.x0 + NO.dx * 2.5, y: 25.5, s: 'ÖĞRENCİ NUMARASI', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
@@ -268,7 +273,8 @@ function findMarkers(g, w, h) {
   return null;
 }
 
-/* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır. */
+/* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır;
+   fallback.books = 4 ise kitapçık türü dört kitapçıklı düzene göre okunur. */
 function readPage(g, w, h, fallback) {
   var pts = findMarkers(g, w, h);
   if (!pts) return { ok: false, error: 'Köşe işaretleri bulunamadı. Kâğıdın dört köşesi de taramada görünmeli.' };
@@ -322,10 +328,10 @@ function readPage(g, w, h, fallback) {
     for (d = 0; d < 10; d++) { var s2 = dv[d] - bs; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
     no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
   }
-  // kitapçık türü: alan basılmamışsa iki yuvarlak da boş kalır ve '' döner
-  var bk = [], bF = 0;
-  for (k = 0; k < BOOKS.length; k++) { var kb = bookletBubble(k), bv = dk(S2.disc(kb[0], kb[1], 1.5)) - base; bk.push(bv); if (bv >= FILL) bF++; }
-  var booklet = bF === 1 ? BOOKS[bk[0] >= FILL ? 0 : 1] : bF > 1 ? '?' : '';
+  // kitapçık türü: alan basılmamışsa yuvarlaklar boş kalır ve '' döner. Düzen (2 ya da 4 kitapçık) sınav ayarından gelir.
+  var nbk = fallback && fallback.books === 4 ? 4 : 2, bk = [], bF = 0, bI = -1;
+  for (k = 0; k < nbk; k++) { var kb = bookletBubble(k, nbk), bv = dk(S2.disc(kb[0], kb[1], nbk === 4 ? 1.35 : 1.5)) - base; bk.push(bv); if (bv >= FILL) { bF++; bI = k; } }
+  var booklet = bF === 1 ? BOOKS[bI] : bF > 1 ? '?' : '';
   return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, no: no.replace(/\s+$/, ''), booklet: booklet, H: best.H, rot: best.rot };
 }
 
@@ -415,7 +421,7 @@ function fixedLine(fields, rec, idx) {
     else if (x.f === 'sira') out += fit(idx, x.w, true, '0');
     else if (x.f === 'no') out += fit((rec.no || '').replace(/\?/g, ' '), x.w);
     else if (x.f === 'no0') out += fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0');
-    else if (x.f === 'kitapcik') out += fit(rec.booklet === 'A' || rec.booklet === 'B' ? rec.booklet : '', x.w);
+    else if (x.f === 'kitapcik') out += fit(/^[A-D]$/.test(rec.booklet || '') ? rec.booklet : '', x.w);
     else if (x.f === 'cevaplar') {
       var a = (rec.answers || []).map(function (q) { return q.pick >= 0 ? LET[q.pick] : q.pick === -2 ? '*' : ' '; }).join('');
       out += fit(a, x.w || a.length);
@@ -434,4 +440,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };

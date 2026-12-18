@@ -8,7 +8,7 @@ import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
+import { bookCount, bookletOpt, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { fieldsFromDef, guessFields, parseDat } from './aktar.js';
 
@@ -157,12 +157,12 @@ function renderExams() {
 }
 const keyClean = (v) => v.toUpperCase().replace(/[^A-E-]/g, '');
 function examFormInfo() {
-  const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), booklet = $('ex-booklet').checked;
-  $('ex-keyB-field').hidden = !booklet;
+  const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), booklet = $('ex-booklet').checked, four = booklet && $('ex-books').value === '4';
+  $('ex-books-field').hidden = !booklet; $('ex-keyB-field').hidden = !booklet; $('ex-keyC-field').hidden = !four; $('ex-keyD-field').hidden = !four;
   $('ex-keyA-label').textContent = booklet ? 'A kitapçığı anahtarı' : 'Cevap anahtarı';
   const line = (k) => (k.length ? `${k.length} / ${n} soru girildi${k.length !== n ? ' (soru sayısıyla aynı olmalı)' : ''}.` : 'Anahtar girilmeden sonuçlar hesaplanmaz.');
   $('ex-keyA-info').textContent = line(keyClean($('ex-keyA').value));
-  $('ex-keyB-info').textContent = line(keyClean($('ex-keyB').value));
+  for (const L of 'BCD') $(`ex-key${L}-info`).textContent = line(keyClean($(`ex-key${L}`).value));
   const sec = O.parseSections($('ex-sections').value, n);
   $('ex-sections-info').textContent = [sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1}`).join(' · '), ...sec.errors].filter(Boolean).join(' ') || 'Ders yazılmazsa yalnızca toplam net hesaplanır.';
   const k = parseOutcomes($('ex-kazanim').value, n);
@@ -181,7 +181,8 @@ function openExam(x) {
     $('ex-tpl').value = x.sablon || 'serbest'; $('ex-ad').value = x.ad; $('ex-tarih').value = x.tarih || ''; $('ex-n').value = x.n;
     $('ex-choices').value = String(x.choices); $('ex-penalty').value = String(x.penalty); $('ex-score').value = x.scoreType || '';
     $('ex-booklet').checked = !!x.booklet; $('ex-sections').value = (x.sections || []).map((s) => `${s.name} ${s.from}-${s.to}`).join('\n');
-    $('ex-keyA').value = x.keyA || ''; $('ex-keyB').value = x.keyB || '';
+    $('ex-books').value = x.books === 4 ? '4' : '2';
+    for (const L of 'ABCD') $(`ex-key${L}`).value = x[`key${L}`] || '';
     $('ex-kazanim').value = (x.kazanimText || '');
     examFormInfo();
   } else { $('ex-tarih').value = new Date().toISOString().slice(0, 10); applyTemplate(tplById('serbest')); }
@@ -190,14 +191,17 @@ function openExam(x) {
 $('ex-new').addEventListener('click', () => openExam(null));
 $('ex-cancel').addEventListener('click', () => { $('ex-form').hidden = true; editingExam = null; });
 $('ex-tpl').addEventListener('change', () => { const t = tplById($('ex-tpl').value); applyTemplate(t); if (!$('ex-ad').value) $('ex-ad').value = t.ad.replace(/ \(.*/, ''); });
-['ex-n', 'ex-keyA', 'ex-keyB', 'ex-sections', 'ex-kazanim'].forEach((id) => $(id).addEventListener('input', examFormInfo));
+['ex-n', 'ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD', 'ex-sections', 'ex-kazanim'].forEach((id) => $(id).addEventListener('input', examFormInfo));
 $('ex-booklet').addEventListener('change', examFormInfo);
+$('ex-books').addEventListener('change', examFormInfo);
 $('ex-keyfile').addEventListener('change', async () => {
   const f = $('ex-keyfile').files[0]; $('ex-keyfile').value = ''; if (!f) return;
   try {
     const key = keyFromRows(await rowsOfFile(f));
     if (!key) throw new Error('Dosyada cevap anahtarı bulunamadı. Tek hücrede "ABCD…" ya da her satırda soru numarası ve cevap olmalı.');
-    const target = $('ex-booklet').checked && keyClean($('ex-keyA').value) ? 'ex-keyB' : 'ex-keyA';
+    // sıradaki boş anahtar alanına yazılır (A, sonra görünürse B, C, D)
+    const ids = ['ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD'].filter((id) => id === 'ex-keyA' || !$(`${id}-field`).hidden);
+    const target = ids.find((id) => !keyClean($(id).value)) || ids[ids.length - 1];
     $(target).value = key; examFormInfo(); status(`Anahtar dosyadan alındı (${key.length} soru).`);
   } catch (err) { fail(err); }
 });
@@ -211,7 +215,8 @@ function examFromForm() {
   return {
     ...(editingExam || {}), sablon: tpl.id, ad: $('ex-ad').value.trim(), tarih: $('ex-tarih').value, n,
     choices: Number($('ex-choices').value), penalty: Number($('ex-penalty').value), scoreType: $('ex-score').value,
-    booklet: $('ex-booklet').checked, keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value),
+    booklet: $('ex-booklet').checked, books: $('ex-booklet').checked && $('ex-books').value === '4' ? 4 : 2,
+    keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value), keyC: keyClean($('ex-keyC').value), keyD: keyClean($('ex-keyD').value),
     sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
   };
 }
@@ -223,7 +228,7 @@ $('ex-form').addEventListener('submit', async (e) => {
 });
 $('ex-form-pdf').addEventListener('click', async () => {
   const x = examFromForm(), b = $('ex-form-pdf'); b.disabled = true;
-  try { downloadBlob(await formPdf(x.n, x.choices, x.ad, { booklet: x.booklet }), `cevap-kagidi-${fileSafe(x.ad)}.pdf`); } catch (err) { fail(err); }
+  try { downloadBlob(await formPdf(x.n, x.choices, x.ad, { booklet: bookletOpt(x) }), `cevap-kagidi-${fileSafe(x.ad)}.pdf`); } catch (err) { fail(err); }
   b.disabled = false;
 });
 $('ex-student-pdf').addEventListener('click', async () => {
@@ -233,7 +238,7 @@ $('ex-student-pdf').addEventListener('click', async () => {
   b.disabled = true;
   try {
     const code = O.examCode(x.ad, x.tarih);
-    const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif, qr: O.qrText({ exam: code, no: s.no }) })), { booklet: x.booklet }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
+    const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif, qr: O.qrText({ exam: code, no: s.no }) })), { booklet: bookletOpt(x) }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
     downloadBlob(pdf, `kisiye-ozel-formlar-${fileSafe(x.ad)}${sinif ? '-' + fileSafe(sinif) : ''}.pdf`); status(`${list.length} öğrenciye özel form hazırlandı.`);
   } catch (err) { fail(err); }
   b.disabled = false;
@@ -247,13 +252,13 @@ const flagsOf = (s) => (s.ok ? s.answers.filter((a) => a.st === 'supheli' || a.s
 async function saveSheet(s) {
   const ex = curExam(); if (!ex || !s.ok || !s.no || /\?/.test(s.no)) return;
   const old = (await DB.byExam(ex.id)).find((r) => r.no === s.no);
-  const rec = { ...(old || {}), sinavId: ex.id, no: s.no, booklet: s.booklet === 'A' || s.booklet === 'B' ? s.booklet : '', answers: ansToStr(s.answers), kaynak: s.label, tarih: new Date().toISOString() };
+  const rec = { ...(old || {}), sinavId: ex.id, no: s.no, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ansToStr(s.answers), kaynak: s.label, tarih: new Date().toISOString() };
   if (s.resultId == null) s.dup = !!old;
   s.resultId = await DB.put('sonuc', rec);
 }
 async function addCanvas(c, label) {
   const ex = curExam();
-  const s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices } : null), { id: ++seq, label });
+  const s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null), { id: ++seq, label });
   if (s.ok && ex && s.n !== ex.n) { s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
   // kişiye özel formda karekod esastır: öğrenci numarası yuvarlaklardan değil karekoddan alınır
   if (s.ok && s.qr) {
