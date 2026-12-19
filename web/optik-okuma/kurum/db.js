@@ -1,7 +1,7 @@
 // Kurum verisinin bilgisayarda (tarayıcının IndexedDB deposunda) saklanması. Hiçbir veri ağa gitmez.
-// Depolar: ayar (kurum bilgisi), ogrenci, sinav, sonuc. Yedek tek bir JSON dosyasıdır.
-const DB_NAME = 'optik-kurum', DB_VER = 1;
-const STORES = ['ayar', 'ogrenci', 'sinav', 'sonuc'];
+// Depolar: ayar (kurum bilgisi), ogrenci, sinav, sonuc, form (yayınevi formu şablonları). Yedek tek bir JSON dosyasıdır.
+const DB_NAME = 'optik-kurum', DB_VER = 2;
+const STORES = ['ayar', 'ogrenci', 'sinav', 'sonuc', 'form'];
 let dbp = null;
 
 function open() {
@@ -20,6 +20,7 @@ function open() {
         const s = db.createObjectStore('sonuc', { keyPath: 'id', autoIncrement: true });
         s.createIndex('sinav', 'sinavId');
       }
+      if (!db.objectStoreNames.contains('form')) db.createObjectStore('form', { keyPath: 'id', autoIncrement: true });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -54,7 +55,8 @@ export async function deleteExam(id) {
 /** Bütün veriyi yedek nesnesine çevirir. */
 export async function backup() {
   const out = { tur: '4d1a-optik-kurum-yedek', surum: 1, tarih: new Date().toISOString() };
-  for (const s of STORES) out[s] = await all(s);
+  // kâğıt görüntüleri yedeğe girmez (boyut ve kişisel veri): yalnızca okunan cevaplar yedeklenir
+  for (const s of STORES) out[s] = (await all(s)).map((v) => { if (s !== 'sonuc' || !(v.gorsel || v.gorselGeo)) return v; const { gorsel, gorselGeo, ...rest } = v; return rest; });
   return out;
 }
 /** Yedekten geri yükler; mevcut verinin tamamı silinir. */

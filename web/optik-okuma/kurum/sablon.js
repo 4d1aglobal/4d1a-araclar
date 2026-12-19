@@ -18,6 +18,16 @@ export const TEMPLATES = [
     sections: [['Edebiyat', 1, 24, 'edebiyat'], ['Tarih-1', 25, 34, 'tarih1'], ['Coğrafya-1', 35, 40, 'cografya1'], ['Tarih-2', 41, 51, 'tarih2'], ['Coğrafya-2', 52, 62, 'cografya2'], ['Felsefe Grubu', 63, 74, 'felsefe'], ['Din Kültürü', 75, 80, 'din']] },
   { id: 'kpss', ad: 'KPSS Genel Yetenek - Genel Kültür (120 soru)', n: 120, choices: 5, penalty: 4, puan: 'kpss',
     sections: [['Türkçe', 1, 30, 'turkce'], ['Matematik', 31, 60, 'mat'], ['Tarih', 61, 87, 'tarih'], ['Coğrafya', 88, 105, 'cografya'], ['Vatandaşlık', 106, 114, 'vatandaslik'], ['Güncel Bilgiler', 115, 120, 'guncel']] },
+  // ALES ve DGS: ÖSYM'nin 2026-ALES/1 ve 2026-DGS temel soru kitapçıklarında sıra Sayısal (50) → Sözel (50).
+  // Kitapçıkta her test 1'den numaralanır; burada Sözel'in 1. sorusu 51. sorudur (cevap anahtarı da bu sırayla girilir).
+  { id: 'ales', ad: 'ALES (100 soru)', n: 100, choices: 5, penalty: 4, puan: 'ales-ea',
+    sections: [['Sayısal', 1, 50, 'sayisal'], ['Sözel', 51, 100, 'sozel']] },
+  { id: 'dgs', ad: 'DGS (100 soru)', n: 100, choices: 5, penalty: 4, puan: 'dgs-ea',
+    sections: [['Sayısal', 1, 50, 'sayisal'], ['Sözel', 51, 100, 'sozel']] },
+  { id: 'yds', ad: 'YDS / YÖKDİL (80 soru)', n: 80, choices: 5, penalty: 0, puan: 'yds',
+    sections: [['Yabancı Dil', 1, 80, 'yds']] },
+  { id: 'ayt-dil', ad: 'AYT Yabancı Dil (80 soru)', n: 80, choices: 5, penalty: 4, puan: null,
+    sections: [['Yabancı Dil', 1, 80, '']] },
   { id: 'ara-sinif', ad: 'Ara sınıf denemesi (5-7. sınıf, 60 soru)', n: 60, choices: 4, penalty: 0, puan: null,
     sections: [['Türkçe', 1, 15, ''], ['Matematik', 16, 30, ''], ['Fen Bilimleri', 31, 45, ''], ['Sosyal Bilgiler', 46, 60, '']] },
 ];
@@ -32,6 +42,13 @@ export const SCORE_TYPES = {
   'ayt-ea': { ad: 'AYT EA katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'ea' },
   'ayt-soz': { ad: 'AYT SÖZ katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'soz' },
   kpss: { ad: 'KPSS P3 (yaklaşık)', dosya: 'kpss-puan-hesapla' },
+  'ales-say': { ad: 'ALES SAY (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'say' },
+  'ales-ea': { ad: 'ALES EA (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'ea' },
+  'ales-soz': { ad: 'ALES SÖZ (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'soz' },
+  'dgs-say': { ad: 'DGS SAY (yaklaşık, ÖBP hariç)', dosya: 'dgs-puan-hesapla', tur: 'say' },
+  'dgs-ea': { ad: 'DGS EA (yaklaşık, ÖBP hariç)', dosya: 'dgs-puan-hesapla', tur: 'ea' },
+  'dgs-soz': { ad: 'DGS SÖZ (yaklaşık, ÖBP hariç)', dosya: 'dgs-puan-hesapla', tur: 'soz' },
+  yds: { ad: 'YDS puanı', dosya: 'yds-puan-hesapla' },
 };
 
 const cache = new Map();
@@ -68,5 +85,14 @@ export function scoreOf(type, nets, P) {
     const gy = n('turkce') + n('mat'), gk = n('tarih') + n('cografya') + n('vatandaslik') + n('guncel');
     return clamp(t.taban + gy * t.gy + gk * t.gk, P.olcek.min, P.olcek.max);
   }
+  if (type.startsWith('ales-') || type.startsWith('dgs-')) {
+    const t = (P.puanTurleri || []).find((x) => x.id === SCORE_TYPES[type].tur); if (!t) return null;
+    if (type.startsWith('ales-')) {
+      const q = (id) => ((P.testler || []).find((x) => x.id === id) || { soru: 50 }).soru;
+      return clamp(100 * (t.sayisal * n('sayisal') / q('sayisal') + t.sozel * n('sozel') / q('sozel')), P.olcek.min, P.olcek.max);
+    }
+    return clamp(P.taban + n('sayisal') * t.sayisal + n('sozel') * t.sozel, P.olcek.min, P.olcek.max);
+  }
+  if (type === 'yds') return Math.min(P.tam_puan, n('yds') * P.soru_puani);
   return null;
 }

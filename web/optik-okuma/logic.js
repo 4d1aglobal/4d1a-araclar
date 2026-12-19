@@ -12,7 +12,11 @@ var ANS2 = { x0: 20, bw: 44, first: 11.5, dx: 6.3, y0: 92, dy: 5.7, gap: 1.4, r:
 var MAXQ = 120;
 function geom(n) { return n > 100 ? ANS2 : ANS; }
 var BOOK = { x0: 126, dx: 10, y: 33, r: 2.2 }; // kitapçık türü yuvarlakları (A, B); yalnızca kitapçıklı formda basılır
-var BOOKS = 'AB';
+// Dört kitapçıklı (A–D) sınavın formu. Hangi düzenin basıldığını sınav ayarı söyler (okurken fallback.books = 4);
+// iki kitapçıklı formun yerleşimi değişmediği için daha önce basılmış A/B formları aynen okunur.
+var BOOK4 = { x0: 122, dx: 6, y: 33, r: 2.0 };
+var BOOKS = 'ABCD';
+function bookGeom(nb) { return nb === 4 ? BOOK4 : BOOK; }
 // Öğrenciye özel formda karekod kutusu (mm). İçinde yalnızca sınav kodu, öğrenci numarası ve kitapçık türü bulunur; ad yok (KVKK).
 var QRB = { x: 122, y: 59, s: 18 };
 var QR_TAG = '4D1A-OK1';
@@ -25,7 +29,7 @@ function bubble(q, k, n) {
   return [G.x0 + G.bw * b + G.first + G.dx * k, G.y0 + G.dy * row + G.gap * Math.floor(row / 5)];
 }
 function digitBubble(c, d) { return [NO.x0 + NO.dx * c, NO.y0 + NO.dy * d]; }
-function bookletBubble(k) { return [BOOK.x0 + BOOK.dx * k, BOOK.y]; }
+function bookletBubble(k, nb) { var G = bookGeom(nb); return [G.x0 + G.dx * k, G.y]; }
 function configBits(n, choices) {
   var bits = [1], par = 0, i;
   for (i = 6; i >= 0; i--) { var b = (n >> i) & 1; bits.push(b); par ^= b; }
@@ -34,7 +38,7 @@ function configBits(n, choices) {
   return bits;
 }
 
-/* Formun çizim listesi: rect, circle, text. opts.booklet: kitapçık türü (A/B) alanını bas */
+/* Formun çizim listesi: rect, circle, text. opts.booklet: kitapçık türü alanını bas (true / 2: A–B, 4: A–D) */
 function formPrims(n, choices, title, opts) {
   var p = [], i, k, c, d;
   for (i = 0; i < 4; i++) p.push({ t: 'rect', x: MC[i][0] - MK / 2, y: MC[i][1] - MK / 2, w: MK, h: MK, fill: '#000' });
@@ -57,12 +61,13 @@ function formPrims(n, choices, title, opts) {
   for (i = 0; i < tips.length; i++) p.push({ t: 'text', x: 18, y: 66.5 + i * 4.4, s: '•  ' + tips[i], size: 2.5, weight: 400, color: '#333' });
 
   if (opts && opts.booklet) {
-    p.push({ t: 'text', x: BOOK.x0 + BOOK.dx / 2, y: 25.5, s: 'KİTAPÇIK', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
-    p.push({ t: 'rect', x: BOOK.x0 - 4.5, y: 28.5, w: BOOK.dx + 9, h: 9, stroke: '#000', sw: 0.3 });
-    for (k = 0; k < BOOKS.length; k++) {
-      var kb = bookletBubble(k);
-      p.push({ t: 'circle', cx: kb[0], cy: kb[1], r: BOOK.r, stroke: '#000', sw: 0.22 });
-      p.push({ t: 'text', x: kb[0], y: kb[1] + 0.95, s: BOOKS[k], size: 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
+    var nb = opts.booklet === 4 ? 4 : 2, BG = bookGeom(nb), span = BG.dx * (nb - 1);
+    p.push({ t: 'text', x: BG.x0 + span / 2, y: 25.5, s: 'KİTAPÇIK', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
+    p.push({ t: 'rect', x: BG.x0 - 4.5, y: 28.5, w: span + 9, h: 9, stroke: '#000', sw: 0.3 });
+    for (k = 0; k < nb; k++) {
+      var kb = bookletBubble(k, nb);
+      p.push({ t: 'circle', cx: kb[0], cy: kb[1], r: BG.r, stroke: '#000', sw: 0.22 });
+      p.push({ t: 'text', x: kb[0], y: kb[1] + 0.95, s: BOOKS[k], size: nb === 4 ? 2.4 : 2.6, weight: 400, color: '#a6a6a6', anchor: 'middle' });
     }
   }
   p.push({ t: 'text', x: NO.x0 + NO.dx * 2.5, y: 25.5, s: 'ÖĞRENCİ NUMARASI', size: 2.4, weight: 700, color: '#000', anchor: 'middle' });
@@ -106,7 +111,7 @@ function formPrims(n, choices, title, opts) {
       p.push({ t: 'circle', cx: nb[0], cy: nb[1], r: NO.r, fill: '#000' });
     }
   }
-  p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
+  p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' + (st.yer ? ' ' + st.yer : '') : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
   return p;
 }
 
@@ -150,9 +155,10 @@ function downscale(g, w, h, f) {
   }
   return { g: o, w: sw, h: sh };
 }
-function blobs(g, w, h, thr) {
+/* minF: en küçük işaretin görüntünün uzun kenarına oranı. Kâğıt kareyi doldurmuyorsa (kamera, kenarlı tarama) küçük değerle yeniden denenir. */
+function blobs(g, w, h, thr, minF) {
   var seen = new Uint8Array(w * h), stack = new Int32Array(w * h), out = [], L = Math.max(w, h);
-  var minA = Math.pow(0.012 * L, 2), maxA = Math.pow(0.05 * L, 2);
+  var minA = Math.pow((minF || 0.012) * L, 2), maxA = Math.pow(0.05 * L, 2);
   for (var s0 = 0; s0 < w * h; s0++) {
     if (seen[s0] || g[s0] >= thr) continue;
     var sp = 0, a = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
@@ -261,14 +267,108 @@ function Sampler(g, w, h, H) {
 function findMarkers(g, w, h) {
   var f = Math.max(1, Math.ceil(Math.max(w, h) / 1100)), sm = downscale(g, w, h, f), o = otsu(sm.g);
   var tries = [o, Math.round(o * 0.8), 128, 96, 160];
-  for (var i = 0; i < tries.length; i++) {
-    var q = pickQuad(blobs(sm.g, sm.w, sm.h, tries[i]), sm.w, sm.h);
-    if (q) return q.map(function (m) { return refine(g, w, h, tries[i], m, f); });
+  // önce taramaya göre (kâğıt kareyi doldurur), sonra kâğıdın karenin küçük bir bölümünü kapladığı görüntüye göre
+  for (var pass = 0; pass < 2; pass++) {
+    for (var i = 0; i < tries.length; i++) {
+      var q = pickQuad(blobs(sm.g, sm.w, sm.h, tries[i], pass ? 0.0055 : 0.012), sm.w, sm.h);
+      if (q) return q.map(function (m) { return refine(g, w, h, tries[i], m, f); });
+    }
   }
   return null;
 }
 
-/* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır. */
+/* ---------- okuma doğruluğu yardımcıları ---------- */
+/*
+ * Bölge bölge ince hizalama: her sütunun beşer soruluk grubunda basılı yuvarlak çemberlerinin en koyu göründüğü
+ * küçük kaymayı (en çok ±1,5 mm) arar. Kıvrık, dalgalı ya da tarayıcıda esneyen kâğıtta yuvarlak merkezleri
+ * köşelerden hesaplanan yerden kayar; bu kayma ölçülür. Döner: her soru için [dx, dy] (mm).
+ */
+var ALIGN_MAX = 1.5;
+function alignBlocks(S, n, choices, dk) {
+  var G = geom(n), groups = {}, out = [], q, ang = [], j;
+  for (j = 0; j < 16; j++) ang.push([Math.cos(j * Math.PI / 8), Math.sin(j * Math.PI / 8)]);
+  for (q = 0; q < n; q++) { var gk = Math.floor(q / G.perCol) + ':' + Math.floor((q % G.perCol) / 5); (groups[gk] = groups[gk] || []).push(q); }
+  function ringScore(list, dx, dy) {
+    var s = 0, m = 0;
+    for (var a = 0; a < list.length; a++) for (var k = 0; k < choices; k++) {
+      var b = bubble(list[a], k, n), cx = b[0] + dx, cy = b[1] + dy;
+      for (var t = 0; t < 16; t++) {
+        s += dk(S.px(cx + ang[t][0] * G.r, cy + ang[t][1] * G.r));
+        m += dk(S.px(cx + ang[t][0] * (G.r + 0.75), cy + ang[t][1] * (G.r + 0.75)));
+      }
+    }
+    return (s - m) / (list.length * choices * 16);
+  }
+  for (var key in groups) {
+    var list = groups[key], bx = 0, by = 0, bs = ringScore(list, 0, 0), s0 = bs, dx, dy, v;
+    for (dy = -ALIGN_MAX; dy <= ALIGN_MAX + 1e-9; dy += 0.5) for (dx = -ALIGN_MAX; dx <= ALIGN_MAX + 1e-9; dx += 0.5) {
+      if (!dx && !dy) continue; v = ringScore(list, dx, dy); if (v > bs) { bs = v; bx = dx; by = dy; }
+    }
+    var cx0 = bx, cy0 = by;
+    for (dy = -0.25; dy <= 0.25 + 1e-9; dy += 0.125) for (dx = -0.25; dx <= 0.25 + 1e-9; dx += 0.125) {
+      if (!dx && !dy) continue; v = ringScore(list, cx0 + dx, cy0 + dy); if (v > bs) { bs = v; bx = cx0 + dx; by = cy0 + dy; }
+    }
+    // kazanç küçükse (temiz tarama, gürültü) kaydırılmaz
+    if (bs - s0 < 0.02 || bs < 0.05) { bx = 0; by = 0; }
+    for (j = 0; j < list.length; j++) out[list[j]] = [Math.round(bx * 1000) / 1000, Math.round(by * 1000) / 1000];
+  }
+  return out;
+}
+/* Soru satırının çevresindeki kâğıt beyazı (yerel ışık). */
+function rowWhite(S, q, n, choices, o) {
+  var G = geom(n), b0 = bubble(q, 0, n), b1 = bubble(q, choices - 1, n), v = [], x, y;
+  for (y = b0[1] - G.dy * 0.45; y <= b0[1] + G.dy * 0.45; y += 0.7) for (x = b0[0] - G.dx * 0.5; x <= b1[0] + G.dx * 0.5; x += 0.7) v.push(S.px(x + o[0], y + o[1]));
+  v.sort(function (a, b) { return a - b; });
+  return v[Math.floor(v.length * 0.85)];
+}
+/*
+ * Kâğıda özgü işaret eşiği. Yuvarlakların koyuluğu iki kümeye ayrılır (Otsu): boş yuvarlaklar ve işaretliler.
+ * Eşik, boşların ortalamasıyla işaretlilerin ortancası arasında, boşlara biraz yakın bir yere konur. Böylece
+ * yumuşak ya da açık renk kalemle doldurulmuş kâğıtta eşik aşağı, koyu işaretlerde yukarı kayar; normal kurşun
+ * kalemde FILL'e yakın kalır. İki küme belirgin değilse (neredeyse boş kâğıt, çok az işaret) sabit FILL kullanılır.
+ */
+function sheetThreshold(all, base) {
+  var n = all.length, i, lo = 0, hi = 0.9, B = 90, hist = new Float64Array(B), tot = 0, sum = 0;
+  for (i = 0; i < n; i++) { var v = all[i] - base, bi = Math.max(0, Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B))); hist[bi]++; tot++; sum += bi; }
+  var wB = 0, sB = 0, bestV = 0, cut = -1;
+  for (i = 0; i < B; i++) {
+    wB += hist[i]; if (!wB) continue; var wF = tot - wB; if (!wF) break;
+    sB += i * hist[i]; var d = sB / wB - (sum - sB) / wF, bv = wB * wF * d * d;
+    if (bv > bestV) { bestV = bv; cut = i; }
+  }
+  if (cut < 0) return FILL;
+  var cv = lo + (cut + 1) / B * (hi - lo), em = [], mk = [];
+  for (i = 0; i < n; i++) { var x = all[i] - base; if (x < cv) em.push(x); else mk.push(x); }
+  if (mk.length < 3 || mk.length > n * 0.6) return FILL;
+  mk.sort(function (p, q) { return p - q; });
+  var mE = em.reduce(function (s, x) { return s + x; }, 0) / (em.length || 1), mM = mk[Math.floor(mk.length / 2)];
+  if (mM - mE < 0.18) return FILL;
+  return Math.max(0.15, Math.min(0.42, mE + 0.45 * (mM - mE)));
+}
+/* Kararın güveni (0–1): eşiklere ne kadar uzak olduğu. Kontrol kuyruğunu sıralamak ve raporlamak için. */
+function confidence(st, top, sec) {
+  if (st === 'supheli') return 0;
+  var c = st === 'bos' ? (MAYBE - top) / MAYBE : st === 'cift' ? (sec - FILL) / FILL + 0.5 : Math.min((top - FILL) / FILL, (MAYBE - Math.max(0, sec)) / MAYBE);
+  return Math.round(Math.max(0, Math.min(1, c)) * 100) / 100;
+}
+/* Şüpheli sorunun kısa açıklaması (kontrol ekranı için). */
+function why(a) { return a.why === 'silinti' ? 'yarım silinmiş ikinci işaret' : a.why === 'soluk' ? 'soluk işaret' : 'soluk ya da silinti'; }
+/* Sayfa kalitesi zayıfsa kısa uyarı ('' iyi). Kayma: ince hizalamanın bulduğu en büyük kayma (mm); kontrast: siyah ile kâğıt farkı. */
+function qualityNote(k) {
+  if (!k) return '';
+  var n = [];
+  if (k.kontrast < 90) n.push('tarama soluk ya da çok koyu');
+  if (k.kayma >= 1.2) n.push('kâğıt kıvrık, buruşuk ya da tarayıcıda kaymış');
+  return n.length ? n.join(', ') + '; şüpheli soruları kontrol edin, gerekirse yeniden tarayın' : '';
+}
+/* Okunan kâğıtta q. sorunun k. şıkkının yeri: ince hizalama kayması eklenmiş merkez (mm). */
+function placed(s, q, k) {
+  var b = bubble(q, k, s.n), o = s.answers && s.answers[q] && s.answers[q].o;
+  return o ? [b[0] + o[0], b[1] + o[1]] : b;
+}
+
+/* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır;
+   fallback.books = 4 ise kitapçık türü dört kitapçıklı düzene göre okunur. */
 function readPage(g, w, h, fallback) {
   var pts = findMarkers(g, w, h);
   if (!pts) return { ok: false, error: 'Köşe işaretleri bulunamadı. Kâğıdın dört köşesi de taramada görünmeli.' };
@@ -298,35 +398,51 @@ function readPage(g, w, h, fallback) {
   var choices = bits[8] ? 5 : 4;
   if (!cfgOk) { if (!fallback) return { ok: false, error: 'Form ayarı okunamadı.' }; n = fallback.n; choices = fallback.choices; }
 
-  var vals = [], all = [];
-  for (i = 0; i < n; i++) { var row = []; for (k = 0; k < choices; k++) { var b = bubble(i, k, n), v = dk(S2.disc(b[0], b[1], geom(n).samp)); row.push(v); all.push(v); } vals.push(row); }
+  // Bölge bölge ince hizalama ve yerel ışık düzeltmesi (sayfa kıvrımı, gölge), sonra kâğıda göre uyarlanan eşik.
+  var G = geom(n), off = alignBlocks(S2, n, choices, dk), vals = [], all = [];
+  for (i = 0; i < n; i++) {
+    var o2 = off[i], wl = rowWhite(S2, i, n, choices, o2), row = [];
+    for (k = 0; k < choices; k++) { var b = bubble(i, k, n), v = S2.disc(b[0] + o2[0], b[1] + o2[1], G.samp); row.push(dkLocal(v, wl)); all.push(row[k]); }
+    vals.push(row);
+  }
+  function dkLocal(v, wl) {
+    // gölgeli bölgede kâğıt da işaret de koyulaşır: değer yerel beyaza göre ölçeklenir
+    var f = wl > best.black + 10 ? best.white / wl : 1, t = (best.white - v * f) / span;
+    return t < 0 ? 0 : t > 1 ? 1 : t;
+  }
   all.sort(function (a, b) { return a - b; });
   var base = all[Math.floor(all.length / 2)];
+  var thr = sheetThreshold(all, base), gain = FILL / thr; // eşik FILL'e oturacak biçimde ölçeklenir; kararlar ve renkler aynı kalır
   var answers = [];
   for (i = 0; i < n; i++) {
-    var sc = vals[i].map(function (v) { return v - base; }), ord = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; });
+    var sc = vals[i].map(function (v) { return (v - base) * gain; }), ord = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; });
     var top = sc[ord[0]], sec = sc[ord[1]], F = 0, M = 0;
     for (k = 0; k < choices; k++) { if (sc[k] >= FILL) F++; if (sc[k] >= MAYBE) M++; }
-    var pick = -1, st = 'bos';
-    if (F >= 2) { pick = -2; st = 'cift'; }
-    else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.5 * top) ? 'supheli' : 'ok'; }
-    else if (M === 1) { pick = ord[0]; st = 'supheli'; }
-    else if (M >= 2) { pick = -1; st = 'supheli'; }
-    answers.push({ pick: pick, st: st, sc: sc.map(function (s) { return Math.round(s * 100) / 100; }) });
+    var pick = -1, st = 'bos', why = '';
+    // iki işaretten biri belirgin biçimde açıksa çoğunlukla yarım silinmiş eski cevaptır: kâğıt çift sayılmaz, kontrole düşer
+    if (F >= 2) { if (sec >= 0.62 * top) { pick = -2; st = 'cift'; } else { pick = ord[0]; st = 'supheli'; why = 'silinti'; } }
+    else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.5 * top) ? 'supheli' : 'ok'; if (st === 'supheli') why = 'silinti'; }
+    else if (M === 1) { pick = ord[0]; st = 'supheli'; why = 'soluk'; }
+    else if (M >= 2) { pick = -1; st = 'supheli'; why = 'soluk'; }
+    var a = { pick: pick, st: st, sc: sc.map(function (s) { return Math.round(s * 100) / 100; }), g: confidence(st, top, sec) };
+    if (why) a.why = why;
+    var oi = off[i]; if (oi[0] || oi[1]) a.o = oi;
+    answers.push(a);
   }
+  var sh = 0; for (i = 0; i < n; i++) sh = Math.max(sh, Math.hypot(off[i][0], off[i][1]));
   var no = '';
   for (c = 0; c < NO.cols; c++) {
     var dv = [];
     for (d = 0; d < 10; d++) { var q = digitBubble(c, d); dv.push(dk(S2.disc(q[0], q[1], 1.25))); }
     var srt = dv.slice().sort(function (a, b) { return a - b; }), bs = srt[4], mx = 0, mi = -1, cnt = 0;
-    for (d = 0; d < 10; d++) { var s2 = dv[d] - bs; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
+    for (d = 0; d < 10; d++) { var s2 = (dv[d] - bs) * gain; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
     no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
   }
-  // kitapçık türü: alan basılmamışsa iki yuvarlak da boş kalır ve '' döner
-  var bk = [], bF = 0;
-  for (k = 0; k < BOOKS.length; k++) { var kb = bookletBubble(k), bv = dk(S2.disc(kb[0], kb[1], 1.5)) - base; bk.push(bv); if (bv >= FILL) bF++; }
-  var booklet = bF === 1 ? BOOKS[bk[0] >= FILL ? 0 : 1] : bF > 1 ? '?' : '';
-  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, no: no.replace(/\s+$/, ''), booklet: booklet, H: best.H, rot: best.rot };
+  // kitapçık türü: alan basılmamışsa yuvarlaklar boş kalır ve '' döner. Düzen (2 ya da 4 kitapçık) sınav ayarından gelir.
+  var nbk = fallback && fallback.books === 4 ? 4 : 2, bk = [], bF = 0, bI = -1;
+  for (k = 0; k < nbk; k++) { var kb = bookletBubble(k, nbk), bv = (dk(S2.disc(kb[0], kb[1], nbk === 4 ? 1.35 : 1.5)) - base) * gain; bk.push(bv); if (bv >= FILL) { bF++; bI = k; } }
+  var booklet = bF === 1 ? BOOKS[bI] : bF > 1 ? '?' : '';
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: Math.round(thr * 100) / 100, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span) }, no: no.replace(/\s+$/, ''), booklet: booklet, H: best.H, rot: best.rot };
 }
 
 /* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
@@ -384,13 +500,14 @@ function scoreSections(answers, key, penalty, sections) {
 //   no:10  öğrenci numarası (sola dayalı, boşlukla doldurulur)   no0:10  sağa dayalı, sıfırla doldurulur
 //   kitapcik:1   cevaplar (genişlik verilmezse soru sayısı)   sira:4   bosluk:3   sabit:METİN
 // Cevaplarda boş soru boşluk, çift işaret * olur.
-var LAYOUT_FIELDS = ['no', 'no0', 'kitapcik', 'cevaplar', 'sira', 'bosluk', 'sabit'];
+//   ad:20  ad soyad (büyük harf; kurum panelinde)   sinif:4  sınıf / şube (kurum panelinde)
+var LAYOUT_FIELDS = ['no', 'no0', 'kitapcik', 'cevaplar', 'sira', 'bosluk', 'sabit', 'ad', 'sinif'];
 function parseLayout(text) {
   var fields = [], errors = [];
   String(text || '').split(/\r?\n/).forEach(function (raw, i) {
     var line = raw.trim(); if (!line) return;
     var m = /^([a-zçğıöşü0]+)\s*(?::\s*(.*))?$/i.exec(line);
-    var name = m ? m[1].toLocaleLowerCase('tr-TR').replace('kitapçık', 'kitapcik').replace('boşluk', 'bosluk').replace('sıra', 'sira') : '';
+    var name = m ? m[1].toLocaleLowerCase('tr-TR').replace('kitapçık', 'kitapcik').replace('boşluk', 'bosluk').replace('sıra', 'sira').replace('sınıf', 'sinif').replace('şube', 'sinif') : '';
     if (!m || LAYOUT_FIELDS.indexOf(name) < 0) { errors.push((i + 1) + '. satır anlaşılamadı: "' + line + '".'); return; }
     var arg = m[2] === undefined ? '' : m[2];
     if (name === 'sabit') { fields.push({ f: name, text: arg }); return; }
@@ -406,7 +523,7 @@ function fit(s, w, right, padCh) {
   var pad = new Array(w - s.length + 1).join(padCh);
   return right ? pad + s : s + pad;
 }
-/* rec: { no, booklet, answers:[{pick}], n }, idx: 1'den başlayan sıra */
+/* rec: { no, booklet, answers:[{pick}], n, ad, sinif }, idx: 1'den başlayan sıra */
 function fixedLine(fields, rec, idx) {
   var out = '';
   fields.forEach(function (x) {
@@ -415,7 +532,9 @@ function fixedLine(fields, rec, idx) {
     else if (x.f === 'sira') out += fit(idx, x.w, true, '0');
     else if (x.f === 'no') out += fit((rec.no || '').replace(/\?/g, ' '), x.w);
     else if (x.f === 'no0') out += fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0');
-    else if (x.f === 'kitapcik') out += fit(rec.booklet === 'A' || rec.booklet === 'B' ? rec.booklet : '', x.w);
+    else if (x.f === 'kitapcik') out += fit(/^[A-D]$/.test(rec.booklet || '') ? rec.booklet : '', x.w);
+    else if (x.f === 'ad') out += fit(String(rec.ad || '').toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim(), x.w);
+    else if (x.f === 'sinif') out += fit(String(rec.sinif || '').trim(), x.w);
     else if (x.f === 'cevaplar') {
       var a = (rec.answers || []).map(function (q) { return q.pick >= 0 ? LET[q.pick] : q.pick === -2 ? '*' : ' '; }).join('');
       out += fit(a, x.w || a.length);
@@ -434,4 +553,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };

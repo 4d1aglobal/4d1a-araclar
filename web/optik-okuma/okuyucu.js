@@ -3,6 +3,7 @@
 import { getPdfJs, tick, loadScript } from '../assets/js/ba.js';
 import * as O from './logic.js';
 import { makeCanvas, toBlob } from './form.js';
+import { readWithTemplate, grayFromRgba, templateInfo } from './sablon-okuyucu.js';
 
 export function grayOf(c) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
@@ -27,12 +28,35 @@ export async function readCanvas(c, fallback) {
   const g = grayOf(c), r = O.readPage(g, c.width, c.height, fallback || null);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk });
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk, kalite: r.kalite });
     s.qr = await readQr(g, c.width, c.height, r.H);
     const cr = O.crop(g, c.width, c.height, r.H, { x: O.NAME.x + 0.6, y: O.NAME.y + 3.6, w: O.NAME.w - 1.2, h: O.NAME.h - 4.2 }, 4);
     const nc = makeCanvas(cr.w, cr.h), id = nc.getContext('2d').createImageData(cr.w, cr.h);
     for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
     nc.getContext('2d').putImageData(id, 0, 0); s.name = nc.toDataURL('image/png');
+  }
+  s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
+  return s;
+}
+
+/** Kanvastaki sayfayı bir yayınevi formu şablonuyla okur. Döner: readCanvas ile aynı biçim (+ geo, inceleme için). */
+export async function readTemplateCanvas(c, tpl) {
+  const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
+  const g = grayFromRgba(d, c.width, c.height, tpl.kanal), r = readWithTemplate(g, c.width, c.height, tpl);
+  const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
+  if (r.ok) {
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, formId: tpl.id });
+    const ad = templateInfo(tpl).ad;
+    if (ad) {
+      const box = { x: Math.min(ad.p1[0], ad.p2[0]), y: Math.min(ad.p1[1], ad.p2[1]), w: Math.abs(ad.p2[0] - ad.p1[0]), h: Math.abs(ad.p2[1] - ad.p1[1]) };
+      if (box.w > 4 && box.h > 4) {
+        // ad kutusu her zaman gri tonla kesilir (kırmızı kanal mavi tükenmez kalemi de soldurabilir)
+        const gg = tpl.kanal === 'kirmizi' ? grayFromRgba(d, c.width, c.height, '') : g;
+        const cr = O.crop(gg, c.width, c.height, r.H, box, Math.min(4, 420 / box.w)), nc = makeCanvas(cr.w, cr.h), id = nc.getContext('2d').createImageData(cr.w, cr.h);
+        for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
+        nc.getContext('2d').putImageData(id, 0, 0); s.name = nc.toDataURL('image/png');
+      }
+    }
   }
   s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
   return s;
@@ -77,9 +101,15 @@ export async function eachPage(file, onPage) {
 
 /** Sorunun satırını düzeltilmiş olarak kanvasa çizer; şüpheli yuvarlakları halkayla gösterir. px: tarama pikselleri. */
 export function drawRow(c, s, q, px) {
-  const b0 = O.bubble(q, 0, s.n), bl = O.bubble(q, s.choices - 1, s.n);
-  const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
-  c.width = 640; c.height = Math.round(box.h * ppm);
+  // yayınevi formunda (s.geo) şık merkezleri şablondan gelir; kendi formumuzda milimetre düzeninden
+  const G = s.geo && s.geo[q], ctr = (k) => (G ? G.c[k] : O.placed(s, q, k)), rad = G ? G.r : O.geom(s.n).r;
+  const pts = Array.from({ length: s.choices }, (_, k) => ctr(k)).filter(Boolean);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), pad = rad * 2.2;
+  // kendi formumuzda soru numarası da görünsün diye solda 10 mm pay
+  const box = G ? { x: Math.min(...xs) - pad, y: Math.min(...ys) - pad } : { x: Math.min(...xs) - 10, y: Math.min(...ys) - 4 };
+  box.w = Math.max(...xs) - box.x + (G ? pad : 5); box.h = Math.max(...ys) - box.y + (G ? pad : 4);
+  const ppm = 640 / box.w;
+  c.width = 640; c.height = Math.max(40, Math.round(box.h * ppm));
   const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
   for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {
     const p = O.project(s.H, box.x + (xx + 0.5) / ppm, box.y + (yy + 0.5) / ppm), ix = Math.round(p[0]), iy = Math.round(p[1]), o = (yy * c.width + xx) * 4;
@@ -90,9 +120,10 @@ export function drawRow(c, s, q, px) {
   x.putImageData(id, 0, 0);
   const a = s.answers[q]; x.lineWidth = 3;
   for (let k = 0; k < s.choices; k++) {
-    if (a.sc[k] < O.MAYBE) continue;
-    const b = O.bubble(q, k, s.n); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
-    x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.geom(s.n).r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
+    if (!(a.sc[k] >= O.MAYBE)) continue;
+    const b = ctr(k); if (!b) continue;
+    x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
+    x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (G ? rad * 1.25 : rad + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
   }
 }
 /** Taramanın piksellerini çözer (inceleme kesiti için). */

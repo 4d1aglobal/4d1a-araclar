@@ -93,12 +93,13 @@ export function rng(seed) {
 /**
  * Doldurulmuş ve taranmış gibi görünen örnek kâğıt üretir (150 dpi).
  * o: { name, no, rot (derece), scale, dx, dy, dbl (çift işaretlenecek soru), faint (soluk işaretlenecek soru), erase,
- *      booklet ('A' / 'B': kitapçıklı form basılır ve o yuvarlak işaretlenir; '-': alan basılır ama boş bırakılır) }
+ *      booklet ('A'–'D': kitapçıklı form basılır ve o yuvarlak işaretlenir; '-': alan basılır ama boş bırakılır),
+ *      books (4: dört kitapçıklı düzen) }
  * Döner: { canvas, truth } — truth[q]: 0..4 şık, -1 boş, -2 çift işaret.
  */
 export function sample(n, choices, key, seed, o = {}) {
   const R = rng(seed), ppm = 150 / 25.4, W = Math.round(PW * ppm), H = Math.round(PH * ppm), c = makeCanvas(W, H), x = c.getContext('2d');
-  drawForm(x, n, choices, o.title || 'Örnek sınav', ppm, { booklet: !!o.booklet, student: o.student });
+  drawForm(x, n, choices, o.title || 'Örnek sınav', ppm, { booklet: o.booklet ? (o.books === 4 ? 4 : true) : false, student: o.student });
   const mark = (p, rad, al) => { x.fillStyle = `rgba(40,42,48,${al})`; x.beginPath(); x.arc((p[0] + (R() - .5) * .5) * ppm, (p[1] + (R() - .5) * .5) * ppm, rad * ppm, 0, Math.PI * 2); x.fill(); };
   const truth = [];
   for (let q = 0; q < n; q++) {
@@ -109,7 +110,7 @@ export function sample(n, choices, key, seed, o = {}) {
     if (pick >= 0) { mark(bubble(q, pick, n), (n > 100 ? 0.88 : 1) * 1.75 + R() * 0.3, 0.7 + R() * 0.25); if (o.erase && R() < 0.08) mark(bubble(q, (pick + 1) % choices, n), 1.8, 0.07); }
     truth.push(pick);
   }
-  if (o.booklet && BOOKS.includes(o.booklet)) mark(bookletBubble(BOOKS.indexOf(o.booklet)), 1.9, 0.85);
+  if (o.booklet && BOOKS.includes(o.booklet)) mark(bookletBubble(BOOKS.indexOf(o.booklet), o.books === 4 ? 4 : 2), o.books === 4 ? 1.75 : 1.9, 0.85);
   const no = o.no || ''; for (let i = 0; i < no.length; i++) mark(digitBubble(i, +no[i]), 1.6, 0.85);
   x.fillStyle = '#1c2a55'; x.font = `italic ${5.2 * ppm}px "Segoe Print","Bradley Hand","Comic Sans MS",cursive`; x.textAlign = 'left';
   x.fillText(o.name || '', (NAME.x + 4) * ppm, (NAME.y + 9.6) * ppm);

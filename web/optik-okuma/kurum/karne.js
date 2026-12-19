@@ -34,7 +34,7 @@ export function parentLink(data) { return new URL('../karne/', import.meta.url).
 
 const fmt = (x) => (x == null ? '–' : Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 let fonts = null;
-async function loadFonts() {
+export async function loadFonts() {
   if (fonts) return fonts;
   const get = (n) => fetch(`${VENDOR}fonts/dejavu-sans@2.37/${n}`).then((r) => { if (!r.ok) throw new Error('Yazı tipi yüklenemedi.'); return r.arrayBuffer(); });
   const [regular, bold] = await Promise.all([get('DejaVuSans.ttf'), get('DejaVuSans-Bold.ttf')]);
@@ -80,6 +80,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     y -= 50;
     const tiles = [['Doğru', d.t.D], ['Yanlış', d.t.Y], ['Boş', d.t.B], ['Net', fmt(d.t.n)]];
     if (d.t.p != null) tiles.push([d.s.p || 'Puan', fmt(d.t.p)]);
+    if (d.y) tiles.push(['Yazılı', fmt(d.y[0])], [`Toplam / ${Math.round(d.y[2])}`, fmt(d.y[1])]);
     if (d.t.sk) tiles.push(['Kurum sırası', `${d.t.sk} / ${d.t.kN}`]);
     if (d.t.ss) tiles.push(['Şube sırası', `${d.t.ss} / ${d.t.sN}`]);
     const tw = (W - 2 * M - (tiles.length - 1) * 6) / tiles.length;
