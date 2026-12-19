@@ -68,3 +68,9 @@
 .kp-dokum-img img { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); }
 .kp-dokum-img figcaption { font-size: .85rem; color: var(--ba-muted, #5b6270); }
 @media (max-width: 720px) { .kp-dokum-wrap { grid-template-columns: 1fr; } }
+/* ilk kullanım rehberi */
+.kp-guide { margin-bottom: 12px; }
+.kp-steps { margin: 0 0 8px; padding-left: 1.4rem; }
+.kp-steps li { margin: 4px 0; }
+.kp-steps li.is-done > .kp-link { text-decoration: line-through; color: var(--ba-muted, #5b6270); }
+.kp-steps li.is-done::marker { content: "✓  "; color: #1a7f37; }

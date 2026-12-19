@@ -35,6 +35,17 @@
 
     <div class="ba-container">
     <section class="ba-tool kp" aria-label="Kurum paneli">
+      <div id="kp-guide" class="kp-card kp-guide" hidden>
+        <h2 class="kp-h">Panele başlarken</h2>
+        <ol class="kp-steps">
+          <li data-step="ogrenci"><button type="button" class="kp-link" data-go="tab-ogrenci">Öğrenci listesini alın</button> <span class="kp-muted">Excel ya da CSV: No, Ad Soyad, Sınıf</span></li>
+          <li data-step="sinav"><button type="button" class="kp-link" data-go="tab-sinav">Sınavı oluşturun</button> <span class="kp-muted">şablon seçin, cevap anahtarını yazın</span></li>
+          <li data-step="okuma"><button type="button" class="kp-link" data-go="tab-okuma">Kâğıtları okutun</button> <span class="kp-muted">tarayıcı, klasör, PDF ya da kamera</span></li>
+          <li data-step="sonuc"><button type="button" class="kp-link" data-go="tab-sonuc">Sonuçları ve karneleri alın</button> <span class="kp-muted">sıralama, karne, veli bağlantısı, analiz</span></li>
+        </ol>
+        <p class="kp-muted">Önce denemek isterseniz örnek bir kurum yükleyin: 12 öğrenci, 40 soruluk bir deneme ve okunmuş sonuçlar gelir. Örnek taranmış kâğıtlarla okumayı da deneyebilirsiniz. Örnek veriler istediğiniz zaman tek tuşla silinir; kendi verilerinize dokunulmaz.</p>
+        <div class="ba-actions"><button id="kg-load" class="ba-btn ba-btn-primary" type="button">Örnek verileri yükle</button><button id="kg-scan" class="ba-btn" type="button">Örnek taranmış kâğıtları indir</button><button id="kg-clear" class="ba-btn" type="button" hidden>Örnek verileri sil</button><button id="kg-hide" class="ba-btn" type="button">Bu kutuyu gizle</button></div>
+      </div>
       <div class="kp-tabs" role="tablist" aria-label="Panel bölümleri">
         <button role="tab" id="tab-ogrenci" aria-controls="p-ogrenci" aria-selected="true">Öğrenciler</button>
         <button role="tab" id="tab-sinav" aria-controls="p-sinav" aria-selected="false" tabindex="-1">Sınavlar</button>
@@ -273,6 +284,9 @@
         <div class="ba-actions"><button id="ku-backup" class="ba-btn ba-btn-success" type="button">Yedeği indir</button><label class="ba-btn" for="ku-restore">Yedekten geri yükle</label><input id="ku-restore" type="file" accept=".json,application/json" class="visually-hidden"><button id="ku-persist" class="ba-btn" type="button">Kalıcı depolama iste</button></div>
         <p id="ku-storage" class="kp-muted"></p>
         <div class="kp-sep"></div>
+        <h2 class="kp-h">Başlangıç rehberi ve örnek veriler</h2>
+        <div class="ba-actions"><button id="ku-guide" class="ba-btn" type="button">Başlangıç kutusunu göster</button></div>
+        <div class="kp-sep"></div>
         <h2 class="kp-h">Okuma doğruluğunu ölçün</h2>
         <p class="kp-muted">Kendi kaleminiz, kâğıdınız ve tarayıcınızla okumanın ne kadar doğru çalıştığını görmek için <a href="../dogruluk/">doğruluk testi kitini</a> kullanın: test formlarını ve doldurma talimatlarını indirip doldurun, tarayın; sonuç soru soru karşılaştırılır.</p>
         <div class="kp-sep"></div>
@@ -384,5 +398,6 @@
   <script type="module" src="panel.js"></script>
   <script type="module" src="kitapcik-ui.js"></script>
   <script type="module" src="salon-ui.js"></script>
+  <script type="module" src="rehber.js"></script>
 </body>
 </html>
