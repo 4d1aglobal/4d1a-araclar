@@ -13,6 +13,7 @@ import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
+import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -163,7 +164,15 @@ function renderExams() {
   if (!exams.length) tb.append(trOf([el('td', 'Henüz sınav yok.', 'kp-muted')]));
 }
 const keyClean = (v) => v.toUpperCase().replace(/[^A-E-]/g, '');
+function yaziliInfo() {
+  const r = parseOpen($('ex-yazili').value), sum = r.list.reduce((t, q) => t + q.max, 0);
+  const tm = $('ex-testmax').value === '' ? Math.max(0, 100 - sum) : Number($('ex-testmax').value);
+  $('ex-yazili-info').textContent = [r.list.length ? `${r.list.length} açık uçlu soru, toplam ${String(sum).replace('.', ',')} puan; test bölümü ${String(tm).replace('.', ',')} puan, sınav ${String(sum + tm).replace('.', ',')} puan üzerinden. Puanlar Sonuçlar sekmesinde girilir.` : '', ...r.errors].filter(Boolean).join(' ');
+  return r;
+}
+$('ex-yazili').addEventListener('input', yaziliInfo); $('ex-testmax').addEventListener('input', yaziliInfo);
 function examFormInfo() {
+  yaziliInfo();
   const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), booklet = $('ex-booklet').checked, four = booklet && $('ex-books').value === '4';
   $('ex-books-field').hidden = !booklet; $('ex-keyB-field').hidden = !booklet; $('ex-keyC-field').hidden = !four; $('ex-keyD-field').hidden = !four;
   $('ex-keyA-label').textContent = booklet ? 'A kitapçığı anahtarı' : 'Cevap anahtarı';
@@ -194,6 +203,7 @@ function openExam(x) {
     for (const L of 'ABCD') $(`ex-key${L}`).value = x[`key${L}`] || '';
     $('ex-kazanim').value = (x.kazanimText || '');
     $('ex-iptal').value = x.iptalText || ''; $('ex-iptal-kural').value = x.iptalKural || '';
+    $('ex-yazili').value = (x.yazili || []).map((q) => `${q.ad}: ${String(q.max).replace('.', ',')}`).join('\n'); $('ex-testmax').value = x.testMax ?? '';
     examFormInfo();
   } else { $('ex-tarih').value = new Date().toISOString().slice(0, 10); applyTemplate(tplById('serbest')); }
   $('ex-ad').focus();
@@ -243,6 +253,7 @@ function examFromForm() {
     keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value), keyC: keyClean($('ex-keyC').value), keyD: keyClean($('ex-keyD').value),
     sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
     iptal: parseCancelled($('ex-iptal').value, n, $('ex-booklet').checked ? ($('ex-books').value === '4' ? 4 : 2) : 0).map, iptalText: $('ex-iptal').value, iptalKural: $('ex-iptal-kural').value,
+    yazili: parseOpen($('ex-yazili').value).list, testMax: $('ex-testmax').value === '' ? null : Math.max(0, Math.min(100, Number($('ex-testmax').value))),
   };
   // kitapçık hazırlayıcıdan gelen soru sırası: A anahtarı değişince diğer anahtarlar da yeniden hesaplanır
   if (x.sira) {
@@ -257,6 +268,7 @@ $('ex-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
   const x = examFromForm();
   if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
+  { const yr = parseOpen($('ex-yazili').value); if (yr.errors.length) { showError($('kp-error'), yr.errors.join(' ')); return; } }
   const ipChanged = editingExam && (JSON.stringify(editingExam.iptal || {}) !== JSON.stringify(x.iptal || {}) || (editingExam.iptalKural || '') !== x.iptalKural);
   // anahtar/iptal değişikliği: eski ayar saklanır, neti ya da sırası değişen öğrenciler kaydedilir
   let changeNote = '';
@@ -269,6 +281,7 @@ $('ex-form').addEventListener('submit', async (e) => {
       changeNote = ` Puanlama değişti: ${res.length} kâğıttan ${deg.length} öğrencinin neti ya da sırası değişti (Sonuçlar sekmesinde liste var).`;
     }
   }
+  if (x.id) { const cur = await DB.get('sinav', x.id); if (cur && cur.yaziliPuan) x.yaziliPuan = cur.yaziliPuan; } // puan tablosundaki son girişler korunur
   try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}${changeNote}`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
 });
 $('ex-form-pdf').addEventListener('click', async () => {
@@ -717,7 +730,12 @@ function resultAoa(ex, rows) {
   const secs = ex.sections || [];
   const head = ['Sıra', 'Şube Sırası', 'No', 'Ad Soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'Doğru', 'Yanlış', 'Boş', 'Net', ...secs.flatMap((s) => [`${s.name} D`, `${s.name} Y`, `${s.name} B`, `${s.name} Net`]), ...(ex.scoreType ? ['Puan (yaklaşık)'] : []), 'Cevaplar'];
   const r2 = (v) => (v == null ? '' : Math.round(v * 100) / 100);
-  return [head, ...rows.map((x) => [x.sira || '', x.subeSira || '', x.no, x.ad, x.sinif, ...(ex.booklet ? [x.booklet] : []), x.ev.D, x.ev.Y, x.ev.B, r2(x.ev.net), ...x.ev.secs.flatMap((s) => [s.D, s.Y, s.B, r2(s.net)]), ...(ex.scoreType ? [r2(x.ev.puan)] : []), x.answers])];
+  // yazılı sorular tanımlıysa: soru puanları, test puanı ve toplam
+  const yz = ex.yazili || [], yp = ex.yaziliPuan || {};
+  const yHead = yz.length ? [...yz.map((q) => `${q.ad} (${String(q.max).replace('.', ',')})`), 'Yazılı toplam', `Test puanı (${String(testMaxOf(ex)).replace('.', ',')})`, 'Toplam puan'] : [];
+  const yCells = (x) => { if (!yz.length) return []; const p = yp[x.no] || [], c = combined(ex, x.ev, p); return [...yz.map((_, i) => (p[i] == null ? '' : p[i])), r2(c.yazili), r2(c.test), r2(c.toplam)]; };
+  head.splice(head.length - 1, 0, ...yHead);
+  return [head, ...rows.map((x) => [x.sira || '', x.subeSira || '', x.no, x.ad, x.sinif, ...(ex.booklet ? [x.booklet] : []), x.ev.D, x.ev.Y, x.ev.B, r2(x.ev.net), ...x.ev.secs.flatMap((s) => [s.D, s.Y, s.B, r2(s.net)]), ...(ex.scoreType ? [r2(x.ev.puan)] : []), ...yCells(x), x.answers])];
 }
 $('rs-xlsx').addEventListener('click', () => {
   const ex = curResExam(); if (!ex || !lastRows.length) return;
@@ -771,6 +789,7 @@ async function reportItems(ex, rows, all) {
   return rows.filter((x) => x.ev.ok).map((row) => {
     const weak = outcomes.map((o) => ({ kod: o.kod, oran: o.ogrenci.get(row.no) ?? 1 })).filter((w) => w.oran < 0.75).sort((a, b) => a.oran - b.oran);
     const data = reportData({ kurum: kurum.ad, exam: ex, row, avgSube: avgS.get(row.sinif), avgKurum: avgK, progress: progressOf(row.no, others), weak, scoreName });
+    if ((ex.yazili || []).length) { const c = combined(ex, row.ev, (ex.yaziliPuan || {})[row.no] || []), r2 = (v) => Math.round(v * 100) / 100, tot = testMaxOf(ex) + ex.yazili.reduce((t, q) => t + q.max, 0); data.y = [r2(c.yazili ?? 0), r2(c.toplam), r2(tot)]; }
     return { data, link: parentLink(data), row };
   });
 }
@@ -976,6 +995,11 @@ async function loadAll() {
   const sel = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
   if (sel && sel.id === 'tab-sonuc') await renderResults(); if (sel && sel.id === 'tab-analiz') await renderAnalysis();
 }
+// yazılı puan tablosu sınavı kaydettiğinde: önbellek ve açık form güncellenir (ekran yeniden çizilmez, odak kaybolmaz)
+window.addEventListener('kp-exam-saved', (e) => {
+  const x = e.detail, k = exams.findIndex((y) => y.id === x.id); if (k >= 0) exams[k] = x;
+  if (editingExam && editingExam.id === x.id) editingExam = { ...editingExam, yaziliPuan: x.yaziliPuan };
+});
 // başka sekme (kitapçık, salon) sınavı değiştirdiğinde: listeler yenilenir, açık sınav formu güncel kayıtla yeniden doldurulur
 window.addEventListener('kp-reload', () => loadAll().then(() => {
   const id = editingExam && editingExam.id, fresh = id && exams.find((e) => e.id === id);

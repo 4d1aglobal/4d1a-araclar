@@ -80,6 +80,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     y -= 50;
     const tiles = [['Doğru', d.t.D], ['Yanlış', d.t.Y], ['Boş', d.t.B], ['Net', fmt(d.t.n)]];
     if (d.t.p != null) tiles.push([d.s.p || 'Puan', fmt(d.t.p)]);
+    if (d.y) tiles.push(['Yazılı', fmt(d.y[0])], [`Toplam / ${Math.round(d.y[2])}`, fmt(d.y[1])]);
     if (d.t.sk) tiles.push(['Kurum sırası', `${d.t.sk} / ${d.t.kN}`]);
     if (d.t.ss) tiles.push(['Şube sırası', `${d.t.ss} / ${d.t.sN}`]);
     const tw = (W - 2 * M - (tiles.length - 1) * 6) / tiles.length;
