@@ -89,3 +89,14 @@
 #yks-ayt { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .kp-muted a { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) { .ba-tool .kp-tablewrap > table { display: table; overflow: visible; } }
+.kp-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.kp-modes button { font: inherit; font-size: .9rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--ba-border); background: var(--ba-surface); color: var(--ba-text); cursor: pointer; min-height: 40px; }
+.kp-modes button[aria-checked="true"] { background: var(--ba-primary); border-color: var(--ba-primary); color: #fff; }
+.kp-modes button:focus-visible, #fm-canvas:focus-visible { outline: 3px solid var(--ba-primary-soft); outline-offset: 2px; }
+.kp-step { font-weight: 600; min-height: 1.4em; }
+.kp-fmwrap { overflow: auto; max-height: 75vh; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: #fff; }
+#fm-canvas { display: block; cursor: crosshair; }
+.kp-fmlist { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.kp-fmlist li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+.kp-fmlist i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.kp-fmlist button { font: inherit; background: none; border: 0; color: var(--ba-primary); cursor: pointer; text-decoration: underline; padding: 2px 6px; min-height: 32px; }

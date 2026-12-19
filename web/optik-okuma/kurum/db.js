@@ -1,7 +1,7 @@
 // Kurum verisinin bilgisayarda (tarayıcının IndexedDB deposunda) saklanması. Hiçbir veri ağa gitmez.
-// Depolar: ayar (kurum bilgisi), ogrenci, sinav, sonuc. Yedek tek bir JSON dosyasıdır.
-const DB_NAME = 'optik-kurum', DB_VER = 1;
-const STORES = ['ayar', 'ogrenci', 'sinav', 'sonuc'];
+// Depolar: ayar (kurum bilgisi), ogrenci, sinav, sonuc, form (yayınevi formu şablonları). Yedek tek bir JSON dosyasıdır.
+const DB_NAME = 'optik-kurum', DB_VER = 2;
+const STORES = ['ayar', 'ogrenci', 'sinav', 'sonuc', 'form'];
 let dbp = null;
 
 function open() {
@@ -20,6 +20,7 @@ function open() {
         const s = db.createObjectStore('sonuc', { keyPath: 'id', autoIncrement: true });
         s.createIndex('sinav', 'sinavId');
       }
+      if (!db.objectStoreNames.contains('form')) db.createObjectStore('form', { keyPath: 'id', autoIncrement: true });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
