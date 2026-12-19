@@ -18,6 +18,8 @@ export const TEMPLATES = [
     sections: [['Edebiyat', 1, 24, 'edebiyat'], ['Tarih-1', 25, 34, 'tarih1'], ['Coğrafya-1', 35, 40, 'cografya1'], ['Tarih-2', 41, 51, 'tarih2'], ['Coğrafya-2', 52, 62, 'cografya2'], ['Felsefe Grubu', 63, 74, 'felsefe'], ['Din Kültürü', 75, 80, 'din']] },
   { id: 'kpss', ad: 'KPSS Genel Yetenek - Genel Kültür (120 soru)', n: 120, choices: 5, penalty: 4, puan: 'kpss',
     sections: [['Türkçe', 1, 30, 'turkce'], ['Matematik', 31, 60, 'mat'], ['Tarih', 61, 87, 'tarih'], ['Coğrafya', 88, 105, 'cografya'], ['Vatandaşlık', 106, 114, 'vatandaslik'], ['Güncel Bilgiler', 115, 120, 'guncel']] },
+  // ALES ve DGS: ÖSYM'nin 2026-ALES/1 ve 2026-DGS temel soru kitapçıklarında sıra Sayısal (50) → Sözel (50).
+  // Kitapçıkta her test 1'den numaralanır; burada Sözel'in 1. sorusu 51. sorudur (cevap anahtarı da bu sırayla girilir).
   { id: 'ales', ad: 'ALES (100 soru)', n: 100, choices: 5, penalty: 4, puan: 'ales-ea',
     sections: [['Sayısal', 1, 50, 'sayisal'], ['Sözel', 51, 100, 'sozel']] },
   { id: 'dgs', ad: 'DGS (100 soru)', n: 100, choices: 5, penalty: 4, puan: 'dgs-ea',
