@@ -18,7 +18,7 @@
 .kp-sep { height: 1px; background: var(--ba-border); margin: 18px 0; }
 .kp-muted, .kp-status { color: var(--ba-text-muted); font-size: .92rem; }
 .kp-mono { font-family: var(--ba-mono); text-transform: none; letter-spacing: 0; }
-.kp-tablewrap { overflow-x: auto; }
+.kp-tablewrap { position: relative; overflow-x: auto; }
 .kp-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .kp-table th { text-align: left; font-size: .78rem; color: var(--ba-text-muted); padding: 7px 8px; border-bottom: 1px solid var(--ba-border); white-space: nowrap; }
 .kp-table td { padding: 6px 8px; border-bottom: 1px solid var(--ba-border); white-space: nowrap; vertical-align: middle; }
