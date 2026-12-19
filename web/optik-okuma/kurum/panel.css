@@ -75,3 +75,12 @@
 .kp-steps li.is-done > .kp-link { text-decoration: line-through; color: var(--ba-muted, #5b6270); }
 .kp-steps li.is-done::marker { content: "✓  "; color: #1a7f37; }
 .kp-num { width: 5.5em; min-height: 36px; text-align: right; }
+/* sınav günü kontrol listesi */
+.kp-checklist { list-style: none; padding: 0; margin: .25rem 0 1rem; }
+.kp-checklist .kp-cl-h { font-weight: 600; margin: .75rem 0 .25rem; }
+.kp-cl { display: flex; gap: .5rem; align-items: baseline; padding: .2rem 0; }
+.kp-cl-m { display: inline-block; width: 1.2rem; text-align: center; font-weight: 700; flex: none; }
+.kp-cl-tamam .kp-cl-m { color: #1b6b3a; }
+.kp-cl-eksik { color: #8a1c14; }
+.kp-cl-eksik .kp-cl-m { color: #b3261e; }
+.kp-cl-bilgi { color: #555b63; }
