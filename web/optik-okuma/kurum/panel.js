@@ -528,19 +528,33 @@ if ('showDirectoryPicker' in window) {
   });
 }
 let cam = null;
-async function stopCam() { if (cam) cam.stop(); cam = null; $('rd-camera-box').hidden = true; }
+async function stopCam() { if (cam) cam.stop(); cam = null; $('rd-camera-box').hidden = true; $('rd-torch').textContent = 'Feneri aç'; }
 $('rd-camera').addEventListener('click', async () => {
   if (cam) { stopCam(); return; }
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
   $('rd-camera-box').hidden = false;
   try {
     let k = 0;
-    const msg = { ara: 'Kâğıdı dört köşesi görünecek şekilde kameraya tutun.', bekle: 'Kâğıt okundu. Sıradaki kâğıda geçin.', hazir: 'Hazır: sıradaki kâğıdı tutun.', cekildi: 'Çekildi, okunuyor…' };
-    cam = await startCamera($('rd-video'), { onSheet: async (c) => { k++; await addCanvas(c, `Kamera · ${k}`); }, onState: (s) => { $('rd-camera-state').textContent = msg[s] || ''; } });
-    $('rd-camera-state').textContent = msg.ara;
+    const msg = { ara: 'Kâğıdı dört köşesi görünecek şekilde kameraya tutun.', sabit: 'Kâğıt görüldü, sabit tutun…', bulanik: 'Görüntü bulanık; telefonu biraz uzaklaştırıp sabit tutun.', bekle: 'Kâğıt okundu. Sıradaki kâğıda geçin.', hazir: 'Hazır: sıradaki kâğıdı tutun.', cekildi: 'Çekildi, okunuyor…' };
+    const show = (s) => { $('rd-camera-state').textContent = `${msg[s] || ''}${k ? ` · ${k} kâğıt okundu` : ''}`; };
+    cam = await startCamera($('rd-video'), {
+      onSheet: async (c) => {
+        k++; const r = await addCanvas(c, `Kamera · ${k}`);
+        // kamerada okunamayan ya da çok şüpheli işaret çıkan kâğıt: ışık/açı uyarısı
+        if (!r.ok) $('rd-source-info').textContent = `Kamera · ${k} okunamadı: ${r.error} Kâğıdı düz bir zemine koyup tepeden çekin.`;
+        else if (flagsOf(r) >= 5) $('rd-source-info').textContent = `Kamera · ${k}: ${flagsOf(r)} soru kontrol gerektiriyor. Gölge ya da parlama olabilir; ışığı arkanıza alın${cam && cam.hasTorch ? ' ya da feneri açın' : ''}.`;
+      },
+      onState: show,
+    });
+    $('rd-torch').hidden = !cam.hasTorch; $('rd-torch').setAttribute('aria-pressed', 'false');
+    show('ara');
   } catch (err) { $('rd-camera-box').hidden = true; fail(new Error(err && err.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Tarayıcının adres çubuğundan kamera iznini açın.' : (err.message || 'Kamera açılamadı.'))); }
 });
 $('rd-snap').addEventListener('click', () => cam && cam.snap());
+$('rd-torch').addEventListener('click', async () => {
+  if (!cam) return; const on = $('rd-torch').getAttribute('aria-pressed') !== 'true';
+  try { await cam.torch(on); $('rd-torch').setAttribute('aria-pressed', String(on)); $('rd-torch').textContent = on ? 'Feneri kapat' : 'Feneri aç'; } catch { $('rd-torch').hidden = true; }
+});
 $('rd-camera-stop').addEventListener('click', stopCam);
 
 /* ---------- sonuçlar ---------- */

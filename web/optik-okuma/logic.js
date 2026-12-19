@@ -155,9 +155,10 @@ function downscale(g, w, h, f) {
   }
   return { g: o, w: sw, h: sh };
 }
-function blobs(g, w, h, thr) {
+/* minF: en küçük işaretin görüntünün uzun kenarına oranı. Kâğıt kareyi doldurmuyorsa (kamera, kenarlı tarama) küçük değerle yeniden denenir. */
+function blobs(g, w, h, thr, minF) {
   var seen = new Uint8Array(w * h), stack = new Int32Array(w * h), out = [], L = Math.max(w, h);
-  var minA = Math.pow(0.012 * L, 2), maxA = Math.pow(0.05 * L, 2);
+  var minA = Math.pow((minF || 0.012) * L, 2), maxA = Math.pow(0.05 * L, 2);
   for (var s0 = 0; s0 < w * h; s0++) {
     if (seen[s0] || g[s0] >= thr) continue;
     var sp = 0, a = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
@@ -266,9 +267,12 @@ function Sampler(g, w, h, H) {
 function findMarkers(g, w, h) {
   var f = Math.max(1, Math.ceil(Math.max(w, h) / 1100)), sm = downscale(g, w, h, f), o = otsu(sm.g);
   var tries = [o, Math.round(o * 0.8), 128, 96, 160];
-  for (var i = 0; i < tries.length; i++) {
-    var q = pickQuad(blobs(sm.g, sm.w, sm.h, tries[i]), sm.w, sm.h);
-    if (q) return q.map(function (m) { return refine(g, w, h, tries[i], m, f); });
+  // önce taramaya göre (kâğıt kareyi doldurur), sonra kâğıdın karenin küçük bir bölümünü kapladığı görüntüye göre
+  for (var pass = 0; pass < 2; pass++) {
+    for (var i = 0; i < tries.length; i++) {
+      var q = pickQuad(blobs(sm.g, sm.w, sm.h, tries[i], pass ? 0.0055 : 0.012), sm.w, sm.h);
+      if (q) return q.map(function (m) { return refine(g, w, h, tries[i], m, f); });
+    }
   }
   return null;
 }
