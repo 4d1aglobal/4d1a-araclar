@@ -11,6 +11,7 @@ import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sab
 import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
+import { toggleBreakdown, shrinkImage } from './dokum.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -298,6 +299,8 @@ async function saveSheet(s, force = false) {
   let base = mine;
   if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force; s.replaced = force; } }
   const rec = { ...(base || {}), sinavId: ex.id, no: s.no, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kaynak: s.label, tarih: new Date().toISOString() };
+  // itiraz için kâğıt görüntüsü (isteğe bağlı, yalnızca bu bilgisayarda; yedeğe girmez)
+  if ($('rd-keep').checked && s.img) { try { rec.gorsel = await shrinkImage(s.img); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (base !== mine) delete rec.gorsel;
   s.resultId = await DB.put('sonuc', rec);
   return true;
 }
@@ -365,6 +368,8 @@ function renderRead() {
   $('rd-summary').textContent = session.length ? `${session.length} sayfa: ${ok} okundu, ${session.length - ok} okunamadı, ${fl} kâğıtta kontrol gereken soru, ${unk} kâğıt öğrenciyle eşleşmedi${cf ? `, ${cf} kâğıtta numara çakışması (kaydedilmedi)` : ''}.` : '';
   $('rd-review').hidden = !q && $('rd-review-panel').hidden; $('rd-review').textContent = q ? `Şüphelileri geç (${q})` : 'Kuyruk boş';
 }
+$('rd-keep').checked = localStorage.getItem('optik-gorsel') === '1';
+$('rd-keep').addEventListener('change', () => localStorage.setItem('optik-gorsel', $('rd-keep').checked ? '1' : '0'));
 createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
 
 /* kontrol kuyruğu: şüpheli işaretler + öğrencisi belirsiz kâğıtlar (okunamayan numara, kayıtsız numara, numara çakışması) */
@@ -589,8 +594,9 @@ async function renderResults() {
   const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [SCORE_TYPES[ex.scoreType].ad] : []), ''];
   for (const c of cols) head.append(el('th', c, /Sıra|No|^D$|^Y$|^B$|Net|puan|katkı|P3/.test(c) || secs.some((s) => s.name === c) ? 'n' : ''));
   for (const x of rows) {
-    const act = el('td'), k = el('button', 'Karne', 'kp-link'), ed = el('button', 'Düzelt', 'kp-link'), dl = el('button', 'Sil', 'kp-link');
-    k.type = ed.type = dl.type = 'button'; k.setAttribute('aria-label', `${x.ad || x.no} karnesi`); ed.setAttribute('aria-label', `${x.ad || x.no} sonucunu düzelt`); dl.setAttribute('aria-label', `${x.ad || x.no} sonucunu sil`);
+    const act = el('td'), k = el('button', 'Karne', 'kp-link'), dk = el('button', 'Döküm', 'kp-link'), ed = el('button', 'Düzelt', 'kp-link'), dl = el('button', 'Sil', 'kp-link');
+    k.type = dk.type = ed.type = dl.type = 'button'; dk.setAttribute('aria-label', `${x.ad || x.no} cevap dökümü`);
+    dk.addEventListener('click', () => toggleBreakdown(ex, x, dk.closest('tr'), cols.length, { onDeleteImage: async () => { const r = await DB.get('sonuc', x.id); if (r) { delete r.gorsel; await DB.put('sonuc', r); } delete x.gorsel; status(`${x.ad || x.no} kâğıt görüntüsü silindi.`); } })); k.setAttribute('aria-label', `${x.ad || x.no} karnesi`); ed.setAttribute('aria-label', `${x.ad || x.no} sonucunu düzelt`); dl.setAttribute('aria-label', `${x.ad || x.no} sonucunu sil`);
     k.addEventListener('click', () => downloadReports(ex, [x], all).catch(fail));
     ed.addEventListener('click', () => editResult(ex, x, ed.closest('tr'), cols.length));
     dl.addEventListener('click', async () => {
@@ -598,7 +604,7 @@ async function renderResults() {
       if (!dl.dataset.sure) { dl.dataset.sure = '1'; dl.textContent = 'Silinsin mi? Evet'; dl.classList.add('kp-danger'); setTimeout(() => { if (dl.isConnected) { delete dl.dataset.sure; dl.textContent = 'Sil'; dl.classList.remove('kp-danger'); } }, 5000); return; }
       try { await DB.del('sonuc', x.id); status(`${x.ad || x.no} sonucu silindi.`); await loadAll(); if (!$('p-sonuc').hidden) await renderResults(); } catch (err) { fail(err); }
     });
-    if (x.ev.ok) act.append(k, document.createTextNode(' · ')); act.append(ed, document.createTextNode(' · '), dl);
+    if (x.ev.ok) act.append(k, document.createTextNode(' · '), dk, document.createTextNode(' · ')); act.append(ed, document.createTextNode(' · '), dl);
     const adCell = x.ad ? el('td', x.ad) : el('td', 'kayıtlı değil', 'kp-flag'); if (x.kontrol > 0) adCell.append(el('span', ` · ${x.kontrol} soru kontrol bekliyor`, 'kp-flag'));
     const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), adCell, x.sinif, ...(ex.booklet ? [x.booklet || '–'] : [])];
     if (x.ev.ok) cells.push(tdN(x.ev.D), tdN(x.ev.Y), tdN(x.ev.B), tdN(fmt(x.ev.net)), ...x.ev.secs.map((s) => tdN(fmt(s.net))), ...(ex.scoreType ? [tdN(fmt(x.ev.puan))] : []));

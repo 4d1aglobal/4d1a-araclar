@@ -61,3 +61,10 @@
 .kp-warnlist:empty { display: none; }
 .kt-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
 .kt-pages canvas { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); background: #fff; }
+/* cevap dökümü */
+.kp-dokum-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.kp-dokum-table td, .kp-dokum-table th { padding: 3px 8px; }
+.kp-dokum-img { margin: 0; }
+.kp-dokum-img img { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); }
+.kp-dokum-img figcaption { font-size: .85rem; color: var(--ba-muted, #5b6270); }
+@media (max-width: 720px) { .kp-dokum-wrap { grid-template-columns: 1fr; } }
