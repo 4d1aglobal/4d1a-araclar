@@ -111,7 +111,7 @@ function formPrims(n, choices, title, opts) {
       p.push({ t: 'circle', cx: nb[0], cy: nb[1], r: NO.r, fill: '#000' });
     }
   }
-  p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
+  p.push({ t: 'text', x: 20, y: 286.2, s: st ? 'Bu form ' + (st.name ? st.name + ' için' : 'öğrenciye özel') + ' basılmıştır; başka öğrenci kullanmamalıdır.' + (st.yer ? ' ' + st.yer : '') : 'Bu form düz A4 kâğıda basılır, fotokopiyle çoğaltılabilir.', size: 2.2, weight: 400, color: '#777' });
   return p;
 }
 
