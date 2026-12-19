@@ -95,7 +95,7 @@ test.describe('Optik Okuma cevap dökümü ve yeni şablonlar', () => {
     });
     expect(p.ales).toBe(100);
     expect(p.ales0).toBeCloseTo(37.5, 5);
-    expect(p.dgs).toBe(100 + 10 * 6 + 5 * 2);
+    expect(p.dgs).toBeCloseTo(100 + 10 * 6.667 + 5 * 1.333, 2); // ÖSYM: sayısal 6,667, sözel 1,333
     expect(p.yds).toBe(75);
   });
 });
