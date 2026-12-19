@@ -32,6 +32,7 @@ const exam = () => exams.find((e) => String(e.id) === $('kt-exam').value);
 function examChanged() {
   const ex = exam();
   $('kt-key').value = ex ? ex.keyA || '' : '';
+  DB.get('ayar', 'kurum').then((k) => { $('kt-wm').value = [k && k.ad, ex && ex.ad].filter(Boolean).join(' · '); }).catch(() => {});
   if (ex) $('kt-books').value = ex.books === 4 ? '4' : '2';
   writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz';
   refresh();
@@ -155,7 +156,7 @@ function drawPreview() {
 }
 
 /* ---------- kitapçık PDF'leri ---------- */
-async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover) {
+async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
   const { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } = PDFLib;
   const doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
   doc.setProducer('4D1A Optik Okuma'); doc.setCreator('araclar.4d1a.com'); doc.setTitle(`${title} - ${L} kitapçığı`);
@@ -163,78 +164,135 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover) {
   const an = c.an, P0 = an.pages[0], W = P0.w, H = P0.h;
   const embeds = await doc.embedPages(srcDoc.getPages());
   const TOP = 58, BOT = H - 36, colsX = an.colsX, GAP = 9;
-  let pg = null, col = 0, y = TOP, pageNo = 0, pageTop = TOP;
   const ink = rgb(0.1, 0.12, 0.16), white = rgb(1, 1, 1);
-  const newPage = () => {
-    pg = doc.addPage([W, H]); pageNo++; col = 0; y = TOP; pageTop = TOP;
-    pg.drawText(title, { x: colsX[0][0], y: H - 34, size: 10.5, font: bold, color: ink });
-    const bw = 74; pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
-    pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
-    pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
-    const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
-  };
-  const nextCol = () => { if (++col >= colsX.length) newPage(); else y = pageTop; };
-  // bir kaynak bölgeyi (sayfa, sütun, üst–alt) hedef sütuna çizer; masks: [{ box, label }]
-  const place = (page, cx, top, bottom, masks = []) => {
-    const [sx0, sx1] = an.colsX[cx], hh = bottom - top, avail = BOT - pageTop;
-    const s = hh > avail ? avail / hh : 1;
-    if (y + hh * s > BOT + 0.5 && y > pageTop) nextCol();
-    const [tx0] = colsX[col], tw = Math.min(sx1 - sx0, colsX[col][1] - tx0), ty = H - y - hh * s, srcH = an.pages[page].h;
-    pg.pushOperators(pushGraphicsState(), rectangle(tx0, ty, tw * s, hh * s), clip(), endPath());
-    pg.drawPage(embeds[page], { x: tx0 - sx0 * s, y: ty - (srcH - bottom) * s, xScale: s, yScale: s });
-    pg.pushOperators(popGraphicsState());
-    for (const { box, label } of masks) {
-      const bx = tx0 + (box.x0 - sx0) * s, by = ty + (bottom - box.bottom) * s;
-      pg.drawRectangle({ x: bx, y: by, width: (box.x1 - box.x0) * s, height: (box.bottom - box.top) * s, color: white });
-      // yeni etiket maskenin sağ kenarına yaslanır (uzun numara sola, kenar boşluğuna taşar); yine sığmazsa küçülür
-      const mw = (box.x1 - box.x0) * s, room = mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
-      let size = box.size * s * 0.92; const w0 = bold.widthOfTextAtSize(label, size); if (w0 > room) size *= room / w0;
-      const lw = bold.widthOfTextAtSize(label, size);
-      pg.drawText(label, { x: lw > mw ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
+  let pg = null, col = 0, y = TOP, pageNo = 0, pageTop = TOP;
+  const layout = (copy) => {
+    pageNo = 0;
+    const newPage = () => {
+      pg = doc.addPage([W, H]); pageNo++; col = 0; y = TOP; pageTop = TOP;
+      pg.drawText(title, { x: colsX[0][0], y: H - 34, size: 10.5, font: bold, color: ink });
+      const bw = 74; pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
+      pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
+      pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
+      const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
+      if (copy) {
+        // numaralı kopya: altta küçük kod + üst çizginin altında ve alt kenarda mikro yazı (kırpılsa da büyüteçle okunur)
+        const ct = `Kopya ${copy}`; pg.drawText(ct, { x: W - colsX[0][0] - reg.widthOfTextAtSize(ct, 7.5), y: 18, size: 7.5, font: reg, color: ink });
+        const unit = `${copy} · `, uw = reg.widthOfTextAtSize(unit, 2.1), reps = Math.max(1, Math.floor((W - 2 * colsX[0][0]) / uw));
+        const micro = unit.repeat(reps);
+        pg.drawText(micro, { x: colsX[0][0], y: H - 53.2, size: 2.1, font: reg, color: rgb(0.45, 0.47, 0.5) });
+        pg.drawText(micro, { x: colsX[0][0], y: 30, size: 2.1, font: reg, color: rgb(0.45, 0.47, 0.5) });
+      }
+    };
+    const nextCol = () => { if (++col >= colsX.length) newPage(); else y = pageTop; };
+    // bir kaynak bölgeyi (sayfa, sütun, üst–alt) hedef sütuna çizer; masks: [{ box, label }]
+    const place = (page, cx, top, bottom, masks = []) => {
+      const [sx0, sx1] = an.colsX[cx], hh = bottom - top, avail = BOT - pageTop;
+      const s = hh > avail ? avail / hh : 1;
+      if (y + hh * s > BOT + 0.5 && y > pageTop) nextCol();
+      const [tx0] = colsX[col], tw = Math.min(sx1 - sx0, colsX[col][1] - tx0), ty = H - y - hh * s, srcH = an.pages[page].h;
+      pg.pushOperators(pushGraphicsState(), rectangle(tx0, ty, tw * s, hh * s), clip(), endPath());
+      pg.drawPage(embeds[page], { x: tx0 - sx0 * s, y: ty - (srcH - bottom) * s, xScale: s, yScale: s });
+      pg.pushOperators(popGraphicsState());
+      for (const { box, label } of masks) {
+        const bx = tx0 + (box.x0 - sx0) * s, by = ty + (bottom - box.bottom) * s;
+        pg.drawRectangle({ x: bx, y: by, width: (box.x1 - box.x0) * s, height: (box.bottom - box.top) * s, color: white });
+        // yeni etiket maskenin sağ kenarına yaslanır (uzun numara sola, kenar boşluğuna taşar); yine sığmazsa küçülür
+        const mw = (box.x1 - box.x0) * s, room = mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
+        let size = box.size * s * 0.92; const w0 = bold.widthOfTextAtSize(label, size); if (w0 > room) size *= room / w0;
+        const lw = bold.widthOfTextAtSize(label, size);
+        pg.drawText(label, { x: lw > mw ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
+      }
+      y += hh * s;
+    };
+    const heightOf = (blocks) => blocks.reduce((t, b) => t + (b.bottom - b.top), 0);
+    newPage();
+    // kapak açıklaması: asıl PDF'te ilk sorunun üstündeki bölüm
+    const q1 = an.questions[0], p1 = q1.parts[0];
+    if (cover && an.cover && p1.page === 0) {
+      const ys = an.cover;
+      const [x0] = an.colsX[0], x1 = an.colsX[an.colsX.length - 1][1], hh = ys.bottom - ys.top, ty = H - y - hh, srcH = an.pages[0].h;
+      pg.pushOperators(pushGraphicsState(), rectangle(x0, ty, x1 - x0, hh), clip(), endPath());
+      pg.drawPage(embeds[0], { x: 0, y: ty - (srcH - ys.bottom) });
+      pg.pushOperators(popGraphicsState());
+      y += hh + 6; pageTop = y;
     }
-    y += hh * s;
+    const secs = c.ex.sections || [], secOf = (i) => secs.findIndex((s) => i + 1 >= s.from && i + 1 <= s.to);
+    let lastSec = -2;
+    const p = c.plan[L];
+    p.q.forEach((orig, i) => {
+      const q = an.questions[orig], label = `${i + 1}.`;
+      const blocks = [];
+      if (q.choices) {
+        const part = q.parts[0], cells = q.choices.cells;
+        blocks.push({ page: part.page, col: part.col, top: part.top, bottom: cells[0].top, masks: q.num ? [{ box: q.num, label }] : [] });
+        p.c[i].forEach((oc, j) => { const cell = cells[oc]; blocks.push({ page: part.page, col: part.col, top: cell.top, bottom: cell.bottom, masks: cell.box ? [{ box: cell.box, label: `${LET[j]})` }] : [] }); });
+      } else q.parts.forEach((part, k) => blocks.push({ ...part, masks: k === 0 && q.num ? [{ box: q.num, label }] : [] }));
+      // ders başlığı: her ders yeni sayfadan başlar
+      const sx = secOf(i);
+      let head = 0;
+      if (secs.length && sx !== lastSec && sx >= 0) {
+        if (lastSec !== -2 && (y > pageTop || col > 0)) newPage();
+        head = 22; lastSec = sx;
+      }
+      const need = head + heightOf(blocks);
+      if (y + need > BOT && y > pageTop && need <= BOT - TOP) nextCol();
+      if (head) {
+        const name = secs[sx].name.toLocaleUpperCase('tr-TR');
+        pg.drawText(name, { x: colsX[col][0], y: H - y - 13, size: 11.5, font: bold, color: ink });
+        y += head;
+      }
+      for (const b of blocks) place(b.page, b.col, b.top, b.bottom, b.masks);
+      y += GAP;
+    });
   };
-  const heightOf = (blocks) => blocks.reduce((t, b) => t + (b.bottom - b.top), 0);
-  newPage();
-  // kapak açıklaması: asıl PDF'te ilk sorunun üstündeki bölüm
-  const q1 = an.questions[0], p1 = q1.parts[0];
-  if (cover && an.cover && p1.page === 0) {
-    const ys = an.cover;
-    const [x0] = an.colsX[0], x1 = an.colsX[an.colsX.length - 1][1], hh = ys.bottom - ys.top, ty = H - y - hh, srcH = an.pages[0].h;
-    pg.pushOperators(pushGraphicsState(), rectangle(x0, ty, x1 - x0, hh), clip(), endPath());
-    pg.drawPage(embeds[0], { x: 0, y: ty - (srcH - ys.bottom) });
-    pg.pushOperators(popGraphicsState());
-    y += hh + 6; pageTop = y;
+  const copies = opt.copies && opt.copies.length ? opt.copies : [''];
+  for (const copy of copies) {
+    const first = doc.getPageCount();
+    layout(copy);
+    // çift yüz baskıda kopyalar aynı kâğıda düşmesin
+    if (copies.length > 1 && (doc.getPageCount() - first) % 2) doc.addPage([W, H]);
+    if (opt.wm) for (let k = first; k < doc.getPageCount(); k++) watermark(doc.getPage(k), opt.wm, reg, W, H, PDFLib);
   }
-  const secs = c.ex.sections || [], secOf = (i) => secs.findIndex((s) => i + 1 >= s.from && i + 1 <= s.to);
-  let lastSec = -2;
-  const p = c.plan[L];
-  p.q.forEach((orig, i) => {
-    const q = an.questions[orig], label = `${i + 1}.`;
-    const blocks = [];
-    if (q.choices) {
-      const part = q.parts[0], cells = q.choices.cells;
-      blocks.push({ page: part.page, col: part.col, top: part.top, bottom: cells[0].top, masks: q.num ? [{ box: q.num, label }] : [] });
-      p.c[i].forEach((oc, j) => { const cell = cells[oc]; blocks.push({ page: part.page, col: part.col, top: cell.top, bottom: cell.bottom, masks: cell.box ? [{ box: cell.box, label: `${LET[j]})` }] : [] }); });
-    } else q.parts.forEach((part, k) => blocks.push({ ...part, masks: k === 0 && q.num ? [{ box: q.num, label }] : [] }));
-    // ders başlığı: her ders yeni sayfadan başlar
-    const sx = secOf(i);
-    let head = 0;
-    if (secs.length && sx !== lastSec && sx >= 0) {
-      if (lastSec !== -2 && (y > pageTop || col > 0)) newPage();
-      head = 22; lastSec = sx;
-    }
-    const need = head + heightOf(blocks);
-    if (y + need > BOT && y > pageTop && need <= BOT - TOP) nextCol();
-    if (head) {
-      const name = secs[sx].name.toLocaleUpperCase('tr-TR');
-      pg.drawText(name, { x: colsX[col][0], y: H - y - 13, size: 11.5, font: bold, color: ink });
-      y += head;
-    }
-    for (const b of blocks) place(b.page, b.col, b.top, b.bottom, b.masks);
-    y += GAP;
-  });
   return doc.save();
+}
+
+/** Görünür filigran: sayfa ortasında çapraz, açık gri, saydam (öğrenci adı içermez). */
+function watermark(page, text, font, W, H, { rgb, degrees }) {
+  const th = Math.atan2(H, W), diag = Math.hypot(W, H);
+  let size = 54; const w0 = font.widthOfTextAtSize(text, size); if (w0 > diag * 0.78) size *= diag * 0.78 / w0;
+  const w = font.widthOfTextAtSize(text, size), cx = W / 2, cy = H / 2, c = Math.cos(th), s = Math.sin(th), hh = size * 0.35;
+  page.drawText(text, { x: cx - (w / 2) * c + hh * s, y: cy - (w / 2) * s - hh * c, size, font, color: rgb(0.45, 0.47, 0.52), opacity: 0.13, rotate: degrees(th * 180 / Math.PI) });
+}
+
+/* ---------- basım kaydı ---------- */
+const LOG = 'basim:';
+async function logs() { return (await DB.all('ayar')).filter((x) => String(x.id).startsWith(LOG)).sort((a, b) => String(b.tarih).localeCompare(String(a.tarih))); }
+const code = (L, n) => `${L}-${String(n).padStart(3, '0')}`;
+async function sha(bytes) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return Array.from(h.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join(''); }
+
+async function renderLog() {
+  const tb = $('kt-log'); tb.textContent = '';
+  const list = await logs();
+  if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.className = 'kp-muted'; td.textContent = 'Henüz basım yok.'; tr.append(td); tb.append(tr); return; }
+  for (const r of list) {
+    const tr = document.createElement('tr');
+    const cells = [new Date(r.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }), r.sinavAd,
+      Object.entries(r.kitapcik).map(([L, x]) => (x ? `${code(L, x[0])}…${code(L, x[1])}` : L)).join(', '), r.filigran || '–', r.not || '–',
+      Object.entries(r.ozet || {}).map(([L, h]) => `${L}: ${h}`).join(' ')];
+    cells.forEach((t, i) => { const td = document.createElement('td'); td.textContent = t; if (i === 5) td.className = 'kp-mono'; tr.append(td); });
+    tb.append(tr);
+  }
+}
+
+async function findCopy() {
+  const m = /^\s*([A-D])\s*-?\s*(\d{1,4})\s*$/i.exec($('kt-find').value), out = $('kt-find-out');
+  if (!m) { out.textContent = 'Kodu sayfada yazdığı gibi girin, örneğin B-017.'; return; }
+  const L = m[1].toUpperCase(), n = +m[2];
+  const hits = (await logs()).filter((r) => r.kitapcik[L] && n >= r.kitapcik[L][0] && n <= r.kitapcik[L][1]);
+  out.textContent = hits.length
+    ? hits.map((r) => `${code(L, n)}: ${r.sinavAd}, ${new Date(r.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} basımı (${code(L, r.kitapcik[L][0])}…${code(L, r.kitapcik[L][1])})${r.not ? ', not: ' + r.not : ''}.`).join(' ')
+    : `${code(L, n)} kodlu kopya basım kaydında yok. Kod başka bir bilgisayarda basılmış ya da kayıt silinmiş olabilir.`;
 }
 
 async function makeBooklets() {
@@ -246,9 +304,20 @@ async function makeBooklets() {
   try { srcDoc = await PDFLib.PDFDocument.load(src.bytes, { ignoreEncryption: false }); } catch { throw new Error('PDF düzenlenemiyor (parola korumalı olabilir).'); }
   const files = {}, base = ascii(c.ex.ad), prog = $('kt-progress');
   const Ls = Object.keys(c.plan);
+  const nCopies = Math.max(0, Math.min(1000, parseInt($('kt-copies').value, 10) || 0));
+  const wm = $('kt-wm-on').checked ? $('kt-wm').value.trim() : '';
+  // kopya numaraları aynı sınavın önceki basımlarından devam eder (yeniden basımda kod çakışmaz)
+  const prev = (await logs()).filter((r) => r.sinavId === c.ex.id), range = {}, ozet = {};
+  for (const L of Ls) {
+    const last = Math.max(0, ...prev.map((r) => (r.kitapcik[L] ? r.kitapcik[L][1] : 0)));
+    range[L] = nCopies ? [last + 1, last + nCopies] : null;
+  }
   for (let k = 0; k < Ls.length; k++) {
-    setProgress(prog, k / Ls.length * 100, `${Ls[k]} kitapçığı hazırlanıyor`); await tick();
-    files[`${base}-${Ls[k]}-kitapcigi.pdf`] = await bookletPdf(PDFLib, srcDoc, fonts, c, Ls[k], c.ex.ad, $('kt-cover').checked);
+    const L = Ls[k];
+    setProgress(prog, k / Ls.length * 100, `${L} kitapçığı hazırlanıyor${nCopies ? ` (${nCopies} kopya)` : ''}`); await tick();
+    const copies = range[L] ? Array.from({ length: nCopies }, (_, i) => code(L, range[L][0] + i)) : [];
+    const bytes = await bookletPdf(PDFLib, srcDoc, fonts, c, L, c.ex.ad, $('kt-cover').checked, { wm, copies });
+    files[`${base}-${L}-kitapcigi.pdf`] = bytes; ozet[L] = await sha(bytes);
   }
   const rows = ['Kitapcik;Cevap anahtari', ...Ls.map((L) => `${L};${c.keys[L] || ''}`)];
   files['cevap-anahtarlari.csv'] = strToU8('\uFEFF' + rows.join('\r\n'));
@@ -256,8 +325,10 @@ async function makeBooklets() {
   for (let i = 0; i < c.n; i++) map.push([i + 1, ...Ls.map((L) => c.plan[L].q[i] + 1)].join(';'));
   files['soru-eslesmesi.csv'] = strToU8('\uFEFF' + map.join('\r\n'));
   setProgress(prog, null);
+  await DB.put('ayar', { id: `${LOG}${Date.now()}`, sinavId: c.ex.id, sinavAd: c.ex.ad, tarih: new Date().toISOString(), kitapcik: range, filigran: wm, not: $('kt-note').value.trim(), karistirma: $('kt-seed').value || '1', ozet });
+  await renderLog();
   downloadBlob(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${base}-kitapciklar.zip`);
-  status(`${Ls.length} kitapçık indirildi (${Ls.join(', ')}). Basmadan önce her kitapçığı açıp kontrol edin.`);
+  status(`${Ls.length} kitapçık indirildi (${Ls.join(', ')})${nCopies ? `, her birinden ${nCopies} numaralı kopya` : ''}. Basım kayda yazıldı. Basmadan önce her kitapçığı açıp kontrol edin.`);
 }
 
 async function writeKeys() {
@@ -284,6 +355,8 @@ $('kt-exam').addEventListener('change', examChanged);
 for (const id of ['kt-books', 'kt-seed', 'kt-q', 'kt-c', 'kt-key']) $(id).addEventListener(id === 'kt-key' ? 'input' : 'change', () => { writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz'; refresh(); });
 $('kt-make').addEventListener('click', () => makeBooklets().catch((e) => { setProgress($('kt-progress'), null); fail(e); }));
 $('kt-write').addEventListener('click', () => writeKeys().catch(fail));
-$('tab-kitapcik').addEventListener('click', () => loadExams().catch(fail));
+$('tab-kitapcik').addEventListener('click', () => { loadExams().catch(fail); renderLog().catch(fail); });
+$('kt-find-btn').addEventListener('click', () => findCopy().catch(fail));
+$('kt-find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findCopy().catch(fail); } });
 window.addEventListener('kp-exams-changed', () => loadExams().catch(fail));
 loadExams().catch(() => {});

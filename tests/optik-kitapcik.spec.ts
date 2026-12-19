@@ -119,4 +119,49 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await expect(page.locator('#kt-warn')).toContainText('PDF\'te metin yok', { timeout: 20_000 });
     await expect(page.locator('#kt-make')).toBeDisabled();
   });
+
+  test('güvenli basım: filigran, numaralı kopyalar, mikro yazı, basım kaydı ve sızan kopyayı bulma', async ({ page }) => {
+    const external = trackExternalRequests(page);
+    await page.goto('/optik-okuma/kurum/');
+    await createExam(page);
+    await page.locator('#tab-kitapcik').click();
+    await expect(page.locator('#kt-wm')).toHaveValue('Kitapçık Denemesi');
+    await expect(page.locator('#kt-log')).toContainText('Henüz basım yok');
+    await page.locator('#kt-wm').fill('Deneme Kursu · Kitapçık Denemesi');
+    await page.locator('#kt-copies').fill('3');
+    await page.locator('#kt-note').fill('Salon 2');
+    await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'sorular.pdf', mimeType: 'application/pdf', buffer: await questionsPdf() });
+    await expect(page.locator('#kt-info')).toContainText('12 soru bulundu', { timeout: 30_000 });
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    const zipB64 = readFileSync((await dl.path())!).toString('base64');
+    const r = await page.evaluate(async (b64) => {
+      const { unzipSync } = await import('/vendor/fflate@0.8.3/fflate.browser.mjs');
+      const { getPdfJs } = await import('/assets/js/ba.js');
+      const files = unzipSync(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))), pdfjs = await getPdfJs();
+      const d = await pdfjs.getDocument({ data: files['Kitapcik-Denemesi-B-kitapcigi.pdf'] }).promise, texts: string[] = [];
+      for (let i = 1; i <= d.numPages; i++) texts.push((await (await d.getPage(i)).getTextContent()).items.map((t: any) => t.str).join(' '));
+      return { pages: d.numPages, texts };
+    }, zipB64);
+    expect(r.pages).toBe(6); // 3 kopya × 2 sayfa
+    expect(r.texts[0]).toContain('Kopya B-001'); expect(r.texts[2]).toContain('Kopya B-002'); expect(r.texts[5]).toContain('Kopya B-003');
+    expect(r.texts[0]).toContain('B-001 · B-001 ·'); // mikro yazı
+    expect(r.texts[0]).toContain('Deneme Kursu · Kitapçık Denemesi'); // filigran
+    await expect(page.locator('#kt-log tr')).toHaveCount(1);
+    await expect(page.locator('#kt-log')).toContainText('B-001…B-003');
+    await expect(page.locator('#kt-log')).toContainText('Salon 2');
+    // yeniden basım: numaralar devam eder
+    await page.locator('#kt-copies').fill('2'); await page.locator('#kt-note').fill('Salon 3');
+    await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    await expect(page.locator('#kt-log tr')).toHaveCount(2);
+    await expect(page.locator('#kt-log')).toContainText('B-004…B-005');
+    await page.locator('#kt-find').fill('b-5'); await page.locator('#kt-find-btn').click();
+    await expect(page.locator('#kt-find-out')).toContainText('B-005: Kitapçık Denemesi');
+    await expect(page.locator('#kt-find-out')).toContainText('Salon 3');
+    await page.locator('#kt-find').fill('B-009'); await page.locator('#kt-find').press('Enter');
+    await expect(page.locator('#kt-find-out')).toContainText('basım kaydında yok');
+    // basım kaydı yedekte yer alır
+    const bk = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).backup());
+    expect(bk.ayar.filter((x: any) => String(x.id).startsWith('basim:')).length).toBe(2);
+    expect(external).toEqual([]);
+  });
 });
