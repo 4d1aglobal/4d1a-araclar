@@ -75,7 +75,7 @@ export function grayFromRgba(d, w, h, kanal) {
  * (x, y) çevresindeki pencerede dolu koyu lekeleri bulur. Döner: [{x, y, a, m, fill}] (merkez, alan, ortalama gri, kutu doluluğu).
  * Eşik pencereye göre seçilir; düşük karşıtlıkta boş dizi döner.
  */
-export function blobsNear(g, w, h, x, y, rad) {
+export function blobsNear(g, w, h, x, y, rad, frac = 0.5) {
   const x0 = Math.max(0, Math.round(x - rad)), x1 = Math.min(w - 1, Math.round(x + rad)), y0 = Math.max(0, Math.round(y - rad)), y1 = Math.min(h - 1, Math.round(y + rad));
   const ww = x1 - x0 + 1, hh = y1 - y0 + 1; if (ww < 3 || hh < 3) return [];
   const hist = new Uint32Array(256); for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) hist[g[yy * w + xx]]++;
@@ -83,7 +83,7 @@ export function blobsNear(g, w, h, x, y, rad) {
   for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= tot * 0.01) { lo = v; break; } }
   c = 0; for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= tot * 0.9) { hi = v; break; } }
   if (hi - lo < 50) return [];
-  const thr = (lo + hi) / 2, seen = new Uint8Array(ww * hh), out = [];
+  const thr = lo + (hi - lo) * frac, seen = new Uint8Array(ww * hh), out = [];
   for (let sy = 0; sy < hh; sy++) for (let sx = 0; sx < ww; sx++) {
     if (seen[sy * ww + sx] || g[(sy + y0) * w + sx + x0] >= thr) continue;
     const st = [sx, sy]; seen[sy * ww + sx] = 1; let a = 0, mx = 0, my = 0, sum = 0, bx0 = sx, bx1 = sx, by0 = sy, by1 = sy;
@@ -113,10 +113,13 @@ export function snapMark(g, w, h, x, y, rad) {
  * İçindeki harf ya da rakam ayrı leke olduğu için sonucu kaydırmaz. Uygun halka yoksa tıklanan nokta döner. rad: yaklaşık yarıçap.
  */
 export function snapBubble(g, w, h, x, y, rad) {
-  const bs = blobsNear(g, w, h, x, y, rad * 2.3).filter((b) => !b.edge && b.bw <= rad * 3 && b.bh <= rad * 3 && b.bw >= rad * 0.8 && b.bh >= rad * 0.8
+  const ring = (frac) => blobsNear(g, w, h, x, y, rad * 2.3, frac).filter((b) => !b.edge && b.bw <= rad * 3 && b.bh <= rad * 3 && b.bw >= rad * 0.8 && b.bh >= rad * 0.8
     && x >= b.bx - 1 && x <= b.bx + b.bw && y >= b.by - 1 && y <= b.by + b.bh);
+  // ince ve açık gri basılı halkalar orta eşikte kesik kesik kalır (yay parçası halkanın yerine geçebilir): kâğıda yakın
+  // eşikte de bak, en geniş ve kareye en yakın kutuyu (tam halkayı) seç
+  const bs = [...ring(0.5), ...ring(0.65), ...ring(0.8)];
   if (!bs.length) return [x, y];
-  bs.sort((p, q) => q.bw * q.bh - p.bw * p.bh); // en dıştaki (halka)
+  bs.sort((p, q) => q.bw * q.bh * Math.min(q.bw / q.bh, q.bh / q.bw) - p.bw * p.bh * Math.min(p.bw / p.bh, p.bh / p.bw)); // en dıştaki (halka)
   const b = bs[0];
   return [Math.round((b.bx + (b.bw - 1) / 2) * 10) / 10, Math.round((b.by + (b.bh - 1) / 2) * 10) / 10];
 }

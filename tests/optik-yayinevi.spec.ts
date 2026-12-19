@@ -62,6 +62,26 @@ test.describe('Optik Okuma yayınevi formu şablonu', () => {
     expect(errors).toEqual([]);
   });
 
+  test('ince, açık gri basılı halkalarda tıklanan yuvarlağın merkezi bulunur', async ({ page }) => {
+    // Gerçek bir yayınevi formunun 150 dpi taramasında halkalar 1 px kalınlığında ve açık griydi; orta eşikte kesik
+    // kesik kaldığı için tıklanan nokta merkeze çekilmiyordu. Burada aynı görünüm yapay olarak çizilir.
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const S = await import('/optik-okuma/sablon-okuyucu.js');
+      const c = document.createElement('canvas'); c.width = 300; c.height = 120;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 120);
+      x.fillStyle = '#f0f0f0'; x.fillRect(0, 40, 300, 22); // satır gölgesi
+      const ctrs = [[60.5, 51.5], [83.5, 51.5], [106.5, 51.5], [129.5, 51.5]];
+      ctrs.forEach(([cx, cy], k) => {
+        x.strokeStyle = '#9a9a9a'; x.lineWidth = 0.8; x.beginPath(); x.arc(cx, cy, 8.5, 0, 7); x.stroke();
+        x.fillStyle = '#a8a8a8'; x.font = '10px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ABCD'[k], cx, cy + 0.5);
+      });
+      const g = S.grayFromRgba(x.getImageData(0, 0, 300, 120).data, 300, 120, '');
+      return ctrs.map(([cx, cy]) => { const p = S.snapBubble(g, 300, 120, cx + 4, cy - 3, 300 * 0.011 * 4); return Math.hypot(p[0] - cx, p[1] - cy); });
+    });
+    for (const d of r) expect(d).toBeLessThan(1.2);
+  });
+
   test('panelde form tanıtılır, denenir, sınava bağlanır ve kâğıtlar öğrencilere yazılır', async ({ page }) => {
     const external = trackExternalRequests(page);
     const errors: string[] = [];
