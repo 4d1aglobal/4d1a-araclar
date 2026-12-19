@@ -36,12 +36,33 @@ export function yksScores(tyt, ayt, P) {
  * Birden çok AYT oturumunda aynı ders iki kez varsa yüksek net alınır.
  * Döner: [{ no, tyt, say, ea, soz, girdi: { tyt: bool, ayt: bool } }] ve alan sıraları (sayRank…).
  */
-export function combineSessions(tytRows, aytRowsList, P) {
+/**
+ * OBP (ÖSYM 2026-YKS Kılavuzu): diploma notu × 5; 50'nin altı ve bildirilmeyen 50 sayılır (250–500).
+ * Yerleştirme puanına katkı OBP × 0,12; önceki yıl ÖSYM'ce yerleştirilmişse OBP × 0,06.
+ * st: { diploma, yerlesmis }. Döner: { obp, katki, varsayilan }.
+ */
+export function obpOf(st, P) {
+  const o = P.obp || { diploma_carpan: 5, katki: 0.12, katki_yerlesmis: 0.06 };
+  const d = st && st.diploma != null && Number.isFinite(+st.diploma) ? +st.diploma : null;
+  const obp = Math.max(50, Math.min(100, d ?? 50)) * o.diploma_carpan;
+  return { obp, katki: obp * (st && st.yerlesmis ? o.katki_yerlesmis : o.katki), varsayilan: d == null };
+}
+
+/**
+ * students: isteğe bağlı Map(no → öğrenci). Verilirse puanlara OBP katkısı eklenir (yerleştirme puanı),
+ * satırda obp, obpKatki ve obpVarsayilan alanları bulunur. Hesaplanamayan puan null kalır.
+ */
+export function combineSessions(tytRows, aytRowsList, P, students = null) {
   const byNo = new Map();
   const get = (no) => { if (!byNo.has(no)) byNo.set(no, { no, tytN: null, aytN: {} }); return byNo.get(no); };
   for (const r of tytRows) if (r.ev && r.ev.ok) get(r.no).tytN = netsByCode(r.ev);
   for (const rows of aytRowsList) for (const r of rows) if (r.ev && r.ev.ok) { const g = get(r.no), nn = netsByCode(r.ev); for (const k in nn) g.aytN[k] = Math.max(g.aytN[k] ?? -1e9, nn[k]); }
   const out = [...byNo.values()].map((g) => ({ no: g.no, girdi: { tyt: !!g.tytN, ayt: Object.keys(g.aytN).length > 0 }, ...yksScores(g.tytN || {}, g.aytN, P) }));
+  if (students) for (const x of out) {
+    const o = obpOf(students.get(String(x.no)), P);
+    x.obp = o.obp; x.obpKatki = o.katki; x.obpVarsayilan = o.varsayilan;
+    for (const f of ['tyt', 'say', 'ea', 'soz']) if (x[f] != null) x[f] += o.katki;
+  }
   for (const f of ['tyt', 'say', 'ea', 'soz']) {
     const s = out.filter((x) => x[f] != null).sort((a, b) => b[f] - a[f]);
     s.forEach((x, i) => { x[f + 'Sira'] = i > 0 && Math.abs(x[f] - s[i - 1][f]) < 1e-9 ? s[i - 1][f + 'Sira'] : i + 1; });

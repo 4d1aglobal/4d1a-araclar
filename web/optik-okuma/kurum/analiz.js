@@ -181,16 +181,31 @@ export function studentsFromRows(rows) {
   let iAd = head.findIndex((h) => /ad|isim/.test(low(h)) && !/veli/.test(low(h)));
   let iSinif = head.findIndex((h) => /sınıf|şube|sinif|sube/.test(low(h)));
   let iTel = head.findIndex((h) => /veli|telefon|tel/.test(low(h)));
-  if (iNo < 0 && iAd < 0) { iNo = 0; iAd = 1; iSinif = 2; iTel = 3; start = 0; }
+  let iDip = head.findIndex((h) => /diploma|obp/.test(low(h)));
+  const iYer = head.findIndex((h) => /yerleş|yerles/.test(low(h)));
+  if (iNo < 0 && iAd < 0) { iNo = 0; iAd = 1; iSinif = 2; iTel = 3; iDip = -1; start = 0; }
   const out = [], errors = [];
   for (let i = start; i < rows.length; i++) {
     const r = rows[i]; if (!r || r.every((c) => !norm(c))) continue;
     const no = norm(r[iNo]).replace(/\.0$/, ''), ad = norm(r[iAd]);
     if (!/^\d{1,6}$/.test(no)) { errors.push(`${i + 1}. satır: öğrenci numarası 1–6 haneli bir sayı olmalı ("${no}").`); continue; }
     if (!ad) { errors.push(`${i + 1}. satır: ad soyad boş.`); continue; }
-    out.push({ no, ad, sinif: iSinif >= 0 ? norm(r[iSinif]) : '', veliTel: iTel >= 0 ? norm(r[iTel]) : '' });
+    const rec = { no, ad, sinif: iSinif >= 0 ? norm(r[iSinif]) : '', veliTel: iTel >= 0 ? norm(r[iTel]) : '' };
+    if (iDip >= 0 && norm(r[iDip])) {
+      const d = parseDiploma(r[iDip]);
+      if (d == null) errors.push(`${i + 1}. satır: diploma notu 0–100 arası bir sayı olmalı ("${norm(r[iDip])}"); öğrenci notsuz alındı.`); else rec.diploma = d;
+    }
+    if (iYer >= 0 && norm(r[iYer])) rec.yerlesmis = /^(evet|e|var|1|x|✓|true|yerleşti)$/i.test(low(r[iYer]));
+    out.push(rec);
   }
   return { list: out, errors };
+}
+
+/** Diploma notu: "84,25" ya da 84.25 → 84.25; 0–100 dışı ya da sayı değilse null. 100'lük sisteme göre. */
+export function parseDiploma(v) {
+  if (v == null || v === '') return null;
+  const x = typeof v === 'number' ? v : Number(String(v).trim().replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(x) && x >= 0 && x <= 100 ? Math.round(x * 1000) / 1000 : null;
 }
 
 /** Cevap anahtarı dosyasından (CSV/Excel) anahtar dizgisi: tek hücrede "ABCD…" ya da her satırda soru-cevap. */

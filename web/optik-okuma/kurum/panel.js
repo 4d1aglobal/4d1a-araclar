@@ -8,7 +8,7 @@ import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage } from './dokum.js';
@@ -85,6 +85,7 @@ function fillSinifSelects() {
   const dl = $('sinif-list'); dl.textContent = ''; for (const c of list) dl.append(new Option(c));
 }
 let editingStudent = null;
+const dipText = (d) => (d == null ? '' : Number(d).toLocaleString('tr-TR', { maximumFractionDigits: 3 }));
 function renderStudents() {
   const f = $('st-filter').value, q = $('st-search').value.trim().toLocaleLowerCase('tr-TR'), tb = $('st-rows'); tb.textContent = '';
   const list = students.filter((s) => (!f || s.sinif === f) && (!q || s.ad.toLocaleLowerCase('tr-TR').includes(q) || s.no.includes(q)))
@@ -95,12 +96,13 @@ function renderStudents() {
     e.addEventListener('click', () => editStudent(s));
     d.addEventListener('click', async () => { await DB.del('ogrenci', s.id); await loadAll(); status(`${s.ad} silindi.`); });
     act.append(e, d);
-    tb.append(trOf([tdN(s.no), s.ad, s.sinif || '', s.veliTel || '', act]));
+    tb.append(trOf([tdN(s.no), s.ad, s.sinif || '', s.veliTel || '', tdN(s.diploma == null ? '' : `${dipText(s.diploma)}${s.yerlesmis ? ' (Y)' : ''}`), act]));
   }
   $('st-count').textContent = students.length ? `${list.length} öğrenci gösteriliyor (toplam ${students.length}).${list.length > 1000 ? ' İlk 1000 satır gösterildi; aramayı daraltın.' : ''}` : 'Henüz öğrenci yok. Excel ya da CSV dosyasından alın veya tek tek ekleyin.';
 }
 function editStudent(s) {
   editingStudent = s; $('st-no').value = s.no; $('st-ad').value = s.ad; $('st-sinif').value = s.sinif || ''; $('st-tel').value = s.veliTel || '';
+  $('st-dip').value = dipText(s.diploma); $('st-yer').checked = !!s.yerlesmis;
   $('st-save').textContent = 'Güncelle'; $('st-cancel').hidden = false; $('st-ad').focus();
 }
 function resetStudentForm() { editingStudent = null; $('st-form').reset(); $('st-save').textContent = 'Ekle'; $('st-cancel').hidden = true; }
@@ -111,7 +113,11 @@ $('st-form').addEventListener('submit', async (e) => {
   if (!/^\d{1,6}$/.test(no)) { showError($('kp-error'), 'Öğrenci numarası 1–6 haneli bir sayı olmalı; cevap kâğıdında 6 hane kodlanabilir.'); return; }
   const other = students.find((s) => s.no === no && (!editingStudent || s.id !== editingStudent.id));
   if (other) { showError($('kp-error'), `${no} numarası ${other.ad} adına kayıtlı.`); return; }
+  const dipRaw = $('st-dip').value.trim(), dip = parseDiploma(dipRaw);
+  if (dipRaw && dip == null) { showError($('kp-error'), 'Diploma notu 0 ile 100 arasında bir sayı olmalı (ör. 84,5).'); return; }
   const rec = { ...(editingStudent || {}), no, ad, sinif: $('st-sinif').value.trim(), veliTel: $('st-tel').value.trim() };
+  if (dip == null) delete rec.diploma; else rec.diploma = dip;
+  if ($('st-yer').checked) rec.yerlesmis = true; else delete rec.yerlesmis;
   try { await DB.put('ogrenci', rec); status(`${ad} ${editingStudent ? 'güncellendi' : 'eklendi'}.`); resetStudentForm(); await loadAll(); $('st-no').focus(); } catch (err) { fail(err); }
 });
 $('st-filter').addEventListener('change', renderStudents);
@@ -128,7 +134,7 @@ $('st-file').addEventListener('change', async () => {
   } catch (err) { fail(new Error('Dosya okunamadı. İlk satırında No, Ad Soyad ve Sınıf başlıkları olan bir Excel ya da CSV dosyası seçin.')); }
 });
 $('st-export').addEventListener('click', () => {
-  const aoa = [['No', 'Ad Soyad', 'Sınıf', 'Veli Telefonu'], ...students.slice().sort((a, b) => collator.compare(a.no, b.no)).map((s) => [s.no, s.ad, s.sinif || '', s.veliTel || ''])];
+  const aoa = [['No', 'Ad Soyad', 'Sınıf', 'Veli Telefonu', 'Diploma Notu', 'Önceki Yıl Yerleşti'], ...students.slice().sort((a, b) => collator.compare(a.no, b.no)).map((s) => [s.no, s.ad, s.sinif || '', s.veliTel || '', s.diploma ?? '', s.yerlesmis ? 'Evet' : ''])];
   xlsxDownload(aoa, 'ogrenci-listesi.xlsx', 'Öğrenciler').catch(fail);
 });
 

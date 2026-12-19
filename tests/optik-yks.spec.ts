@@ -24,11 +24,34 @@ test.describe('Optik Okuma YKS oturum birleştirme', () => {
     expect(r.rows).toEqual([['1', true, true, true, 1, 2], ['2', true, false, false, null, 1], ['3', false, true, false, null, null]]);
   });
 
+  test('OBP katkısı ve diploma notu okuma (saf işlevler)', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const Y = await import('/optik-okuma/kurum/yks.js'); const A = await import('/optik-okuma/kurum/analiz.js');
+      const P = await fetch('/ayt-puan-hesapla/parametreler.json').then((x) => x.json());
+      const st = A.studentsFromRows([['No', 'Ad Soyad', 'Sınıf', 'Diploma Notu', 'Önceki Yıl Yerleşti'], ['1', 'A', '12-A', '84,5', ''], ['2', 'B', '12-A', '120', 'Evet'], ['3', 'C', '12-A', '', 'hayır']]);
+      return {
+        o1: Y.obpOf({ diploma: 84.5 }, P), o2: Y.obpOf({ diploma: 40 }, P), o3: Y.obpOf({}, P), o4: Y.obpOf({ diploma: 90, yerlesmis: true }, P),
+        pd: [A.parseDiploma('84,25'), A.parseDiploma(' 100 '), A.parseDiploma('abc'), A.parseDiploma(-1), A.parseDiploma(77)],
+        list: st.list, errs: st.errors.length,
+      };
+    });
+    expect(r.o1.obp).toBeCloseTo(422.5); expect(r.o1.katki).toBeCloseTo(50.7); expect(r.o1.varsayilan).toBe(false);
+    expect(r.o2.obp).toBe(250); // 50 altı 50 sayılır
+    expect(r.o3).toEqual({ obp: 250, katki: 30, varsayilan: true }); // bildirilmeyen 50 sayılır
+    expect(r.o4.katki).toBeCloseTo(27); // önceki yıl yerleşen: 450 × 0,06
+    expect(r.pd).toEqual([84.25, 100, null, null, 77]);
+    expect(r.list).toEqual([{ no: '1', ad: 'A', sinif: '12-A', veliTel: '', diploma: 84.5 }, { no: '2', ad: 'B', sinif: '12-A', veliTel: '', yerlesmis: true }, { no: '3', ad: 'C', sinif: '12-A', veliTel: '', yerlesmis: false }]);
+    expect(r.errs).toBe(1); // 120 geçersiz, öğrenci notsuz alındı
+  });
+
   test('Sonuçlar sekmesinde TYT ve AYT denemeleri birleştirilir', async ({ page }) => {
     const external = trackExternalRequests(page);
     await page.goto('/optik-okuma/kurum/');
     await page.locator('#kg-hide').click();
-    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from('No;Ad Soyad;Sınıf\n101;Elif Kaya;12-A\n102;Mert Yıldız;12-A\n') });
+    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from('No;Ad Soyad;Sınıf;Diploma Notu;Önceki Yıl Yerleşti\n101;Elif Kaya;12-A;95;\n102;Mert Yıldız;12-A;;Evet\n') });
+    await expect(page.locator('#st-rows')).toContainText('95');
+    await expect(page.locator('#st-rows')).toContainText('Mert');
     for (const [tpl, ad] of [['tyt', 'TYT 5'], ['ayt-say', 'AYT 5']]) {
       await page.locator('#tab-sinav').click(); await page.locator('#ex-new').click();
       await page.locator('#ex-tpl').selectOption(tpl);
@@ -59,6 +82,14 @@ test.describe('Optik Okuma YKS oturum birleştirme', () => {
     await expect(rows.nth(0)).toContainText('Mert');
     await expect(rows.nth(0).locator('td').nth(5)).toHaveText(/^420,0\d$/);
     await expect(rows.nth(1).locator('td').nth(5)).toHaveText('380,00');
+    // OBP: Elif 95 × 5 = 475 → +57 (437); Mert diploma yok (250) ve geçen yıl yerleşti → +15 (435)
+    await box.locator('#yks-obp').check();
+    await expect(rows.nth(0)).toContainText('Elif');
+    await expect(rows.nth(0).locator('td').nth(5)).toHaveText('437,00');
+    await expect(rows.nth(1).locator('td').nth(5)).toHaveText(/^435,0\d$/);
+    await expect(rows.nth(1)).toContainText('diploma notu yok');
+    await expect(page.locator('#yks-info')).toContainText('1 öğrencinin diploma notu yok');
+    await box.locator('#yks-obp').uncheck();
     await box.locator('#yks-alan').selectOption('tyt');
     await expect(rows.nth(0)).toContainText('Elif');
     const [dl] = await Promise.all([page.waitForEvent('download'), box.locator('#yks-xlsx').click()]);
