@@ -48,9 +48,20 @@ test.describe('Optik Okuma cevap dökümü ve yeni şablonlar', () => {
     const want = (q: number) => { const p = r.truth[q - 1]; return p === -1 ? 'Boş' : 'ABCDE'[p] === KEY[q - 1] ? 'Doğru' : 'Yanlış'; };
     for (const q of [1, 2, 10, 20]) await expect(row(q).locator('td').last()).toHaveText(want(q));
     await expect(box.locator('img')).toBeVisible();
+    // sonuç kâğıdın üstüne çizilir: yeşil (doğru) ve kırmızı (yanlış) halkalar
+    await expect(box.locator('img')).toHaveAttribute('data-isaretli', '1');
+    const col = await box.locator('img').evaluate(async (im: HTMLImageElement) => {
+      await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d')!; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let g = 0, r = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 1] > 120 && d[i] < 90 && d[i + 2] < 120) g++; if (d[i] > 180 && d[i + 1] < 90 && d[i + 2] < 90) r++; }
+      return { g, r };
+    });
+    const nWrong = r.truth.filter((p: number, i: number) => p >= 0 && i !== 2 && 'ABCDE'[p] !== KEY[i]).length;
+    expect(col.g).toBeGreaterThan(50);
+    if (nWrong) expect(col.r).toBeGreaterThan(20);
     // yedek görüntüsüz
     const bk = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).backup());
-    expect(bk.sonuc.length).toBe(1); expect('gorsel' in bk.sonuc[0]).toBe(false);
+    expect(bk.sonuc.length).toBe(1); expect('gorsel' in bk.sonuc[0]).toBe(false); expect('gorselGeo' in bk.sonuc[0]).toBe(false);
     // yazdırma: gizli çerçeve oluşur (yazdırma penceresi açılmadan)
     await page.evaluate(() => { (window as any).__p = 0; const o = HTMLIFrameElement.prototype; const d = Object.getOwnPropertyDescriptor(o, 'contentWindow')!; Object.defineProperty(o, 'contentWindow', { get() { const w = d.get!.call(this); if (w) w.print = () => { (window as any).__p++; }; return w; } }); });
     await box.getByRole('button', { name: 'Dökümü yazdır' }).click();

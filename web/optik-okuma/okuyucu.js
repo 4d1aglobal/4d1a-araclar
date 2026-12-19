@@ -27,7 +27,7 @@ export async function readCanvas(c, fallback) {
   const g = grayOf(c), r = O.readPage(g, c.width, c.height, fallback || null);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk });
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk, kalite: r.kalite });
     s.qr = await readQr(g, c.width, c.height, r.H);
     const cr = O.crop(g, c.width, c.height, r.H, { x: O.NAME.x + 0.6, y: O.NAME.y + 3.6, w: O.NAME.w - 1.2, h: O.NAME.h - 4.2 }, 4);
     const nc = makeCanvas(cr.w, cr.h), id = nc.getContext('2d').createImageData(cr.w, cr.h);
@@ -77,7 +77,7 @@ export async function eachPage(file, onPage) {
 
 /** Sorunun satırını düzeltilmiş olarak kanvasa çizer; şüpheli yuvarlakları halkayla gösterir. px: tarama pikselleri. */
 export function drawRow(c, s, q, px) {
-  const b0 = O.bubble(q, 0, s.n), bl = O.bubble(q, s.choices - 1, s.n);
+  const b0 = O.placed(s, q, 0), bl = O.placed(s, q, s.choices - 1);
   const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
   c.width = 640; c.height = Math.round(box.h * ppm);
   const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
@@ -91,7 +91,7 @@ export function drawRow(c, s, q, px) {
   const a = s.answers[q]; x.lineWidth = 3;
   for (let k = 0; k < s.choices; k++) {
     if (a.sc[k] < O.MAYBE) continue;
-    const b = O.bubble(q, k, s.n); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
+    const b = O.placed(s, q, k); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
     x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.geom(s.n).r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
   }
 }

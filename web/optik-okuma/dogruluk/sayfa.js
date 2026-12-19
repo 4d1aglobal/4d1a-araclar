@@ -77,7 +77,7 @@ async function readFiles(files) {
         if (s.ok && s.qr && s.qr.exam.startsWith(KIT_TAG) && /^\d+$/.test(s.qr.no)) {
           const kit = s.qr.exam.slice(KIT_TAG.length), idx = +s.qr.no;
           const dup = results.findIndex((r) => r.kit === kit && r.idx === idx);
-          const r = { ...compare(plan(kit, idx, s.n, s.choices), s), kit, label, dpi };
+          const r = { ...compare(plan(kit, idx, s.n, s.choices), s), kit, label, dpi, kalite: s.kalite, sc: s.answers.map((a) => a.sc) };
           if (dup >= 0) results[dup] = r; else results.push(r);
           pg.kagit = `Kit ${kit} · kâğıt ${idx}`;
         } else if (s.ok) pg.why = 'Karekod okunamadı ya da bu bir doğruluk testi formu değil.';
@@ -120,7 +120,7 @@ function render() {
 
 /** Raporun makinece okunur hâli: kâğıt görüntüsü ve kişisel veri içermez. */
 function reportJson() {
-  return { arac: 'optik-okuma-dogruluk', surum: 1, tarih: new Date().toISOString(), ozet: summarize(results), sayfalar: pages, kagitlar: results.map((r) => ({ kit: r.kit, kagit: r.idx, dpi: r.dpi, no: r.no, kitapcik: r.booklet, sorular: r.q.map((x) => [x.kind, x.sonuc, x.okunan, x.st]) })) };
+  return { arac: 'optik-okuma-dogruluk', surum: 2, tarih: new Date().toISOString(), ozet: summarize(results), sayfalar: pages, kagitlar: results.map((r) => ({ kit: r.kit, kagit: r.idx, dpi: r.dpi, no: r.no, kitapcik: r.booklet, kalite: r.kalite, koyuluk: r.sc, sorular: r.q.map((x) => [x.kind, x.sonuc, x.okunan, x.st]) })) };
 }
 $('dt-json').addEventListener('click', () => { if (results.length) downloadBlob(new Blob([JSON.stringify(reportJson(), null, 1)], { type: 'application/json' }), `dogruluk-raporu-${new Date().toISOString().slice(0, 10)}.json`); });
 $('dt-csv').addEventListener('click', () => {
