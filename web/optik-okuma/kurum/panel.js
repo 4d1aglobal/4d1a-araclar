@@ -8,7 +8,7 @@ import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
@@ -64,7 +64,9 @@ async function xlsxDownload(aoa, name, sheet, extra = []) {
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
 }
 const csvOf = (aoa) => '\uFEFF' + aoa.map((r) => r.map((c) => { c = String(c ?? ''); return /[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(';')).join('\r\n');
-const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/gi, '-').replace(/^-|-$/g, '') || 'sinav';
+// dosya adları ASCII: bazı tarayıcı/sistem ayarlarında Türkçe harfli ad "download" olarak iniyor, SMS panelleri de ASCII ad bekliyor
+const TR_ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR_ASCII[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sinav';
 
 /* ---------- öğrenciler ---------- */
 const sinifList = () => [...new Set(students.map((s) => s.sinif).filter(Boolean))].sort(collator.compare);
@@ -208,6 +210,20 @@ $('ex-keyfile').addEventListener('change', async () => {
     const ids = ['ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD'].filter((id) => id === 'ex-keyA' || !$(`${id}-field`).hidden);
     const target = ids.find((id) => !keyClean($(id).value)) || ids[ids.length - 1];
     $(target).value = key; examFormInfo(); status(`Anahtar dosyadan alındı (${key.length} soru).`);
+  } catch (err) { fail(err); }
+});
+$('ex-kazfile').addEventListener('change', async () => {
+  const f = $('ex-kazfile').files[0]; $('ex-kazfile').value = ''; if (!f) return;
+  try {
+    const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40));
+    const r = outcomesFromRows(await rowsOfFile(f), n);
+    if (!r.count && !r.key) throw new Error(r.errors[0] || 'Dosyada kazanım bulunamadı.');
+    const done = [];
+    if (r.count) { $('ex-kazanim').value = r.kazanimText; done.push(`${r.count} sorunun kazanımı`); }
+    if (r.key && !keyClean($('ex-keyA').value)) { $('ex-keyA').value = r.key; done.push('cevap anahtarı'); }
+    if (r.sectionsText && !$('ex-sections').value.trim()) { $('ex-sections').value = r.sectionsText; done.push('ders aralıkları'); }
+    examFormInfo();
+    status(`Dosyadan alındı: ${done.join(', ')}.${r.errors.length ? ` ${r.errors.length} satır atlandı.` : ''}`);
   } catch (err) { fail(err); }
 });
 /** Formdaki bilgilerden sınav kaydı. Ders kodları şablondaki ders adlarıyla eşleştirilir (puan türü için). */
@@ -729,6 +745,32 @@ $('rs-links').addEventListener('click', async () => {
     }
     $('rs-links-box').hidden = false;
   } catch (err) { fail(err); }
+});
+
+/* toplu SMS listesi: telefon + kişiye özel mesaj (bağlantı dahil). Dosya bilgisayarda hazırlanır, gönderim kurumun SMS firmasından yapılır. */
+const SMS_DEFAULT = '{ad} – {sinav}: {net} net, kurum sırası {sira}/{n}. Karne: {baglanti}';
+$('rs-sms-tpl').value = localStorage.getItem('optik-sms-tpl') || SMS_DEFAULT;
+$('rs-sms-tpl').addEventListener('change', () => { try { localStorage.setItem('optik-sms-tpl', $('rs-sms-tpl').value); } catch { /* depolama kapalı */ } });
+async function smsRows() {
+  const ex = curResExam(); if (!ex) return null;
+  const items = await reportItems(ex, lastRows, await examRows(ex)), tpl = $('rs-sms-tpl').value || SMS_DEFAULT, out = [];
+  let skip = 0;
+  for (const it of items) {
+    const tel = smsPhone(it.row.veliTel); if (!tel) { skip++; continue; }
+    const x = it.row, v = { ad: x.ad || x.no, no: x.no, sinif: x.sinif, sinav: ex.ad, net: fmt(x.ev.net), puan: x.ev.puan == null ? '' : fmt(x.ev.puan), sira: x.sira, n: x.kurumN, baglanti: it.link };
+    out.push([tel, fillTemplate(tpl, v), x.no, x.ad]);
+  }
+  const avg = out.length ? Math.round(out.reduce((t, r) => t + r[1].length, 0) / out.length) : 0;
+  $('rs-sms-info').textContent = `${out.length} veli listeye alındı${skip ? `, ${skip} öğrencinin geçerli veli telefonu yok` : ''}. Ortalama mesaj ${avg} karakter${avg > 160 ? ' (birden çok SMS sayılabilir; bağlantı uzun olduğu için normaldir)' : ''}.`;
+  return { ex, rows: out };
+}
+$('rs-sms-xlsx').addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex || !publishOk(ex)) return;
+  try { const r = await smsRows(); if (r && r.rows.length) await xlsxDownload([['Telefon', 'Mesaj', 'No', 'Ad Soyad'], ...r.rows], `sms-${fileSafe(ex.ad)}.xlsx`, 'SMS'); } catch (err) { fail(err); }
+});
+$('rs-sms-csv').addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex || !publishOk(ex)) return;
+  try { const r = await smsRows(); if (r && r.rows.length) downloadBlob(new Blob([csvOf([['Telefon', 'Mesaj', 'No', 'Ad Soyad'], ...r.rows])], { type: 'text/csv' }), `sms-${fileSafe(ex.ad)}.csv`); } catch (err) { fail(err); }
 });
 
 /* ---------- analiz ---------- */

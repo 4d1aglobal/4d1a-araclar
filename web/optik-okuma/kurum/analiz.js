@@ -217,3 +217,52 @@ export function absentees(students, rows, sinif = '') {
   const has = new Set(rows.map((r) => r.no));
   return students.filter((s) => !has.has(s.no) && (!sinif || s.sinif === sinif));
 }
+
+/**
+ * Yayınevinin soru/kazanım dosyasından (Excel/CSV satırları) sınav bilgisi: her sorunun kazanımı ve varsa dersi ve cevabı.
+ * Başlık satırında "Soru" ve "Kazanım/Konu/Kod" sütunları aranır; "Ders" ve "Cevap/Anahtar" sütunları isteğe bağlıdır.
+ * Kazanım kodu ve adı ayrı sütunlardaysa birleştirilir ("T.8.1.1 Paragrafta ana düşünce").
+ * Döner: { kazanimText, key, sectionsText, count, errors }.
+ */
+export function outcomesFromRows(rows, n) {
+  const low = (s) => String(s ?? '').trim().toLocaleLowerCase('tr-TR');
+  let hi = -1, H = [];
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    const r = (rows[i] || []).map(low);
+    if (r.some((c) => /^soru|^s\.? ?no$|^sıra$/.test(c)) && r.some((c) => /kazanım|kazanim|konu|kod|hedef/.test(c))) { hi = i; H = r; break; }
+  }
+  const errors = [];
+  if (hi < 0) return { kazanimText: '', key: '', sectionsText: '', count: 0, errors: ['Başlık satırı bulunamadı: dosyada "Soru" ve "Kazanım" (ya da "Konu") sütunları olmalı.'] };
+  const col = (re, not) => H.findIndex((c) => re.test(c) && !(not && not.test(c)));
+  const iQ = col(/^soru|^s\.? ?no$|^sıra$/, /kazanım|konu|kod/), iCode = col(/kod/), iName = col(/kazanım|kazanim|konu|hedef/, /kod/);
+  const iDers = col(/^ders|^test|^alan/), iKey = col(/cevap|anahtar|doğru/);
+  const items = [];
+  for (let i = hi + 1; i < rows.length; i++) {
+    const r = rows[i] || [], q = parseInt(String(r[iQ] ?? '').trim(), 10);
+    if (!q) continue;
+    if (q < 1 || q > n) { errors.push(`${i + 1}. satır: soru ${q}, sınav ${n} soruluk.`); continue; }
+    const kz = [iCode >= 0 ? String(r[iCode] ?? '').trim() : '', iName >= 0 ? String(r[iName] ?? '').trim() : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    items.push({ q, kz, ders: iDers >= 0 ? String(r[iDers] ?? '').trim() : '', cevap: iKey >= 0 ? String(r[iKey] ?? '').trim().toLocaleUpperCase('tr-TR') : '' });
+  }
+  items.sort((a, b) => a.q - b.q);
+  const kazanimText = items.filter((x) => x.kz).map((x) => `${x.q}: ${x.kz}`).join('\n');
+  let key = '';
+  if (iKey >= 0 && items.some((x) => /^[A-E]$/.test(x.cevap))) { const a = new Array(n).fill('-'); for (const x of items) if (/^[A-E]$/.test(x.cevap)) a[x.q - 1] = x.cevap; key = a.join('').replace(/-+$/, ''); }
+  // ardışık aynı ders → "Ders baş-son"
+  const secs = [];
+  for (const x of items) { if (!x.ders) continue; const last = secs[secs.length - 1]; if (last && last.ad === x.ders && x.q === last.son + 1) last.son = x.q; else secs.push({ ad: x.ders, bas: x.q, son: x.q }); }
+  return { kazanimText, key, sectionsText: secs.map((s) => `${s.ad} ${s.bas}-${s.son}`).join('\n'), count: items.filter((x) => x.kz).length, errors };
+}
+
+/** Telefonu toplu SMS biçimine çevirir (905XXXXXXXXX); Türkiye cep numarası değilse ''. */
+export function smsPhone(t) {
+  let d = String(t || '').replace(/\D/g, '');
+  if (d.startsWith('0090')) d = d.slice(2);
+  if (d.length === 10 && d[0] === '5') d = '90' + d;
+  if (d.length === 11 && d.startsWith('05')) d = '9' + d;
+  return /^905\d{9}$/.test(d) ? d : '';
+}
+/** Mesaj şablonunu doldurur: {ad} {no} {sinif} {sinav} {net} {puan} {sira} {n} {baglanti}. */
+export function fillTemplate(tpl, v) {
+  return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] == null || v[k] === '' ? '–' : String(v[k]))).replace(/\s+/g, ' ').trim();
+}

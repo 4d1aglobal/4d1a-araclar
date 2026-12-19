@@ -556,3 +556,62 @@ test.describe('Optik Okuma kurum TXT/DAT dışa aktarımı', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Optik Okuma kazanım dosyası ve veli SMS listesi', () => {
+  test('yayınevi dosyasından kazanım, ders ve anahtar gelir; SMS listesi kişiye özel mesajla iner', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await setupStudents(page);
+    await page.locator('#tab-sinav').click();
+    await page.locator('#ex-new').click();
+    await page.locator('#ex-ad').fill('Yayınevi Denemesi');
+    await page.locator('#ex-tarih').fill('2026-12-05');
+    await page.locator('#ex-n').fill('40');
+    await page.locator('#ex-sections').fill('');
+    const csv = ['Yayınevi deneme 1 kazanım listesi', 'Soru No;Ders;Kazanım Kodu;Kazanım;Cevap',
+      ...Array.from({ length: 40 }, (_, i) => `${i + 1};${i < 20 ? 'Türkçe' : 'Matematik'};${i < 20 ? 'T.8.1.' + (1 + Math.floor(i / 10)) : 'M.8.2.1'};${i < 20 ? 'Paragraf' : 'Problemler'};${KEY[i]}`)].join('\n');
+    await page.locator('#ex-kazfile').setInputFiles({ name: 'kazanim.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await expect(page.locator('#kp-status')).toContainText('Dosyadan alındı: 40 sorunun kazanımı, cevap anahtarı, ders aralıkları');
+    await expect(page.locator('#ex-keyA')).toHaveValue(KEY);
+    await expect(page.locator('#ex-sections')).toHaveValue('Türkçe 1-20\nMatematik 21-40');
+    await expect(page.locator('#ex-kazanim')).toHaveValue(/^1: T\.8\.1\.1 Paragraf\n/);
+    await expect(page.locator('#ex-kazanim-info')).toContainText('40 soruya kazanım atandı');
+    await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('kaydedildi');
+    // okuma: iki öğrenci (yalnızca 101'in veli telefonu var)
+    await page.locator('#tab-okuma').click();
+    const files = [];
+    for (const [i, no] of ['101', '102'].entries()) files.push({ name: `k${i}.png`, mimeType: 'image/png', buffer: await sheet(page, { n: 40, key: KEY, seed: 80 + i, student: { name: 'x', no, cls: '' } }) });
+    await page.locator('#rd-drop input[type=file]').setInputFiles(files);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(2, { timeout: 30_000 });
+    await page.locator('#tab-analiz').click();
+    await expect(page.locator('#an-out-rows tr')).toHaveCount(3);
+    await page.locator('#tab-sonuc').click();
+    await page.locator('#rs-links').click();
+    await expect(page.locator('#rs-links-box')).toBeVisible();
+    await page.locator('#rs-sms-tpl').fill('{ad} {sinav} netiniz {net}, sıra {sira}/{n}. {baglanti}');
+    const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-sms-csv').click()]);
+    expect(d.suggestedFilename()).toBe('sms-yayinevi-denemesi.csv');
+    const rows = readFileSync((await d.path())!, 'utf8').replace(/^\uFEFF/, '').split('\r\n');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatch(/^905321112233;Elif Kaya Yayınevi Denemesi netiniz \d+,\d\d, sıra [12]\/2\. https?:\/\/[^;]+\/optik-okuma\/karne\/#/);
+    await expect(page.locator('#rs-sms-info')).toContainText('1 veli listeye alındı, 1 öğrencinin geçerli veli telefonu yok');
+    expect(errors).toEqual([]);
+  });
+
+  test('kazanım dosyası, telefon ve şablon (saf işlevler)', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const A = await import('/optik-okuma/kurum/analiz.js');
+      const a = A.outcomesFromRows([['Soru', 'Konu'], ['2', 'Üslü sayılar'], ['1', 'Kareköklü'], ['9', 'fazla'], ['', '']], 5);
+      const bad = A.outcomesFromRows([['a', 'b'], ['1', 'x']], 5);
+      return { a, bad: bad.errors[0], tel: ['0532 111 22 33', '+90 (532) 111-2233', '5321112233', '0212 111 22 33', ''].map(A.smsPhone), t: A.fillTemplate('{ad}: {net} {yok}', { ad: 'Ali', net: '12,50' }) };
+    });
+    expect(r.a.kazanimText).toBe('1: Kareköklü\n2: Üslü sayılar');
+    expect(r.a.key).toBe(''); expect(r.a.sectionsText).toBe(''); expect(r.a.errors).toHaveLength(1);
+    expect(r.bad).toContain('Başlık satırı bulunamadı');
+    expect(r.tel).toEqual(['905321112233', '905321112233', '905321112233', '', '']);
+    expect(r.t).toBe('Ali: 12,50 –');
+  });
+});

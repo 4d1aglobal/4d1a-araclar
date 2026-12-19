@@ -54,3 +54,5 @@
 .kp-warn { border-color: #d08a00; background: #fff8e6; }
 .kp-warn p { margin: 0 0 8px; color: #6b4700; }
 .kp-pre { font: .85rem var(--ba-mono); background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 8px; overflow-x: auto; white-space: pre; margin: 4px 0 10px; }
+.kp-sms { border-top: 1px solid var(--ba-border); margin-top: 10px; padding-top: 10px; }
+.kp-sms .ba-field { max-width: 720px; }
