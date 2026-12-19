@@ -1,6 +1,6 @@
 {
-  "guncelleme": "2026-11-04",
-  "kaynak": "ÖSYM DGS kılavuzlarında açıklanan test yapısı (Sayısal 50, Sözel 50 soru; 4 yanlış 1 doğruyu götürür; puan türleri SAY, SÖZ, EA). Ağırlıklar, ÖBP katsayısı ve baraj ÖSYM'nin yayımlamadığı gerçek standart puan formülünün YAKLAŞIK bir sadeleştirmesidir; yıllık kılavuzdaki değerler esastır. Resmî bilgi için osym.gov.tr adresini kontrol edin.",
+  "guncelleme": "2026-12-19",
+  "kaynak": "ÖSYM DGS kılavuzlarında açıklanan test yapısı (Sayısal 50, Sözel 50 soru; 4 yanlış 1 doğruyu götürür; puan türleri SAY, SÖZ, EA). Ağırlık oranları ÖSYM'nin 2026-DGS temel soru kitapçığındaki katsayılardan alınmıştır: Sayısal bölümün standart puanı SAY'da 3, EA'da 1,8, SÖZ'de 0,6; Sözel bölümün standart puanı SÖZ'de 3, EA'da 1,8, SAY'da 0,6 katsayısıyla çarpılır (baskın test 5 kat ağırlıklı). Araç bu oranları netlere uygular ve 100-500 aralığına ölçekler; standart puan dönüşümü, ÖBP katsayısı ve baraj YAKLAŞIKTIR; yıllık kılavuzdaki değerler esastır. Resmî bilgi için osym.gov.tr adresini kontrol edin.",
   "yaklasik": true,
   "yil": 2026,
   "olcek": { "min": 100, "max": 500 },
@@ -10,8 +10,8 @@
     { "id": "sozel", "ad": "Sözel", "soru": 50 }
   ],
   "puanTurleri": [
-    { "id": "say", "ad": "Sayısal (SAY)", "sayisal": 6, "sozel": 2 },
-    { "id": "soz", "ad": "Sözel (SÖZ)", "sayisal": 2, "sozel": 6 },
+    { "id": "say", "ad": "Sayısal (SAY)", "sayisal": 6.667, "sozel": 1.333 },
+    { "id": "soz", "ad": "Sözel (SÖZ)", "sayisal": 1.333, "sozel": 6.667 },
     { "id": "ea", "ad": "Eşit Ağırlık (EA)", "sayisal": 4, "sozel": 4 }
   ],
   "obp": { "carpan": 5, "katsayi": 0.1 },
