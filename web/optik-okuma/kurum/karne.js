@@ -34,7 +34,7 @@ export function parentLink(data) { return new URL('../karne/', import.meta.url).
 
 const fmt = (x) => (x == null ? '–' : Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 let fonts = null;
-async function loadFonts() {
+export async function loadFonts() {
   if (fonts) return fonts;
   const get = (n) => fetch(`${VENDOR}fonts/dejavu-sans@2.37/${n}`).then((r) => { if (!r.ok) throw new Error('Yazı tipi yüklenemedi.'); return r.arrayBuffer(); });
   const [regular, bold] = await Promise.all([get('DejaVuSans.ttf'), get('DejaVuSans-Bold.ttf')]);

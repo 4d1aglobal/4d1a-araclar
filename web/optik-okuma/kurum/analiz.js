@@ -2,6 +2,7 @@
 // Saf hesap; DOM'a ve ağa dokunmaz.
 import { score, LET } from '../logic.js';
 import { scoreOf } from './sablon.js';
+import { answersToA } from './kitapcik.js';
 
 /** Kayıtlı cevap dizgisi ↔ okuyucu cevap listesi. Dizgide: A–E şık, boşluk boş, * çift/geçersiz. */
 export const ansToStr = (answers) => answers.map((a) => (a.pick >= 0 ? LET[a.pick] : a.pick === -2 ? '*' : ' ')).join('');
@@ -95,11 +96,22 @@ export function averages(rows) {
 }
 
 /**
+ * Soru ve kazanım analizine girecek kâğıtlar, cevapları A kitapçığı sırasında. Kitapçık hazırlayıcıyla üretilen
+ * sınavda (exam.sira) bütün kitapçıklar A sırasına çevrilir; elle girilmiş kitapçıklarda yalnızca A kâğıtları kullanılır.
+ */
+export function rowsInA(exam, rows) {
+  return rows.filter((x) => x.ev.ok).map((x) => {
+    if (!exam.booklet || x.booklet === 'A') return x;
+    const a = answersToA(exam.sira && exam.sira[x.booklet], x.answers || '', exam.n);
+    return a == null ? null : { ...x, answers: a };
+  }).filter(Boolean);
+}
+/**
  * Soru analizi. Kitapçıklı sınavda yalnızca A kitapçığı (ve türü boş olmayan) kâğıtlar katılır, çünkü B'de soru sırası farklıdır.
  * Döner: her soru için { q, key, dogru (oran), dagilim: {A:..,E:..,bos,gecersiz}, ayirt (üst %27 − alt %27 doğru oranı), zorluk }.
  */
 export function itemAnalysis(exam, rows) {
-  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A'));
+  const use = rowsInA(exam, rows);
   const key = effKey(exam, 'A'), n = exam.n, out = [];
   if (!use.length) return out;
   const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
@@ -123,7 +135,7 @@ export function itemAnalysis(exam, rows) {
 export function outcomeAnalysis(exam, rows) {
   const codes = exam.kazanim || [], map = new Map();
   codes.forEach((c, q) => { c = String(c || '').trim(); if (!c) return; if (!map.has(c)) map.set(c, []); map.get(c).push(q); });
-  const use = rows.filter((x) => x.ev.ok && (!exam.booklet || x.booklet === 'A')), key = effKey(exam, 'A');
+  const use = rowsInA(exam, rows), key = effKey(exam, 'A');
   const out = [];
   for (const [kod, qs] of map) {
     const valid = qs.filter((q) => LET.includes(key[q] || '-'));

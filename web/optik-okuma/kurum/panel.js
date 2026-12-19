@@ -10,6 +10,7 @@ import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
+import { keyFor } from './kitapcik.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -233,7 +234,7 @@ function examFromForm() {
   const same = (s, name) => s[3] && s[0].toLocaleLowerCase('tr-TR') === name.toLocaleLowerCase('tr-TR');
   const codeOf = (name) => (tpl.sections.find((s) => same(s, name)) || TEMPLATES.flatMap((t) => t.sections).find((s) => same(s, name)) || [])[3] || '';
   const kz = parseOutcomes($('ex-kazanim').value, n);
-  return {
+  const x = {
     ...(editingExam || {}), sablon: tpl.id, ad: $('ex-ad').value.trim(), tarih: $('ex-tarih').value, n,
     choices: Number($('ex-choices').value), penalty: Number($('ex-penalty').value), scoreType: $('ex-score').value,
     booklet: $('ex-booklet').checked, books: $('ex-booklet').checked && $('ex-books').value === '4' ? 4 : 2,
@@ -241,6 +242,14 @@ function examFromForm() {
     sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
     iptal: parseCancelled($('ex-iptal').value, n, $('ex-booklet').checked ? ($('ex-books').value === '4' ? 4 : 2) : 0).map, iptalText: $('ex-iptal').value, iptalKural: $('ex-iptal-kural').value,
   };
+  // kitapçık hazırlayıcıdan gelen soru sırası: A anahtarı değişince diğer anahtarlar da yeniden hesaplanır
+  if (x.sira) {
+    const old = editingExam || {}, sira = {};
+    for (const L of (x.booklet ? (x.books === 4 ? 'BCD' : 'B') : '')) if (x.sira[L] && x.n === old.n) sira[L] = x.sira[L];
+    for (const L in sira) if (x.keyA !== old.keyA && x[`key${L}`] === (old[`key${L}`] || '') && x.keyA.length >= x.n) x[`key${L}`] = keyFor(sira[L], x.keyA);
+    if (Object.keys(sira).length) x.sira = sira; else delete x.sira;
+  }
+  return x;
 }
 $('ex-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
@@ -805,7 +814,7 @@ async function renderAnalysis() {
   }
   // soru analizi
   const items = itemAnalysis(ex, all);
-  $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${ex.booklet ? ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.' : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
+  $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${ex.booklet ? (ex.sira ? ' Kitapçıklar panelde hazırlandığı için bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.' : ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.') : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
   const L = O.LET.slice(0, ex.choices).split('');
   for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt/.test(c) ? 'n' : ''));
   for (const it of items) {
@@ -935,5 +944,6 @@ async function loadAll() {
   const sel = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
   if (sel && sel.id === 'tab-sonuc') await renderResults(); if (sel && sel.id === 'tab-analiz') await renderAnalysis();
 }
+window.addEventListener('kp-reload', () => loadAll().catch(fail));
 loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
 await tick();

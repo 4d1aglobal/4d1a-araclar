@@ -56,3 +56,8 @@
 .kp-pre { font: .85rem var(--ba-mono); background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 8px; overflow-x: auto; white-space: pre; margin: 4px 0 10px; }
 .kp-sms { border-top: 1px solid var(--ba-border); margin-top: 10px; padding-top: 10px; }
 .kp-sms .ba-field { max-width: 720px; }
+/* kitapçık hazırlayıcı */
+.kp-warnlist { margin: 0 0 8px; padding-left: 1.2rem; color: #6b4700; }
+.kp-warnlist:empty { display: none; }
+.kt-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+.kt-pages canvas { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); background: #fff; }

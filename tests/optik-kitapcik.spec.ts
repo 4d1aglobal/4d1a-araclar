@@ -1,0 +1,122 @@
+import { test, expect, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { trackExternalRequests } from './helpers';
+
+const KEY = 'ABCDEABCDEAB'; // 12 soru
+
+/**
+ * Yapay soru kitapçığı: iki sütun, sayfa başına 6 soru, her sayfada yinelenen üst bilgi ve sayfa numarası.
+ * 3–4 bağlı sorular (ortak giriş satırı), 5. sorunun son şıkkı "Hepsi", 8. sorunun şıkları tek satırda.
+ */
+async function questionsPdf() {
+  const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica), W = 595.28, H = 841.89;
+  let pg: any = null;
+  const text = (s: string, x: number, y: number, size = 10) => pg.drawText(s, { x, y: H - y, size, font });
+  for (let q = 1; q <= 12; q++) {
+    const idx = (q - 1) % 6, col = Math.floor(idx / 3), row = idx % 3;
+    if (idx === 0) { pg = doc.addPage([W, H]); text('DENEME SINAVI - FEN LISESI', 40, 34, 9); text(String(doc.getPageCount()), W / 2, H - 24, 9); if (q === 1) text('Bu testte 12 soru vardir. Cevaplarinizi cevap kagidina isaretleyiniz.', 40, 58, 9); }
+    const x = col ? 312 : 40; let y = 90 + row * 230;
+    if (q === 3) { text('3 ve 4. sorulari asagidaki metne gore cevaplayiniz.', x, y - 22); }
+    text(`${q}. Q${q} soru metni burada yer alir`, x, y); y += 14;
+    text('ikinci satirda devam eden ifade', x + 12, y); y += 22;
+    if (q === 8) { text(['a', 'b', 'c', 'd', 'e'].map((c, k) => `${'ABCDE'[k]}) q8-${c}`).join('   '), x + 12, y); continue; }
+    for (let k = 0; k < 5; k++) { text(`${'ABCDE'[k]}) ${q === 5 && k === 4 ? 'Hepsi ' : ''}q${q}-${'abcde'[k]}`, x + 12, y); y += 16; }
+  }
+  return Buffer.from(await doc.save());
+}
+
+async function createExam(page: Page) {
+  await page.locator('#tab-sinav').click();
+  await page.locator('#ex-new').click();
+  await page.locator('#ex-ad').fill('Kitapçık Denemesi');
+  await page.locator('#ex-n').fill('12');
+  await page.locator('#ex-sections').fill('Fizik 1-6\nKimya 7-12');
+  await page.locator('#ex-keyA').fill(KEY);
+  await page.locator('#ex-form button[type=submit]').click();
+  await expect(page.locator('#kp-status')).toContainText('kaydedildi');
+}
+
+test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
+  test('soru PDF\'inden A–D kitapçıkları, anahtarlar ve analizde A sırasına çevirme', async ({ page }) => {
+    const external = trackExternalRequests(page);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await createExam(page);
+    await page.locator('#tab-kitapcik').click();
+    await expect(page.locator('#kt-exam')).toContainText('Kitapçık Denemesi');
+    await expect(page.locator('#kt-key')).toHaveValue(KEY);
+    await page.locator('#kt-books').selectOption('4');
+    await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'sorular.pdf', mimeType: 'application/pdf', buffer: await questionsPdf() });
+    const info = page.locator('#kt-info');
+    await expect(info).toContainText('12 soru bulundu', { timeout: 30_000 });
+    await expect(info).toContainText('2 sütun');
+    await expect(info).toContainText('Şıkları karıştırılabilen soru: 10');
+    await expect(info).toContainText('3–4');
+    await expect(page.locator('#kt-keys tr')).toHaveCount(4);
+    await expect(page.locator('#kt-keys tr').first()).toContainText(KEY);
+    await expect(page.locator('#kt-make')).toBeEnabled();
+
+    // ZIP: dört kitapçık + anahtar ve eşleşme dosyaları
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    expect(dl.suggestedFilename()).toBe('Kitapcik-Denemesi-kitapciklar.zip');
+    const zipB64 = readFileSync((await dl.path())!).toString('base64');
+    const z = await page.evaluate(async (b64) => {
+      const { unzipSync, strFromU8 } = await import('/vendor/fflate@0.8.3/fflate.browser.mjs');
+      const { getPdfJs } = await import('/assets/js/ba.js');
+      const files = unzipSync(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))), pdfjs = await getPdfJs(), out: any = { names: Object.keys(files).sort(), pages: {} };
+      for (const n of out.names) if (n.endsWith('.pdf')) out.pages[n] = (await pdfjs.getDocument({ data: files[n] }).promise).numPages;
+      out.keys = strFromU8(files['cevap-anahtarlari.csv']);
+      return out;
+    }, zipB64);
+    expect(z.names).toEqual(['Kitapcik-Denemesi-A-kitapcigi.pdf', 'Kitapcik-Denemesi-B-kitapcigi.pdf', 'Kitapcik-Denemesi-C-kitapcigi.pdf', 'Kitapcik-Denemesi-D-kitapcigi.pdf', 'cevap-anahtarlari.csv', 'soru-eslesmesi.csv']);
+    for (const n in z.pages) expect(z.pages[n]).toBeGreaterThanOrEqual(2); // her ders yeni sayfada
+    expect(z.keys).toContain(`A;${KEY}`);
+
+    // anahtarları sınava yaz ve planı doğrula
+    await page.locator('#kt-write').click();
+    await expect(page.locator('#kp-status')).toContainText('anahtarları sınava yazıldı');
+    const ex = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
+    expect(ex.booklet).toBe(true); expect(ex.books).toBe(4);
+    for (const L of 'BCD') {
+      const p = ex.sira[L], key = ex[`key${L}`];
+      expect(p.q.slice().sort((a: number, b: number) => a - b)).toEqual([...Array(12).keys()]);
+      expect(p.q.slice(0, 6).every((q: number) => q < 6)).toBe(true); // ders sınırı korunur
+      expect(p.q.indexOf(3) - p.q.indexOf(2)).toBe(1); // 3–4 birlikte ve sırayla
+      expect(p.c[p.q.indexOf(4)]).toEqual([0, 1, 2, 3, 4]); // "Hepsi" şıklı soru
+      expect(p.c[p.q.indexOf(7)]).toEqual([0, 1, 2, 3, 4]); // şıkları tek satırda
+      for (let i = 0; i < 12; i++) expect(key[i]).toBe('ABCDE'[p.c[i].indexOf('ABCDE'.indexOf(KEY[p.q[i]]))]);
+    }
+    expect(['B', 'C', 'D'].some((L) => ex.sira[L].q.some((q: number, i: number) => q !== i))).toBe(true);
+
+    // analizde B kâğıdı A sırasına çevrilir: B anahtarıyla tam doğru kâğıt, A'da da tam doğru olur
+    const back = await page.evaluate(async (e) => {
+      const K = await import('/optik-okuma/kurum/kitapcik.js');
+      return K.answersToA(e.sira.B, e.keyB, 12);
+    }, ex);
+    expect(back).toBe(KEY);
+
+    // A anahtarı sınav formunda değişirse diğer anahtarlar yeniden hesaplanır
+    await page.locator('#tab-sinav').click();
+    await page.locator('#ex-rows button', { hasText: 'Düzenle' }).first().click();
+    await page.locator('#ex-keyA').fill('EEEEEEEEEEEE');
+    await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('kaydedildi');
+    const ex2 = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
+    for (const L of 'BCD') for (let i = 0; i < 12; i++) expect(ex2[`key${L}`][i]).toBe('ABCDE'[ex2.sira[L].c[i].indexOf(4)]);
+
+    expect(external).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('metin katmanı olmayan PDF için açık uyarı', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await createExam(page);
+    await page.locator('#tab-kitapcik').click();
+    const doc = await PDFDocument.create(); doc.addPage([595.28, 841.89]);
+    await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'tarama.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) });
+    await expect(page.locator('#kt-warn')).toContainText('PDF\'te metin yok', { timeout: 20_000 });
+    await expect(page.locator('#kt-make')).toBeDisabled();
+  });
+});
