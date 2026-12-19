@@ -944,6 +944,10 @@ async function loadAll() {
   const sel = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
   if (sel && sel.id === 'tab-sonuc') await renderResults(); if (sel && sel.id === 'tab-analiz') await renderAnalysis();
 }
-window.addEventListener('kp-reload', () => loadAll().catch(fail));
+// başka sekme (kitapçık, salon) sınavı değiştirdiğinde: listeler yenilenir, açık sınav formu güncel kayıtla yeniden doldurulur
+window.addEventListener('kp-reload', () => loadAll().then(() => {
+  const id = editingExam && editingExam.id, fresh = id && exams.find((e) => e.id === id);
+  if (fresh && !$('ex-form').hidden) openExam(fresh);
+}).catch(fail));
 loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
 await tick();
