@@ -7,7 +7,7 @@ const KEY_FIELDS = ['keyA', 'keyB', 'keyC', 'keyD', 'booklet', 'books', 'penalty
 export function scoringChanged(a, b) {
   if (!a || !b) return false;
   if (KEY_FIELDS.some((k) => (a[k] ?? '') !== (b[k] ?? ''))) return true;
-  return JSON.stringify(a.iptal || {}) !== JSON.stringify(b.iptal || {}) || (a.iptalKural || '') !== (b.iptalKural || '');
+  return JSON.stringify(a.iptal || {}) !== JSON.stringify(b.iptal || {}) || (a.iptalKural || '') !== (b.iptalKural || '') || JSON.stringify(a.alt || {}) !== JSON.stringify(b.alt || {});
 }
 
 /**

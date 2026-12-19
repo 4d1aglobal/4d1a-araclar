@@ -10,9 +10,50 @@ export const strToAns = (s) => Array.from(String(s || '')).map((ch) => ({ pick: 
 
 /** Kâğıdın puanlanacağı anahtar (kitapçıklı sınavda kâğıttaki türe göre). */
 export function keyOf(exam, r) {
-  if (!exam.booklet) return effKey(exam, 'A');
+  if (!exam.booklet) return personalKey(exam, 'A', r);
   const ok = (exam.books === 4 ? 'ABCD' : 'AB').includes(r.booklet || 'x') && r.booklet;
-  return ok ? effKey(exam, r.booklet) : '';
+  return ok ? personalKey(exam, r.booklet, r) : '';
+}
+/**
+ * Öğrencinin kâğıdına göre anahtar: birden çok cevabın doğru kabul edildiği sorularda öğrenci kabul edilen
+ * şıklardan birini işaretlediyse anahtarda o şık yer alır. Böylece net, karne, döküm ve yanlış defteri aynı sonucu verir.
+ */
+function personalKey(exam, L, r) {
+  const key = effKey(exam, L), alt = exam.alt && exam.alt[L];
+  if (!alt || !r || !r.answers) return key;
+  const a = key.split(''), ans = String(r.answers);
+  for (const q in alt) { const i = q - 1, ch = ans[i]; if (i < a.length && LET.includes(a[i]) && ch && LET.includes(ch) && alt[q].includes(ch)) a[i] = ch; }
+  return a.join('');
+}
+/** Kabul edilen ikinci (üçüncü…) cevabı işaretlemiş kâğıtta o şıkkı anahtar şıkkına çevirir (soru analizleri için). */
+export function normAlt(exam, L, answers) {
+  const alt = exam.alt && exam.alt[L]; if (!alt) return answers;
+  const key = effKey(exam, L), a = String(answers || '').split('');
+  for (const q in alt) { const i = q - 1; if (LET.includes(key[i] || '-') && a[i] && LET.includes(a[i]) && alt[q].includes(a[i])) a[i] = key[i]; }
+  return a.join('');
+}
+/**
+ * Birden çok cevabın doğru kabul edildiği sorular. Metin: "12=AC, 30=BD" (kitapçıksız ya da A kitapçığı),
+ * kitapçıklı sınavda ayrıca "B: 7=AC" satırları. Döner: { map: { A: { 12: 'AC' } }, errors }.
+ * Anahtardaki şık her zaman doğrudur; burada yazılanlar ona eklenir.
+ */
+export function parseAlt(text, n, books = 0, choices = 5) {
+  const map = {}, errors = [], allowed = books === 4 ? 'ABCD' : books ? 'AB' : 'A', lets = LET.slice(0, choices);
+  String(text || '').split(/\n|;/).forEach((line) => {
+    const t = line.trim(); if (!t) return;
+    const m = /^([A-Da-d])\s*[:)]\s*(.*)$/.exec(t);
+    const L = m ? m[1].toUpperCase() : 'A', rest = m ? m[2] : t;
+    if (!allowed.includes(L)) { errors.push(`${L} kitapçığı bu sınavda yok.`); return; }
+    for (const part of rest.split(/\s*,\s*/).filter(Boolean)) {
+      const r = /^(\d+)\s*[=:]?\s*([A-Ea-e](?:\s*[\/&+]?\s*[A-Ea-e])+)$/.exec(part.trim());
+      if (!r) { errors.push(`"${part}" anlaşılmadı; "12=AC" biçiminde yazın.`); continue; }
+      const q = +r[1], ls = [...new Set(r[2].toUpperCase().replace(/[^A-E]/g, ''))].join('');
+      if (q < 1 || q > n) { errors.push(`${q}: soru numarası 1–${n} arasında olmalı.`); continue; }
+      if ([...ls].some((c) => !lets.includes(c))) { errors.push(`${q}: şıklar ${lets[0]}–${lets[lets.length - 1]} arasında olmalı.`); continue; }
+      (map[L] = map[L] || {})[q] = ls;
+    }
+  });
+  return { map, errors };
 }
 
 /**
@@ -101,14 +142,17 @@ export function averages(rows) {
  */
 export function rowsInA(exam, rows) {
   return rows.filter((x) => x.ev.ok).map((x) => {
-    if (!exam.booklet || x.booklet === 'A') return x;
-    const a = answersToA(exam.sira && exam.sira[x.booklet], x.answers || '', exam.n);
+    const L = exam.booklet ? x.booklet : 'A', own = exam.alt ? normAlt(exam, L, x.answers) : x.answers;
+    if (!exam.booklet || x.booklet === 'A') return own === x.answers ? x : { ...x, answers: own };
+    const a = answersToA(exam.sira && exam.sira[x.booklet], own || '', exam.n);
     return a == null ? null : { ...x, answers: a };
   }).filter(Boolean);
 }
 /**
  * Soru analizi. Kitapçıklı sınavda yalnızca A kitapçığı (ve türü boş olmayan) kâğıtlar katılır, çünkü B'de soru sırası farklıdır.
- * Döner: her soru için { q, key, dogru (oran), dagilim: {A:..,E:..,bos,gecersiz}, ayirt (üst %27 − alt %27 doğru oranı), zorluk }.
+ * Döner: her soru için { q, key, dogru (oran), dagilim: {A:..,E:..,bos,gecersiz}, ayirt (üst %27 − alt %27 doğru oranı),
+ * rpb (nokta çift serili: soru ile sınavın geri kalanı arasındaki korelasyon), ustCeldirici (üst grupta doğru şıktan çok
+ * seçilen yanlış şık, yoksa ''), zorluk }.
  */
 export function itemAnalysis(exam, rows) {
   const use = rowsInA(exam, rows);
@@ -117,15 +161,44 @@ export function itemAnalysis(exam, rows) {
   const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
   const top = sorted.slice(0, k), bot = sorted.slice(-k);
   const right = (x, q) => x.answers[q] === key[q];
+  const totals = use.map((x) => { let t = 0; for (let q = 0; q < n; q++) if (LET.includes(key[q] || '-') && right(x, q)) t++; return t; });
   for (let q = 0; q < n; q++) {
     if (!LET.includes(key[q] || '-')) { out.push({ q, key: '-', iptal: true }); continue; }
     const d = { bos: 0, gecersiz: 0 }; for (const ch of LET.slice(0, exam.choices)) d[ch] = 0;
     use.forEach((x) => { const a = x.answers[q] || ' '; if (a === ' ') d.bos++; else if (a === '*') d.gecersiz++; else d[a] = (d[a] || 0) + 1; });
     const dogru = (d[key[q]] || 0) / use.length;
     const ayirt = top.filter((x) => right(x, q)).length / top.length - bot.filter((x) => right(x, q)).length / bot.length;
-    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
+    const item = use.map((x) => (right(x, q) ? 1 : 0)), rest = totals.map((t, i) => t - item[i]);
+    const tc = {}; top.forEach((x) => { const a = x.answers[q] || ' '; if (LET.includes(a)) tc[a] = (tc[a] || 0) + 1; });
+    const ust = Object.entries(tc).filter(([ch]) => ch !== key[q]).sort((a, b) => b[1] - a[1])[0];
+    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, rpb: corr(item, rest), ustCeldirici: ust && ust[1] > (tc[key[q]] || 0) ? ust[0] : '', zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
   }
   return out;
+}
+/** Pearson korelasyonu; değişkenlerden biri sabitse null. */
+function corr(a, b) {
+  const n = a.length; if (n < 3) return null;
+  const ma = avg(a), mb = avg(b); let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+  return saa && sbb ? sab / Math.sqrt(saa * sbb) : null;
+}
+/**
+ * Sınavın bütün ölçüleri (doğru sayısı üzerinden; iptal edilen sorular dışarıda):
+ * { n (kâğıt), k (soru), ort, ss (standart sapma), kr20 (güvenirlik), sem (ölçme standart hatası, soru cinsinden), yorum }.
+ * KR-20 en az 5 kâğıt ve 5 soru ister; daha azında null döner.
+ */
+export function testStats(exam, rows) {
+  const use = rowsInA(exam, rows), key = effKey(exam, 'A');
+  const qs = []; for (let q = 0; q < exam.n; q++) if (LET.includes(key[q] || '-')) qs.push(q);
+  const N = use.length, K = qs.length;
+  if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '' };
+  const tot = use.map((x) => qs.filter((q) => x.answers[q] === key[q]).length), ort = avg(tot);
+  const vr = tot.reduce((s, t) => s + (t - ort) * (t - ort), 0) / N, ss = Math.sqrt(vr);
+  let pq = 0; for (const q of qs) { const p = use.filter((x) => x.answers[q] === key[q]).length / N; pq += p * (1 - p); }
+  const kr20 = vr > 0 ? (K / (K - 1)) * (1 - pq / vr) : null;
+  const sem = kr20 != null ? ss * Math.sqrt(Math.max(0, 1 - kr20)) : null;
+  const yorum = kr20 == null ? '' : kr20 >= 0.9 ? 'çok iyi' : kr20 >= 0.8 ? 'iyi' : kr20 >= 0.7 ? 'kabul edilebilir' : kr20 >= 0.5 ? 'zayıf' : 'düşük';
+  return { n: N, k: K, ort, ss, kr20, sem, yorum };
 }
 
 /**

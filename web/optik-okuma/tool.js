@@ -202,7 +202,7 @@ function showDetail(s) {
         else if (a.st === 'supheli' && a.sc[k] >= O.MAYBE) col = '#e08a00';
         else if (a.pick === k) col = a.st === 'supheli' ? '#e08a00' : '#1f9d55';
         if (!col) continue;
-        const b = O.bubble(q, k, s.n), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.geom(s.n).r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
+        const b = O.placed(s, q, k), p = O.project(s.H, b[0], b[1]), p2 = O.project(s.H, b[0] + O.geom(s.n).r + 0.5, b[1]), r = Math.hypot(p2[0] - p[0], p2[1] - p[1]) * sc;
         x.strokeStyle = col; x.beginPath(); x.arc(p[0] * sc, p[1] * sc, r, 0, Math.PI * 2); x.stroke();
       }
     });
@@ -240,7 +240,7 @@ function showDetail(s) {
   for (const q of list) {
     const a = s.answers[q], d = document.createElement('div'); d.className = 'oo-flag';
     const t = document.createElement('label'); t.htmlFor = `fx-${s.id}-${q}`;
-    t.textContent = `${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : a.st === 'elle' ? 'elle düzeltildi' : 'soluk ya da silinti'}`;
+    t.textContent = `${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : a.st === 'elle' ? 'elle düzeltildi' : O.why(a)}`;
     const sel = document.createElement('select'); sel.id = t.htmlFor;
     for (const [v, l] of [['-2', 'Geçersiz (yanlış say)'], ['-1', 'Boş'], ...O.LET.slice(0, s.choices).split('').map((ch, i) => [String(i), ch])]) {
       const op = document.createElement('option'); op.value = v; op.textContent = l; if (Number(v) === a.pick) op.selected = true; sel.appendChild(op);
@@ -293,7 +293,7 @@ async function pixelsOf(s) {
 }
 /** Sorunun satırını düzeltilmiş (döndürülmüş) olarak çizer ve şüpheli yuvarlakları halkayla gösterir. */
 async function drawRow(s, q) {
-  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.bubble(q, 0, s.n), bl = O.bubble(q, s.choices - 1, s.n);
+  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.placed(s, q, 0), bl = O.placed(s, q, s.choices - 1);
   const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
   c.width = 640; c.height = Math.round(box.h * ppm);
   const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
@@ -307,7 +307,7 @@ async function drawRow(s, q) {
   const a = s.answers[q]; x.lineWidth = 3;
   for (let k = 0; k < s.choices; k++) {
     if (a.sc[k] < O.MAYBE) continue;
-    const b = O.bubble(q, k, s.n); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
+    const b = O.placed(s, q, k); x.strokeStyle = a.sc[k] >= O.FILL ? (a.st === 'cift' ? '#d93025' : '#1f9d55') : '#e08a00';
     x.beginPath(); x.arc((b[0] - box.x) * ppm, (b[1] - box.y) * ppm, (O.geom(s.n).r + 0.7) * ppm, 0, Math.PI * 2); x.stroke();
   }
 }
@@ -326,7 +326,7 @@ async function showReview() {
     return;
   }
   const { s, q } = cur, a = s.answers[q], left = O.reviewQueue(sheets).length, i = sheets.indexOf(s) + 1;
-  $('rv-info').textContent = `${left} soru kaldı · ${i}. kâğıt (${s.label}${s.no ? ', no ' + s.no : ''}) · ${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}${a.pick >= 0 ? ` · okunan: ${O.LET[a.pick]}` : ''}`;
+  $('rv-info').textContent = `${left} soru kaldı · ${i}. kâğıt (${s.label}${s.no ? ', no ' + s.no : ''}) · ${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : O.why(a)}${a.pick >= 0 ? ` · okunan: ${O.LET[a.pick]}` : ''}`;
   $('rv-canvas').hidden = false;
   for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
   btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2));

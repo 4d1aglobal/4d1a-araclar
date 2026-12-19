@@ -8,7 +8,7 @@ import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAnalysis, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage } from './dokum.js';
@@ -176,6 +176,8 @@ function examFormInfo() {
   const cnt = k.list.filter(Boolean).length;
   const ip = parseCancelled($('ex-iptal').value, n, booklet ? (four ? 4 : 2) : 0), ipN = Object.values(ip.map).reduce((a, x) => a + x.length, 0);
   $('ex-iptal-info').textContent = ip.errors.length ? ip.errors.join(' ') : ipN ? `İptal: ${Object.entries(ip.map).map(([L, q]) => `${booklet ? L + ' kitapçığı ' : ''}${q.join(', ')}`).join(' · ')}. Kaydedince bütün sonuçlar yeniden hesaplanır.` : '';
+  const al = parseAlt($('ex-alt').value, n, booklet ? (four ? 4 : 2) : 0, Number($('ex-choices').value)), alN = Object.values(al.map).reduce((a, x) => a + Object.keys(x).length, 0);
+  $('ex-alt-info').textContent = al.errors.length ? al.errors.join(' ') : alN ? `Birden çok doğru: ${Object.entries(al.map).map(([L, m]) => `${booklet ? L + ' kitapçığı ' : ''}${Object.entries(m).map(([q, ls]) => `${q}. soru ${ls.split('').join(' ya da ')}`).join(', ')}`).join(' · ')}. Anahtardaki şık da doğru sayılır.` : '';
   $('ex-kazanim-info').textContent = k.errors.length ? k.errors.join(' ') : cnt ? `${cnt} soruya kazanım atandı.` : '';
 }
 function applyTemplate(t) {
@@ -193,7 +195,7 @@ function openExam(x) {
     $('ex-books').value = x.books === 4 ? '4' : '2';
     for (const L of 'ABCD') $(`ex-key${L}`).value = x[`key${L}`] || '';
     $('ex-kazanim').value = (x.kazanimText || '');
-    $('ex-iptal').value = x.iptalText || ''; $('ex-iptal-kural').value = x.iptalKural || '';
+    $('ex-iptal').value = x.iptalText || ''; $('ex-iptal-kural').value = x.iptalKural || ''; $('ex-alt').value = x.altText || '';
     examFormInfo();
   } else { $('ex-tarih').value = new Date().toISOString().slice(0, 10); applyTemplate(tplById('serbest')); }
   $('ex-ad').focus();
@@ -201,7 +203,7 @@ function openExam(x) {
 $('ex-new').addEventListener('click', () => openExam(null));
 $('ex-cancel').addEventListener('click', () => { $('ex-form').hidden = true; editingExam = null; });
 $('ex-tpl').addEventListener('change', () => { const t = tplById($('ex-tpl').value); applyTemplate(t); if (!$('ex-ad').value) $('ex-ad').value = t.ad.replace(/ \(.*/, ''); });
-['ex-n', 'ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD', 'ex-sections', 'ex-kazanim', 'ex-iptal'].forEach((id) => $(id).addEventListener('input', examFormInfo));
+['ex-n', 'ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD', 'ex-sections', 'ex-kazanim', 'ex-iptal', 'ex-alt'].forEach((id) => $(id).addEventListener('input', examFormInfo));
 $('ex-booklet').addEventListener('change', examFormInfo);
 $('ex-books').addEventListener('change', examFormInfo);
 $('ex-keyfile').addEventListener('change', async () => {
@@ -243,6 +245,7 @@ function examFromForm() {
     keyA: keyClean($('ex-keyA').value), keyB: keyClean($('ex-keyB').value), keyC: keyClean($('ex-keyC').value), keyD: keyClean($('ex-keyD').value),
     sections: sec.sections.map((s) => ({ ...s, code: codeOf(s.name) })), kazanim: kz.list, kazanimText: $('ex-kazanim').value,
     iptal: parseCancelled($('ex-iptal').value, n, $('ex-booklet').checked ? ($('ex-books').value === '4' ? 4 : 2) : 0).map, iptalText: $('ex-iptal').value, iptalKural: $('ex-iptal-kural').value,
+    alt: parseAlt($('ex-alt').value, n, $('ex-booklet').checked ? ($('ex-books').value === '4' ? 4 : 2) : 0, Number($('ex-choices').value)).map, altText: $('ex-alt').value,
   };
   // kitapçık hazırlayıcıdan gelen soru sırası: A anahtarı değişince diğer anahtarlar da yeniden hesaplanır
   if (x.sira) {
@@ -257,13 +260,13 @@ $('ex-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
   const x = examFromForm();
   if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
-  const ipChanged = editingExam && (JSON.stringify(editingExam.iptal || {}) !== JSON.stringify(x.iptal || {}) || (editingExam.iptalKural || '') !== x.iptalKural);
+  const ipChanged = editingExam && (JSON.stringify(editingExam.iptal || {}) !== JSON.stringify(x.iptal || {}) || (editingExam.iptalKural || '') !== x.iptalKural || JSON.stringify(editingExam.alt || {}) !== JSON.stringify(x.alt || {}));
   // anahtar/iptal değişikliği: eski ayar saklanır, neti ya da sırası değişen öğrenciler kaydedilir
   let changeNote = '';
   if (editingExam && editingExam.id && scoringChanged(editingExam, x)) {
     const res = await DB.byExam(editingExam.id);
     if (res.length) {
-      const deg = keyChanges(editingExam, x, res), pick = (e) => ({ keyA: e.keyA, keyB: e.keyB, keyC: e.keyC, keyD: e.keyD, iptal: e.iptal, iptalKural: e.iptalKural, penalty: e.penalty });
+      const deg = keyChanges(editingExam, x, res), pick = (e) => ({ keyA: e.keyA, keyB: e.keyB, keyC: e.keyC, keyD: e.keyD, iptal: e.iptal, iptalKural: e.iptalKural, alt: e.alt, penalty: e.penalty });
       x.anahtarGecmis = [...(editingExam.anahtarGecmis || []), { tarih: new Date().toISOString(), ...pick(editingExam) }].slice(-10);
       x.anahtarDegisim = { tarih: new Date().toISOString(), degisen: deg, toplam: res.length };
       changeNote = ` Puanlama değişti: ${res.length} kâğıttan ${deg.length} öğrencinin neti ya da sırası değişti (Sonuçlar sekmesinde liste var).`;
@@ -420,7 +423,7 @@ async function showReview() {
     return;
   }
   const a = s.answers[it.q];
-  $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · ${it.q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : 'soluk ya da silinti'}`;
+  $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · ${it.q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : O.why(a)}`;
   $('rd-rv-canvas').hidden = false;
   for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
   btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2)); btn('Okunduğu gibi', () => decide(a.pick));
@@ -831,7 +834,7 @@ $('rs-sms-csv').addEventListener('click', async () => {
 /* ---------- analiz ---------- */
 async function renderAnalysis() {
   const ex = exams.find((x) => String(x.id) === $('an-exam').value);
-  for (const id of ['an-avg-head', 'an-avg-rows', 'an-item-head', 'an-item-rows', 'an-out-rows', 'an-progress']) $(id).textContent = '';
+  for (const id of ['an-avg-head', 'an-avg-rows', 'an-item-head', 'an-item-rows', 'an-out-rows', 'an-progress', 'an-test-stats']) $(id).textContent = '';
   if (!ex) return;
   const all = await examRows(ex), secs = ex.sections || [];
   // şube ortalamaları
@@ -847,14 +850,17 @@ async function renderAnalysis() {
   // soru analizi
   const items = itemAnalysis(ex, all);
   $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${ex.booklet ? (ex.sira ? ' Kitapçıklar panelde hazırlandığı için bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.' : ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.') : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
+  const ts = testStats(ex, all), f2 = (v) => v.toFixed(2).replace('.', ',');
+  $('an-test-stats').textContent = ts.kr20 == null ? (items.length ? 'Güvenirlik hesabı için en az 5 kâğıt ve 5 soru gerekiyor.' : '') : `Güvenirlik (KR-20): ${f2(ts.kr20)}, ${ts.yorum}. Ortalama ${fmt(ts.ort)} doğru, standart sapma ${fmt(ts.ss)}. Ölçme hatası ±${fmt(ts.sem)} soru: bir öğrencinin doğru sayısı tekrar ölçülse bu kadar oynayabilir; aradaki fark bundan küçük olan iki öğrenciyi kesin olarak ayırmayın.${ts.kr20 < 0.7 ? ' Güvenirlik düşük: soru sayısı az, sorular birbirinden çok farklı konularda ya da bazı sorularda anahtar hatası olabilir.' : ''}`;
   const L = O.LET.slice(0, ex.choices).split('');
-  for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt/.test(c) ? 'n' : ''));
+  for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Nokta çift serili', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt|serili/.test(c) ? 'n' : ''));
   for (const it of items) {
     const sec = secs.find((s) => it.q + 1 >= s.from && it.q + 1 <= s.to);
     if (it.iptal) { $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', 'iptal'])); continue; }
     const maxWrong = Math.max(...L.filter((ch) => ch !== it.key).map((ch) => it.dagilim[ch] || 0));
-    const notes = []; if (it.ayirt < 0.2) notes.push('gözden geçirin'); if (maxWrong > (it.dagilim[it.key] || 0)) notes.push('anahtarı kontrol edin');
-    $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
+    const notes = []; if (it.ayirt < 0.2) notes.push('gözden geçirin');
+    if (maxWrong > (it.dagilim[it.key] || 0) || (it.rpb != null && it.rpb < 0) || it.ustCeldirici) notes.push(it.ustCeldirici ? `anahtarı kontrol edin (başarılı öğrenciler ${it.ustCeldirici} seçmiş)` : 'anahtarı kontrol edin');
+    $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), tdN(it.rpb == null ? '–' : it.rpb.toFixed(2).replace('.', ',')), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
   }
   // kazanım
   const outs = outcomeAnalysis(ex, all);
