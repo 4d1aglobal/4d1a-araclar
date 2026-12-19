@@ -84,3 +84,6 @@
 .kp-cl-eksik { color: #8a1c14; }
 .kp-cl-eksik .kp-cl-m { color: #b3261e; }
 .kp-cl-bilgi { color: #555b63; }
+.kp-fieldset { border: 1px solid #d6d9de; border-radius: 6px; padding: .25rem .75rem .5rem; margin: .5rem 0; }
+.kp-fieldset legend { padding: 0 .25rem; font-weight: 600; }
+#yks-ayt { display: flex; flex-wrap: wrap; gap: 0 1rem; }
