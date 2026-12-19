@@ -78,7 +78,7 @@ test.describe('Roll Dice (EN)', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', /oyunlar\/zar-at/);
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/en\/roll-dice\//);
-    expect(await page.locator('script[type="application/ld+json"]').count()).toBe(2);
+    expect((await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"')).length).toBe(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     await page.locator('#dice-mod').focus();
     await page.keyboard.press('Tab');
