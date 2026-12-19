@@ -37,6 +37,15 @@ function examChanged() {
   refresh();
 }
 
+/**
+ * Karıştırmada kullanılacak ders aralıkları: sınavda yazılıysa onlar; yoksa PDF'te numaralaması 1'den yeniden başlayan
+ * testler (her soru kendi testi içinde kalsın).
+ */
+function sectionsFor(ex, an) {
+  if ((ex.sections || []).length) return ex.sections;
+  return (an.tests || []).map(([from, to], k) => ({ name: `${k + 1}. test`, from, to }));
+}
+
 /** Plan ve anahtarları güncel seçeneklerle hesaplar. */
 function current() {
   const ex = exam(); if (!ex || !src || !src.an.questions.length) return null;
@@ -44,12 +53,12 @@ function current() {
   const byNo = new Map(an.questions.map((q, i) => [i, q]));
   const plan = makePlan({
     n, choices: ex.choices, books, seed: `${ex.id}|${$('kt-seed').value || 1}`,
-    groups: an.groups, sections: ex.sections || [], shuffleQ: $('kt-q').checked, shuffleC: $('kt-c').checked,
+    groups: an.groups, sections: sectionsFor(ex, an), shuffleQ: $('kt-q').checked, shuffleC: $('kt-c').checked,
     canShuffle: (q) => { const x = byNo.get(q); return !!(x && x.choices && !x.keep); },
   });
   const keyA = keyClean($('kt-key').value), keys = {};
   for (const L in plan) keys[L] = keyA.length >= n ? keyFor(plan[L], keyA) : '';
-  return { ex, an, n, books, plan, keys, keyA };
+  return { ex, an, n, books, plan, keys, keyA, secs: sectionsFor(ex, an) };
 }
 
 function refresh() {
@@ -66,7 +75,10 @@ function refresh() {
   an.warnings.forEach(add);
   if (ex && an.questions.length && an.questions.length !== ex.n) add(`PDF'te ${an.questions.length} soru bulundu, sınav ${ex.n} soruluk. Sınavın soru sayısını ya da PDF'i düzeltin.`);
   if (ex && an.questions.length && an.questions[0].no !== 1) add(`İlk soru ${an.questions[0].no}. soru; kitapçıkta numaralar 1'den başlayacak.`);
-  if (ex && !(ex.sections || []).length && $('kt-q').checked) add('Sınavda ders aralığı yok: sorular bütün kitapçık içinde karıştırılır. Dersler varsa "Sınavlar" sekmesinde yazın.');
+  const tests = an.tests || [], span = (t) => t.map(([a, b]) => `${a}–${b}`).join(', ');
+  if (tests.length) add(`PDF'te soru numaraları her testte 1'den başlıyor: ${tests.length} test bulundu (bütün kitapçıkta ${span(tests)}). Kitapçıklarda da her test 1'den numaralanır.`);
+  if (ex && !(ex.sections || []).length && $('kt-q').checked) add(tests.length ? 'Sınavda ders aralığı yok: sorular PDF\'teki testlerin kendi içinde karıştırılır. Ders adlarını görmek için "Sınavlar" sekmesinde dersleri yazın.' : 'Sınavda ders aralığı yok: sorular bütün kitapçık içinde karıştırılır. Dersler varsa "Sınavlar" sekmesinde yazın.');
+  else if (ex && tests.length && span(tests) !== span((ex.sections || []).map((x) => [x.from, x.to]))) add(`Sınavdaki ders aralıkları (${span(ex.sections.map((x) => [x.from, x.to]))}) PDF'teki testlerle uyuşmuyor. Basmadan önce "Sınavlar" sekmesindeki dersleri kontrol edin.`);
   if (c) {
     for (const L in c.plan) {
       const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
@@ -109,7 +121,7 @@ async function openPdf(file) {
   // mürekkep sınırları: soru altındaki boşluğu kırp, şekilleri koru
   for (const q of an.questions) {
     q.parts = q.parts.map((p) => {
-      const G = grays[p.page], [x0, x1] = an.colsX[p.col], b = inkBounds(G.g, G.w, G.h, SC, p, x0, x1);
+      const G = grays[p.page], [x0, x1] = an.colsX[p.col], b = inkBounds(G.g, G.w, G.h, SC, p, x0, x1, p.bottom >= an.pages[p.page].bottom - 1);
       return b ? { ...p, top: Math.min(p.top, b.top), bottom: b.bottom } : null;
     }).filter(Boolean);
     if (q.choices && q.parts.length === 1) {
@@ -183,14 +195,14 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover) {
     pg.pushOperators(pushGraphicsState(), rectangle(tx0, ty, tw * s, hh * s), clip(), endPath());
     pg.drawPage(embeds[page], { x: tx0 - sx0 * s, y: ty - (srcH - bottom) * s, xScale: s, yScale: s });
     pg.pushOperators(popGraphicsState());
-    for (const { box, label } of masks) {
+    for (const { box, label, left } of masks) {
       const bx = tx0 + (box.x0 - sx0) * s, by = ty + (bottom - box.bottom) * s;
       pg.drawRectangle({ x: bx, y: by, width: (box.x1 - box.x0) * s, height: (box.bottom - box.top) * s, color: white });
       // yeni etiket maskenin sağ kenarına yaslanır (uzun numara sola, kenar boşluğuna taşar); yine sığmazsa küçülür
       const mw = (box.x1 - box.x0) * s, room = mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
       let size = box.size * s * 0.92; const w0 = bold.widthOfTextAtSize(label, size); if (w0 > room) size *= room / w0;
       const lw = bold.widthOfTextAtSize(label, size);
-      pg.drawText(label, { x: lw > mw ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
+      pg.drawText(label, { x: lw > mw && !left ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
     }
     y += hh * s;
   };
@@ -206,17 +218,21 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover) {
     pg.pushOperators(popGraphicsState());
     y += hh + 6; pageTop = y;
   }
-  const secs = c.ex.sections || [], secOf = (i) => secs.findIndex((s) => i + 1 >= s.from && i + 1 <= s.to);
+  const secs = c.secs || [], secOf = (i) => secs.findIndex((s) => i + 1 >= s.from && i + 1 <= s.to);
   let lastSec = -2;
   const p = c.plan[L];
   p.q.forEach((orig, i) => {
-    const q = an.questions[orig], label = `${i + 1}.`;
-    const blocks = [];
+    // PDF'te numaralama her testte 1'den başlıyorsa kitapçıkta da öyle (ÖSYM ve yayınevi kitapçıkları gibi)
+    const sx0 = secOf(i), q = an.questions[orig], label = `${(an.tests || []).length && sx0 >= 0 ? i + 2 - secs[sx0].from : i + 1}.`;
+    const blocks = [], n0 = parseInt(label, 10);
+    // bağlı soru grubunun giriş satırı ("30 - 31. soruları …"): yeni numaralar
+    const introMask = q.intro ? [{ box: q.intro.box, label: `${n0}${q.intro.ve ? ' ve ' : ' - '}${n0 + q.intro.span}${q.intro.dot ? '.' : ''}`, left: true }] : [];
+    const firstMasks = [...introMask, ...(q.num ? [{ box: q.num, label }] : [])];
     if (q.choices) {
       const part = q.parts[0], cells = q.choices.cells;
-      blocks.push({ page: part.page, col: part.col, top: part.top, bottom: cells[0].top, masks: q.num ? [{ box: q.num, label }] : [] });
+      blocks.push({ page: part.page, col: part.col, top: part.top, bottom: cells[0].top, masks: firstMasks });
       p.c[i].forEach((oc, j) => { const cell = cells[oc]; blocks.push({ page: part.page, col: part.col, top: cell.top, bottom: cell.bottom, masks: cell.box ? [{ box: cell.box, label: `${LET[j]})` }] : [] }); });
-    } else q.parts.forEach((part, k) => blocks.push({ ...part, masks: k === 0 && q.num ? [{ box: q.num, label }] : [] }));
+    } else q.parts.forEach((part, k) => blocks.push({ ...part, masks: k === 0 ? firstMasks : [] }));
     // ders başlığı: her ders yeni sayfadan başlar
     const sx = secOf(i);
     let head = 0;

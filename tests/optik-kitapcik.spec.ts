@@ -110,6 +110,37 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     expect(errors).toEqual([]);
   });
 
+  test('gerçek kitapçık düzeni: her testte 1\'den numaralama, dar sütun arası, açıklama maddeleri, grup girişi', async ({ page }) => {
+    // ÖSYM ve yayınevi kitapçıklarındaki düzenin yapay karşılığı (gerçek kitapçıklar telifli olduğu için depoya konmaz):
+    // test başında "1. Bu testte … soru vardır." maddeleri, iki test (1–6 ve 1–6), sütunlar arası 8 pt, "4 - 5. soruları …" girişi.
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const { analyze } = await import('/optik-okuma/kurum/kitapcik.js');
+      const W = 595, H = 842, cw = 5; // öğe genişliği: karakter başına 5 pt
+      const it = (str: string, x: number, y: number, size = 10) => ({ str, x, y, w: str.length * cw, size });
+      const page = (test: string, nos: number[][]) => {
+        const items: any[] = [it('1. ' + test.toUpperCase() + ' TESTI', 230, 40, 11), it('1. Bu testte 6 soru vardir.', 40, 70, 8), it('2. Cevaplarinizi cevap kagidinin ilgili kismina isaretleyiniz.', 40, 82, 8)];
+        nos.forEach((col, c) => col.forEach((no, k) => {
+          const x = c ? 300 : 40, y = 130 + k * 220;
+          if (no === 4) items.push(it('4 - 5. sorulari asagidaki bilgilere gore cevaplayiniz.', x, y - 20));
+          // sol sütun satırları sütun arasına kadar uzanır (x 40–292), sağ sütun 300'de başlar
+          items.push(it(`${no}. ` + 'x'.repeat(46), x, y), it('y'.repeat(50), x + 2, y + 14));
+          for (let j = 0; j < 5; j++) items.push(it(`${'ABCDE'[j]}) secenek ${j}`, x + 2, y + 40 + j * 16));
+        }));
+        items.push(it('Diger sayfaya geciniz.', 480, 800, 9));
+        return { w: W, h: H, items };
+      };
+      const an = analyze([page('Turkce', [[1, 2, 3], [4, 5, 6]]), page('Matematik', [[1, 2, 3], [4, 5, 6]])], 5);
+      return { n: an.questions.length, tests: an.tests, groups: an.groups, locals: an.questions.map((q: any) => q.local), intro: an.questions.filter((q: any) => q.intro).map((q: any) => [q.no, q.intro.span]), choices: an.questions.filter((q: any) => q.choices).length };
+    });
+    expect(r.n).toBe(12);
+    expect(r.tests).toEqual([[1, 6], [7, 12]]);
+    expect(r.locals).toEqual([1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6]);
+    expect(r.groups).toEqual([[4, 5], [10, 11]]);
+    expect(r.intro).toEqual([[4, 1], [10, 1]]);
+    expect(r.choices).toBe(12);
+  });
+
   test('metin katmanı olmayan PDF için açık uyarı', async ({ page }) => {
     await page.goto('/optik-okuma/kurum/');
     await createExam(page);
