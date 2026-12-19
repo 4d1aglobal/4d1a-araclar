@@ -55,7 +55,7 @@ async function addPage(c, label, isSample) {
   const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: cfg.n, choices: cfg.choices });
   const s = { id: ++seq, label, sample: !!isSample, ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H });
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, kalite: r.kalite });
     if (keysPending > 0 && !isSample) {
       // anahtar kâğıdı: kitapçıklı modda kâğıttaki türe göre A ya da B kutusuna yazılır (tür boşsa sırayla A, sonra B)
       const ans = r.answers.map((a) => (a.pick >= 0 ? O.LET[a.pick] : '-')).join('');
@@ -169,7 +169,8 @@ function render() {
       c.append(b, sub);
     });
     const st = td(), pl = document.createElement('span'), f = flagsOf(s);
-    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; fl++; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
+    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; fl++; } else if (O.qualityNote(s.kalite)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Tarama zayıf'; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
+    if (s.ok && O.qualityNote(s.kalite)) pl.title = 'Tarama kalitesi: ' + O.qualityNote(s.kalite) + '.';
     if (s.ok && cfg.booklet && !'AB'.includes(s.booklet || 'x')) pl.textContent = f > 1 ? `Kitapçık + ${f - 1} soru kontrol` : 'Kitapçık türü seçin';
     st.appendChild(pl); if (s.ok) okN++;
     const open = () => { selId = s.id; render(); showDetail(s); };

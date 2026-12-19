@@ -1,6 +1,8 @@
 // Sonuçlar → "Döküm": öğrencinin her sorudaki işareti, anahtar ve sonucu (itiraz ve veli görüşmesi için).
 // Saklanmışsa taranan kâğıdın görüntüsü de gösterilir. Hepsi bu bilgisayarda; yazdırma tarayıcının kendi penceresiyle.
+import { bubble, geom, project } from '../logic.js';
 const LET = 'ABCDE';
+const SHRINK_W = 1100;
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -42,8 +44,19 @@ export function toggleBreakdown(ex, x, tr, span, opts = {}) {
   if (x.gorsel instanceof Blob) {
     url = URL.createObjectURL(x.gorsel);
     const fig = el('figure', null, 'kp-dokum-img'), img = el('img'); img.src = url; img.alt = `${title}: taranan kâğıt`;
-    fig.append(img, el('figcaption', 'Taranan kâğıt (bu bilgisayarda saklanan görüntü)'));
+    const cap = el('figcaption', 'Taranan kâğıt (bu bilgisayarda saklanan görüntü)');
+    fig.append(img, cap);
     wrap.append(fig);
+    // okuma geometrisi saklanmışsa sonuç kâğıdın üstüne çizilir
+    if (x.gorselGeo && x.gorselGeo.H && x.key) {
+      const raw = new Image(); raw.src = url;
+      raw.decode().then(() => {
+        const cv = annotate(raw, x.gorselGeo, x.answers || '', x.key);
+        img.src = url = cv.toDataURL('image/jpeg', 0.85); img.dataset.isaretli = '1';
+        img.alt = `${title}: taranan kâğıt, doğru işaretler yeşil, yanlışlar kırmızı, kaçırılan doğru şık kesik yeşil halkayla`;
+        cap.textContent = 'Taranan kâğıt: yeşil doğru, kırmızı yanlış, kesik yeşil halka doğru şık (bu bilgisayarda saklanan görüntü)';
+      }).catch(() => { /* görüntü çözülemezse işaretsiz kalır */ });
+    }
   } else wrap.append(el('p', 'Bu kâğıdın görüntüsü saklanmamış. Okuma sekmesinde "Kâğıt görüntüsünü itiraz için sakla" açıkken okunan kâğıtların görüntüsü burada görünür.', 'kp-muted'));
   td.append(wrap);
   const acts = el('div', null, 'ba-actions'), pr = el('button', 'Dökümü yazdır', 'ba-btn');
@@ -76,10 +89,42 @@ function printBreakdown(ex, title, rows, hasD, hasK, url) {
   f.srcdoc = html;
 }
 
+/**
+ * Saklanan görüntünün üstüne işaret çizebilmek için okuma geometrisi: küçültülmüş görüntüye göre ölçeklenmiş
+ * dönüşüm (H), soru/şık sayısı ve ince hizalama kaymaları. Kişisel bilgi içermez.
+ */
+export function sheetGeo(s) {
+  if (!s || !s.H || !s.w) return null;
+  const k = Math.min(1, SHRINK_W / s.w), H = s.H.map((v, i) => (i < 6 ? v * k : v));
+  const o = (s.answers || []).map((a) => a.o || null);
+  return { H, n: s.n, choices: s.choices, o: o.some(Boolean) ? o : null };
+}
+/**
+ * Görüntünün üstüne sonucu çizer: doğru işaret yeşil, yanlış işaret kırmızı, doğru şık (yanlış ya da boşsa)
+ * yeşil kesik halka, iptal soru gri. Döner: kanvas. key: öğrencinin anahtarı (birden çok doğru dahil).
+ */
+export function annotate(img, geo, answers, key) {
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const G = geom(geo.n), lw = Math.max(2, c.width / 450);
+  const at = (q, k) => { const b = bubble(q, k, geo.n), o = geo.o && geo.o[q]; return project(geo.H, b[0] + (o ? o[0] : 0), b[1] + (o ? o[1] : 0)); };
+  const rad = (q) => { const p = at(q, 0), b = bubble(q, 0, geo.n), p2 = project(geo.H, b[0] + G.r + 0.6, b[1]); return Math.hypot(p2[0] - p[0], p2[1] - p[1]); };
+  const ring = (q, k, col, dash) => { const p = at(q, k); x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash ? [lw * 1.6, lw * 1.2] : []); x.beginPath(); x.arc(p[0], p[1], rad(q), 0, Math.PI * 2); x.stroke(); };
+  for (let q = 0; q < geo.n; q++) {
+    const a = answers[q] || ' ', k = key[q] || ' ', ki = LET.indexOf(k), ai = LET.indexOf(a);
+    if (k === '-') { if (ai >= 0) ring(q, ai, '#8a8a8a'); continue; }
+    if (ki < 0 || ki >= geo.choices) continue;
+    if (ai === ki) ring(q, ai, '#1f9d55');
+    else { if (ai >= 0 && ai < geo.choices) ring(q, ai, '#d93025'); ring(q, ki, '#1f9d55', true); }
+  }
+  x.setLineDash([]);
+  return c;
+}
+
 /** Taranan kâğıdı itiraz için küçültülmüş JPEG olarak hazırlar (genişlik en çok 1100 px). */
 export async function shrinkImage(src) {
   const img = new Image(); img.src = src; await img.decode();
-  const s = Math.min(1, 1100 / img.naturalWidth), c = document.createElement('canvas');
+  const s = Math.min(1, SHRINK_W / img.naturalWidth), c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.72));

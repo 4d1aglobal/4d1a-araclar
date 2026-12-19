@@ -55,7 +55,7 @@ export async function deleteExam(id) {
 export async function backup() {
   const out = { tur: '4d1a-optik-kurum-yedek', surum: 1, tarih: new Date().toISOString() };
   // kâğıt görüntüleri yedeğe girmez (boyut ve kişisel veri): yalnızca okunan cevaplar yedeklenir
-  for (const s of STORES) out[s] = (await all(s)).map((v) => { if (s !== 'sonuc' || !v.gorsel) return v; const { gorsel, ...rest } = v; return rest; });
+  for (const s of STORES) out[s] = (await all(s)).map((v) => { if (s !== 'sonuc' || !(v.gorsel || v.gorselGeo)) return v; const { gorsel, gorselGeo, ...rest } = v; return rest; });
   return out;
 }
 /** Yedekten geri yükler; mevcut verinin tamamı silinir. */

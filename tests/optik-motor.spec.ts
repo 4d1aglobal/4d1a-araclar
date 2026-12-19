@@ -95,6 +95,8 @@ test.describe('Optik okuma motoru: zor taramalar', () => {
     expect(r.faint).toBe('supheli');
     expect(r.why).toBe('soluk işaret');
     expect(r.g5).toBe(0);
+    const q = await page.evaluate(async () => { const O = await import('/optik-okuma/logic.js'); return [O.qualityNote({ kontrast: 200, kayma: 0.3 }), O.qualityNote({ kontrast: 200, kayma: 1.5 }), O.qualityNote({ kontrast: 60, kayma: 0 })]; });
+    expect(q[0]).toBe(''); expect(q[1]).toContain('kıvrık'); expect(q[2]).toContain('soluk');
   });
 });
 

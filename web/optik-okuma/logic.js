@@ -353,6 +353,14 @@ function confidence(st, top, sec) {
 }
 /* Şüpheli sorunun kısa açıklaması (kontrol ekranı için). */
 function why(a) { return a.why === 'silinti' ? 'yarım silinmiş ikinci işaret' : a.why === 'soluk' ? 'soluk işaret' : 'soluk ya da silinti'; }
+/* Sayfa kalitesi zayıfsa kısa uyarı ('' iyi). Kayma: ince hizalamanın bulduğu en büyük kayma (mm); kontrast: siyah ile kâğıt farkı. */
+function qualityNote(k) {
+  if (!k) return '';
+  var n = [];
+  if (k.kontrast < 90) n.push('tarama soluk ya da çok koyu');
+  if (k.kayma >= 1.2) n.push('kâğıt kıvrık, buruşuk ya da tarayıcıda kaymış');
+  return n.length ? n.join(', ') + '; şüpheli soruları kontrol edin, gerekirse yeniden tarayın' : '';
+}
 /* Okunan kâğıtta q. sorunun k. şıkkının yeri: ince hizalama kayması eklenmiş merkez (mm). */
 function placed(s, q, k) {
   var b = bubble(q, k, s.n), o = s.answers && s.answers[q] && s.answers[q].o;
@@ -545,4 +553,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { placed, why, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
