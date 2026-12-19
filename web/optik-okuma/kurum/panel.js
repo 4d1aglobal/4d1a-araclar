@@ -987,5 +987,14 @@ window.addEventListener('kp-reload', () => loadAll().then(() => {
   const id = editingExam && editingExam.id, fresh = id && exams.find((e) => e.id === id);
   if (fresh && !$('ex-form').hidden) openExam(fresh);
 }).catch(fail));
+// Dar ekranda yatay kaydırılan tablolar klavyeyle de kaydırılabilsin: kutu odaklanabilir bir bölge olur (WCAG 2.1.1).
+function scrollableTables(root) {
+  for (const w of root.querySelectorAll ? root.querySelectorAll('.kp-tablewrap:not([tabindex])') : []) {
+    const h = w.closest('section, .kp-panel, [role=tabpanel]')?.querySelector('h2, h3');
+    w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', `${h ? h.textContent.trim() + ': ' : ''}tablo`);
+  }
+}
+scrollableTables(document);
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.kp-tablewrap')) scrollableTables(n.parentNode); else scrollableTables(n); } }).observe(document.body, { childList: true, subtree: true });
 loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
 await tick();

@@ -84,3 +84,5 @@
 .kp-cl-eksik { color: #8a1c14; }
 .kp-cl-eksik .kp-cl-m { color: #b3261e; }
 .kp-cl-bilgi { color: #555b63; }
+.kp-muted a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 640px) { .ba-tool .kp-tablewrap > table { display: table; overflow: visible; } }

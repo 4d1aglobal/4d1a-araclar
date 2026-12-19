@@ -776,3 +776,6 @@ main section[data-category]:nth-of-type(6n) { --cat: var(--ba-tint-6); }
 @media (prefers-reduced-motion: reduce) { .ba-card .go::after { transition: none; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ba-tint-1: #7aa5ff; --ba-tint-2: #34d399; --ba-tint-3: #fbbf24; --ba-tint-4: #fb7185; --ba-tint-5: #a78bfa; --ba-tint-6: #22d3ee; } }
 :root[data-theme="dark"] { --ba-tint-1: #7aa5ff; --ba-tint-2: #34d399; --ba-tint-3: #fbbf24; --ba-tint-4: #fb7185; --ba-tint-5: #a78bfa; --ba-tint-6: #22d3ee; }
+/* Koyu başlık bandının dışında, açık zeminde duran konum satırı (ör. doğruluk kiti) — kontrast AA */
+.ba-tool > .ba-crumb a { color: var(--ba-primary); }
+.ba-tool > .ba-crumb a:hover { color: var(--ba-primary-strong); }

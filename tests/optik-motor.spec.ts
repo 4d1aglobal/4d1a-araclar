@@ -186,3 +186,21 @@ test.describe('Puanlama ve analiz: birden çok doğru, güvenirlik, nokta çift 
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Optik okuma erişilebilirlik', () => {
+  test('dar ekranda tablolar klavyeyle kaydırılabilir bölge; doğruluk kitinde konum bağlantıları okunur renkte', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/optik-okuma/kurum/');
+    await page.locator('#kg-hide').click();
+    const w = page.locator('#p-sinav .kp-tablewrap').first();
+    await expect(w).toHaveAttribute('tabindex', '0');
+    await expect(w).toHaveAttribute('role', 'region');
+    expect(await w.locator('table').evaluate((t) => getComputedStyle(t).display)).toBe('table');
+    // sonradan eklenen tablo kutusu da odaklanabilir olur
+    const added = await page.evaluate(async () => { const d = document.createElement('div'); d.className = 'kp-tablewrap'; document.querySelector('#p-sinav')!.append(d); await new Promise((r) => setTimeout(r, 0)); return d.tabIndex; });
+    expect(added).toBe(0);
+    await page.goto('/optik-okuma/dogruluk/');
+    const col = await page.locator('.ba-crumb a').first().evaluate((a) => getComputedStyle(a).color);
+    expect(col).not.toBe('rgb(201, 210, 238)');
+  });
+});
