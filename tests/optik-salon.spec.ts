@@ -62,11 +62,11 @@ test.describe('Optik Okuma salon ve dağıtım', () => {
     await expect(page.locator('#rd-rows tr')).toHaveCount(2, { timeout: 30_000 });
     await page.locator('#tab-salon').click();
     const row1 = page.locator('#sl-rows tr').first();
-    await expect(row1.locator('td').nth(4)).toHaveText('2 / 3');
-    await expect(row1.locator('td').nth(5)).toContainText('3.');
-    await expect(row1.locator('td').nth(6)).toContainText(`2. `);
-    await expect(row1.locator('td').nth(6)).toContainText(`(${s2[1][2]} yerine`);
-    await expect(page.locator('#sl-rows tr').nth(1).locator('td').nth(4)).toHaveText('0 / 2');
+    await expect(row1.locator('td').nth(5)).toHaveText('2 / 3');
+    await expect(row1.locator('td').nth(6)).toContainText('3.');
+    await expect(row1.locator('td').nth(7)).toContainText(`2. `);
+    await expect(row1.locator('td').nth(7)).toContainText(`(${s2[1][2]} yerine`);
+    await expect(page.locator('#sl-rows tr').nth(1).locator('td').nth(5)).toHaveText('0 / 2');
     await expect(page.locator('#sl-info')).toContainText('2 kâğıt okundu: 3 öğrenci girmedi, 1 kâğıtta kitapçık atanandan farklı');
     expect(external).toEqual([]);
     expect(errors).toEqual([]);

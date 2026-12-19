@@ -12,6 +12,7 @@ import { bookCount, bookletOpt, parseCancelled, evaluate, rank, averages, itemAn
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage } from './dokum.js';
+import { scoringChanged, keyChanges } from './takip.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -257,7 +258,18 @@ $('ex-form').addEventListener('submit', async (e) => {
   const x = examFromForm();
   if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
   const ipChanged = editingExam && (JSON.stringify(editingExam.iptal || {}) !== JSON.stringify(x.iptal || {}) || (editingExam.iptalKural || '') !== x.iptalKural);
-  try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
+  // anahtar/iptal değişikliği: eski ayar saklanır, neti ya da sırası değişen öğrenciler kaydedilir
+  let changeNote = '';
+  if (editingExam && editingExam.id && scoringChanged(editingExam, x)) {
+    const res = await DB.byExam(editingExam.id);
+    if (res.length) {
+      const deg = keyChanges(editingExam, x, res), pick = (e) => ({ keyA: e.keyA, keyB: e.keyB, keyC: e.keyC, keyD: e.keyD, iptal: e.iptal, iptalKural: e.iptalKural, penalty: e.penalty });
+      x.anahtarGecmis = [...(editingExam.anahtarGecmis || []), { tarih: new Date().toISOString(), ...pick(editingExam) }].slice(-10);
+      x.anahtarDegisim = { tarih: new Date().toISOString(), degisen: deg, toplam: res.length };
+      changeNote = ` Puanlama değişti: ${res.length} kâğıttan ${deg.length} öğrencinin neti ya da sırası değişti (Sonuçlar sekmesinde liste var).`;
+    }
+  }
+  try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}${changeNote}`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
 });
 $('ex-form-pdf').addEventListener('click', async () => {
   const x = examFromForm(), b = $('ex-form-pdf'); b.disabled = true;
@@ -579,12 +591,26 @@ async function examRows(ex) {
   const rows = (await DB.byExam(ex.id)).map((r) => { const st = byNo.get(r.no) || {}; return { ...r, ad: st.ad || '', sinif: st.sinif || '', veliTel: st.veliTel || '', key: keyOf(ex, r), ev: evaluate(ex, r, P) }; });
   return rank(rows, ex.scoreType && P ? 'puan' : 'net');
 }
+/** Son anahtar/iptal değişikliğinin etkisi: neti ya da sırası değişen öğrenciler. */
+function renderKeyChange(ex) {
+  const box = $('rs-keychange'), d = ex.anahtarDegisim; box.hidden = !d; $('rs-kc-rows').textContent = '';
+  if (!d) return;
+  const byNo = new Map(students.map((s) => [s.no, s])), f = (v) => (v == null ? '–' : fmt(v));
+  $('rs-kc-sum').textContent = `Son puanlama değişikliği (${new Date(d.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}): ${d.toplam} kâğıttan ${d.degisen.length} öğrencinin neti ya da sırası değişti.${d.degisen.length ? ' Karne ve veli bağlantısı gönderdiyseniz bu öğrencilere yenisini iletin.' : ''}`;
+  for (const c of d.degisen) $('rs-kc-rows').append(trOf([tdN(c.no), (byNo.get(c.no) || {}).ad || '', tdN(f(c.eskiNet)), tdN(f(c.yeniNet)), tdN(c.eskiSira ?? '–'), tdN(c.yeniSira ?? '–')]));
+}
+$('rs-kc-xlsx').addEventListener('click', () => {
+  const ex = curResExam(); if (!ex || !ex.anahtarDegisim) return;
+  const byNo = new Map(students.map((s) => [s.no, s]));
+  xlsxDownload([['No', 'Ad soyad', 'Şube', 'Eski net', 'Yeni net', 'Eski sıra', 'Yeni sıra'], ...ex.anahtarDegisim.degisen.map((c) => [c.no, (byNo.get(c.no) || {}).ad || '', (byNo.get(c.no) || {}).sinif || '', c.eskiNet, c.yeniNet, c.eskiSira, c.yeniSira])], `anahtar-degisikligi-${fileSafe(ex.ad)}.xlsx`, 'Değişenler').catch(fail);
+});
 const curResExam = () => exams.find((x) => String(x.id) === $('rs-exam').value) || null;
 let lastRows = [], lastAbsent = [];
 async function renderResults() {
   const ex = curResExam(), head = $('rs-head'), tb = $('rs-rows'), tiles = $('rs-tiles'); head.textContent = ''; tb.textContent = ''; tiles.textContent = ''; $('rs-links-box').hidden = true;
   if (!ex) { $('rs-info').textContent = 'Sınav yok.'; lastRows = []; return; }
   const all = await examRows(ex), sinif = $('rs-sinif').value, sort = $('rs-sort').value;
+  renderKeyChange(ex);
   let rows = all.filter((x) => !sinif || x.sinif === sinif);
   rows.sort(sort === 'no' ? (a, b) => collator.compare(a.no, b.no) : (a, b) => (a.sira || 1e9) - (b.sira || 1e9));
   lastRows = rows;

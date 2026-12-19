@@ -5,6 +5,7 @@ import * as O from '../logic.js';
 import { studentFormsPdf } from '../form.js';
 import * as DB from './db.js';
 import { parseHalls, place, hallSummary, distributionCheck } from './salon.js';
+import { reconcile } from './takip.js';
 
 const $ = (id) => document.getElementById(id);
 const VENDOR = new URL('../../vendor/', import.meta.url).href;
@@ -54,17 +55,33 @@ async function render() {
   if (!plan) return;
   const sum = hallSummary(plan), rows = await DB.byExam(ex.id), byNo = new Map(students.map((s) => [String(s.no), s]));
   const chk = rows.length ? distributionCheck(plan, rows, byNo) : null;
+  const teslim = plan.teslim || [], rec = reconcile(plan.salonlar, teslim, chk ? chk.salonlar.map((x) => x.okunan) : []);
   sum.forEach((h, i) => {
-    const c = chk && chk.salonlar[i], tr = document.createElement('tr');
-    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).map(([L, n]) => `${L}: ${n}`).join(', ') || '–',
+    const c = chk && chk.salonlar[i], tr = document.createElement('tr'), r = rec[i];
+    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).map(([L, n]) => `${L}: ${n}`).join(', ') || '–', null,
       c ? `${c.okunan} / ${c.beklenen}` : '–',
       c ? (c.eksik.length ? c.eksik.map((x) => `${x.sira}. ${x.ad || x.no}`).join(', ') : 'yok') : '–',
       c ? (c.farkli.length ? c.farkli.map((x) => `${x.sira}. ${x.ad || x.no} (${x.atanan} yerine ${x.kagit})`).join(', ') : 'yok') : '–'];
-    cells.forEach((t, k) => { const td = document.createElement('td'); td.textContent = String(t); if (k >= 1 && k <= 2 || k === 4) td.className = 'n'; if ((k === 5 || k === 6) && t !== 'yok' && t !== '–') td.classList.add('kp-flag'); tr.append(td); });
+    cells.forEach((t, k) => {
+      const td = document.createElement('td');
+      if (k === 4) {
+        // salon görevlisinin teslim ettiği kâğıt sayısı: okunanla tutmazsa kayıp ya da okunmamış kâğıt var
+        const inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.max = '999'; inp.inputMode = 'numeric'; inp.className = 'kp-num';
+        inp.value = teslim[i] ?? ''; inp.setAttribute('aria-label', `${h.ad}: teslim edilen kâğıt sayısı`);
+        inp.addEventListener('change', () => saveTeslim(i, inp.value).catch(fail));
+        td.append(inp);
+        if (r.fark) { const sp = document.createElement('span'); sp.className = 'kp-flag'; sp.textContent = r.fark > 0 ? ` ${r.fark} kâğıt okunmadı` : ` ${-r.fark} fazla okundu`; td.append(sp); }
+        td.className = 'n'; tr.append(td); return;
+      }
+      td.textContent = String(t); if (k >= 1 && k <= 2 || k === 5) td.className = 'n'; if ((k === 6 || k === 7) && t !== 'yok' && t !== '–') td.classList.add('kp-flag'); tr.append(td);
+    });
     tb.append(tr);
   });
   const notes = [`Yerleşim ${new Date(plan.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} tarihinde kaydedildi.`];
   if (plan.kalan && plan.kalan.length) notes.push(`${plan.kalan.length} öğrenci kapasite yetmediği için yerleşmedi.`);
+  const bad = rec.filter((x) => x.fark);
+  if (bad.length) notes.push(`Kâğıt sayısı tutmayan salon: ${bad.map((x) => `${x.ad} (teslim ${x.teslim}, okunan ${x.okunan})`).join(', ')}. Okunmamış ya da kaybolmuş kâğıt olabilir; karneden önce kontrol edin.`);
+  else if (rec.some((x) => x.teslim != null)) notes.push('Teslim edilen kâğıt sayıları okunanlarla tutuyor.');
   if (chk) {
     const miss = chk.salonlar.reduce((t, x) => t + x.eksik.length, 0), diff = chk.salonlar.reduce((t, x) => t + x.farkli.length, 0);
     notes.push(`${rows.length} kâğıt okundu: ${miss} öğrenci girmedi${diff ? `, ${diff} kâğıtta kitapçık atanandan farklı (kâğıt, işaretlenen kitapçığın anahtarıyla puanlanır; dağıtımı kontrol edin)` : ''}.`);
@@ -86,6 +103,17 @@ async function doPlace() {
   window.dispatchEvent(new CustomEvent('kp-reload'));
   await load();
   status(`${Object.keys(r.atama).length} öğrenci ${halls.length} salona yerleştirildi${books ? `; kitapçıklar sıra numarasına göre dönüşümlü (${books.split('').join(', ')})` : ''}.${r.kalan.length ? ` ${r.kalan.length} öğrenci yerleşmedi: salon ekleyin.` : ''}`);
+}
+
+async function saveTeslim(i, v) {
+  const ex = exam(); if (!ex || !ex.salon) return;
+  const fresh = await DB.get('sinav', ex.id), t = (fresh.salon.teslim || []).slice();
+  t[i] = v === '' ? null : Math.max(0, parseInt(v, 10) || 0);
+  fresh.salon = { ...fresh.salon, teslim: t };
+  await DB.put('sinav', fresh);
+  window.dispatchEvent(new CustomEvent('kp-reload'));
+  const k = exams.findIndex((e) => e.id === ex.id); if (k >= 0) exams[k] = fresh;
+  await render();
 }
 
 /** Yerleşimdeki öğrenciler salon ve sıra sırasıyla. */
