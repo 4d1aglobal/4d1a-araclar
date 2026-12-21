@@ -195,10 +195,13 @@ export function itemAnalysis(exam, rows) {
   const use = rowsInA(exam, rows);
   const key = effKey(exam, 'A'), n = exam.n, out = [];
   if (!use.length) return out;
-  const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
-  const top = sorted.slice(0, k), bot = sorted.slice(-k);
   const right = (x, q) => x.answers[q] === key[q];
+  // üst/alt grup ve korelasyon aynı ölçüte dayanır: geçerli sorulardaki doğru sayısı (cezasız; iptal kuralından bağımsız).
+  // Eşit toplamlılar numara sırasıyla dizilir (okuma sırasına bağlı keyfî grup ataması olmasın).
   const totals = use.map((x) => { let t = 0; for (let q = 0; q < n; q++) if (LET.includes(key[q] || '-') && right(x, q)) t++; return t; });
+  const idx = use.map((_, i) => i).sort((a, b) => totals[b] - totals[a] || String(use[a].no).localeCompare(String(use[b].no), 'tr', { numeric: true }));
+  const sorted = idx.map((i) => use[i]), k = Math.max(1, Math.round(sorted.length * 0.27));
+  const top = sorted.slice(0, k), bot = sorted.slice(-k);
   for (let q = 0; q < n; q++) {
     if (!LET.includes(key[q] || '-')) { out.push({ q, key: '-', iptal: true }); continue; }
     const d = { bos: 0, gecersiz: 0 }; for (const ch of LET.slice(0, exam.choices)) d[ch] = 0;

@@ -38,9 +38,9 @@ export const sectionsText = (t) => t.sections.map((s) => `${s[0]} ${s[1]}-${s[2]
 export const SCORE_TYPES = {
   lgs: { ad: 'LGS puanı (yaklaşık)', dosya: 'lgs-puan-hesapla' },
   tyt: { ad: 'TYT puanı (yaklaşık)', dosya: 'tyt-puan-hesapla' },
-  'ayt-say': { ad: 'AYT SAY katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'say' },
-  'ayt-ea': { ad: 'AYT EA katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'ea' },
-  'ayt-soz': { ad: 'AYT SÖZ katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'soz' },
+  'ayt-say': { ad: 'AYT SAY puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'say' },
+  'ayt-ea': { ad: 'AYT EA puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'ea' },
+  'ayt-soz': { ad: 'AYT SÖZ puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'soz' },
   kpss: { ad: 'KPSS P3 (yaklaşık)', dosya: 'kpss-puan-hesapla' },
   'ales-say': { ad: 'ALES SAY (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'say' },
   'ales-ea': { ad: 'ALES EA (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'ea' },
