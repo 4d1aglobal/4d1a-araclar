@@ -11,7 +11,7 @@ import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { askPassword, yedekGovdesi } from './parola.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage, sheetGeo } from './dokum.js';
@@ -384,15 +384,12 @@ async function saveSheet(s, force = false) {
   // numarası okunamayan kâğıt kaybolmasın: "?" ile başlayan geçici numarayla eşleşmemiş olarak saklanır; öğrenci
   // seçilince gerçek numaraya taşınır (sayfa kapansa da Sonuçlar sekmesinde "Düzelt" ile eşlenebilir)
   const eslesmedi = !s.no || /\?/.test(s.no);
-  // aynı kâğıt yeniden taranırsa ikinci bir eşleşmemiş kayıt açılmaz: cevapları aynı olan eşleşmemiş kaydın üzerine yazılır
-  // birleştirme ancak aynı kâğıt olduğu çok açıksa: okunabilen numara haneleri aynı, en az 10 işaretli soru ve en az %98
-  // aynı cevap (çok başarılı iki öğrencinin kâğıdı %90 eşiğinde birbirine benzer, biri sessizce silinmesin)
-  const haneler = (t) => String(t || '').replace(/^\?/, '').split('#')[0];
-  const ayniNo = (a, b) => { a = haneler(a); b = String(b || '').trim(); if (a.length !== b.length || !/[0-9]/.test(b)) return false; for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false; return true; };
-  const isaretli = ans.replace(/[ ]/g, '').length;
-  const ayni = eslesmedi && !mine && isaretli >= 10 ? list.find((r) => r.eslesmedi && ayniNo(r.no, s.no) && sameSheet(r.answers, ans) >= 0.98) : null;
-  if (ayni) { s.resultId = ayni.id; s.birlesti = true; }
-  const mine2 = mine || ayni;
+  // numarasız kâğıtlar hiçbir zaman kendiliğinden birleştirilmez: tam puan alan iki öğrencinin kâğıdı birebir aynıdır ve
+  // numara okunamadığında cevaplardan ayırt edilemez. Aynı görünen numarasız kayıt varsa yalnızca "olası tekrar" diye
+  // işaretlenir; kullanıcı Düzelt ile öğrenciye atar ya da fazlasını siler. (Eşleşmeyen kâğıt sıralamaya girmez.)
+  const benzer = eslesmedi && !mine ? list.find((r) => r.eslesmedi && ayniEslesmemis(r.no, r.answers, s.no, ans)) : null;
+  if (benzer) s.olasiTekrar = true;
+  const mine2 = mine;
   const noKayit = !eslesmedi ? s.no : mine2 && mine2.eslesmedi ? mine2.no : `?${String(s.no || '').trim()}#${Date.now().toString(36)}${s.id}`;
   const other = eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
   if (other && !force && (mine || sameSheet(other.answers, ans) < SAME_SHEET)) {
@@ -400,9 +397,9 @@ async function saveSheet(s, force = false) {
     s.conflict = { no: s.no, kaynak: other.kaynak || '' }; return false;
   }
   s.conflict = null;
-  let base = mine || ayni;
+  let base = mine;
   if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force; s.replaced = force; } }
-  const rec = { ...(base || {}), sinavId: ex.id, no: noKayit, eslesmedi, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kontrolCift: s.answers.filter((a) => a.st === 'cift').length, dogrulanmadi: s.dogrulanmadi || 0, kaynak: s.label, tarih: new Date().toISOString() };
+  const rec = { ...(base || {}), sinavId: ex.id, no: noKayit, eslesmedi, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kontrolCift: s.answers.filter((a) => a.st === 'cift').length, dogrulanmadi: s.dogrulanmadi || 0, olasiTekrar: !!benzer || undefined, kaynak: s.label, tarih: new Date().toISOString() };
   // itiraz için kâğıt görüntüsü (isteğe bağlı, yalnızca bu bilgisayarda; yedeğe girmez)
   if ($('rd-keep').checked && s.img) { try { rec.gorsel = await shrinkImage(s.img); rec.gorselGeo = sheetGeo(s); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (base !== mine) { delete rec.gorsel; delete rec.gorselGeo; }
   s.resultId = await DB.put('sonuc', rec);
@@ -471,7 +468,7 @@ function renderRead() {
       who.append(sel);
     } else who.textContent = st ? `${st.ad}${st.sinif ? ' · ' + st.sinif : ''}` : s.anon ? `anonim · ${s.no}` : '–';
     const f = flagsOf(s); if (s.ok) ok++; if (f) fl++;
-    const okText = s.birlesti ? 'Aynı kâğıdın numarasız eski kaydıyla birleştirildi' : s.replaced ? 'Eski sonucun yerine yazıldı' : s.dup ? 'Tekrar okundu, güncellendi' : s.qrFix ? `Numara karekoddan alındı (yuvarlaklarda ${s.noRead || 'boş'})` : 'Kaydedildi';
+    const okText = s.olasiTekrar ? 'Numarasız kaydedildi; daha önce okunan numarasız bir kâğıtla aynı görünüyor (iki kez okunmuş olabilir)' : s.replaced ? 'Eski sonucun yerine yazıldı' : s.dup ? 'Tekrar okundu, güncellendi' : s.qrFix ? `Numara karekoddan alındı (yuvarlaklarda ${s.noRead || 'boş'})` : 'Kaydedildi';
     const text = !s.ok ? 'Okunamadı' : s.conflict ? `Numara çakışması: kaydedilmedi${s.conflict.kaynak ? ` (kayıtlı kâğıt: ${s.conflict.kaynak})` : ''}` : f ? `${f} soru kontrol${O.qualityNote(s.kalite) ? ' · tarama zayıf' : ''}` : s.warn || (O.qualityNote(s.kalite) ? `${okText} · tarama zayıf: ${O.qualityNote(s.kalite)}` : okText);
     const state = el('td', text, !s.ok ? 'kp-low' : s.conflict ? 'kp-low' : f || s.warn || O.qualityNote(s.kalite) ? 'kp-flag' : '');
     if (!s.ok) state.title = s.error;
@@ -794,12 +791,12 @@ function renderPending(ex, all) {
   if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri geç" ile tek tek karara bağlayın. Toplu kabul yalnızca soluk işaretleri kapatır; okuyucunun seçtiği şıkkı doğru sayar, bu yüzden son çare olarak kullanın.`);
   if (kb.length) parts.push(`${kb.length} kâğıtta kitapçık türü okunamadı; bu öğrenciler puanlanmadı ve sıralamada yok. "Düzelt" ile kitapçık türünü seçin.`);
   if (ks.length) parts.push(`${ks.length} kâğıt başka bir kitapçığın anahtarıyla çok daha yüksek puan alıyor; öğrenci kitapçık türünü yanlış kodlamış olabilir (${ks.slice(0, 5).map((r) => `${r.no}: ${r.booklet} yerine ${r.ev.kitapcikUyari}?`).join(', ')}${ks.length > 5 ? '…' : ''}). Kâğıda bakıp "Düzelt" ile değiştirin.`);
-  const ue = u.filter((r) => r.eslesmedi).length;
+  const ue = u.filter((r) => r.eslesmedi).length, ot = u.filter((r) => r.eslesmedi && r.olasiTekrar).length;
   // anahtarı eksik sınav: sınav günü listesi gibi anahtar sonradan tamamlanabilir; eksik sorular puanlanmaz (A sayılmaz)
   const eksikK = (ex.booklet ? (bookCount(ex) === 4 ? 'ABCD' : 'AB') : 'A').split('').map((L) => [L, Math.max(0, ex.n - (ex[`key${L}`] || '').length)]).filter(([, e]) => e > 0 && !ex.anket);
   pendingOf.anahtar = eksikK.length > 0;
   if (eksikK.length) parts.push(`Cevap anahtarı eksik (${eksikK.map(([L, e]) => `${ex.booklet ? L + ': ' : ''}${e} soru`).join(', ')}): bu sorular puanlanmıyor. Sınavlar sekmesinde anahtarı tamamlayın; sonuçlar kendiliğinden yeniden hesaplanır.`);
-  if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış${ue ? ` (${ue} kâğıdın numarası okunamadı, "?" ile başlayan geçici numarayla saklandı)` : ''}; "Düzelt" ile doğru öğrenciye taşıyın.`);
+  if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış${ue ? ` (${ue} kâğıdın numarası okunamadı, "?" ile başlayan geçici numarayla saklandı)` : ''}; "Düzelt" ile doğru öğrenciye taşıyın.${ot ? ` ${ot} numarasız kâğıt, başka bir numarasız kâğıtla aynı cevaplara sahip: aynı kâğıt iki kez okunmuş olabilir, kâğıtlara bakıp fazlasını silin. Kendiliğinden birleştirilmez, çünkü tam puan alan iki öğrencinin kâğıdı da aynı olur.` : ''}`);
   $('rs-warn-text').textContent = parts.join(' '); box.hidden = !parts.length;
   $('rs-accept').hidden = !k.length;
   $('rs-accept-cift').hidden = !k.some((r) => (r.kontrolCift || 0) > 0);

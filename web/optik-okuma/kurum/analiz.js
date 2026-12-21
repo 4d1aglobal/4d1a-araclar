@@ -458,3 +458,16 @@ export function binomUst(k, n) {
   for (let i = 0; i <= n; i++) { if (i >= k) p += c; c = c * (n - i) / (i + 1); }
   return p / Math.pow(2, n);
 }
+
+/**
+ * Numarası okunamamış kayıtlı kâğıt (geçici numara "?…#…") ile yeni okunan numarasız kâğıt aynı kâğıt mı?
+ * Yalnızca çok açıksa evet: okunabilen numara haneleri aynı ve en az bir rakam okunmuş, en az 10 işaretli soru ve en az
+ * %98 aynı cevap. Çok başarılı iki öğrencinin kâğıdı %90 eşiğinde birbirine benzer; biri sessizce silinmesin.
+ */
+export function ayniEslesmemis(kayitNo, kayitCevap, yeniNo, yeniCevap) {
+  const a = String(kayitNo || '').replace(/^\?/, '').split('#')[0], b = String(yeniNo || '').trim();
+  if (a.length !== b.length || !/[0-9]/.test(b)) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false;
+  if (String(yeniCevap || '').replace(/ /g, '').length < 10) return false;
+  return sameSheet(kayitCevap, yeniCevap) >= 0.98;
+}

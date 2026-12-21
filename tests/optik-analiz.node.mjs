@@ -1,6 +1,6 @@
 // Kurum paneli puanlama düzeltmelerinin testi (Node): iptal edilen sorunun kitapçıklara taşınması ve MEB/ÖSYM
 // usulü ölçekleme, yanlış kitapçık kodlaması şüphesi, kazanımın geçerli soru sayısı. Çalıştırma: node tests/optik-analiz.node.mjs
-import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis, feldtCI, testStats, itemAnalysis, binomUst } from '../web/optik-okuma/kurum/analiz.js';
+import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis, feldtCI, testStats, itemAnalysis, binomUst, ayniEslesmemis } from '../web/optik-okuma/kurum/analiz.js';
 import { cpUpper } from '../web/optik-okuma/dogruluk/hesap.js';
 import { scoreOf } from '../web/optik-okuma/kurum/sablon.js';
 const ok=(c,m)=>{ if(!c){console.log('KALDI:',m); process.exitCode=1;} else console.log('geçti:',m); };
@@ -58,3 +58,21 @@ ok(ia.every((x,i)=>x.q===ia2[i].q && x.ayirt===ia2[i].ayirt && Math.abs((x.rpb??
 // küçük örneklem: 12 kâğıtta da güven aralığı geniş çıkar (yorum yapılmaması gerektiğini gösterir)
 const ts12=testStats(ex40,rows.slice(0,12));
 ok(ts12.ga && ts12.ga[1]-ts12.ga[0]>0.2, `12 kâğıtta Feldt aralığı geniş: ${ts12.ga.map(v=>v.toFixed(2)).join('–')}`);
+// W2: numarasız kâğıt birleştirme kuralı
+{
+  const L='ABCDE'; let sd=11; const R=()=>{sd=(sd*16807)%2147483647; return sd/2147483647;};
+  const key=Array.from({length:40},(_,i)=>L[i%5]).join('');
+  const ogr=(oran)=>Array.from(key,(k)=>R()<oran?k:L[(L.indexOf(k)+1)%5]).join('');
+  const a=ogr(0.95), b=ogr(0.95), a2=a.slice(0,39)+(a[39]==='A'?'B':'A'); // a2: aynı kâğıt, bir işaret farklı okunmuş (%97,5)
+  const kayit='?1??5#mxwp1';
+  ok(ayniEslesmemis(kayit,a,'1??5',a), 'aynı kâğıt, aynı kısmi numara: olası tekrar diye işaretlenir');
+  ok(!ayniEslesmemis(kayit,a,'1??5',b), `iki farklı başarılı öğrenci (benzerlik ${(()=>{let e=0;for(let i=0;i<40;i++)if(a[i]===b[i])e++;return e;})()}/40): işaretlenmez`);
+  ok(!ayniEslesmemis(kayit,a,'2??5',a), 'okunan hane farklı: işaretlenmez');
+  ok(!ayniEslesmemis(kayit,a,'',a) && !ayniEslesmemis('?#x1',a,'',a), 'hiç rakam okunamadı: işaretlenmez');
+  ok(!ayniEslesmemis(kayit,' '.repeat(40),'1??5',' '.repeat(40)), 'iki boş kâğıt: işaretlenmez');
+  ok(!ayniEslesmemis(kayit,a,'1??5',a2), 'aynı kâğıtta tek işaret farkı (%97,5): işaretlenmez');
+  // içerik benzerliği farklı öğrencileri ayıramaz: %95 başarılı 200 çiftte bazıları birebir aynı kâğıt (ör. ikisi de tam
+  // puan). Bu yüzden panel numarasız kâğıtları hiç birleştirmez, yalnızca "olası tekrar" diye işaretler.
+  let bir=0; for(let t2=0;t2<200;t2++){ if(ayniEslesmemis(kayit,ogr(0.95),'1??5',ogr(0.95))) bir++; }
+  console.log(`bilgi: 200 farklı öğrenci çiftinden ${bir} tanesi aynı görünüyor (birleştirme yapılmamasının gerekçesi)`);
+}
