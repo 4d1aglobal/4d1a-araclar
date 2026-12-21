@@ -124,6 +124,7 @@ export function izBul(g, w, h, beklenen = 0) {
 /** Alanın hücreleri: cevap → [soru][şık], numara → [hane][rakam], kitapcik → [seçenek]. Her hücre {satir, kolon}. */
 export function alanHucreleri(f) {
   const yon = f.yon || 'satir'; // 'satir': sorular aşağı, şıklar sağa | 'kolon': sorular sağa, şıklar aşağı
+  if (f.hucreler) return f.hucreler; // her hücresi tek tek ölçülmüş alan (şablon düzenleyicisinden dönüştürülen)
   const adim = f.adim || 1; // şıklar arası sütun adımı (ızgara formlarında 1; ölçülerek tanımlanan formda kesirli olabilir)
   if (f.tur === 'cevap') {
     const out = [];
@@ -207,9 +208,12 @@ export function zamanlamaOku(g, w, h, tpl) {
     return Math.hypot(izler[b].x - izler[a].x, izler[b].y - izler[a].y) / (b - a) / S.satirAdimi;
   });
   function merkez(c) {
-    const i = Math.max(0, Math.min(izler.length - 1, Math.round(c.satir)));
-    const p = izler[i], d = (S.ilkKolon + c.kolon * S.kolonAdimi) * (S.yerelOlcek === false ? pxmm : yerel[i]);
-    return [p.x + nx * d, p.y + ny * d];
+    // kesirli satır: iki iz arasında doğrusal ara değer (yuvarlakları izle tam hizalı olmayan formlar)
+    const s0 = Math.max(0, Math.min(izler.length - 1, c.satir)), i0 = Math.min(izler.length - 2, Math.floor(s0)), t = s0 - i0;
+    const a = izler[i0], b = izler[i0 + 1], px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t;
+    const olc = S.yerelOlcek === false ? pxmm : yerel[i0] + (yerel[i0 + 1] - yerel[i0]) * t;
+    const d = (S.ilkKolon + c.kolon * S.kolonAdimi) * olc;
+    return [px + nx * d, py + ny * d];
   }
   // satırın yerel beyazı: o satırda yuvarlakların arasındaki kâğıt (gölge ve sararma düzeltmesi)
   const beyazCache = new Map();
@@ -231,7 +235,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   const cevapDeger = [], hepsi = [];
   for (const f of alanlar) if (f.tur === 'cevap') {
     const H = alanHucreleri(f);
-    H.forEach((row, i) => { const vs = row.map(koyu); cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs, row, adim: f.adim || 1, yon: f.yon || 'satir' }); hepsi.push(...vs); });
+    H.forEach((row, i) => { const vs = row.map(koyu); cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs, row }); hepsi.push(...vs); });
   }
   // 6) kâğıda göre eşik: koyulukların Otsu ayrımı; belirgin iki küme yoksa sabit eşik
   const esik = kagitEsigi(hepsi);
@@ -242,9 +246,11 @@ export function zamanlamaOku(g, w, h, tpl) {
   for (const x of cevapDeger) {
     const j = x.vs.indexOf(Math.max(...x.vs)); if (x.vs[j] < esik) continue;
     isaretli++;
-    const c = x.row[j], h2 = x.adim / 2, yan = x.yon === 'satir'
-      ? [{ satir: c.satir, kolon: c.kolon - h2 }, { satir: c.satir, kolon: c.kolon + h2 }]
-      : [{ satir: c.satir - 0.5, kolon: c.kolon }, { satir: c.satir + 0.5, kolon: c.kolon }];
+    // yan noktalar: komşu şıklara doğru yarım aralık (kenardaki şıkta komşunun yansıması)
+    const c = x.row[j], nb = x.row[j + 1] || x.row[j - 1];
+    if (!nb) continue;
+    const ds = (nb.satir - c.satir) / 2, dc = (nb.kolon - c.kolon) / 2;
+    const yan = [{ satir: c.satir - ds, kolon: c.kolon - dc }, { satir: c.satir + ds, kolon: c.kolon + dc }];
     if (Math.max(...yan.map(koyu)) > x.vs[j] * 0.92) kayik++;
   }
   if (isaretli >= 10 && kayik / isaretli > 0.15) {
@@ -265,6 +271,9 @@ export function zamanlamaOku(g, w, h, tpl) {
     } else if (top >= supheliAlt) { a = ''; s = 'supheli'; }
     answers[q] = { a, f: vs.map((v) => Math.round(v * 100) / 100), s };
   }
+  // inceleme ekranı için her sorunun şık merkezleri (görüntü pikseli) ve yarıçap
+  const geo = new Array(n);
+  for (const x of cevapDeger) geo[x.q] = { c: x.row.map(merkez), r: R / 0.75 };
   // 7) numara ve kitapçık: her sütunda en koyu, eşiği geçen ve rakibinden belirgin olan
   let no = '', booklet = '';
   for (const f of alanlar) {
@@ -283,7 +292,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   const supheli = answers.filter((x) => x.s === 'supheli' || x.s === 'silinti').length;
   if (supheli) uyarilar.push(`${supheli} soru kontrol edilmeli (hafif ya da silinmiş işaret).`);
   return {
-    ok: true, n, choices, answers, no: no.trimEnd(), booklet, esik: Math.round(esik * 100) / 100,
+    ok: true, n, choices, answers, geo, no: no.trimEnd(), booklet, esik: Math.round(esik * 100) / 100,
     kalite: { izSayisi: tr.izler.length, egimDerece: Math.round(Math.atan(tr.egim) * 1800 / Math.PI) / 10, dpi: Math.round(dpi), ters },
     uyarilar,
   };
@@ -327,4 +336,61 @@ export function puanla(answers, anahtar, yanlisGoturu = 4) {
   });
   const net = yanlisGoturu ? D - Y / yanlisGoturu : D;
   return { D, Y, B, net: Math.round(net * 100) / 100 };
+}
+
+/* ---------- şablon düzenleyicisiyle bağlantı ---------- */
+/**
+ * Şablon düzenleyicisinde (yayınevi formu gibi tıklanarak) tanımlanmış, ama köşe karesi yerine zamanlama izi olan
+ * formun şablonunu ızgara şablonuna çevirir. tpl.izli: { izler: [{x,y}], kenar, adim } boş formun taramasında bulunur.
+ * Her yuvarlak, en yakın iki iz arasındaki konumuyla (kesirli satır) ve ize dik uzaklığıyla (iz aralığı biriminde) saklanır.
+ * merkezler: (alan) => alanın merkezleri, sablon-okuyucu.js'teki fieldCenters ile aynı biçim.
+ */
+export function izliSablon(tpl, merkezler, yaricapFn) {
+  const Z = tpl.izli, iz = Z.izler, SA = VARSAYILAN.satirAdimi;
+  const L = Math.hypot(iz[iz.length - 1].x - iz[0].x, iz[iz.length - 1].y - iz[0].y);
+  const tx = (iz[iz.length - 1].x - iz[0].x) / L, ty = (iz[iz.length - 1].y - iz[0].y) / L, pxmm = L / (iz.length - 1) / SA;
+  const isaret = Z.kenar === 'sol' ? 1 : -1, nx = ty * isaret, ny = -tx * isaret;
+  // izin boyundaki konum (piksel) → kesirli satır
+  const pos = iz.map((p) => (p.x - iz[0].x) * tx + (p.y - iz[0].y) * ty);
+  function hucre([x, y]) {
+    const u = (x - iz[0].x) * tx + (y - iz[0].y) * ty;
+    let i = 0; while (i < pos.length - 2 && pos[i + 1] < u) i++;
+    const t = (u - pos[i]) / (pos[i + 1] - pos[i]), satir = Math.max(0, Math.min(iz.length - 1, i + t));
+    const a = iz[i], b = iz[i + 1], px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t;
+    return { satir: Math.round(satir * 1000) / 1000, kolon: Math.round(((x - px) * nx + (y - py) * ny) / pxmm * 1000) / 1000 };
+  }
+  const alanlar = [];
+  for (const f of tpl.alanlar || []) {
+    if (f.tur === 'ad') continue;
+    const C = merkezler(f);
+    if (f.tur === 'cevap') alanlar.push({ tur: 'cevap', bas: f.bas, adet: f.adet, sik: f.sik, hucreler: C.map((row) => row.map(hucre)) });
+    else if (f.tur === 'numara') alanlar.push({ tur: 'numara', hane: f.hane, hucreler: C.map((col) => col.map(hucre)) });
+    else if (f.tur === 'kitapcik') alanlar.push({ tur: 'kitapcik', secenek: f.secenek.split ? f.secenek.split('') : f.secenek, hucreler: C.map(hucre) });
+  }
+  // örnekleme yarıçapı: düzenleyicinin yuvarlak yarıçapının ~%60'ı (kenar çizgisine taşmasın), milimetre biriminde
+  let yr = 0.9;
+  if (yaricapFn) { const rs = (tpl.alanlar || []).filter((f) => f.tur === 'cevap').map((f) => yaricapFn(f)); if (rs.length) yr = Math.max(0.4, Math.min(...rs) * 0.6 / pxmm); }
+  return { satirSayisi: iz.length, satirAdimi: SA, kolonAdimi: 1, ilkKolon: 0, kenar: Z.kenar, yaricap: Z.yaricap || yr, alanlar };
+}
+
+/**
+ * Zamanlama izli şablonla okuma; sonucu kurum panelinin yayınevi şablonu okumasıyla aynı biçimde döndürür
+ * ({ pick, st, sc } cevaplar, geo, H birim matris: merkezler zaten görüntü pikselidir).
+ * esikOlcek: koyulukları panelin sabit eşiğine (fill) oturtmak için.
+ */
+export function izliOku(g, w, h, gridTpl, fill = 0.3) {
+  const R = zamanlamaOku(g, w, h, gridTpl);
+  if (!R.ok) return { ok: false, error: R.error };
+  const k = fill / R.esik;
+  const answers = R.answers.map((x) => {
+    const pick = x.a === '*' ? -2 : x.a ? HARF.indexOf(x.a) : -1;
+    const st = x.s === 'silinti' ? 'supheli' : x.s;
+    const ans = { pick, st, sc: x.f.map((v) => Math.round(v * k * 100) / 100) };
+    if (x.s === 'silinti') ans.why = 'silinti';
+    return ans;
+  });
+  return {
+    ok: true, n: R.n, choices: R.choices, cfgOk: true, answers, no: R.no, booklet: R.booklet,
+    H: [1, 0, 0, 0, 1, 0, 0, 0], geo: R.geo, marks: [], warn: R.uyarilar.join(' '), kalite: R.kalite,
+  };
 }

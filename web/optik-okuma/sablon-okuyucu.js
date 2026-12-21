@@ -52,7 +52,8 @@ export function templateInfo(tpl) {
 /** Şablonda eksik ya da çelişkili ne var? Döner: hata metinleri (boşsa şablon kullanılabilir). */
 export function templateProblems(tpl) {
   const e = [], info = templateInfo(tpl), seen = new Map();
-  if ((tpl.isaretler || []).length < 2) e.push('En az iki hizalama işareti seçin (tercihen dört köşeye yakın).');
+  if (tpl.izli) { if (!tpl.izli.izler || tpl.izli.izler.length < 8) e.push('Formun kenarında zamanlama izleri bulunamadı; boş formu düz ve tam tarayın.'); }
+  else if ((tpl.isaretler || []).length < 2) e.push('En az iki hizalama işareti seçin (tercihen dört köşeye yakın).');
   if (!info.cevap.length) e.push('En az bir cevap alanı tanımlayın.');
   for (const f of info.cevap) for (let q = f.bas; q < f.bas + f.adet; q++) {
     if (seen.has(q)) { e.push(`${q}. soru iki alanda birden var.`); break; }
