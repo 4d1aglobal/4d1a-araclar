@@ -6,7 +6,9 @@ const LET = 'ABCDE';
 const Q_RE = /^(\d{1,3})\s*[.)]/;
 const C_RE = /^([A-E])\s*[).]/;
 const GROUP_RE = /(\d{1,3})\s*\.?\s*(?:-|–|ve)\s*(\d{1,3})\s*\.?\s*sorular/i;
-const KEEP_RE = /hiçbiri|hepsi|tümü|hiçbir/i;
+// sırası anlam taşıyan şıklar: "hepsi/hiçbiri", İngilizce karşılıkları, öncüllü sorulardaki "Yalnız I – I ve II" dizisi,
+// "belirlenemez" türü son şıklar. Böyle bir şıkkı olan sorunun şıkları karıştırılmaz.
+const KEEP_RE = /hiçbiri|hepsi|tümü|hiçbir|all of the above|none of the above|both [a-e] and [a-e]|neither|belirlenemez|bulunamaz|hesaplanamaz|yalnız\s+(I{1,3}|IV)\b|\bI{1,3}\s+ve\s+I{1,3}\b|\bI\s*,\s*II\s+ve\s+III\b/i;
 // test başı ve kapak açıklamalarındaki numaralı maddeler ("1. Bu testte 40 soru vardır.") soru sayılmaz
 const INSTR_RE = /^\d{1,2}\s*[.)]\s*(bu (test|kitapçık|bölüm|sınav)|cevap(larınızı|lamaya| kâğıd)|kitapçığın|sınav(ın)? (süresi|puanlan)|her sorunun|.{0,40}(soru (vardır|bulunmaktadır)|işaretleyiniz\.?$))/i;
 

@@ -113,7 +113,7 @@
           <div class="ba-field" id="ex-keyD-field" hidden><label for="ex-keyD">D kitapçığı anahtarı</label><textarea id="ex-keyD" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyD-info"></div></div>
           <div class="kp-bar">
             <div class="ba-field kp-grow"><label for="ex-iptal">İptal edilen sorular (isteğe bağlı: "5, 12" ya da kitapçıklıysa "B: 7, 30")</label><textarea id="ex-iptal" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-iptal-info"></div></div>
-            <div class="ba-field"><label for="ex-iptal-kural">İptal edilen soru</label><select id="ex-iptal-kural"><option value="">Değerlendirme dışı kalır</option><option value="dogru">Herkese doğru sayılır</option></select></div>
+            <div class="ba-field"><label for="ex-iptal-kural">İptal edilen soru</label><select id="ex-iptal-kural"><option value="olcekle">Değerlendirme dışı; kalan soruların değeri yeniden hesaplanır (MEB ve ÖSYM uygulaması)</option><option value="">Değerlendirme dışı kalır, puan yeniden hesaplanmaz</option><option value="dogru">Herkese doğru sayılır (resmî uygulama değil)</option></select></div>
           </div>
           <div class="ba-field"><label for="ex-alt">Birden çok cevabın doğru kabul edildiği sorular (isteğe bağlı: "12=AC, 30=BD" ya da kitapçıklıysa "B: 7=AC")</label><textarea id="ex-alt" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-alt-info"></div></div>
           <div class="ba-actions"><label class="ba-btn" for="ex-keyfile">Anahtarı Excel / CSV'den al</label><input id="ex-keyfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
@@ -162,6 +162,7 @@
         </div>
         <div class="ba-field"><label for="kt-key">A kitapçığının (asıl PDF'in) cevap anahtarı</label><textarea id="kt-key" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="kt-key-info"></div></div>
         <div id="kt-drop"><strong>Soru kitapçığı PDF'ini buraya bırakın</strong><small>metin içeren PDF (Word'den ya da dizgi programından kaydedilmiş)</small><span class="ba-btn">Dosya seç</span></div>
+        <p class="kp-muted">Yalnızca kurumunuzun hazırladığı ya da çoğaltma izni aldığınız soru kitapçıklarıyla kullanın. Bir yayınevinin denemesini yeniden dizip basmak, yayınevinin izni yoksa telif hakkını ihlal edebilir. Şekilli ya da görselli şıkları ve "Yalnız I / I ve II" gibi sıralı şıkları önizlemede kontrol edin; panel sıralı şıkların çoğunu tanır ve karıştırmaz, ama hepsini tanıyamayabilir.</p>
         <div id="kt-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
         <p id="kt-info" class="kp-muted" role="status"></p>
         <ul id="kt-warn" class="kp-warnlist"></ul>
@@ -326,7 +327,7 @@
           <p id="yz-info" class="kp-muted" role="status"></p>
           <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="yz-head"></tr></thead><tbody id="yz-rows"></tbody></table></div>
         </details>
-        <div id="rs-links-box" class="kp-card" hidden><h3 class="kp-h3">Veli bağlantıları</h3><p class="kp-muted">Her bağlantı yalnızca o öğrencinin sonucunu taşır ve sonucu sunucuya göndermeden telefonda açar. Yalnızca öğrencinin velisine iletin.</p>
+        <div id="rs-links-box" class="kp-card" hidden><h3 class="kp-h3">Veli bağlantıları</h3><p class="kp-muted">Her bağlantı yalnızca o öğrencinin sonucunu taşır, 180 gün geçerlidir ve sonucu 4D1A sunucusuna göndermeden telefonda açar. "WhatsApp ile gönder" bağlantıyı panoya kopyalayıp yalnızca veliyle sohbeti açar; mesajı siz yapıştırıp gönderirsiniz (WhatsApp mesajları uçtan uca şifrelidir). SMS ile gönderirseniz SMS firması mesajı ve içindeki bağlantıyı, yani sonucu görebilir. Yalnızca öğrencinin velisine iletin.</p>
           <div class="kp-sms">
             <div class="ba-field"><label for="rs-sms-tpl">Toplu SMS mesajı</label><input id="rs-sms-tpl" maxlength="300" autocomplete="off"><div class="hint" id="rs-sms-info"></div></div>
             <p class="kp-muted">Kullanılabilir alanlar: {ad} {no} {sinif} {sinav} {net} {puan} {sira} {n} {baglanti}. Dosya yalnızca bu bilgisayarda hazırlanır; SMS firmanızın paneline siz yüklersiniz. Telefonu kayıtlı olmayan ya da Türkiye cep numarası olmayan veliler dosyaya girmez.</p>
@@ -444,8 +445,6 @@
       </section>
     </section>
 
-    <div class="ba-ad" data-slot="optik-kurum-a" aria-label="Reklam"></div>
-
     <article class="ba-content">
       <h2>Kurum paneli ne işe yarar?</h2>
       <p>Optik okuma aracı tek bir sınavın kâğıtlarını okuyup net hesaplar. Bir dershane ya da kursun ihtiyacı ise bundan geniştir: yüzlerce öğrencinin listesi, her hafta yapılan denemeler, şube ve kurum sıralaması, velilere giden karneler ve hangi konuda geride kalındığını gösteren analizler. Kurum paneli bu işlerin hepsini tek sayfada toplar. Öğrenci listesini bir kez girersiniz; her deneme için şablonu seçip anahtarı yazarsınız; kâğıtları okutursunuz ve sonuçlar öğrencilerle kendiliğinden eşleşir. Sınavlar arşivde kalır, böylece bir öğrencinin denemeler boyunca nasıl ilerlediğini görebilirsiniz.</p>
@@ -501,8 +500,6 @@
       <h2>Hazır sınav şablonları ve puanlar</h2>
       <p>LGS şablonu 90 soruluk sözel ve sayısal oturumu (Türkçe, İnkılap Tarihi, Din Kültürü, İngilizce, Matematik, Fen Bilimleri) ve 3 yanlışın 1 doğruyu götürdüğü kuralı kullanır. TYT şablonu 120 soruluk dört testi, AYT şablonları Sayısal, Eşit Ağırlık ve Sözel alan testlerini, KPSS şablonu Genel Yetenek ve Genel Kültür'ü içerir. ALES ve DGS şablonları 50 sayısal ve 50 sözel sorudan oluşur, SAY, EA ve SÖZ puan türlerinden biri seçilir (DGS puanı ön lisans başarı puanı eklenmeden gösterilir); YDS / YÖKDİL şablonu 80 soruyu yanlış cezası olmadan her doğruya 1,25 puan vererek değerlendirir. Ders sırası yayınevinin kitapçığına göre değişebilir; kaydetmeden önce kontrol edin. 100 sorudan uzun sınavlarda cevap kâğıdı sütun başına 30 soruluk sık düzene geçer, böylece TYT ve KPSS tek sayfaya sığar. Puanlar sitedeki <a href="../../lgs-puan-hesapla/">LGS</a>, <a href="../../tyt-puan-hesapla/">TYT</a>, <a href="../../ayt-puan-hesapla/">AYT</a> ve <a href="../../kpss-puan-hesapla/">KPSS</a> puan hesaplama araçlarının katsayılarıyla hesaplanır ve yaklaşıktır: resmî puan, sınava giren bütün adayların ortalaması ve standart sapmasıyla bulunur. Kurum içi sıralama ve gelişim takibi için bu tahmin yeterlidir. Kitapçıklı sınavlarda A–B ya da A–B–C–D seçilir; her kitapçığın anahtarı ayrı girilir ve kâğıt, öğrencinin işaretlediği kitapçığın anahtarıyla puanlanır. Bir soru iptal edilirse sınavı düzenleyip numarasını "İptal edilen sorular" alanına yazmanız yeter; sorunun değerlendirme dışı mı kalacağını yoksa herkese doğru mu sayılacağını seçersiniz, okunmuş bütün kâğıtların neti ve sıralaması kendiliğinden yeniden hesaplanır. Yayınevi ya da ÖSYM bir soruda iki şıkkı birden doğru kabul ederse "Birden çok cevabın doğru kabul edildiği sorular" alanına "12=AC" yazın; o şıklardan birini işaretleyen öğrencinin cevabı karne, döküm ve yanlış defterinde de doğru görünür.</p>
 
-      <div class="ba-ad" data-slot="optik-kurum-b" aria-label="Reklam"></div>
-
       <h2>Soru ve kazanım analizi nasıl okunur?</h2>
       <p>Soru analizinde her sorunun doğru cevaplanma oranı, her şıkkın kaç kez işaretlendiği ve ayırt edicilik değeri görünür. Ayırt edicilik, sınavda en başarılı yüzde 27'lik grupla en başarısız yüzde 27'lik grubun o soruyu doğru cevaplama oranları arasındaki farktır. Değer 0,30'un üzerindeyse soru iyi öğrenciyi zayıf öğrenciden ayırıyor demektir. Değer sıfıra yakın ya da eksiyse soru ya çok kolay ya çok zordur ya da anahtarda bir hata olabilir; panel bu soruları "gözden geçirin" diye işaretler. Bir yanlış şık doğru şıktan çok işaretlenmişse anahtarı kontrol etmek iyi bir alışkanlıktır. Nokta çift serili değer, sorunun sınavın geri kalanıyla ne kadar uyumlu olduğunu gösterir; eksiyse ya da en başarılı grup yanlış bir şıkkı doğru şıktan çok seçmişse panel o şıkkı adıyla gösterir. Tablonun üstünde sınavın güvenirliği (KR-20), standart sapması ve ölçme hatası yer alır: güvenirlik 0,80 ve üstü iyidir, 0,70'in altı sınavın öğrencileri tutarlı biçimde sıralamadığını gösterir. Ölçme hatası, bir öğrencinin doğru sayısının aynı sınavın benzeri yeniden yapılsa ne kadar oynayabileceğidir; aralarındaki fark bundan küçük öğrencileri kesin olarak sıralamamak gerekir.</p>
       <p>Kazanım analizi için sınav tanımında her sorunun kazanım kodunu yazarsınız; "1-5: T.8.1.1" gibi aralıklarla ya da her satıra bir kodla. Elle yazmak yerine yayınevinin soru ve kazanım listesini Excel ya da CSV olarak da verebilirsiniz; dosyada ders ve cevap sütunları varsa ders aralıkları ve cevap anahtarı da kendiliğinden dolar. Panel her kazanım için kurumun başarı oranını hesaplar ve en zayıftan güçlüye sıralar. Karnede de o öğrencinin en düşük kazanımları "tekrar edilmesi önerilen" başlığıyla yer alır.</p>
@@ -519,7 +516,8 @@
 
       <h2>Veriler nerede durur?</h2>
       <p>Öğrenci listesi, sınavlar ve sonuçlar bu bilgisayardaki tarayıcının kendi deposunda tutulur; hiçbir sunucuya gönderilmez. Taranan kâğıtlar yalnızca okuma sırasında bellekte bulunur, kaydedilmez. Bunun bir sonucu var: tarayıcının verisini temizlerseniz ya da başka bir bilgisayara geçerseniz kayıtlar gelmez. Bu yüzden "Kurum ve yedek" sekmesinden düzenli olarak yedek dosyası indirin ve güvenli bir yerde saklayın; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz. "Kalıcı depolama iste" düğmesi, tarayıcının yer darlığında verileri kendiliğinden silmemesini ister.</p>
-      <p>Öğrencilerin çoğu reşit değildir ve sınav sonuçları kişisel veridir. Veli bağlantısı bu yüzden sonucu sunucuya koymaz: sonuç bağlantının kendisinde, adresin # işaretinden sonraki kısmında taşınır ve tarayıcılar bu kısmı sunucuya göndermez. Bağlantıyı kime iletirseniz o kişi sonucu görebilir; bağlantıları yalnızca ilgili veliye gönderin, sınıf gruplarında paylaşmayın. Toplu SMS ile göndermek isterseniz Veli bağlantıları bölümünden her veliye ayrı mesaj ve bağlantı içeren bir Excel ya da CSV listesi indirip SMS firmanızın paneline yükleyebilirsiniz; liste bu bilgisayarda hazırlanır, panel hiçbir yere göndermez.</p>
+      <p>Öğrencilerin çoğu reşit değildir ve sınav sonuçları kişisel veridir. Veli bağlantısı bu yüzden sonucu sunucuya koymaz: sonuç bağlantının kendisinde, adresin # işaretinden sonraki kısmında taşınır ve tarayıcılar bu kısmı sunucuya göndermez. Bağlantıyı kime iletirseniz o kişi sonucu görebilir; bağlantıları yalnızca ilgili veliye gönderin, sınıf gruplarında paylaşmayın. Toplu SMS ile göndermek isterseniz Veli bağlantıları bölümünden her veliye ayrı mesaj ve bağlantı içeren bir Excel ya da CSV listesi indirip SMS firmanızın paneline yükleyebilirsiniz; liste bu bilgisayarda hazırlanır, panel hiçbir yere göndermez. Ancak listeyi yüklediğiniz SMS firması mesajları ve içindeki bağlantıyı görür; bağlantı sonucu taşıdığı için bu, sonucu SMS firmasıyla paylaşmak demektir. Kurumunuz SMS firmasıyla bu konuda sözleşme yapmadıysa SMS'te yalnızca "sonuç açıklandı" bilgisini verin, bağlantıyı WhatsApp ya da yüz yüze iletin. Kurum Paneli sayfasında reklam yoktur.</p>
+      <p>Kişisel verilerin korunması: Öğrenci ve veli verisinin veri sorumlusu kurumunuzdur; 4D1A bu verileri görmez, işlemez, saklamaz. Kurumunuzun velilere aydınlatma yapması, sonuçları ne kadar süre tutacağını belirlemesi ve süresi dolanları silmesi gerekir ("Kurum ve yedek" sekmesindeki "Eski sınavları arşivle" ve "Bütün verileri sil" bunun için kullanılabilir). Yedek dosyası şifresizdir ve öğrenci bilgisi içerir; şifreli bir klasörde saklayın. Hukuki metinleri kurumunuzun avukatına okutun.</p>
 
       <h2>Tarayıcıyı sayfadan çalıştırma: Tarama Köprüsü</h2>
       <p>Windows'ta 4D1A Tarama Köprüsü küçük bir programdır; bilgisayarınızdaki tarayıcı ya da fotokopi makinesini cihazın kendi TWAIN sürücüsüyle, o yoksa Windows'un yerleşik tarama altyapısıyla (WIA) çalıştırır ve taranan sayfaları yalnızca bu sayfaya, bilgisayarın içinden verir. Köprü kuruluyken Okuma sekmesindeki "Tarayıcıdan tara" düğmesi besleyicideki bütün kâğıtları tarar; cihaz destekliyorsa çift yüz tarama ve boş sayfa atma seçenekleri de görünür. Sayfalar geldikçe okunur ve tabloya düşer. Köprü internete bağlanmaz; ilk kullanımda bu sayfanın tarayıcıyı kullanmasına izin verip vermediğinizi sorar ve yalnızca izin verdiğiniz sayfaya yanıt verir.</p>
@@ -565,8 +563,6 @@
         <li><a href="../../csv-excel/">CSV - Excel Dönüştürücü</a></li>
       </ul>
     </article>
-
-    <div class="ba-ad" data-slot="optik-kurum-c" aria-label="Reklam"></div>
     </div>
   </main>
 
@@ -580,7 +576,6 @@
     <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
   </footer>
 
-  <script src="../../assets/js/ads.js" defer></script>
   <script type="module" src="../../assets/js/pwa.js"></script>
   <script type="module" src="panel.js"></script>
   <script type="module" src="kitapcik-ui.js"></script>

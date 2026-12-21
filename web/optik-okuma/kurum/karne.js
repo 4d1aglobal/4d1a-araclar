@@ -26,6 +26,9 @@ export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak
     g: (progress || []).slice(-6).map((p) => [p.ad, p.tarih, r2(p.net)]),
     z: (weak || []).slice(0, 5).map((w) => [w.kod, Math.round(w.oran * 100)]),
     c: [row.answers, row.key || ''],
+    // geçerlilik: bağlantı 180 gün sonra veli sayfasında açılmaz (bağlantı adresin kendisinde taşındığı için silinemez;
+    // süre sınırı, yıllar sonra eline geçen birinin sonucu kolayca görmesini önler)
+    x: Date.now() + 180 * 864e5,
   };
 }
 
@@ -128,6 +131,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
       y = gy - 14;
     }
     // zayıf kazanımlar
+    if (d.zx) { y -= 22; text('Kazanım analizi bu kitapçık için yapılamadı (kitapçık anahtarı elle girildi).', M, y, { size: 9, color: mute }); }
     if (d.z.length) {
       y -= 22; text('Tekrar edilmesi önerilen kazanımlar', M, y, { bold: true, size: 10.5 });
       for (const [k, p] of d.z) { y -= 14; text(`• ${String(k).slice(0, 80)}`, M + 4, y, { size: 9 }); text(`%${p}`, W - M - 130, y, { size: 9, color: p < 50 ? red : mute, align: 'right' }); }

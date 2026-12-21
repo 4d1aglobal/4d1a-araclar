@@ -280,9 +280,11 @@ export function zamanlamaOku(g, w, h, tpl) {
     if (f.tur === 'numara') {
       for (const col of alanHucreleri(f)) {
         const vs = col.map(koyu), ord = vs.map((_, j) => j).sort((x, y) => vs[y] - vs[x]);
-        no += vs[ord[0]] >= esik && vs[ord[0]] - vs[ord[1]] > 0.2 ? String(ord[0]) : (vs[ord[0]] >= esik ? '*' : ' ');
+        // tek ve belirgin işaret → rakam; eşiği geçen iki işaret → '?' (panel bu kâğıdı kayda almadan sorar); boş → ' '
+        const dolu = vs.filter((v) => v >= esik).length;
+        no += dolu === 1 ? String(ord[0]) : dolu > 1 ? '?' : ' ';
       }
-      if (/[*]/.test(no)) uyarilar.push('Öğrenci numarasında iki rakam işaretli sütun var.');
+      if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında iki rakam işaretli sütun var.');
     } else if (f.tur === 'kitapcik') {
       const vs = alanHucreleri(f).map(koyu), ok = vs.map((v, j) => [v, j]).filter(([v]) => v >= esik);
       booklet = ok.length === 1 ? f.secenek[ok[0][1]] : '';

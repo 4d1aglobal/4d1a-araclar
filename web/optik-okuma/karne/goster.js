@@ -11,6 +11,7 @@ function show() {
   let d;
   try { if (!h) throw new Error(); d = decodeReport(h); if (!d || d.v !== 1) throw new Error(); }
   catch { err.textContent = 'Bağlantı eksik ya da bozuk. Kurumun gönderdiği bağlantının tamamını açtığınızdan emin olun.'; err.classList.add('is-active'); body.hidden = true; return; }
+  if (d.x && Date.now() > d.x) { err.textContent = 'Bu sonuç bağlantısının süresi doldu. Güncel sonuç için kurumla görüşün.'; err.classList.add('is-active'); body.hidden = true; return; }
   document.title = `${d.o.a} – ${d.s.a}`;
   $('kr-title').textContent = d.k || 'Sınav sonucu';
   body.append(el('p', `${d.s.a}${d.s.t ? ' · ' + new Date(d.s.t).toLocaleDateString('tr-TR') : ''}`, 'oo-muted'));
@@ -40,6 +41,7 @@ function show() {
     const tb = t.createTBody(); for (const g of d.g) { const tr = tb.insertRow(); tr.append(el('td', g[0]), el('td', fmt(g[2]))); }
     body.append(t);
   }
+  if (d.zx) body.append(el('p', 'Kazanım analizi bu kitapçık için yapılamadı.', 'oo-muted'));
   if (d.z.length) {
     body.append(el('h3', 'Tekrar edilmesi önerilen kazanımlar'));
     const ul = el('ul'); for (const [k, p] of d.z) ul.append(el('li', `${k} · başarı %${p}`)); body.append(ul);

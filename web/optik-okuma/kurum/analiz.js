@@ -78,9 +78,20 @@ export function parseCancelled(text, n, books = 0) {
   for (const L in map) map[L].sort((x, y) => x - y);
   return { map, errors };
 }
+/**
+ * Kitapçıkta iptal edilen soru numaraları. Kitapçıklar panelde hazırlandıysa (exam.sira) A kitapçığında iptal edilen
+ * soru diğer kitapçıklarda kendi sırasıyla kendiliğinden iptal olur; elle yazılan "B: 7" satırları da eklenir.
+ */
+export function iptalOf(exam, L) {
+  const own = (exam.iptal && exam.iptal[L]) || [], A = (exam.iptal && exam.iptal.A) || [], sira = exam.sira && exam.sira[L];
+  if (L === 'A' || !sira || !A.length) return own;
+  const set = new Set(own);
+  sira.q.forEach((qa, i) => { if (A.includes(qa + 1)) set.add(i + 1); });
+  return [...set].sort((x, y) => x - y);
+}
 /** Kitapçığın puanlamada kullanılan anahtarı: iptal edilen sorular "-" olur (asıl anahtar değişmez). */
 export function effKey(exam, L) {
-  const key = String(exam[`key${L}`] || ''), iptal = (exam.iptal && exam.iptal[L]) || [];
+  const key = String(exam[`key${L}`] || ''), iptal = iptalOf(exam, L);
   if (!iptal.length) return key;
   const a = key.split(''); for (const q of iptal) if (q - 1 < a.length) a[q - 1] = '-';
   return a.join('');
@@ -105,9 +116,35 @@ export function evaluate(exam, r, P) {
   if (!key) return { ok: false, D: 0, Y: 0, B: 0, net: 0, yuzde: 0, secs: [], puan: null };
   const rule = exam.iptalKural, t = scoreRule(ans, key, exam.penalty, rule);
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
-  const nets = {}; secs.forEach((x) => { if (x.code) nets[x.code] = (nets[x.code] || 0) + x.net; });
+  // MEB ve ÖSYM uygulaması (rule 'olcekle'): iptal edilen soru değerlendirme dışı kalır, testin kalan sorularının değeri
+  // yeniden hesaplanır. Puana giren net, testin soru sayısı / geçerli soru sayısı oranıyla ölçeklenir.
+  const nets = {};
+  secs.forEach((x, i) => {
+    if (!x.code) return;
+    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = ks.length, gec = ks.split('').filter((c) => c !== '-').length;
+    const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
+    x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
+  });
   const puan = exam.scoreType && P ? scoreOf(exam.scoreType, nets, P) : null;
-  return { ok: true, D: t.D, Y: t.Y, B: t.B, net: t.net, yuzde: t.puan, secs, puan };
+  return { ok: true, D: t.D, Y: t.Y, B: t.B, net: t.net, yuzde: t.puan, secs, puan, kitapcikUyari: kitapcikSupheli(exam, r, t, ans) };
+}
+
+/**
+ * Yanlış kitapçık kodlaması şüphesi: kâğıt başka bir kitapçığın anahtarıyla belirgin biçimde daha çok doğru veriyorsa
+ * o kitapçığın harfini döndürür ('' şüphe yok). Ölçüt: fark en az 5 doğru ve geçerli soruların en az %15'i,
+ * ayrıca öğrencinin kendi kitapçığındaki doğru oranı %50'nin altında (gerçekten iyi bir öğrencide yanlış alarm olmasın).
+ */
+export function kitapcikSupheli(exam, r, own, ans) {
+  if (!exam.booklet || !r.booklet) return '';
+  let best = '', bestD = own.D;
+  for (const L of (exam.books === 4 ? 'ABCD' : 'AB')) {
+    if (L === r.booklet) continue;
+    const k = personalKey(exam, L, r); if (!k) continue;
+    const t = score(ans, k, exam.penalty);
+    if (t.D > bestD) { bestD = t.D; best = L; }
+  }
+  const gec = own.cnt || 0;
+  return best && bestD - own.D >= Math.max(5, 0.15 * gec) && own.D < 0.5 * gec ? best : '';
 }
 
 /** Sıralama: aynı değere aynı sıra (1, 2, 2, 4). by: 'puan' ya da 'net'. Şube sırası da eklenir. */
@@ -214,7 +251,7 @@ export function outcomeAnalysis(exam, rows) {
     const valid = qs.filter((q) => LET.includes(key[q] || '-'));
     const per = new Map(); let tot = 0;
     use.forEach((x) => { const r = valid.length ? valid.filter((q) => x.answers[q] === key[q]).length / valid.length : 0; per.set(x.no, r); tot += r; });
-    out.push({ kod, sorular: qs, basari: use.length ? tot / use.length : 0, ogrenci: per });
+    out.push({ kod, sorular: qs, gecerli: valid.length, basari: use.length ? tot / use.length : 0, ogrenci: per });
   }
   return out.sort((a, b) => a.basari - b.basari);
 }

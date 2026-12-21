@@ -311,8 +311,15 @@ async function findCopy() {
     : `${code(L, n)} kodlu kopya basım kaydında yok. Kod başka bir bilgisayarda basılmış ya da kayıt silinmiş olabilir.`;
 }
 
+/** Basılan kitapçıklar ile sınava yazılan anahtarların aynı plandan çıktığını denetlemek için planın izi. */
+const planIzi = (c) => JSON.stringify({ books: c.books, plan: c.plan, keys: c.keys });
+const siraIzi = (ex, c) => JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, (ex.sira || {})[L] || null])));
 async function makeBooklets() {
   const c = current(); if (!c) return;
+  // sınava daha önce anahtar yazıldıysa, basılacak kitapçıklar o anahtarlarla aynı plandan çıkmalı
+  if (c.ex.sira && Object.keys(c.ex.sira).length && siraIzi(c.ex, c) !== JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, c.plan[L]])))) {
+    throw new Error('Ekrandaki karıştırma ayarları sınava yazılmış anahtarlardan farklı. Bu ayarlarla basarsanız kâğıtlar yanlış puanlanır. Ayarları anahtar yazdığınız hâline döndürün ya da önce "Anahtarları sınava yaz" ile anahtarları bu ayarlarla yenileyin.');
+  }
   const PDFLib = await getPdfLib();
   await loadScript(`${VENDOR}pdf-lib-fontkit@1.1.1/fontkit.umd.min.js`);
   const fonts = await loadFonts();
@@ -341,7 +348,7 @@ async function makeBooklets() {
   for (let i = 0; i < c.n; i++) map.push([i + 1, ...Ls.map((L) => c.plan[L].q[i] + 1)].join(';'));
   files['soru-eslesmesi.csv'] = strToU8('\uFEFF' + map.join('\r\n'));
   setProgress(prog, null);
-  await DB.put('ayar', { id: `${LOG}${Date.now()}`, sinavId: c.ex.id, sinavAd: c.ex.ad, tarih: new Date().toISOString(), kitapcik: range, filigran: wm, not: $('kt-note').value.trim(), karistirma: $('kt-seed').value || '1', ozet });
+  await DB.put('ayar', { id: `${LOG}${Date.now()}`, sinavId: c.ex.id, sinavAd: c.ex.ad, tarih: new Date().toISOString(), kitapcik: range, filigran: wm, not: $('kt-note').value.trim(), karistirma: $('kt-seed').value || '1', ozet, plan: planIzi(c) });
   await renderLog();
   downloadBlob(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${base}-kitapciklar.zip`);
   status(`${Ls.length} kitapçık indirildi (${Ls.join(', ')})${nCopies ? `, her birinden ${nCopies} numaralı kopya` : ''}. Basım kayda yazıldı. Basmadan önce her kitapçığı açıp kontrol edin.`);
@@ -356,6 +363,12 @@ async function writeKeys() {
     return;
   }
   writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz';
+  // bu sınav için kitapçık basıldıysa, yazılacak anahtarlar son basımın planıyla aynı olmalı
+  const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
+  if (son && son.plan !== planIzi(c)) {
+    const t = new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+    if (!window.confirm(`Ekrandaki ayarlar ${t} basımındaki kitapçıklardan farklı (karıştırma numarası, soru/şık karıştırma, kitapçık sayısı ya da A anahtarı).\nBu anahtarlar yazılırsa o basımın kitapçıkları yanlış puanlanır; kitapçıkları bu ayarlarla yeniden basmanız gerekir.\nYine de yazılsın mı?`)) { status('Anahtarlar yazılmadı; basılan kitapçıklarla uyuşmuyordu.'); return; }
+  }
   const ex = { ...c.ex, booklet: true, books: c.books, keyA: c.keyA, sira: {} };
   for (const L of 'BCD') { if (c.plan[L]) ex[`key${L}`] = c.keys[L]; else delete ex[`key${L}`]; }
   for (const L in c.plan) if (L !== 'A') ex.sira[L] = c.plan[L];
