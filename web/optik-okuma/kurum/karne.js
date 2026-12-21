@@ -148,8 +148,10 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
       y -= 16 + Math.ceil(key.length / per) * 34;
     }
     // QR: veli bağlantısı
-    if (link) {
-      const qr = window.QRCode.create(link, { errorCorrectionLevel: 'L' }), n = qr.modules.size, size = 108, cell = size / n, qx = W - M - size, qy = M + 20;
+    // çok uzun bağlantı (çok soru, çok kazanım) karekoda sığmayabilir: karne karekodsuz çıkar, öteki karneler etkilenmez
+    let qr = null; if (link) { try { qr = window.QRCode.create(link, { errorCorrectionLevel: 'L' }); } catch { qr = null; } }
+    if (qr) {
+      const n = qr.modules.size, size = 108, cell = size / n, qx = W - M - size, qy = M + 20;
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.modules.get(r, c)) pg.drawRectangle({ x: qx + c * cell, y: qy + size - (r + 1) * cell, width: cell + 0.05, height: cell + 0.05, color: ink });
       text('Sonucu telefonda açmak için okutun', qx + size / 2, qy - 10, { size: 7, color: mute, align: 'center' });
     }

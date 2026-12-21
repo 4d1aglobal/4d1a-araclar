@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, project } from './logic.js';
+import { FILL, MAYBE, project, digitOf, joinDigits } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -270,15 +270,16 @@ export function readWithTemplate(g, w, h, tpl) {
       geo[q] = { c: C[i], r };
     }
   }
-  let no = '';
+  const noCols = [];
   const marks = []; // numara ve kitapçıkta okunan yuvarlaklar (deneme görünümü için)
   if (info.numara) {
     const C = fieldCenters(info.numara), sr = fieldRadius(info.numara) * 0.62;
-    for (const col of C) {
-      const dv = col.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))), bs = dv.slice().sort((p, q) => p - q)[4];
-      let cnt = 0, mi = -1, mx = 0;
-      dv.forEach((v, d) => { const s = v - bs; if (s >= FILL) cnt++; if (s > mx) { mx = s; mi = d; } });
-      no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
+    const all = C.map((col) => col.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))));
+    // basılı rakamların koyuluğu farklıdır (8, 1'den koyu): soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır
+    const print = all[0].map((_, d) => all.map((dv) => dv[d]).sort((p, q) => p - q)[Math.floor((all.length - 1) / 4)]);
+    for (let ci = 0; ci < C.length; ci++) {
+      const col = C[ci], dv = all[ci], bs = dv.slice().sort((p, q) => p - q)[4];
+      noCols.push(digitOf(dv.map((v) => v - bs), all.length >= 3 ? dv.map((v, d) => v - Math.max(bs, Math.min(print[d], bs + 0.15))) : undefined));
       dv.forEach((v, d) => { if (v - bs >= FILL) marks.push({ c: col[d], r: sr / 0.62 }); });
     }
   }
@@ -291,5 +292,5 @@ export function readWithTemplate(g, w, h, tpl) {
     booklet = hits.length === 1 ? f.secenek[hits[0]] : hits.length > 1 ? '?' : '';
   }
   const warn = al.found.length < al.total ? `${al.total} hizalama işaretinden ${al.found.length} tanesi bulundu.` : '';
-  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: no.trim().length ? no.replace(/\s+$/, '') : '', booklet, H, geo, marks, warn };
+  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: joinDigits(noCols), booklet, H, geo, marks, warn };
 }

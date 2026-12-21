@@ -35,7 +35,16 @@ export function drawForm(ctx, n, choices, title, ppm, opts) {
 
 export const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
 
-/** Kanvaslardan çok sayfalı A4 PDF: her sayfa JPEG olarak gömülür (yazı tipi bağımlılığı olmasın diye). */
+/** Kanvası PDF sayfası olarak saklanacak JPEG'e çevirir: { w, h, jpg }. Çok sayfalı işte kanvasın belleği hemen boşalır. */
+export async function pageJpeg(c, q = 0.95) {
+  const b = await toBlob(c, 'image/jpeg', q);
+  if (!b) throw new Error('Sayfa görüntüsü oluşturulamadı; bilgisayarın belleği yetmemiş olabilir.');
+  const out = { w: c.width, h: c.height, jpg: new Uint8Array(await b.arrayBuffer()) };
+  c.width = c.height = 0;
+  return out;
+}
+
+/** Çok sayfalı A4 PDF: her sayfa JPEG olarak gömülür (yazı tipi bağımlılığı olmasın diye). pages: kanvas ya da pageJpeg çıktısı. */
 export async function pagesPdf(canvases, q = 0.95) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
@@ -47,10 +56,10 @@ export async function pagesPdf(canvases, q = 0.95) {
   obj(2, `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`);
   for (let i = 0; i < N; i++) {
     const c = canvases[i], pg = 3 + i * 3, im = pg + 1, ct = pg + 2;
-    const jpg = new Uint8Array(await (await toBlob(c, 'image/jpeg', q)).arrayBuffer());
+    const { jpg, w, h } = c.jpg ? c : { jpg: new Uint8Array(await (await toBlob(c, 'image/jpeg', q)).arrayBuffer()), w: c.width, h: c.height };
     obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
     offs[im] = len;
-    put(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    put(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
     put(jpg); put('\nendstream\nendobj\n');
     const cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
     obj(ct, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
@@ -78,11 +87,11 @@ export async function studentFormsPdf(n, choices, title, students, opts = {}, on
     const c = makeCanvas(Math.round(PW * ppm), Math.round(PH * ppm)), st = { ...students[i], exam: students[i].exam || title };
     if (st.qr) st.qrm = await qrModules(st.qr);
     drawForm(c.getContext('2d'), n, choices, title, ppm, { ...opts, student: st });
-    pages.push(c);
+    pages.push(await pageJpeg(c, 0.9)); // kanvas tutulmaz: yüzlerce öğrencide bellek dolmasın
     if (onProgress) onProgress(i + 1, students.length);
     if (i % 10 === 9) await new Promise((r) => setTimeout(r, 0));
   }
-  return pagesPdf(pages, 0.9);
+  return pagesPdf(pages);
 }
 
 /** Tohumlu rastgele sayı üreteci (örnekler her seferinde aynı çıksın). */

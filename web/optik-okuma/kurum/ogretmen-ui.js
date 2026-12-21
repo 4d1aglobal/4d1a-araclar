@@ -2,7 +2,7 @@
 // Bütün hesap ve PDF bu bilgisayarda yapılır; hiçbir şey gönderilmez.
 import { showError, friendlyError, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
-import { evaluate, rank } from './analiz.js';
+import { evaluate, rank, inClass } from './analiz.js';
 import { loadParams } from './sablon.js';
 import { pdfWriter } from './pdfyaz.js';
 import { teacherReport, flagQuestion, parentSheet } from './ogretmen.js';
@@ -117,7 +117,7 @@ async function parentPdf(scope) {
   const { students, series, kurum } = await loadAllSeries();
   let list;
   if (scope === 'one') { const no = $('an-student').value; if (!no) { say('Önce "Öğrenci gelişimi" bölümünden bir öğrenci seçin.'); return; } list = students.filter((s) => s.no === no); if (!list.length) list = [{ no, ad: '', sinif: '' }]; }
-  else { const c = $('an-rp-sinif').value; list = students.filter((s) => !c || s.sinif === c).sort((a, b) => coll.compare(a.sinif || '', b.sinif || '') || coll.compare(a.ad || '', b.ad || '')); }
+  else { const c = $('an-rp-sinif').value; list = inClass(students, c).sort((a, b) => coll.compare(a.sinif || '', b.sinif || '') || coll.compare(a.ad || '', b.ad || '')); }
   const used = series.filter((s) => s.rows.some((r) => r.ev.ok));
   if (!used.length) { say('Henüz puanlanmış sonuç yok.'); return; }
   const warns = new Map(earlyWarnings(used, list).map((x) => [x.no, x.uyarilar]));

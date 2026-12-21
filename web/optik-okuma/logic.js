@@ -351,6 +351,19 @@ function confidence(st, top, sec) {
   var c = st === 'bos' ? (MAYBE - top) / MAYBE : st === 'cift' ? (sec - FILL) / FILL + 0.5 : Math.min((top - FILL) / FILL, (MAYBE - Math.max(0, sec)) / MAYBE);
   return Math.round(Math.max(0, Math.min(1, c)) * 100) / 100;
 }
+/*
+ * Numara sütunundan tek rakam. sc: 10 yuvarlağın tabana göre koyuluğu; soft: soluk işaret denetiminde kullanılacak
+ * değerler (verilmezse sc). Emin olunamayan sütun '?' olur: sessizce boş sayılırsa numara kısalır ve kâğıt başka
+ * bir öğrenciye yazılabilir. Boş sütun ' '.
+ */
+function digitOf(sc, soft) {
+  var o = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; }), top = sc[o[0]], sec = sc[o[1]];
+  if (top >= FILL) return sec >= FILL || (sec >= MAYBE && sec >= 0.5 * top) ? '?' : String(o[0]);
+  var f = (soft || sc).slice().sort(function (a, b) { return b - a; });
+  return f[0] >= MAYBE && f[1] < 0.6 * f[0] ? '?' : ' ';
+}
+/* Sütunlardan öğrenci numarası: baştaki ve sondaki boş sütunlar atılır, arada kalan boş sütun '?' olur. */
+function joinDigits(cols) { return cols.join('').trim().replace(/ /g, '?'); }
 /* Şüpheli sorunun kısa açıklaması (kontrol ekranı için). */
 function why(a) { return a.why === 'silinti' ? 'yarım silinmiş ikinci işaret' : a.why === 'soluk' ? 'soluk işaret' : 'soluk ya da silinti'; }
 /* Sayfa kalitesi zayıfsa kısa uyarı ('' iyi). Kayma: ince hizalamanın bulduğu en büyük kayma (mm); kontrast: siyah ile kâğıt farkı. */
@@ -430,19 +443,18 @@ function readPage(g, w, h, fallback) {
     answers.push(a);
   }
   var sh = 0; for (i = 0; i < n; i++) sh = Math.max(sh, Math.hypot(off[i][0], off[i][1]));
-  var no = '';
+  var noCols = [];
   for (c = 0; c < NO.cols; c++) {
     var dv = [];
     for (d = 0; d < 10; d++) { var q = digitBubble(c, d); dv.push(dk(S2.disc(q[0], q[1], 1.25))); }
-    var srt = dv.slice().sort(function (a, b) { return a - b; }), bs = srt[4], mx = 0, mi = -1, cnt = 0;
-    for (d = 0; d < 10; d++) { var s2 = (dv[d] - bs) * gain; if (s2 >= FILL) cnt++; if (s2 > mx) { mx = s2; mi = d; } }
-    no += cnt === 1 ? String(mi) : cnt === 0 ? ' ' : '?';
+    var srt = dv.slice().sort(function (a, b) { return a - b; }), bs = srt[4];
+    noCols.push(digitOf(dv.map(function (v) { return (v - bs) * gain; })));
   }
   // kitapçık türü: alan basılmamışsa yuvarlaklar boş kalır ve '' döner. Düzen (2 ya da 4 kitapçık) sınav ayarından gelir.
   var nbk = fallback && fallback.books === 4 ? 4 : 2, bk = [], bF = 0, bI = -1;
   for (k = 0; k < nbk; k++) { var kb = bookletBubble(k, nbk), bv = (dk(S2.disc(kb[0], kb[1], nbk === 4 ? 1.35 : 1.5)) - base) * gain; bk.push(bv); if (bv >= FILL) { bF++; bI = k; } }
   var booklet = bF === 1 ? BOOKS[bI] : bF > 1 ? '?' : '';
-  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: Math.round(thr * 100) / 100, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span) }, no: no.replace(/\s+$/, ''), booklet: booklet, H: best.H, rot: best.rot };
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: Math.round(thr * 100) / 100, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span) }, no: joinDigits(noCols), booklet: booklet, H: best.H, rot: best.rot };
 }
 
 /* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
@@ -455,11 +467,11 @@ function crop(g, w, h, H, box, ppm) {
   return { g: o, w: cw, h: ch };
 }
 
-/* key: 'ABCD…' ('-' veya boşluk: soru iptal). penalty: kaç yanlış bir doğruyu götürür (0: götürmez) */
+/* key: 'ABCD…' ('-' veya boşluk: soru iptal; anahtarın bittiği yerden sonraki sorular puanlanmaz). penalty: kaç yanlış bir doğruyu götürür (0: götürmez) */
 function score(answers, key, penalty) {
   var D = 0, Y = 0, B = 0, cnt = 0;
   for (var i = 0; i < answers.length; i++) {
-    var kk = LET.indexOf((key[i] || '').toUpperCase()); if (kk < 0) continue;
+    var kk = key[i] ? LET.indexOf(key[i].toUpperCase()) : -1; if (kk < 0) continue; // ''.indexOf 0 döner: eksik anahtar A sayılmasın
     cnt++;
     var p = answers[i].pick;
     if (p === -1) B++; else if (p === kk) D++; else Y++;
@@ -531,7 +543,7 @@ function fixedLine(fields, rec, idx) {
     else if (x.f === 'bosluk') out += fit('', x.w);
     else if (x.f === 'sira') out += fit(idx, x.w, true, '0');
     else if (x.f === 'no') out += fit((rec.no || '').replace(/\?/g, ' '), x.w);
-    else if (x.f === 'no0') out += fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0');
+    else if (x.f === 'no0') out += /\?/.test(rec.no || '') ? fit('', x.w) : fit((rec.no || '').replace(/\D/g, ''), x.w, true, '0'); // eksik okunan numara başka bir numaraya dönüşmesin
     else if (x.f === 'kitapcik') out += fit(/^[A-D]$/.test(rec.booklet || '') ? rec.booklet : '', x.w);
     else if (x.f === 'ad') out += fit(String(rec.ad || '').toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim(), x.w);
     else if (x.f === 'sinif') out += fit(String(rec.sinif || '').trim(), x.w);
@@ -553,4 +565,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };

@@ -22,8 +22,9 @@ function open() {
       }
       if (!db.objectStoreNames.contains('form')) db.createObjectStore('form', { keyPath: 'id', autoIncrement: true });
     };
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
+    // başka sekmede yeni sürüm açılırsa bağlantı bırakılır; açma hatasında sonraki deneme yeniden açar
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; resolve(r.result); };
+    r.onerror = () => { dbp = null; reject(r.error); };
   });
   return dbp;
 }
@@ -62,11 +63,18 @@ export async function backup() {
 /** Yedekten geri yükler; mevcut verinin tamamı silinir. */
 export async function restore(data) {
   if (!data || data.tur !== '4d1a-optik-kurum-yedek') throw new Error('Bu dosya bir optik okuma kurum yedeği değil.');
-  const db = await open(), t = db.transaction(STORES, 'readwrite');
+  // önce dosya denetlenir: bozuk kayıt, mevcut veri silindikten sonra ortaya çıkmasın
   for (const s of STORES) {
-    const st = t.objectStore(s); st.clear();
-    for (const v of data[s] || []) st.put(v);
+    if (data[s] != null && !Array.isArray(data[s])) throw new Error('Yedek dosyası bozuk; mevcut veriler değiştirilmedi.');
+    if ((data[s] || []).some((v) => !v || typeof v !== 'object' || Array.isArray(v))) throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.');
   }
+  const db = await open(), t = db.transaction(STORES, 'readwrite');
+  try {
+    for (const s of STORES) {
+      const st = t.objectStore(s); st.clear();
+      for (const v of data[s] || []) st.put(v);
+    }
+  } catch (err) { console.error(err); t.abort(); throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.'); }
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Yedek yüklenemedi; dosyadaki kayıtlar çakışıyor olabilir.')); });
 }
 /** Bütün kurum verisini siler. */

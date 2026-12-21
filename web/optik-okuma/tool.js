@@ -53,6 +53,8 @@ function grayOf(c) {
 }
 async function addPage(c, label, isSample) {
   const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: cfg.n, choices: cfg.choices });
+  // anahtar bekleniyorken okunamayan sayfa: sıradaki öğrenci kâğıdı anahtar sayılmasın diye okuma durur
+  if (!r.ok && keysPending > 0 && !isSample) return 'keyfail';
   const s = { id: ++seq, label, sample: !!isSample, ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
     Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, kalite: r.kalite });
@@ -61,6 +63,8 @@ async function addPage(c, label, isSample) {
       const ans = r.answers.map((a) => (a.pick >= 0 ? O.LET[a.pick] : '-')).join('');
       const target = !cfg.booklet ? 'opt-key' : r.booklet === 'B' ? 'opt-key-b' : r.booklet === 'A' ? 'opt-key' : (keysPending === 2 ? 'opt-key' : 'opt-key-b');
       $(target).value = ans;
+      const weak = r.answers.map((a, i) => (a.st === 'supheli' || a.st === 'cift' || a.st === 'bos' ? i + 1 : 0)).filter(Boolean);
+      if (weak.length) keyWarn.push(`${cfg.booklet ? (target === 'opt-key-b' ? 'B kitapçığı anahtarında' : 'A kitapçığı anahtarında') : 'Anahtar kâğıdında'} şu sorular boş, çift ya da soluk: ${weak.join(', ')}. Anahtar kutusunda "-" olan sorular puanlanmaz; kutudan düzeltin.`);
       if (--keysPending === 0) $('opt-firstkey').checked = false;
       demoKey = null; keyInfo();
       return 'key';
@@ -74,14 +78,19 @@ async function addPage(c, label, isSample) {
   sheets.push(s);
   return s;
 }
+const KEYFAIL = 'cevap anahtarı sayfası okunamadı, okuma durduruldu. Öğrenci kâğıdı anahtar sayılmasın diye sonraki sayfalara geçilmedi. Anahtar kâğıdını yeniden tarayın ya da cevapları kutuya yazıp "ilk sayfa anahtar" seçimini kaldırın.';
+let keyWarn = [];
 async function readFiles(files) {
-  if (busy || !files.length) return;
+  if (!files.length) return;
+  if (busy) { showError($('error'), 'Bir okuma sürüyor. Bitince bu dosyaları yeniden bırakın.'); return; }
+  keyWarn = [];
   busy = true; showError($('error'), null);
   keysPending = $('opt-firstkey').checked ? (cfg.booklet ? 2 : 1) : 0;
   if (sheets.some((s) => s.sample)) clearDemo();
-  let done = 0, keyRead = false; const bad = [];
+  let done = 0, keyRead = false, stop = false; const bad = [];
   try {
     for (const file of files) {
+      if (stop) break;
       const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
       if (isPdf) {
         let doc;
@@ -100,8 +109,10 @@ async function readFiles(files) {
           const c = makeCanvas(Math.round(vp.width), Math.round(vp.height)), ctx = c.getContext('2d', { willReadFrequently: true });
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
           await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          if (await addPage(c, `${file.name} · s.${p}`) === 'key') keyRead = true;
-          page.cleanup(); done++; render();
+          const res = await addPage(c, `${file.name} · s.${p}`); page.cleanup();
+          if (res === 'keyfail') { bad.push(`${file.name}, sayfa ${p}: ${KEYFAIL}`); stop = true; break; }
+          if (res === 'key') keyRead = true;
+          done++; render();
         }
         await doc.destroy();
       } else {
@@ -110,12 +121,14 @@ async function readFiles(files) {
         setProgress($('progress'), 50, `${file.name} okunuyor…`); await tick();
         const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * sc), Math.round(bmp.height * sc)), ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
-        if (await addPage(c, file.name) === 'key') keyRead = true;
+        const res = await addPage(c, file.name);
+        if (res === 'keyfail') { bad.push(`${file.name}: ${KEYFAIL}`); stop = true; break; }
+        if (res === 'key') keyRead = true;
         done++; render();
       }
     }
     $('status').textContent = `${done} sayfa okundu.${keyRead ? (cfg.booklet ? ' İlk sayfalar cevap anahtarı olarak alındı.' : ' İlk sayfa cevap anahtarı olarak alındı.') : ''}`;
-    if (bad.length) showError($('error'), bad.join(' '));
+    if (bad.length || keyWarn.length) showError($('error'), [...bad, ...keyWarn].join(' '));
   } catch (err) {
     console.error(err);
     showError($('error'), friendlyError(err));
@@ -169,7 +182,7 @@ function render() {
       c.append(b, sub);
     });
     const st = td(), pl = document.createElement('span'), f = flagsOf(s);
-    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; fl++; } else if (O.qualityNote(s.kalite)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Tarama zayıf'; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
+    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; fl++; } else if (/\?/.test(s.no)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Numara kontrol'; } else if (O.qualityNote(s.kalite)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Tarama zayıf'; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
     if (s.ok && O.qualityNote(s.kalite)) pl.title = 'Tarama kalitesi: ' + O.qualityNote(s.kalite) + '.';
     if (s.ok && cfg.booklet && !'AB'.includes(s.booklet || 'x')) pl.textContent = f > 1 ? `Kitapçık + ${f - 1} soru kontrol` : 'Kitapçık türü seçin';
     st.appendChild(pl); if (s.ok) okN++;
@@ -212,6 +225,14 @@ function showDetail(s) {
   const fl = $('flags'); fl.textContent = '';
   const db = $('detail-booklet'), ds = $('detail-sections'); db.textContent = ''; ds.textContent = '';
   if (!s.ok) { $('detail-info').textContent = s.error; $('detail-answers').textContent = ''; return; }
+  {
+    // öğrenci numarası: okunan değer gösterilir, elle düzeltilebilir (kâğıttaki "?" okunamayan hanedir)
+    const d = document.createElement('div'), t = document.createElement('label'), i = document.createElement('input');
+    d.className = 'oo-flag'; t.htmlFor = i.id = `no-${s.id}`; i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 6; i.value = s.no || '';
+    t.textContent = `Öğrenci numarası · ${s.noSet ? 'elle yazıldı' : /\?/.test(s.no) ? 'eksik okundu, düzeltin' : s.no ? 'kâğıttan okundu' : 'kâğıtta boş'}`;
+    i.addEventListener('change', () => { s.no = i.value.replace(/\D/g, ''); s.noSet = true; render(); showDetail(s); });
+    d.append(t, i); db.appendChild(d);
+  }
   if (cfg.booklet) {
     // kitapçık türü: kâğıttan okunan değer gösterilir, elle değiştirilebilir
     const d = document.createElement('div'); d.className = 'oo-flag';
@@ -388,7 +409,7 @@ for (const ext of ['txt', 'dat']) $('fixed-' + ext).addEventListener('click', ()
 $('opt-layout').addEventListener('input', layoutInfo);
 
 /* ---- tarama klasörünü izleme (Chrome ve Edge): tarayıcının kaydettiği her yeni dosya kendiliğinden okunur ---- */
-let watchDir = null, watchTimer = null, watchSeen = new Set(), watchSize = new Map(), watchCount = 0;
+let watchDir = null, watchTimer = null, polling = false, watchSeen = new Set(), watchSize = new Map(), watchCount = 0;
 const WATCH_RE = /\.(pdf|jpe?g|png)$/i;
 async function scanDir(markOnly) {
   const fresh = [];
@@ -399,17 +420,21 @@ async function scanDir(markOnly) {
     if (markOnly) { watchSeen.add(key); continue; }
     // dosya hâlâ yazılıyor olabilir: boyutu iki turda aynı kalınca okunur
     if (watchSize.get(name) !== f.size) { watchSize.set(name, f.size); continue; }
-    watchSize.delete(name); watchSeen.add(key); fresh.push(f);
+    fresh.push({ f, name, key });
   }
-  fresh.sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name, 'tr'));
-  return fresh;
+  // bu sırada başka bir okuma başladıysa dosyalar okundu sayılmaz, sonraki turda alınır
+  if (busy) return [];
+  for (const x of fresh) { watchSize.delete(x.name); watchSeen.add(x.key); }
+  return fresh.map((x) => x.f).sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name, 'tr'));
 }
 async function pollWatch() {
-  if (!watchDir || busy) return;
+  if (!watchDir || busy || polling) return;
+  polling = true;
   try {
     const fresh = await scanDir(false);
-    if (fresh.length) { watchCount += fresh.length; await readFiles(fresh); watchMsg(); }
+    if (fresh.length) { watchCount += fresh.length; await readFiles(fresh); if (watchDir) watchMsg(); }
   } catch (err) { console.error(err); stopWatch('Klasöre erişim kesildi; izlemeyi yeniden başlatın.'); }
+  polling = false;
 }
 function watchMsg(extra) {
   $('watch-status').textContent = `"${watchDir.name}" izleniyor · ${watchCount} yeni dosya okundu.${extra ? ' ' + extra : ''}`;

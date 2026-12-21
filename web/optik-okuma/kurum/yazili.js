@@ -34,12 +34,12 @@ export const testMaxOf = (ex) => {
 
 /**
  * Öğrencinin birleşik puanı. ev: optik değerlendirme (net, ok), pts: [puan|null] yazılı sorular.
- * Test puanı = max(0, net) / soru sayısı × test tam puanı (iptal herkese doğruysa net zaten içerir).
+ * Test puanı = max(0, net) / puanlanan soru sayısı × test tam puanı (değerlendirme dışı sorular tam puanı düşürmez).
  * Döner: { test, yazili, toplam, eksik (puanı girilmemiş yazılı soru sayısı) }
  */
 export function combined(ex, ev, pts) {
   const tm = testMaxOf(ex), list = ex.yazili || [];
-  const test = ev && ev.ok && ex.n ? Math.max(0, ev.net) / ex.n * tm : null;
+  const cnt = ev && ev.ok ? ev.cnt ?? ex.n : 0, test = cnt ? Math.max(0, ev.net) / cnt * tm : null;
   let y = 0, eksik = 0; list.forEach((_, i) => { const p = pts && pts[i]; if (p == null) eksik++; else y += p; });
   const yazili = list.length ? y : null;
   return { test, yazili, toplam: (test ?? 0) + (yazili ?? 0), eksik };
