@@ -10,7 +10,7 @@ import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage, sheetGeo } from './dokum.js';
@@ -523,7 +523,10 @@ async function showReview() {
     const ex = curExam(), n = bookCount(ex);
     $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · kitapçık türü okunamadı${s.booklet ? ` (${s.booklet})` : ''}: kâğıda bakıp seçin`;
     $('rd-rv-canvas').hidden = true; $('rd-rv-keys').hidden = true;
-    for (const L of O.LET.slice(0, n)) btn(L, () => decideBk(L));
+    // öneri: kâğıdın cevapları hangi kitapçığın anahtarıyla en çok doğru veriyorsa (karar yine kullanıcınındır)
+    const ans = ansToStr(s.answers), dogru = O.LET.slice(0, n).map((L) => { const k = effKey(ex, L) || ''; let d = 0; for (let q = 0; q < k.length; q++) if (k[q] !== '-' && ans[q] === k[q]) d++; return [L, d]; }).sort((x, y) => y[1] - x[1]);
+    if (dogru.length > 1 && dogru[0][1] >= Math.max(5, dogru[1][1] * 1.15)) $('rd-rv-info').textContent += ` · öneri: ${dogru[0][0]} (${dogru[0][1]} doğru; ${dogru[1][0]} ile ${dogru[1][1]})`;
+    for (const L of O.LET.slice(0, n)) btn(L, () => decideBk(L), dogru[0] && dogru[0][0] === L && dogru[0][1] >= Math.max(5, (dogru[1] || [0, 0])[1] * 1.15) ? 'ba-btn-primary' : '');
     btn('Atla (puanlanmaz)', () => decideBk(null));
     if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview);
     return;
@@ -757,7 +760,7 @@ async function renderResults() {
     cells.push(act); tb.append(trOf(cells));
   }
   const ipList = Object.entries(ex.iptal || {}).filter(([, q]) => q.length);
-  const ipNote = ipList.length ? ` İptal edilen sorular: ${ipList.map(([L, q]) => `${ex.booklet ? L + ' ' : ''}${q.join(', ')}`).join(' · ')} (${ex.iptalKural === 'dogru' ? 'herkese doğru sayıldı' : ex.iptalKural === 'olcekle' ? 'değerlendirme dışı; kalan soruların değeri yeniden hesaplandı' : 'değerlendirme dışı'}).${ex.sira && ex.booklet ? ' A kitapçığında iptal edilen soru diğer kitapçıklarda kendi sırasıyla iptal edildi.' : ''}` : '';
+  const ipNote = ipList.length ? ` İptal edilen sorular: ${ipList.map(([L, q]) => `${ex.booklet ? L + ' ' : ''}${q.join(', ')}`).join(' · ')} (${ex.iptalKural === 'dogru' ? 'herkese doğru sayıldı' : ex.iptalKural === 'olcekle' ? 'değerlendirme dışı; kalan soruların değeri yeniden hesaplandı' : 'değerlendirme dışı'}).${ex.sira && ex.booklet ? ' A kitapçığında iptal edilen soru diğer kitapçıklarda kendi sırasıyla iptal edildi.' : ''}${!ex.iptalKural ? ' Bu sınav eski kuralla puanlanıyor: iptal edilen soru düşülüyor ama kalan soruların değeri yeniden hesaplanmıyor. MEB ve ÖSYM usulü için sınavı düzenleyip iptal kuralını "değerlendirme dışı, kalan sorular yeniden ölçeklenir" yapın.' : ''}` : '';
   renderAbsent(ex, all, sinif);
   if (!$('rs-fixed-box').hidden) fixedPreview();
   renderPending(ex, rows);

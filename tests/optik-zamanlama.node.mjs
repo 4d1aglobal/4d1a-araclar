@@ -20,25 +20,32 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>
 function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
 
 /** Kâğıdın planı: her hücrenin koyuluğu ve beklenen okuma. */
+// "surekli" kipi (node tests/optik-zamanlama.node.mjs 60 surekli): koyuluk ayrık aralıklardan değil sürekli dağılımdan
+// gelir; okuyucu eşiklerine yakın işaretler de çıkar. 0,30'un altındaki işaretin "işaretli mi boş mu" olduğu insan için de
+// belirsizdir: orada okunan şık, boş ya da kuyruk kabul; başka bir şık okunması her koyulukta hatadır.
+const SUREKLI = process.argv[3] === 'surekli';
+// panelde karar kuyruğuna düşen durumlar: şüpheli, silinti (panelde şüpheli) ve çift işaret (logic.js reviewQueue)
+const KUYRUK = new Set(['supheli', 'silinti', 'cift']);
 function plan(r) {
   const T = SABLON, hucre = new Map(), beklenen = [];
   const koy = (satir, kolon, v) => hucre.set(satir + ':' + kolon, v);
   let no = ''; for (let c = 0; c < 8; c++) { const d = Math.floor(r() * 10); no += d; koy(T.alanlar[0].satir + d, c, 0.8); }
   const bk = r() < 0.5 ? 0 : 1; koy(11, bk, 0.8);
-  const turler = { tek: 0, bos: 0, soluk: 0, silinti: 0, cift: 0 };
+  const turler = { tek: 0, bos: 0, soluk: 0, silinti: 0, cift: 0 }, belirsiz = [];
   for (const f of T.alanlar.filter((a) => a.tur === 'cevap')) for (let i = 0; i < f.adet; i++) {
     const q = f.bas - 1 + i, satir = f.satir + i, x = r(), pick = Math.floor(r() * 5);
     let alt = (pick + 1 + Math.floor(r() * 4)) % 5, tur;
     if (x < 0.08) tur = 'bos'; else if (x < 0.14) tur = 'soluk'; else if (x < 0.19) tur = 'silinti'; else if (x < 0.22) tur = 'cift'; else tur = 'tek';
     turler[tur]++;
-    const kalem = 0.62 + r() * 0.3;
+    const kalem = SUREKLI ? 0.12 + r() * 0.83 : 0.62 + r() * 0.3;
+    if (SUREKLI && (tur === 'tek' || tur === 'silinti' || tur === 'cift') && kalem < 0.3) belirsiz[q] = 'ABCDE'[pick];
     if (tur === 'tek') { koy(satir, f.kolon + pick, kalem); beklenen[q] = 'ABCDE'[pick]; }
     if (tur === 'soluk') { koy(satir, f.kolon + pick, 0.36 + r() * 0.08); beklenen[q] = 'ABCDE'[pick]; }
-    if (tur === 'silinti') { koy(satir, f.kolon + pick, kalem); koy(satir, f.kolon + alt, 0.12 + r() * 0.08); beklenen[q] = 'ABCDE'[pick]; }
+    if (tur === 'silinti') { koy(satir, f.kolon + pick, kalem); koy(satir, f.kolon + alt, SUREKLI ? 0.04 + r() * Math.min(0.3, kalem * 0.6) : 0.12 + r() * 0.08); beklenen[q] = 'ABCDE'[pick]; }
     if (tur === 'cift') { koy(satir, f.kolon + pick, kalem); koy(satir, f.kolon + alt, kalem * (0.9 + r() * 0.1)); beklenen[q] = '*'; }
     if (tur === 'bos') beklenen[q] = '';
   }
-  return { hucre, beklenen, no, booklet: 'AB'[bk], turler };
+  return { hucre, beklenen, no, booklet: 'AB'[bk], turler, belirsiz };
 }
 
 /** Planı piksellere döker. Döner: {g, w, h}. */
@@ -92,7 +99,7 @@ function hucreler(f) {
 const N = Number(process.argv[2] || 24);
 const den = sablonDenetle(SABLON);
 if (den.hatalar.length) { console.error('Şablon hatalı:', den.hatalar); process.exit(1); }
-let toplam = 0, dogru = 0, yanlisOk = 0, noOk = 0, bkOk = 0, okunan = 0, isaretliKacan = 0, supheliler = 0, yakalanan = 0, sessizHata = 0;
+let hataliKagit = 0, belirsizSay = 0, belirsizSonuc = {}, toplam = 0, dogru = 0, yanlisOk = 0, noOk = 0, bkOk = 0, okunan = 0, isaretliKacan = 0, supheliler = 0, yakalanan = 0, sessizHata = 0;
 const hataTur = {};
 const sure0 = Date.now();
 for (let k = 0; k < N; k++) {
@@ -106,11 +113,13 @@ for (let k = 0; k < N; k++) {
   okunan++;
   if (R.no === P.no) noOk++; else console.log(`kâğıt ${k + 1}: numara ${R.no} ≠ ${P.no}`);
   if (R.booklet === P.booklet) bkOk++;
+  const sessiz0 = sessizHata;
   P.beklenen.forEach((b, q) => {
     toplam++; const a = R.answers[q].a;
-    if (R.answers[q].s === 'supheli' || R.answers[q].s === 'silinti') supheliler++;
+    if (P.belirsiz[q]) { belirsizSay++; const t = KUYRUK.has(R.answers[q].s) ? 'kuyruk' : a === P.belirsiz[q] ? 'şık' : a === '' ? 'boş' : 'başka'; belirsizSonuc[t] = (belirsizSonuc[t] || 0) + 1; if (t !== 'başka') { dogru++; return; } }
+    if (KUYRUK.has(R.answers[q].s)) supheliler++;
     if (a === b) dogru++;
-    else if (R.answers[q].s === 'supheli' || R.answers[q].s === 'silinti') yakalanan++; // yanlış ama incelemeye düştü
+    else if (KUYRUK.has(R.answers[q].s)) yakalanan++; // yanlış ama incelemeye düştü
     else {
       sessizHata++;
       const t = b === '' ? 'bos' : b === '*' ? 'cift' : 'isaret';
@@ -119,6 +128,7 @@ for (let k = 0; k < N; k++) {
       if (b && !a) isaretliKacan++;
     }
   });
+  if (sessizHata > sessiz0) hataliKagit++;
   if (k < 3) console.log(`kâğıt ${k + 1}: dpi ${o.dpi}, eğiklik ${R.kalite.egimDerece}°, ölçülen dpi ${R.kalite.dpi}, ters ${R.kalite.ters}, eşik ${R.esik}, ${R.uyarilar.join(' | ')}`);
 }
 const oran = (a, b) => (b ? (100 * a / b).toFixed(2) : '–') + '%';
@@ -128,6 +138,7 @@ console.log(`İnceleme sonrası doğruluk (şüpheliler kullanıcıya sorulur): 
 console.log(`Başka şık okunan (en ağır hata): ${yanlisOk}; işaretli olup boş okunan: ${isaretliKacan}; incelemeye düşen: ${supheliler}`);
 console.log(`Öğrenci no: ${oran(noOk, okunan)}, kitapçık: ${oran(bkOk, okunan)}`);
 console.log('Hata türleri:', hataTur);
+console.log(`Kâğıt düzeyi: sessiz hatalı kâğıt ${hataliKagit}/${okunan}${SUREKLI ? `; belirsiz koyulukta (<0,30) işaret: ${belirsizSay} → ${JSON.stringify(belirsizSonuc)}` : ''}`);
 // dayanıklılık: (1) üç zamanlama izi silik → aralıktan tamamlanmalı, (2) yanlış şablon → okunmamalı, açık hata vermeli
 {
   const r = rng(424242), P = plan(r);
@@ -138,7 +149,7 @@ console.log('Hata türleri:', hataTur);
     for (let y = Math.round(yc - 12); y < yc + 12; y++) for (let x = Math.round(xc - 30); x < xc + 30; x++) img.g[y * img.w + x] = 246;
   }
   const R1 = zamanlamaOku(img.g, img.w, img.h, SABLON);
-  const ok1 = R1.ok && R1.answers.every((a, q) => a.a === P.beklenen[q] || a.s === 'supheli' || a.s === 'silinti');
+  const ok1 = R1.ok && R1.answers.every((a, q) => a.a === P.beklenen[q] || KUYRUK.has(a.s) || (P.belirsiz[q] && (a.a === '' || a.a === P.belirsiz[q])));
   console.log(`Silik iz testi: ${ok1 ? 'geçti' : 'KALDI'} (${R1.ok ? R1.uyarilar.join(' | ') : R1.error})`);
   const R2 = zamanlamaOku(img.g, img.w, img.h, Object.assign({}, SABLON, { satirSayisi: 48, alanlar: SABLON.alanlar.slice(0, 2) }));
   console.log(`Yanlış şablon testi: ${!R2.ok ? 'geçti' : 'KALDI'} (${R2.error || 'okundu'})`);

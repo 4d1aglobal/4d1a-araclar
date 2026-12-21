@@ -42,6 +42,7 @@ function show() {
     body.append(t);
   }
   if (d.t.p != null) body.append(el('p', 'Puan tahminidir, resmî puan değildir.', 'oo-muted'));
+  if (d.ip) body.append(el('p', 'İptal edilen sorular puana katılmadı, kalan soruların değeri yeniden hesaplandı; tablodaki ders netleri ham nettir.', 'oo-muted'));
   if (d.u) body.append(el('p', `${d.u} soru otomatik okunup kâğıda bakılmadan kabul edildi (doğrulanmadı).`, 'oo-muted'));
   if (d.zx) body.append(el('p', 'Kazanım analizi bu kitapçık için yapılamadı.', 'oo-muted'));
   if (d.z.length) {

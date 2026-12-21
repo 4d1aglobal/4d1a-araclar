@@ -97,7 +97,9 @@ function render() {
   const tiles = $('dt-tiles'); tiles.textContent = '';
   const tile = (l, v) => { const d = el('div'); d.append(el('span', l), el('b', String(v))); tiles.append(d); };
   tile('Test kâğıdı', S.kagit); tile('İşaret', S.tot.n); tile('Kendiliğinden doğru', pct(S.tot.dogru, S.tot.n)); tile('Kontrol kuyruğuna düşen', pct(S.tot.kuyruk, S.tot.n));
-  tile('Sessiz hata', `${S.tot.hata} (${pct(S.tot.hata, S.tot.n)})`); tile('Numara doğru', `${S.noOk}/${S.kagit}`); tile('Kitapçık doğru', `${S.bkOk}/${S.kagit}`);
+  tile('Sessiz hata', `${S.tot.hata} (${pct(S.tot.hata, S.tot.n)})`); tile('Sessiz hatalı kâğıt', `${S.hataliKagit}/${S.kagit}${S.kagitUst != null ? ` (%95 üst sınır ${pct(S.kagitUst * 1e4, 1e4)})` : ''}`);
+  tile('Kâğıt başına kontrol', S.kagit ? (S.tot.kuyruk / S.kagit).toFixed(1).replace('.', ',') : '–');
+  tile('Numara doğru', `${S.noOk}/${S.kagit}`); tile('Kitapçık doğru', `${S.bkOk}/${S.kagit}`);
   const tb = $('dt-kinds'); tb.textContent = '';
   for (const [k, ad] of Object.entries(KINDS)) {
     const b = S.by[k]; if (!b.n) continue;

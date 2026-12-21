@@ -81,9 +81,10 @@ export function commonWrong(exam, rows, o = {}) {
       }
       const pKesin = Math.max(tailAtLeast(ppi, ortak), tailAtLeast(ppj, ortak));
       if (pKesin >= 0.05 / Math.max(1, pc)) continue;
-      pairs.push({ a: use[i].no, b: use[j].no, ortak, beklenen: Math.max(ei, ej), z, p: pKesin, bos, ayniSalon, mesafe: ayniSalon ? Math.abs(si[1] - sj[1]) : null, seviye: z >= zEsik + 1.5 ? 'yüksek' : z >= zEsik + 0.5 ? 'belirgin' : 'dikkat' });
+      pairs.push({ a: use[i].no, b: use[j].no, ortak, beklenen: Math.max(ei, ej), z, p: pKesin, bos, ayniSalon, mesafe: ayniSalon ? Math.abs(si[1] - sj[1]) : null, seviye: pKesin < 0.05 / Math.max(1, pc) / 1000 ? 'yüksek' : pKesin < 0.05 / Math.max(1, pc) / 30 ? 'belirgin' : 'dikkat' });
     }
   }
-  pairs.sort((x, y) => y.z - x.z || y.ortak - x.ortak);
+  // etiket ve sıra kesin olasılıktan: normal yaklaşımın z'si kuyruğu küçümsediği için yalnızca bilgi amaçlı kalır
+  pairs.sort((x, y) => x.p - y.p || y.ortak - x.ortak);
   return { pairs: pairs.slice(0, max), n: N, q: K, toplam: pairs.length, esik: zEsik };
 }

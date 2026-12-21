@@ -28,6 +28,8 @@ export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak
     c: cevaplar ? [row.answers, row.key || ''] : ['', ''],
     // toplu kabulle doğrulanmadan sayılan soru sayısı (karnede belirtilir)
     u: row.dogrulanmadi || 0,
+    // iptal edilen soru varsa ve puan "kalan sorular yeniden ölçeklenir" kuralıyla hesaplandıysa: ders netleri ham haldedir
+    ip: exam.iptalKural === 'olcekle' && Object.values(exam.iptal || {}).some((q) => q && q.length) ? 1 : 0,
     // geçerlilik: bağlantı 180 gün sonra veli sayfasında açılmaz (bağlantı adresin kendisinde taşındığı için silinemez;
     // süre sınırı, yıllar sonra eline geçen birinin sonucu kolayca görmesini önler)
     x: Date.now() + 180 * 864e5,
@@ -134,6 +136,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     }
     // zayıf kazanımlar
     if (d.t.p != null) { y -= 16; text('Puan tahminidir, resmî puan değildir.', M, y, { size: 8, color: mute }); }
+    if (d.ip) { y -= 14; text('İptal edilen sorular puana katılmadı, kalan soruların değeri yeniden hesaplandı; tablodaki ders netleri ham nettir.', M, y, { size: 8, color: mute }); }
     if (d.u) { y -= 14; text(`${d.u} soru otomatik okunup kâğıda bakılmadan kabul edildi (doğrulanmadı).`, M, y, { size: 8, color: mute }); }
     if (d.zx) { y -= 22; text('Kazanım analizi bu kitapçık için yapılamadı (kitapçık anahtarı elle girildi).', M, y, { size: 9, color: mute }); }
     if (d.z.length) {
