@@ -45,3 +45,9 @@ const ts=testStats(ex40,rows), ia=itemAnalysis(ex40,rows);
 ok(ts.dersler.length===2 && ts.dersler.every(d=>d.kr20!=null) && ts.ga && ts.fark>0, `ders başına KR-20: ${ts.dersler.map(d=>d.ad+' '+d.kr20.toFixed(2)).join(', ')}; fark eşiği ${ts.fark.toFixed(1)}`);
 const it0=ia.find(x=>x.q===1)||ia[1];
 ok(it0 && it0.celdirici && Object.keys(it0.celdirici).length===4, 'her yanlış şık için çeldirici satırı: '+JSON.stringify(Object.fromEntries(Object.entries(it0.celdirici).map(([k,v])=>[k,v.oran.toFixed(2)]))));
+// sıra değişmezliği: kâğıtların okunma sırası madde analizini ve KR-20'yi değiştirmez (madde 21)
+const ters=[...rows].reverse(), ia2=itemAnalysis(ex40,ters), ts2=testStats(ex40,ters);
+ok(ia.every((x,i)=>x.q===ia2[i].q && x.ayirt===ia2[i].ayirt && Math.abs((x.rpb??0)-(ia2[i].rpb??0))<1e-9) && Math.abs(ts.kr20-ts2.kr20)<1e-9, 'okuma sırası madde analizini değiştirmez');
+// küçük örneklem: 12 kâğıtta da güven aralığı geniş çıkar (yorum yapılmaması gerektiğini gösterir)
+const ts12=testStats(ex40,rows.slice(0,12));
+ok(ts12.ga && ts12.ga[1]-ts12.ga[0]>0.2, `12 kâğıtta Feldt aralığı geniş: ${ts12.ga.map(v=>v.toFixed(2)).join('–')}`);

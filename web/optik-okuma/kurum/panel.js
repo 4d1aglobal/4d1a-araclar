@@ -474,6 +474,9 @@ function renderRead() {
 }
 // itiraz görüntüsü varsayılan açık; 180 günden eski görüntüler panel açılışında silinir
 $('rd-keep').checked = localStorage.getItem('optik-gorsel') !== '0';
+// kalıcı depolama: tarayıcı yer darlığında kurum verisini kendiliğinden silmesin. Chrome ve Edge çoğu kez sormadan verir,
+// Firefox bir kez sorar; reddedilirse Kurum sekmesindeki düğmeyle yeniden istenebilir.
+(async () => { try { if (navigator.storage && navigator.storage.persisted && !(await navigator.storage.persisted()) && (await DB.all('ogrenci')).length) await navigator.storage.persist(); } catch { /* düğmeyle istenebilir */ } })();
 (async () => { try { const sinir = Date.now() - 180 * 864e5, eski = (await DB.all('sonuc')).filter((r) => r.gorsel && Date.parse(r.tarih || 0) < sinir); if (eski.length) await DB.putMany('sonuc', eski.map((r) => { const { gorsel, gorselGeo, ...rest } = r; return rest; })); } catch { /* temizlik sonraki açılışta yeniden denenir */ } })();
 $('rd-keep').addEventListener('change', () => localStorage.setItem('optik-gorsel', $('rd-keep').checked ? '1' : '0'));
 createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
