@@ -73,18 +73,22 @@ function findTrack(blobs, beklenen) {
   // boyut kümesi: ortanca alana yakın olanlar
   const mA = median(c.map((b) => b.n));
   c = c.filter((b) => b.n > mA * 0.45 && b.n < mA * 2.2);
-  // aynı doğruya yakın olanlar: x'in ortancası etrafında, en fazla iz boyunun 3 katı sapma (eğiklik de katılır)
+  // aynı doğru üzerindekiler: eğim taramalı oylama (x - a*y değerlerinin en kalabalık kümesi), sonra en küçük kareler
   c.sort((a, b) => a.y - b.y);
-  const mW = median(c.map((b) => b.w));
-  // en küçük kareler: x = a*y + b; iki tur aykırı değer ayıklama
-  let a = 0, b0 = median(c.map((p) => p.x));
+  const mW = median(c.map((b) => b.w)), bin = Math.max(4, mW * 0.6);
+  let a = 0, b0 = 0, enIyi = -1;
+  for (let aa = -0.14; aa <= 0.1401; aa += 0.004) {
+    const say = new Map();
+    for (const p of c) { const k = Math.round((p.x - aa * p.y) / bin); say.set(k, (say.get(k) || 0) + 1); }
+    for (const [k, n] of say) { const t = n + 0.5 * ((say.get(k - 1) || 0) + (say.get(k + 1) || 0)); if (t > enIyi) { enIyi = t; a = aa; b0 = k * bin; } }
+  }
   for (let tur = 0; tur < 3; tur++) {
-    const tol = tur === 0 ? mW * 2.5 : mW * 0.8;
+    const tol = tur === 0 ? bin * 2 : mW * 0.6;
     const s = c.filter((p) => Math.abs(p.x - (a * p.y + b0)) < tol);
     if (s.length < 4) return null;
     const my = s.reduce((t, p) => t + p.y, 0) / s.length, mx = s.reduce((t, p) => t + p.x, 0) / s.length;
     let num = 0, den = 0; for (const p of s) { num += (p.y - my) * (p.x - mx); den += (p.y - my) ** 2; }
-    a = den ? num / den : 0; b0 = mx - a * my; c = s;
+    a = den ? num / den : 0; b0 = mx - a * my; if (tur === 2) c = s;
   }
   if (Math.abs(a) > 0.2) return null; // ~11°'den fazla eğiklik: iz değil
   // aralık düzeni: ardışık farkların ortancası
@@ -95,15 +99,37 @@ function findTrack(blobs, beklenen) {
   return { izler: c.map((q) => ({ x: q.x, y: q.y, w: q.w, h: q.h })), egim: a, adim: p, puan: c.length - 2 * duzensiz };
 }
 
+
+/**
+ * Sayfanın iki kenarında zamanlama izi dizisini arar; beklenen sayıya en yakın ve en düzenli olanı döndürür.
+ * Döner: { izler: [{x, y, w, h}] (yukarıdan aşağı), egim, adim (piksel), kenar: 'sol'|'sag', puan } ya da null.
+ * Şablon hazırlarken (boş formun taramasından) iz sayısını ve yerlerini görmek için de kullanılır.
+ */
+export function izBul(g, w, h, beklenen = 0) {
+  // koyu eşik: kenar şeritlerinin Otsu değeri (kâğıt + izler)
+  const sw = Math.max(20, Math.round(w * 0.22)); // kenar boşluğu geniş formlar ve eğik besleme için geniş şerit
+  const sample = new Uint8Array(Math.ceil(h / 2) * Math.ceil(sw / 2) * 2);
+  let si = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < sw; x += 2) { sample[si++] = g[y * w + x]; if (si < sample.length) sample[si++] = g[y * w + (w - 1 - x)]; }
+  const thr = Math.min(otsu(sample.subarray(0, si)), 150);
+  const sol = findTrack(stripBlobs(g, w, h, 0, sw, thr), beklenen || 8);
+  const sag = findTrack(stripBlobs(g, w, h, w - sw, w, thr), beklenen || 8);
+  const fark = (t) => (t ? (beklenen ? Math.abs(t.izler.length - beklenen) * 3 : 0) - t.puan : Infinity);
+  const tr = fark(sol) <= fark(sag) ? sol : sag;
+  if (!tr) return null;
+  return Object.assign(tr, { kenar: tr === sol ? 'sol' : 'sag' });
+}
+
 /* ---------- şablon ---------- */
 /** Alanın hücreleri: cevap → [soru][şık], numara → [hane][rakam], kitapcik → [seçenek]. Her hücre {satir, kolon}. */
 export function alanHucreleri(f) {
   const yon = f.yon || 'satir'; // 'satir': sorular aşağı, şıklar sağa | 'kolon': sorular sağa, şıklar aşağı
+  const adim = f.adim || 1; // şıklar arası sütun adımı (ızgara formlarında 1; ölçülerek tanımlanan formda kesirli olabilir)
   if (f.tur === 'cevap') {
     const out = [];
     for (let i = 0; i < f.adet; i++) {
       const row = [];
-      for (let k = 0; k < f.sik; k++) row.push(yon === 'satir' ? { satir: f.satir + i, kolon: f.kolon + k } : { satir: f.satir + k, kolon: f.kolon + i });
+      for (let k = 0; k < f.sik; k++) row.push(yon === 'satir' ? { satir: f.satir + i, kolon: f.kolon + k * adim } : { satir: f.satir + k, kolon: f.kolon + i * adim });
       out.push(row);
     }
     return out;
@@ -143,19 +169,9 @@ export function sablonDenetle(tpl) {
  */
 export function zamanlamaOku(g, w, h, tpl) {
   const S = Object.assign({}, VARSAYILAN, tpl), uyarilar = [];
-  // 1) koyu eşik: kenar şeritlerinin Otsu değeri (kâğıt + izler)
-  const sw = Math.max(20, Math.round(w * 0.14));
-  const sample = new Uint8Array(Math.ceil(h / 2) * Math.ceil(sw / 2) * 2);
-  let si = 0;
-  for (let y = 0; y < h; y += 2) for (let x = 0; x < sw; x += 2) { sample[si++] = g[y * w + x]; if (si < sample.length) sample[si++] = g[y * w + (w - 1 - x)]; }
-  const thr = Math.min(otsu(sample.subarray(0, si)), 150);
-  // 2) iki kenarda da iz ara; düzenli ve beklenen sayıya yakın olanı seç
-  const sol = findTrack(stripBlobs(g, w, h, 0, sw, thr), S.satirSayisi);
-  const sag = findTrack(stripBlobs(g, w, h, w - sw, w, thr), S.satirSayisi);
-  const fark = (t) => (t ? Math.abs(t.izler.length - S.satirSayisi) * 3 - t.puan : Infinity);
-  const tr = fark(sol) <= fark(sag) ? sol : sag;
+  const tr = izBul(g, w, h, S.satirSayisi);
   if (!tr) return { ok: false, error: 'Zamanlama izleri bulunamadı. Formun iz bulunan kenarı taramada tam görünmeli.' };
-  const bulunanKenar = tr === sol ? 'sol' : 'sag';
+  const bulunanKenar = tr.kenar;
   const ters = bulunanKenar !== S.kenar; // kâğıt 180° dönük taranmış
   let izler = tr.izler.slice();
   if (izler.length !== S.satirSayisi) {
@@ -185,9 +201,14 @@ export function zamanlamaOku(g, w, h, tpl) {
   const siyah = median(izler.map((p) => disk(p.x, p.y)));
   // hücre merkezi: kendi satırının izinden n yönünde (ilkKolon + kolon*kolonAdimi) mm
   // izlerin satır boyunca yerel adımı da kullanılır (kâğıt esnemesi): ölçek her satır için iki komşu izden
+  // yerel ölçek: satırın çevresindeki izlerin aralığı (telefonla eğik çekimde kâğıdın uzak kenarı küçülür)
+  const yerel = izler.map((_, i) => {
+    const a = Math.max(0, i - 3), b = Math.min(izler.length - 1, i + 3);
+    return Math.hypot(izler[b].x - izler[a].x, izler[b].y - izler[a].y) / (b - a) / S.satirAdimi;
+  });
   function merkez(c) {
-    const p = izler[Math.max(0, Math.min(izler.length - 1, c.satir))];
-    const d = (S.ilkKolon + c.kolon * S.kolonAdimi) * pxmm;
+    const i = Math.max(0, Math.min(izler.length - 1, Math.round(c.satir)));
+    const p = izler[i], d = (S.ilkKolon + c.kolon * S.kolonAdimi) * (S.yerelOlcek === false ? pxmm : yerel[i]);
     return [p.x + nx * d, p.y + ny * d];
   }
   // satırın yerel beyazı: o satırda yuvarlakların arasındaki kâğıt (gölge ve sararma düzeltmesi)
@@ -210,11 +231,26 @@ export function zamanlamaOku(g, w, h, tpl) {
   const cevapDeger = [], hepsi = [];
   for (const f of alanlar) if (f.tur === 'cevap') {
     const H = alanHucreleri(f);
-    H.forEach((row, i) => { const vs = row.map(koyu); cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs }); hepsi.push(...vs); });
+    H.forEach((row, i) => { const vs = row.map(koyu); cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs, row, adim: f.adim || 1, yon: f.yon || 'satir' }); hepsi.push(...vs); });
   }
   // 6) kâğıda göre eşik: koyulukların Otsu ayrımı; belirgin iki küme yoksa sabit eşik
   const esik = kagitEsigi(hepsi);
   const supheliAlt = esik * 0.55;
+  // hizalama denetimi: işaretli yuvarlakta koyuluk merkezde olmalı; yarım adım yana kaymış noktalar daha koyuysa
+  // şablon kâğıda oturmamıştır (yanlış şablon, telefonla eğik çekim). Sessizce yanlış okumak yerine reddedilir.
+  let isaretli = 0, kayik = 0;
+  for (const x of cevapDeger) {
+    const j = x.vs.indexOf(Math.max(...x.vs)); if (x.vs[j] < esik) continue;
+    isaretli++;
+    const c = x.row[j], h2 = x.adim / 2, yan = x.yon === 'satir'
+      ? [{ satir: c.satir, kolon: c.kolon - h2 }, { satir: c.satir, kolon: c.kolon + h2 }]
+      : [{ satir: c.satir - 0.5, kolon: c.kolon }, { satir: c.satir + 0.5, kolon: c.kolon }];
+    if (Math.max(...yan.map(koyu)) > x.vs[j] * 0.92) kayik++;
+  }
+  if (isaretli >= 10 && kayik / isaretli > 0.15) {
+    return { ok: false, error: 'Şablon kâğıda oturmadı: işaretler yuvarlakların ortasında değil. Kâğıt düz taranmamış (telefonla eğik çekim) ya da şablon bu forma ait değil. Tarayıcıyla düz tarayın.', kalite: { kayikOran: Math.round(100 * kayik / isaretli) } };
+  }
+  if (isaretli && kayik / isaretli > 0.05) uyarilar.push('Bazı işaretler yuvarlağın ortasından kaymış görünüyor; sonuçları kontrol edin.');
   const { n, choices } = sablonDenetle(tpl);
   const answers = Array.from({ length: n }, () => ({ a: '', f: [], s: 'bos' }));
   for (const { q, vs } of cevapDeger) {
