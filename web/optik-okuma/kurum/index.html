@@ -146,6 +146,7 @@
         <div class="kp-bar">
           <label class="kp-check"><input id="kt-q" type="checkbox" checked> Soruları karıştır (ders sınırları içinde)</label>
           <label class="kp-check"><input id="kt-c" type="checkbox" checked> Şıkları karıştır</label>
+          <label class="ba-field">Şıkları karıştırılmayacak sorular <input id="kt-keepq" type="text" inputmode="numeric" placeholder="ör. 3, 7, 12-14" autocomplete="off"></label>
           <label class="kp-check"><input id="kt-cover" type="checkbox" checked> İlk sayfadaki açıklamayı taşı</label>
         </div>
         <div class="kp-card">
@@ -162,6 +163,7 @@
         </div>
         <div class="ba-field"><label for="kt-key">A kitapçığının (asıl PDF'in) cevap anahtarı</label><textarea id="kt-key" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="kt-key-info"></div></div>
         <div id="kt-drop"><strong>Soru kitapçığı PDF'ini buraya bırakın</strong><small>metin içeren PDF (Word'den ya da dizgi programından kaydedilmiş)</small><span class="ba-btn">Dosya seç</span></div>
+        <label class="kp-check"><input id="kt-telif" type="checkbox"> Bu soru kitapçığını çoğaltma hakkımız var (kurumumuz hazırladı ya da yayınevinden izin aldık). Onay basım kaydına yazılır.</label>
         <p class="kp-muted">Yalnızca kurumunuzun hazırladığı ya da çoğaltma izni aldığınız soru kitapçıklarıyla kullanın. Bir yayınevinin denemesini yeniden dizip basmak, yayınevinin izni yoksa telif hakkını ihlal edebilir. Şekilli ya da görselli şıkları ve "Yalnız I / I ve II" gibi sıralı şıkları önizlemede kontrol edin; panel sıralı şıkların çoğunu tanır ve karıştırmaz, ama hepsini tanıyamayabilir.</p>
         <div id="kt-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
         <p id="kt-info" class="kp-muted" role="status"></p>
@@ -260,7 +262,7 @@
           <label id="rd-duplex-box" class="kp-check" hidden><input id="rd-duplex" type="checkbox"> Çift yüz tara</label>
           <label id="rd-blank-box" class="kp-check" hidden><input id="rd-blank" type="checkbox" checked> Boş sayfaları at</label>
         </div>
-        <label class="kp-check"><input id="rd-keep" type="checkbox"> Kâğıt görüntüsünü itiraz için bu bilgisayarda sakla</label>
+        <label class="kp-check"><input id="rd-keep" type="checkbox"> Kâğıt görüntüsünü itiraz için bu bilgisayarda sakla (180 gün sonra kendiliğinden silinir)</label>
         <p id="rd-source-info" class="kp-muted" role="status"></p>
         <div id="rd-camera-box" class="kp-card" hidden><video id="rd-video" muted playsinline aria-label="Kamera görüntüsü"></video><p id="rd-camera-state" class="kp-muted" role="status"></p><div class="ba-actions"><button id="rd-snap" class="ba-btn" type="button">Şimdi çek</button><button id="rd-torch" class="ba-btn" type="button" aria-pressed="false" hidden>Feneri aç</button><button id="rd-camera-stop" class="ba-btn" type="button">Kamerayı kapat</button></div></div>
         <div id="rd-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
@@ -294,7 +296,7 @@
           <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">No</th><th>Ad soyad</th><th class="n">Eski net</th><th class="n">Yeni net</th><th class="n">Eski sıra</th><th class="n">Yeni sıra</th></tr></thead><tbody id="rs-kc-rows"></tbody></table></div>
           <div class="ba-actions"><button id="rs-kc-xlsx" class="ba-btn" type="button">Değişenler listesini indir (Excel)</button></div>
         </details>
-        <div id="rs-warn" class="kp-card kp-warn" role="status" hidden><p id="rs-warn-text"></p><div class="ba-actions"><button id="rs-accept" class="ba-btn" type="button">Şüphelileri okunduğu gibi kabul et</button></div></div>
+        <div id="rs-warn" class="kp-card kp-warn" role="status" hidden><p id="rs-warn-text"></p><div class="ba-actions"><button id="rs-accept" class="ba-btn" type="button">Soluk işaret şüphelerini okunduğu gibi kabul et</button><button id="rs-accept-cift" class="ba-btn" type="button" hidden>Çift işaretleri geçersiz say</button></div></div>
         <div class="ba-actions"><button id="rs-xlsx" class="ba-btn ba-btn-success" type="button">Excel indir</button><button id="rs-csv" class="ba-btn" type="button">CSV indir</button><button id="rs-fixed" class="ba-btn" type="button" aria-expanded="false" aria-controls="rs-fixed-box">TXT / DAT (otomasyona)</button><button id="rs-karne" class="ba-btn ba-btn-primary" type="button">Karneleri indir (PDF)</button><button id="rs-links" class="ba-btn" type="button">Veli bağlantıları</button><button id="rs-defter" class="ba-btn" type="button">Yanlış defteri (PDF)</button></div>
         <div id="rs-fixed-box" class="kp-card" hidden>
           <h3 class="kp-h3">Otomasyon için sabit sütunlu dosya</h3>
@@ -403,6 +405,7 @@
       <section id="p-kurum" role="tabpanel" aria-labelledby="tab-kurum" hidden>
         <form id="ku-form" class="kp-grid" autocomplete="off">
           <div class="ba-field kp-grow"><label for="ku-ad">Kurum adı (karnede görünür)</label><input id="ku-ad" maxlength="60"></div>
+          <label class="kp-check"><input id="ku-cevap" type="checkbox"> Karnede ve veli bağlantısında öğrencinin bütün cevaplarını göster (kapalıyken yalnızca net, ders ve kazanım bilgisi gider)</label>
           <div class="ba-field"><label for="ku-logo">Logo (PNG ya da JPG)</label><input id="ku-logo" type="file" accept="image/png,image/jpeg"></div>
           <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ku-logo-del">Logoyu kaldır</button></div>
         </form>

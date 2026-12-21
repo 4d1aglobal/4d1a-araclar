@@ -41,13 +41,15 @@ function show() {
     const tb = t.createTBody(); for (const g of d.g) { const tr = tb.insertRow(); tr.append(el('td', g[0]), el('td', fmt(g[2]))); }
     body.append(t);
   }
+  if (d.t.p != null) body.append(el('p', 'Puan tahminidir, resmî puan değildir.', 'oo-muted'));
+  if (d.u) body.append(el('p', `${d.u} soru otomatik okunup kâğıda bakılmadan kabul edildi (doğrulanmadı).`, 'oo-muted'));
   if (d.zx) body.append(el('p', 'Kazanım analizi bu kitapçık için yapılamadı.', 'oo-muted'));
   if (d.z.length) {
     body.append(el('h3', 'Tekrar edilmesi önerilen kazanımlar'));
     const ul = el('ul'); for (const [k, p] of d.z) ul.append(el('li', `${k} · başarı %${p}`)); body.append(ul);
   }
   const [ans, key] = d.c;
-  if (key) {
+  if (key && ans) {
     body.append(el('h3', 'Cevaplar'), el('p', 'Üstte öğrencinin cevabı, altta doğru cevap.', 'oo-muted'));
     const g = el('div', null, 'kr-ans');
     for (let i = 0; i < key.length; i++) {

@@ -1,6 +1,8 @@
 // Kurum paneli puanlama düzeltmelerinin testi (Node): iptal edilen sorunun kitapçıklara taşınması ve MEB/ÖSYM
 // usulü ölçekleme, yanlış kitapçık kodlaması şüphesi, kazanımın geçerli soru sayısı. Çalıştırma: node tests/optik-analiz.node.mjs
-import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis } from '../web/optik-okuma/kurum/analiz.js';
+import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis, feldtCI, testStats, itemAnalysis } from '../web/optik-okuma/kurum/analiz.js';
+import { cpUpper } from '../web/optik-okuma/dogruluk/hesap.js';
+import { scoreOf } from '../web/optik-okuma/kurum/sablon.js';
 const ok=(c,m)=>{ if(!c){console.log('KALDI:',m); process.exitCode=1;} else console.log('geçti:',m); };
 // 10 soruluk A/B; B soruların ters sırası, şıklar aynı
 const keyA='ABCDABCDAB', qB=[9,8,7,6,5,4,3,2,1,0], keyB=qB.map(q=>keyA[q]).join('');
@@ -20,3 +22,26 @@ ok(!e3.kitapcikUyari, 'doğru kodlamada şüphe yok');
 // kazanım: geçerli soru sayısı
 const o=outcomeAnalysis({...ex, booklet:false, kazanim:['K1','K1','K2','','','','','','','']},[{no:'1',answers:keyA,booklet:'A',ev:{ok:true,net:9}}]);
 ok(o.find(x=>x.kod==='K2').gecerli===1 && o.find(x=>x.kod==='K1').gecerli===1, 'kazanım geçerli soru sayısı (iptal düşülür): '+o.map(x=>x.kod+':'+x.gecerli).join(' '));
+// Y5: kitapçığı Düzelt ile onaylanmış kâğıtta şüphe gösterilmez
+const e4=evaluate({...ex,iptal:{}},{...rWrong,kitapcikOnay:true},null);
+ok(!e4.kitapcikUyari, 'onaylı kitapçıkta şüphe kapalı');
+// Y8: anahtarda boş bırakılmış (' ') soru ölçeklemede geçerli sayılmaz
+const keyBos='ABCDABCDA ';
+const e5=evaluate({booklet:false,keyA:keyBos,penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:keyBos},null);
+ok(Math.abs(e5.secs[0].netPuan-9)<1e-9, `boş anahtarlı soru ölçeklemeye girmez: puana esas ${e5.secs[0].netPuan}`);
+// Feldt güven aralığı: alfa=0,80, N=100, K=40 için bilinen değer yaklaşık [0,74; 0,85]
+const ci=feldtCI(0.8,100,40);
+ok(ci[0]>0.72&&ci[0]<0.76&&ci[1]>0.83&&ci[1]<0.87, `Feldt %95 GA: ${ci.map(v=>v.toFixed(3)).join('–')}`);
+// Clopper–Pearson: 0/600 için %95 üst sınır ≈ 0,0061 (3/n kuralı 0,005'e yakın); 0/300 için ≈ 0,0122
+ok(Math.abs(cpUpper(0,600)-0.00613)<0.0003 && Math.abs(cpUpper(0,300)-0.01222)<0.0005, `CP üst: 0/600 ${cpUpper(0,600).toFixed(5)}, 0/300 ${cpUpper(0,300).toFixed(5)}`);
+// KPSS ve ALES puanı verilmez (yalnızca net)
+ok(scoreOf('kpss',{gy:30,gk:30},{x:1})===null && scoreOf('ales-say',{say:30},{x:1})===null, 'KPSS/ALES puanı gizli');
+// çeldirici analizi ve ders başına KR-20
+const L='ABCDE'; let sd=7; const R=()=>{sd=(sd*16807)%2147483647; return sd/2147483647;};
+const key40=Array.from({length:40},(_,i)=>L[i%5]).join('');
+const ex40={n:40,booklet:false,keyA:key40,choices:5,penalty:4,iptal:{},sections:[{name:'Türkçe',from:1,to:20,code:'tr'},{name:'Mat',from:21,to:40,code:'mat'}]};
+const rows=Array.from({length:60},(_,s)=>{const ab=0.3+R()*0.6; const answers=Array.from(key40,(k,i)=>R()<ab?k:(i%5===0?'A':L[(L.indexOf(k)+1+Math.floor(R()*3))%5])).join(''); const x={no:String(s),answers}; x.ev=evaluate(ex40,x,null); return x;});
+const ts=testStats(ex40,rows), ia=itemAnalysis(ex40,rows);
+ok(ts.dersler.length===2 && ts.dersler.every(d=>d.kr20!=null) && ts.ga && ts.fark>0, `ders başına KR-20: ${ts.dersler.map(d=>d.ad+' '+d.kr20.toFixed(2)).join(', ')}; fark eşiği ${ts.fark.toFixed(1)}`);
+const it0=ia.find(x=>x.q===1)||ia[1];
+ok(it0 && it0.celdirici && Object.keys(it0.celdirici).length===4, 'her yanlış şık için çeldirici satırı: '+JSON.stringify(Object.fromEntries(Object.entries(it0.celdirici).map(([k,v])=>[k,v.oran.toFixed(2)]))));

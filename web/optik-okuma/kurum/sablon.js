@@ -66,6 +66,8 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
  */
 export function scoreOf(type, nets, P) {
   if (!P) return null;
+  // Negatif ders neti puan hesabında 0 sayılır: eksi net, öteki derslerin katkısını azaltmasın. Bu, resmî hesabın
+  // birebir kopyası değildir; ÖSYM/MEB puanları standart puana dayanır, buradaki değer yalnızca tahmindir.
   const n = (id) => Math.max(0, nets[id] || 0);
   if (type === 'lgs') {
     const w = P.dersler.reduce((s, c) => s + n(c.id) * c.katsayi, 0), max = P.dersler.reduce((s, c) => s + c.soru * c.katsayi, 0);
@@ -80,6 +82,9 @@ export function scoreOf(type, nets, P) {
     if (!al.dersler.some((c) => (nets[c.id] || 0) >= 0.5)) return null;
     return clamp(P.tyt.taban + al.dersler.reduce((s, c) => s + n(c.id) * c.agirlik, 0), P.olcek.min, P.olcek.max);
   }
+  // KPSS ve ALES resmî puanları standart puana dayanır; doğrusal tahmin barajı geçti/geçmedi yanılgısı doğurduğu için
+  // kalibre edilene kadar puan verilmez, yalnızca net gösterilir.
+  if (type === 'kpss' || type.startsWith('ales-')) return null;
   if (type === 'kpss') {
     const t = P.puanTurleri.find((x) => x.id === 'p3'); if (!t) return null;
     const gy = n('turkce') + n('mat'), gk = n('tarih') + n('cografya') + n('vatandaslik') + n('guncel');

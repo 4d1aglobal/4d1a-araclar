@@ -98,5 +98,17 @@ export function summarize(results) {
     if (r.no.ok) noOk++; if (r.booklet.ok) bkOk++;
   }
   const errors = results.flatMap((r) => r.q.filter((x) => x.sonuc === 'hata').map((x) => ({ kagit: r.idx, soru: x.i + 1, tur: KINDS[x.kind], beklenen: x.beklenen, okunan: x.okunan })));
-  return { kagit: results.length, tot, by, noOk, bkOk, errors };
+  // kâğıt düzeyi: en az bir sessiz hatası olan kâğıt oranı ve %95 Clopper–Pearson üst sınırı (asıl ürün hedefi bu birimde)
+  const hataliKagit = results.filter((r) => r.q.some((x) => x.sonuc === 'hata')).length;
+  const kuyrukKagit = results.length ? tot.kuyruk / results.length : 0;
+  return { kagit: results.length, tot, by, noOk, bkOk, errors, hataliKagit, kagitUst: cpUpper(hataliKagit, results.length), soruUst: cpUpper(tot.hata, tot.n), kuyrukKagit };
+}
+/** Binom oranı için %95 tek yanlı değil iki yanlı Clopper–Pearson üst sınırı (x hata, n deneme). İkiye bölme ile. */
+export function cpUpper(x, n) {
+  if (!n) return null;
+  if (x >= n) return 1;
+  const cdf = (p) => { let s = 0, t = Math.pow(1 - p, n); for (let k = 0; k <= x; k++) { s += t; t *= (n - k) / (k + 1) * p / (1 - p); } return s; };
+  let lo = x / n, hi = 1;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (cdf(m) > 0.025) lo = m; else hi = m; }
+  return hi;
 }

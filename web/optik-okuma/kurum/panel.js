@@ -215,7 +215,8 @@ function examFormInfo() {
   const k = parseOutcomes($('ex-kazanim').value, n);
   const cnt = k.list.filter(Boolean).length;
   const ip = parseCancelled($('ex-iptal').value, n, booklet ? (four ? 4 : 2) : 0), ipN = Object.values(ip.map).reduce((a, x) => a + x.length, 0);
-  $('ex-iptal-info').textContent = ip.errors.length ? ip.errors.join(' ') : ipN ? `İptal: ${Object.entries(ip.map).map(([L, q]) => `${booklet ? L + ' kitapçığı ' : ''}${q.join(', ')}`).join(' · ')}. Kaydedince bütün sonuçlar yeniden hesaplanır.` : '';
+  const tekTaraf = booklet && !(editingExam && editingExam.sira && Object.keys(editingExam.sira).length) && ip.map.A && ip.map.A.length && !Object.keys(ip.map).some((L) => L !== 'A');
+  $('ex-iptal-info').textContent = ip.errors.length ? ip.errors.join(' ') : ipN ? `İptal: ${Object.entries(ip.map).map(([L, q]) => `${booklet ? L + ' kitapçığı ' : ''}${q.join(', ')}`).join(' · ')}. Kaydedince bütün sonuçlar yeniden hesaplanır.${tekTaraf ? ' Dikkat: kitapçık anahtarları elle girildiği için iptal yalnızca A kitapçığına uygulanır. Aynı sorunun öteki kitapçıklardaki numarasını da yazın ("B: 7").' : ''}` : '';
   const al = parseAlt($('ex-alt').value, n, booklet ? (four ? 4 : 2) : 0, Number($('ex-choices').value)), alN = Object.values(al.map).reduce((a, x) => a + Object.keys(x).length, 0);
   $('ex-alt-info').textContent = al.errors.length ? al.errors.join(' ') : alN ? `Birden çok doğru: ${Object.entries(al.map).map(([L, m]) => `${booklet ? L + ' kitapçığı ' : ''}${Object.entries(m).map(([q, ls]) => `${q}. soru ${ls.split('').join(' ya da ')}`).join(', ')}`).join(' · ')}. Anahtardaki şık da doğru sayılır.` : '';
   $('ex-kazanim-info').textContent = k.errors.length ? k.errors.join(' ') : cnt ? `${cnt} soruya kazanım atandı.` : '';
@@ -365,17 +366,25 @@ const flagsOf = (s) => (s.ok ? s.answers.filter((a) => a.st === 'supheli' || a.s
  * öğrenci numarayı sağa ya da sola yaslı kodlayabilir).
  */
 function eslesenNo(no) {
-  const t = String(no || '').replace(/\s+/g, '');
+  // yalnızca baştaki ve sondaki boşluklar atılır; ortadaki boş hane okunamamış rakamdır ('?'), birleştirilip başka
+  // bir öğrencinin numarasına dönüştürülmez (1005'in "1  5" okunması 15'e yazılmasın)
+  const t0 = String(no || '').trim();
+  if (/\s/.test(t0)) return t0.replace(/\s/g, '?');
+  const t = t0;
   if (!t || /\?/.test(t) || students.some((x) => x.no === t)) return t;
   const z = t.replace(/^0+/, ''), hits = students.filter((x) => String(x.no).replace(/\s+/g, '').replace(/^0+/, '') === z);
   return hits.length === 1 ? hits[0].no : t;
 }
 async function saveSheet(s, force = false) {
   const ex = curExam(); if (s && s.ok && s.no) s.no = eslesenNo(s.no);
-  if (!ex || !s.ok || !s.no || /\?/.test(s.no)) return true;
+  if (!ex || !s.ok) return true;
   const list = await DB.byExam(ex.id), ans = ansToStr(s.answers);
   const mine = s.resultId != null ? list.find((r) => r.id === s.resultId) : null;
-  const other = list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
+  // numarası okunamayan kâğıt kaybolmasın: "?" ile başlayan geçici numarayla eşleşmemiş olarak saklanır; öğrenci
+  // seçilince gerçek numaraya taşınır (sayfa kapansa da Sonuçlar sekmesinde "Düzelt" ile eşlenebilir)
+  const eslesmedi = !s.no || /\?/.test(s.no);
+  const noKayit = !eslesmedi ? s.no : mine && mine.eslesmedi ? mine.no : `?${String(s.no || '').trim()}#${Date.now().toString(36)}${s.id}`;
+  const other = eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
   if (other && !force && (mine || sameSheet(other.answers, ans) < SAME_SHEET)) {
     if (mine) { s.no = mine.no; return false; } // kayıtlı kâğıdın öğrencisi, sonucu olan birine çevrilemez
     s.conflict = { no: s.no, kaynak: other.kaynak || '' }; return false;
@@ -383,7 +392,7 @@ async function saveSheet(s, force = false) {
   s.conflict = null;
   let base = mine;
   if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force; s.replaced = force; } }
-  const rec = { ...(base || {}), sinavId: ex.id, no: s.no, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kaynak: s.label, tarih: new Date().toISOString() };
+  const rec = { ...(base || {}), sinavId: ex.id, no: noKayit, eslesmedi, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kontrolCift: s.answers.filter((a) => a.st === 'cift').length, kaynak: s.label, tarih: new Date().toISOString() };
   // itiraz için kâğıt görüntüsü (isteğe bağlı, yalnızca bu bilgisayarda; yedeğe girmez)
   if ($('rd-keep').checked && s.img) { try { rec.gorsel = await shrinkImage(s.img); rec.gorselGeo = sheetGeo(s); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (base !== mine) { delete rec.gorsel; delete rec.gorselGeo; }
   s.resultId = await DB.put('sonuc', rec);
@@ -463,7 +472,9 @@ function renderRead() {
   $('rd-summary').textContent = session.length ? `${session.length} sayfa: ${ok} okundu, ${session.length - ok} okunamadı, ${fl} kâğıtta kontrol gereken soru, ${unk} kâğıt öğrenciyle eşleşmedi${cf ? `, ${cf} kâğıtta numara çakışması (kaydedilmedi)` : ''}.` : '';
   $('rd-review').hidden = !q && $('rd-review-panel').hidden; $('rd-review').textContent = q ? `Şüphelileri geç (${q})` : 'Kuyruk boş';
 }
-$('rd-keep').checked = localStorage.getItem('optik-gorsel') === '1';
+// itiraz görüntüsü varsayılan açık; 180 günden eski görüntüler panel açılışında silinir
+$('rd-keep').checked = localStorage.getItem('optik-gorsel') !== '0';
+(async () => { try { const sinir = Date.now() - 180 * 864e5, eski = (await DB.all('sonuc')).filter((r) => r.gorsel && Date.parse(r.tarih || 0) < sinir); if (eski.length) await DB.putMany('sonuc', eski.map((r) => { const { gorsel, gorselGeo, ...rest } = r; return rest; })); } catch { /* temizlik sonraki açılışta yeniden denenir */ } })();
 $('rd-keep').addEventListener('change', () => localStorage.setItem('optik-gorsel', $('rd-keep').checked ? '1' : '0'));
 createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
 
@@ -474,7 +485,13 @@ function queue() {
   const known = new Set(students.map((x) => x.no)), byId = new Map();
   for (const it of O.reviewQueue(session)) { if (!byId.has(it.id)) byId.set(it.id, []); byId.get(it.id).push(it); }
   const out = [];
-  for (const s of session) { if (idIssue(s, known)) out.push({ id: s.id, kind: 'kimlik' }); out.push(...(byId.get(s.id) || [])); }
+  const ex = curExam(), bkRe = ex && bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/;
+  for (const s of session) {
+    if (idIssue(s, known)) out.push({ id: s.id, kind: 'kimlik' });
+    // kitapçıklı sınavda türü okunamayan kâğıt puanlanamaz: kuyrukta kâğıt görüntüsüyle karar verilir
+    if (s.ok && ex && ex.booklet && !ex.anket && !s.bkSkip && !bkRe.test(s.booklet || '')) out.push({ id: s.id, kind: 'kitapcik' });
+    out.push(...(byId.get(s.id) || []));
+  }
   return out;
 }
 const idWhy = (s) => (s.conflict ? `${s.conflict.no} numarası başka bir kâğıtta kayıtlı` : !s.no ? 'öğrenci numarası okunamadı' : /\?/.test(s.no) ? `numara eksik okundu (${s.no})` : `${s.no} numarası öğrenci listesinde yok`);
@@ -498,7 +515,16 @@ async function showReview() {
     $('rd-rv-search').value = ''; fillIdList('');
     btn('Bu öğrenciye yaz', () => decideId($('rd-rv-list').value), 'ba-btn-primary');
     if (s.conflict) btn(`Kayıtlı sonucu sil, ${s.conflict.no} numarasına yaz`, () => decideId('__force'));
-    btn(s.no && !/\?/.test(s.no) && !s.conflict ? 'Kayıtsız numarayla bırak' : 'Atla (kaydedilmez)', () => decideId(null));
+    btn(s.no && !/\?/.test(s.no) && !s.conflict ? 'Kayıtsız numarayla bırak' : s.conflict ? 'Atla (kaydedilmez)' : 'Atla (eşleşmemiş olarak saklanır)', () => decideId(null));
+    if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview);
+    return;
+  }
+  if (it.kind === 'kitapcik') {
+    const ex = curExam(), n = bookCount(ex);
+    $('rd-rv-info').textContent = `${queue().length} karar kaldı · ${s.label}${s.no ? ' · no ' + s.no : ''} · kitapçık türü okunamadı${s.booklet ? ` (${s.booklet})` : ''}: kâğıda bakıp seçin`;
+    $('rd-rv-canvas').hidden = true; $('rd-rv-keys').hidden = true;
+    for (const L of O.LET.slice(0, n)) btn(L, () => decideBk(L));
+    btn('Atla (puanlanmaz)', () => decideBk(null));
     if (rvHist.length) btn('Geri al', undo); btn('Kapat', closeReview);
     return;
   }
@@ -517,6 +543,14 @@ async function decide(pick) {
   rvHist.push({ s, q: it.q, pick: a.pick, st: a.st }); a.pick = pick; a.st = 'elle';
   await saveSheet(s); renderRead(); await showReview(); focusReview();
 }
+/** Kitapçık türü okunamayan kâğıt için karar: 'A'…'D' ya da null (atla). */
+async function decideBk(L) {
+  const it = queue()[0]; if (!it || it.kind !== 'kitapcik') return;
+  const s = session.find((x) => x.id === it.id);
+  rvHist.push({ s, kind: 'kitapcik', booklet: s.booklet, skip: s.bkSkip });
+  if (L === null) s.bkSkip = true; else { s.booklet = L; s.bkElle = true; }
+  await saveSheet(s); renderRead(); await showReview(); focusReview();
+}
 /** Öğrencisi belirsiz kâğıt için karar: no (öğrenci numarası), '__force' (kayıtlı sonucun yerine yaz) ya da null (atla). */
 async function decideId(no) {
   const it = queue()[0]; if (!it || it.kind !== 'kimlik') return;
@@ -533,7 +567,8 @@ async function decideId(no) {
 }
 async function undo() {
   const h = rvHist.pop(); if (!h) return;
-  if (h.kind === 'kimlik') {
+  if (h.kind === 'kitapcik') { Object.assign(h.s, { booklet: h.booklet, bkSkip: h.skip }); await saveSheet(h.s); }
+  else if (h.kind === 'kimlik') {
     if (h.rid == null && h.s.resultId != null) { await DB.del('sonuc', h.s.resultId); h.s.resultId = null; }
     Object.assign(h.s, { no: h.no, conflict: h.conflict, idSkip: h.skip });
     if (h.rid != null) await saveSheet(h.s);
@@ -739,9 +774,11 @@ function renderPending(ex, all) {
   if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri geç" ile tek tek karara bağlayın. Toplu kabul yalnızca soluk işaretleri kapatır; okuyucunun seçtiği şıkkı doğru sayar, bu yüzden son çare olarak kullanın.`);
   if (kb.length) parts.push(`${kb.length} kâğıtta kitapçık türü okunamadı; bu öğrenciler puanlanmadı ve sıralamada yok. "Düzelt" ile kitapçık türünü seçin.`);
   if (ks.length) parts.push(`${ks.length} kâğıt başka bir kitapçığın anahtarıyla çok daha yüksek puan alıyor; öğrenci kitapçık türünü yanlış kodlamış olabilir (${ks.slice(0, 5).map((r) => `${r.no}: ${r.booklet} yerine ${r.ev.kitapcikUyari}?`).join(', ')}${ks.length > 5 ? '…' : ''}). Kâğıda bakıp "Düzelt" ile değiştirin.`);
-  if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış; "Düzelt" ile doğru öğrenciye taşıyın.`);
+  const ue = u.filter((r) => r.eslesmedi).length;
+  if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış${ue ? ` (${ue} kâğıdın numarası okunamadı, "?" ile başlayan geçici numarayla saklandı)` : ''}; "Düzelt" ile doğru öğrenciye taşıyın.`);
   $('rs-warn-text').textContent = parts.join(' ');
   $('rs-accept').hidden = !k.length;
+  $('rs-accept-cift').hidden = !k.some((r) => (r.kontrolCift || 0) > 0);
 }
 /** Karne ve veli bağlantısından önce: bekleyen kontrol varsa ilk basışta uyarır, ikinci basışta devam eder. */
 function publishOk(ex) {
@@ -757,10 +794,21 @@ $('rs-accept').addEventListener('click', async () => {
     // kâğıt hâlâ okuma ekranındaysa orada açık kalır, değilse sonuçta "kontrol bekliyor" olarak durur.
     const list = (await DB.byExam(ex.id)).filter((r) => r.kontrol > 0), now = new Date().toISOString();
     let kalan = 0;
-    const upd = list.map((r) => { const cift = (String(r.answers).match(/\*/g) || []).length; kalan += cift ? 1 : 0; return { ...r, kontrol: cift ? cift : 0, kabul: now }; });
+    // karara bağlanmamış çift işaret sayısı kâğıt kaydedilirken saklanır (eski kayıtlarda yoksa çift sayılmaz:
+    // daha önce verilmiş kararlar yeniden açılmasın). Kabul edilen soru sayısı karnede "doğrulanmadı" diye görünür.
+    const upd = list.map((r) => { const cift = Math.min(r.kontrol, r.kontrolCift || 0); kalan += cift ? 1 : 0; return { ...r, kontrol: cift, kontrolCift: cift, dogrulanmadi: (r.dogrulanmadi || 0) + (r.kontrol - cift), kabul: now }; });
     await DB.putMany('sonuc', upd);
     for (const s of session) if (list.some((r) => r.id === s.resultId)) for (const a of s.answers) if (a.st === 'supheli') a.st = 'elle';
-    status(`${list.length - kalan} kâğıttaki soluk ya da silinmiş işaret şüphesi okunduğu gibi kabul edildi.${kalan ? ` ${kalan} kâğıtta çift işaretli soru var; bunlara tek tek bakın (Döküm ya da Okuma sekmesi).` : ''}`); renderRead(); await renderResults();
+    status(`${list.length - kalan} kâğıttaki soluk ya da silinmiş işaret şüphesi okunduğu gibi kabul edildi.${kalan ? ` ${kalan} kâğıtta çift işaretli soru kaldı: kâğıtlar okuma ekranındaysa orada karar verin, değilse kâğıda bakıp "Çift işaretleri geçersiz say" ile kapatın.` : ''}`); renderRead(); await renderResults();
+  } catch (err) { fail(err); }
+});
+$('rs-accept-cift').addEventListener('click', async () => {
+  const ex = curResExam(); if (!ex) return;
+  if (!window.confirm('Çift işaretli sorular geçersiz (yanlış) sayılacak. Bunu kâğıtlara bakarak doğruladıysanız devam edin. Devam edilsin mi?')) return;
+  try {
+    const list = (await DB.byExam(ex.id)).filter((r) => (r.kontrolCift || 0) > 0);
+    await DB.putMany('sonuc', list.map((r) => ({ ...r, kontrol: Math.max(0, r.kontrol - r.kontrolCift), kontrolCift: 0, ciftKarar: new Date().toISOString() })));
+    status(`${list.length} kâğıttaki çift işaretli sorular geçersiz sayıldı.`); await renderResults();
   } catch (err) { fail(err); }
 });
 /** Sınava girmeyen öğrenciler (şube süzgeciyle). */
@@ -798,7 +846,8 @@ async function editResult(ex, x, tr, span) {
       const rec = await DB.get('sonuc', x.id); if (!rec) { row.remove(); return; }
       const no = sel.value, clash = (await DB.byExam(ex.id)).find((r) => r.no === no && r.id !== rec.id);
       if (clash) { showError($('kp-error'), `${no} numaralı öğrencinin bu sınavda zaten bir sonucu var. Önce o sonucu silin ya da düzeltin.`); return; }
-      await DB.put('sonuc', { ...rec, no, booklet: bsel ? bsel.value : rec.booklet, duzeltme: new Date().toISOString() });
+      // Düzelt ile kitapçık türü kaydedilince (aynı tür seçilse bile) kitapçık şüphesi kapanır: kâğıda bakılıp karar verildi
+      await DB.put('sonuc', { ...rec, no, booklet: bsel ? bsel.value : rec.booklet, kitapcikOnay: !!bsel, duzeltme: new Date().toISOString() });
       status('Sonuç düzeltildi.'); await loadAll(); if (!$('p-sonuc').hidden) await renderResults();
     } catch (err) { fail(err); }
   });
@@ -868,8 +917,8 @@ async function reportItems(ex, rows, all) {
     // kâğıdı kazanım analizine girmeyen öğrencide (elle girilmiş B/C/D anahtarı) "zayıf kazanım yok" denmez; analiz yapılamadığı yazılır.
     // Tek soruluk kazanımdan "tekrar edin" sonucu çıkarılmaz.
     const analizde = outcomes.some((o) => o.ogrenci.has(row.no));
-    const weak = analizde ? outcomes.filter((o) => o.gecerli >= 2 && o.ogrenci.has(row.no)).map((o) => ({ kod: o.kod, oran: o.ogrenci.get(row.no) })).filter((w) => w.oran < 0.75).sort((a, b) => a.oran - b.oran) : [];
-    const data = reportData({ kurum: kurum.ad, exam: ex, row, avgSube: avgS.get(row.sinif), avgKurum: avgK, progress: progressOf(row.no, others), weak, scoreName });
+    const weak = analizde ? outcomes.filter((o) => o.gecerli >= 3 && o.ogrenci.has(row.no)).map((o) => ({ kod: `${o.kod} (${o.gecerli} soru)`, oran: o.ogrenci.get(row.no) })).filter((w) => w.oran < 0.75).sort((a, b) => a.oran - b.oran) : [];
+    const data = reportData({ kurum: kurum.ad, exam: ex, row, avgSube: avgS.get(row.sinif), avgKurum: avgK, progress: progressOf(row.no, others), weak, scoreName, cevaplar: kurum.karneCevap !== false });
     if (outcomes.length && !analizde) data.zx = 1;
     if ((ex.yazili || []).length) { const c = combined(ex, row.ev, (ex.yaziliPuan || {})[row.no] || []), r2 = (v) => Math.round(v * 100) / 100, tot = testMaxOf(ex) + ex.yazili.reduce((t, q) => t + q.max, 0); data.y = [r2(c.yazili ?? 0), r2(c.toplam), r2(tot)]; }
     return { data, link: parentLink(data), row };
@@ -899,11 +948,12 @@ $('rs-links').addEventListener('click', async () => {
       // WhatsApp: bağlantı wa.me adresine metin olarak konmaz (adresin sorgu kısmı WhatsApp'ın sunucusuna gider ve karne
       // verisini taşırdı). Bağlantı panoya kopyalanır, yalnızca veliyle sohbet açılır; mesaj uçtan uca şifreli gönderilir.
       if (tel.length >= 11) {
-        const wa = el('button', 'WhatsApp ile gönder', 'kp-link'); wa.type = 'button';
-        wa.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(`${it.row.ad || it.row.no} – ${ex.ad} sonucu: ${it.link}`); } catch { showError($('kp-error'), 'Bağlantı panoya kopyalanamadı; "Kopyala" ile deneyin.'); return; }
-          status('Bağlantı kopyalandı. Açılan WhatsApp sohbetine yapıştırıp gönderin.');
-          window.open(`https://wa.me/${tel}`, '_blank', 'noopener,noreferrer');
+        // Safari, bekleme (await) sonrasında açılan pencereyi engeller: sohbet bağlantıyla (a) açılır, panoya yazma aynı
+        // tıklamada beklemeden başlatılır
+        const wa = el('a', 'WhatsApp ile gönder', 'kp-link'); wa.href = `https://wa.me/${tel}`; wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+        wa.addEventListener('click', () => {
+          const p = navigator.clipboard ? navigator.clipboard.writeText(`${it.row.ad || it.row.no} – ${ex.ad} sonucu: ${it.link}`) : Promise.reject(new Error('pano yok'));
+          p.then(() => status('Bağlantı kopyalandı. Açılan WhatsApp sohbetine yapıştırıp gönderin.'), () => showError($('kp-error'), 'Bağlantı panoya kopyalanamadı. WhatsApp sohbetine "Kopyala" düğmesiyle aldığınız bağlantıyı yapıştırın.'));
         });
         td.append(document.createTextNode(' · '), wa);
       }
@@ -914,7 +964,9 @@ $('rs-links').addEventListener('click', async () => {
 });
 
 /* toplu SMS listesi: telefon + kişiye özel mesaj (bağlantı dahil). Dosya bilgisayarda hazırlanır, gönderim kurumun SMS firmasından yapılır. */
-const SMS_DEFAULT = '{ad} – {sinav}: {net} net, kurum sırası {sira}/{n}. Karne: {baglanti}';
+// varsayılan SMS sonuç ve bağlantı içermez: SMS firması mesajı açık metin görür. Kurum, SMS firmasıyla sözleşmesi
+// varsa şablona {net}, {sira}, {baglanti} alanlarını kendisi ekleyebilir.
+const SMS_DEFAULT = '{ad} – {sinav} sonucu açıklandı. Karnenizi kurumumuzdan ya da WhatsApp ile iletilen bağlantıdan görebilirsiniz.';
 $('rs-sms-tpl').value = localStorage.getItem('optik-sms-tpl') || SMS_DEFAULT;
 $('rs-sms-tpl').addEventListener('change', () => { try { localStorage.setItem('optik-sms-tpl', $('rs-sms-tpl').value); } catch { /* depolama kapalı */ } });
 async function smsRows() {
@@ -960,7 +1012,7 @@ async function renderAnalysis() {
   const azKagit = items.length && (items[0].n || 0) < 30;
   $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${azKagit ? ' Kâğıt sayısı 30\'un altında: ayırt edicilik ve korelasyon güvenilir değil, soru notları gösterilmiyor; yalnızca doğru oranlarına ve şık dağılımına bakın.' : ''}${ex.booklet ? (ex.sira ? ' Kitapçıklar panelde hazırlandığı için bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.' : ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.') : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
   const ts = testStats(ex, all), f2 = (v) => v.toFixed(2).replace('.', ',');
-  $('an-test-stats').textContent = ts.kr20 == null ? (items.length ? 'Güvenirlik hesabı için en az 5 kâğıt ve 5 soru gerekiyor.' : '') : `Güvenirlik (KR-20): ${f2(ts.kr20)}, ${ts.yorum}. Ortalama ${fmt(ts.ort)} doğru, standart sapma ${fmt(ts.ss)}. Ölçme hatası yaklaşık ±${fmt(ts.sem)} soru: aradaki fark bunun birkaç katından küçük olan iki öğrenciyi kesin olarak ayırmayın.${(ex.sections || []).length > 1 ? ' Sınav birden çok testten oluştuğu için tek KR-20 güvenirliği olduğundan düşük gösterebilir; testleri ayrı değerlendirin.' : ''}${ts.kr20 < 0.7 ? ' Güvenirlik düşük: soru sayısı az, sorular birbirinden çok farklı konularda ya da bazı sorularda anahtar hatası olabilir.' : ''}`;
+  $('an-test-stats').textContent = ts.kr20 == null ? (items.length ? 'Güvenirlik hesabı için en az 5 kâğıt ve 5 soru gerekiyor.' : '') : `Güvenirlik (KR-20): ${f2(ts.kr20)}, ${ts.yorum}. Ortalama ${fmt(ts.ort)} doğru, standart sapma ${fmt(ts.ss)}. %95 güven aralığı ${f2(ts.ga[0])}–${f2(ts.ga[1])} (Feldt). Ölçme hatası ±${fmt(ts.sem)} soru: iki öğrencinin doğru sayısı arasındaki fark ${fmt(ts.fark)}'den küçükse aralarında anlamlı fark olduğu söylenemez.${ts.dersler.some((x) => x.kr20 != null) ? ` Ders başına KR-20: ${ts.dersler.filter((x) => x.kr20 != null).map((x) => `${x.ad} ${f2(x.kr20)}`).join(', ')}.` : ''}${(ex.sections || []).length > 1 ? ' Sınav birden çok testten oluştuğu için tek KR-20 güvenirliği olduğundan düşük gösterebilir; testleri ayrı değerlendirin.' : ''}${ts.kr20 < 0.7 ? ' Güvenirlik düşük: soru sayısı az, sorular birbirinden çok farklı konularda ya da bazı sorularda anahtar hatası olabilir.' : ''}`;
   const L = O.LET.slice(0, ex.choices).split('');
   for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Nokta çift serili', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt|serili/.test(c) ? 'n' : ''));
   for (const it of items) {
@@ -968,7 +1020,9 @@ async function renderAnalysis() {
     if (it.iptal) { $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', 'iptal'])); continue; }
     const maxWrong = Math.max(...L.filter((ch) => ch !== it.key).map((ch) => it.dagilim[ch] || 0));
     const notes = []; if (!azKagit && it.ayirt < 0.2) notes.push('gözden geçirin');
-    if (maxWrong > (it.dagilim[it.key] || 0) || (!azKagit && ((it.rpb != null && it.rpb < 0) || it.ustCeldirici))) notes.push(it.ustCeldirici ? `anahtarı kontrol edin (başarılı öğrenciler ${it.ustCeldirici} seçmiş)` : 'anahtarı kontrol edin');
+    const islevsiz = Object.entries(it.celdirici || {}).filter(([, c]) => c.islevsiz).map(([ch]) => ch);
+    if (!azKagit && islevsiz.length >= 2) notes.push(`işlevsiz çeldirici: ${islevsiz.join(', ')}`);
+    if (!azKagit && (maxWrong > (it.dagilim[it.key] || 0) || (it.rpb != null && it.rpb < 0) || it.ustCeldirici)) notes.push(it.ustCeldirici ? `anahtarı kontrol edin (başarılı öğrenciler ${it.ustCeldirici} seçmiş)` : 'anahtarı kontrol edin');
     $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), tdN(it.rpb == null ? '–' : it.rpb.toFixed(2).replace('.', ',')), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
   }
   // kazanım
@@ -1054,8 +1108,9 @@ $('im-run').addEventListener('click', async () => {
 
 /* ---------- kurum ve yedek ---------- */
 function renderKurum() {
-  $('ku-ad').value = kurum.ad || ''; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
-  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {});
+  $('ku-ad').value = kurum.ad || ''; $('ku-cevap').checked = kurum.karneCevap !== false; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
+  const yedek = kurum.sonYedek ? `Son yedek: ${new Date(kurum.sonYedek).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}.` : 'Henüz yedek alınmadı.';
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `${yedek} Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {}); else $('ku-storage').textContent = yedek;
   bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
 async function logoData(file) {
@@ -1064,21 +1119,34 @@ async function logoData(file) {
 }
 $('ku-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  try { const f = $('ku-logo').files[0]; if (f) kurum.logo = await logoData(f); kurum.ad = $('ku-ad').value.trim(); await DB.put('ayar', kurum); $('ku-logo').value = ''; renderKurum(); status('Kurum bilgisi kaydedildi.'); } catch (err) { fail(new Error('Logo okunamadı; PNG ya da JPG seçin.')); }
+  try { const f = $('ku-logo').files[0]; if (f) kurum.logo = await logoData(f); kurum.ad = $('ku-ad').value.trim(); kurum.karneCevap = $('ku-cevap').checked; await DB.put('ayar', kurum); $('ku-logo').value = ''; renderKurum(); status('Kurum bilgisi kaydedildi.'); } catch (err) { fail(new Error('Logo okunamadı; PNG ya da JPG seçin.')); }
 });
 $('ku-logo-del').addEventListener('click', async () => { kurum.logo = ''; await DB.put('ayar', kurum); renderKurum(); });
 $('ku-backup').addEventListener('click', async () => {
-  try { const d = await DB.backup(); downloadBlob(new Blob([JSON.stringify(d)], { type: 'application/json' }), `optik-kurum-yedek-${new Date().toISOString().slice(0, 10)}.json`); status('Yedek indirildi. Dosyayı güvenli bir yerde saklayın; öğrenci bilgileri içerir.'); } catch (err) { fail(err); }
+  try {
+    // parolalı yedek: AES-GCM (WebCrypto), anahtar paroladan PBKDF2 ile türetilir. Parola boş bırakılırsa düz yedek.
+    const pw = window.prompt('Yedeği parolayla şifrelemek için bir parola yazın (en az 8 karakter). Parolasız yedek için boş bırakın. Parolayı unutursanız yedek açılamaz.', '');
+    if (pw === null) return;
+    if (pw && pw.length < 8) { fail(new Error('Parola en az 8 karakter olmalı.')); return; }
+    const d = await DB.backup(), body = pw ? JSON.stringify(await DB.encryptBackup(d, pw)) : JSON.stringify(d);
+    downloadBlob(new Blob([body], { type: 'application/json' }), `optik-kurum-yedek-${new Date().toISOString().slice(0, 10)}${pw ? '-sifreli' : ''}.json`);
+    kurum.sonYedek = new Date().toISOString(); await DB.put('ayar', kurum); renderKurum();
+    status(pw ? 'Şifreli yedek indirildi.' : 'Yedek indirildi. Dosya şifresiz ve öğrenci bilgileri içeriyor; güvenli bir yerde saklayın.');
+  } catch (err) { fail(err); }
 });
 $('ku-restore').addEventListener('change', async () => {
   const f = $('ku-restore').files[0]; $('ku-restore').value = ''; if (!f) return;
   try {
-    const d = JSON.parse(await f.text());
+    let d = JSON.parse(await f.text());
+    if (d && d.tur === '4d1a-optik-kurum-yedek-sifreli') {
+      const pw = window.prompt('Bu yedek şifreli. Parolayı yazın:', ''); if (!pw) { status('Geri yükleme iptal edildi.'); return; }
+      d = await DB.decryptBackup(d, pw);
+    }
     if (!d || d.tur !== '4d1a-optik-kurum-yedek') throw new Error('Bu dosya bir optik okuma kurum yedeği değil.');
     const say = (k) => (Array.isArray(d[k]) ? d[k].length : 0), tarih = d.tarih ? new Date(d.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : 'tarihsiz';
     const simdi = `${students.length} öğrenci, ${exams.length} sınav`;
     // geri yükleme bu bilgisayardaki bütün kurum verisinin yerine geçer: önce açık onay, sonra otomatik güvenlik yedeği
-    if (!window.confirm(`Yedek (${tarih}): ${say('ogrenci')} öğrenci, ${say('sinav')} sınav, ${say('sonuc')} sonuç.\nŞu anki veri (${simdi}) silinip yerine bu yedek yazılacak. Önce şu anki verinin yedeği indirilecek.\nDevam edilsin mi?`)) { status('Geri yükleme iptal edildi.'); return; }
+    if (!window.confirm(`Yedek (${tarih}): ${say('ogrenci')} öğrenci, ${say('sinav')} sınav, ${say('sonuc')} sonuç.\nŞu anki veri (${simdi}) silinip yerine bu yedek yazılacak. Önce şu anki verinin yedeği indirilecek.\nKâğıt görüntüleri yedeğe girmez: aynı kayda geri dönen sonuçlarda korunur, diğerlerinde silinir.\nDevam edilsin mi?`)) { status('Geri yükleme iptal edildi.'); return; }
     const once = await DB.backup(); downloadBlob(new Blob([JSON.stringify(once)], { type: 'application/json' }), `optik-kurum-yedek-geri-yukleme-oncesi-${new Date().toISOString().slice(0, 10)}.json`);
     await DB.restore(d); await loadAll(); renderKurum(); status('Yedek geri yüklendi. Önceki verinin yedeği de indirildi.');
   } catch (err) { fail(err instanceof SyntaxError ? new Error('Yedek dosyası okunamadı.') : err); }

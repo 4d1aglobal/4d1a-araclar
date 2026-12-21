@@ -16,7 +16,7 @@ const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
  * Bir öğrencinin karne verisi (kısa alan adlarıyla; bağlantı ve PDF aynı veriyi kullanır).
  * k: kurum adı, s: sınav, o: öğrenci, t: toplam, d: dersler, g: gelişim, z: zayıf kazanımlar, c: cevaplar/anahtar
  */
-export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak, scoreName }) {
+export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak, scoreName, cevaplar = true }) {
   const ev = row.ev;
   return {
     v: 1, k: kurum || '', s: { a: exam.ad, t: exam.tarih || '', p: scoreName || '' },
@@ -25,7 +25,9 @@ export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak
     d: ev.secs.map((x, i) => [x.name, x.D, x.Y, x.B, r2(x.net), r2(avgSube.secs[i]), r2(avgKurum.secs[i])]),
     g: (progress || []).slice(-6).map((p) => [p.ad, p.tarih, r2(p.net)]),
     z: (weak || []).slice(0, 5).map((w) => [w.kod, Math.round(w.oran * 100)]),
-    c: [row.answers, row.key || ''],
+    c: cevaplar ? [row.answers, row.key || ''] : ['', ''],
+    // toplu kabulle doğrulanmadan sayılan soru sayısı (karnede belirtilir)
+    u: row.dogrulanmadi || 0,
     // geçerlilik: bağlantı 180 gün sonra veli sayfasında açılmaz (bağlantı adresin kendisinde taşındığı için silinemez;
     // süre sınırı, yıllar sonra eline geçen birinin sonucu kolayca görmesini önler)
     x: Date.now() + 180 * 864e5,
@@ -131,6 +133,8 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
       y = gy - 14;
     }
     // zayıf kazanımlar
+    if (d.t.p != null) { y -= 16; text('Puan tahminidir, resmî puan değildir.', M, y, { size: 8, color: mute }); }
+    if (d.u) { y -= 14; text(`${d.u} soru otomatik okunup kâğıda bakılmadan kabul edildi (doğrulanmadı).`, M, y, { size: 8, color: mute }); }
     if (d.zx) { y -= 22; text('Kazanım analizi bu kitapçık için yapılamadı (kitapçık anahtarı elle girildi).', M, y, { size: 9, color: mute }); }
     if (d.z.length) {
       y -= 22; text('Tekrar edilmesi önerilen kazanımlar', M, y, { bold: true, size: 10.5 });
@@ -138,7 +142,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     }
     // cevaplar
     const [ans, key] = d.c;
-    if (key) {
+    if (key && ans) {
       y -= 28; text('Cevaplar', M, y, { bold: true, size: 10.5 });
       text('Yeşil doğru, kırmızı yanlış, gri boş. Altta doğru cevap.', M + 60, y, { size: 8, color: mute });
       const per = 30, cw = (W - 2 * M - 130) / per;

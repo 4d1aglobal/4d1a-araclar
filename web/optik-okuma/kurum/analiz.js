@@ -121,7 +121,7 @@ export function evaluate(exam, r, P) {
   const nets = {};
   secs.forEach((x, i) => {
     if (!x.code) return;
-    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = ks.length, gec = ks.split('').filter((c) => c !== '-').length;
+    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = ks.split('').filter((c) => LET.includes(c) || c === '-').length, gec = ks.split('').filter((c) => LET.includes(c)).length;
     const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
     x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
   });
@@ -135,7 +135,7 @@ export function evaluate(exam, r, P) {
  * ayrıca öğrencinin kendi kitapçığındaki doğru oranı %50'nin altında (gerçekten iyi bir öğrencide yanlış alarm olmasın).
  */
 export function kitapcikSupheli(exam, r, own, ans) {
-  if (!exam.booklet || !r.booklet) return '';
+  if (!exam.booklet || !r.booklet || r.kitapcikOnay) return '';
   let best = '', bestD = own.D;
   for (const L of (exam.books === 4 ? 'ABCD' : 'AB')) {
     if (L === r.booklet) continue;
@@ -211,7 +211,15 @@ export function itemAnalysis(exam, rows) {
     const item = use.map((x) => (right(x, q) ? 1 : 0)), rest = totals.map((t, i) => t - item[i]);
     const tc = {}; top.forEach((x) => { const a = x.answers[q] || ' '; if (LET.includes(a)) tc[a] = (tc[a] || 0) + 1; });
     const ust = Object.entries(tc).filter(([ch]) => ch !== key[q]).sort((a, b) => b[1] - a[1])[0];
-    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, rpb: corr(item, rest), ustCeldirici: ust && ust[1] > (tc[key[q]] || 0) ? ust[0] : '', zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
+    // çeldirici analizi: her yanlış şık için üst ve alt grupta seçilme oranı farkı (iyi çeldiricide negatif) ve
+    // %5'ten az seçilen "işlevsiz" çeldirici
+    const celdirici = {};
+    for (const ch of LET.slice(0, exam.choices)) {
+      if (ch === key[q]) continue;
+      const u = top.filter((x) => x.answers[q] === ch).length / top.length, a = bot.filter((x) => x.answers[q] === ch).length / bot.length;
+      celdirici[ch] = { fark: u - a, oran: (d[ch] || 0) / use.length, islevsiz: (d[ch] || 0) / use.length < 0.05 };
+    }
+    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, rpb: corr(item, rest), ustCeldirici: ust && ust[1] > (tc[key[q]] || 0) ? ust[0] : '', celdirici, zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
   }
   return out;
 }
@@ -231,14 +239,48 @@ export function testStats(exam, rows) {
   const use = rowsInA(exam, rows), key = effKey(exam, 'A');
   const qs = []; for (let q = 0; q < exam.n; q++) if (LET.includes(key[q] || '-')) qs.push(q);
   const N = use.length, K = qs.length;
-  if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '' };
+  if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '', ga: null, dersler: [], fark: null };
   const tot = use.map((x) => qs.filter((q) => x.answers[q] === key[q]).length), ort = avg(tot);
   const vr = tot.reduce((s, t) => s + (t - ort) * (t - ort), 0) / N, ss = Math.sqrt(vr);
   let pq = 0; for (const q of qs) { const p = use.filter((x) => x.answers[q] === key[q]).length / N; pq += p * (1 - p); }
   const kr20 = vr > 0 ? (K / (K - 1)) * (1 - pq / vr) : null;
   const sem = kr20 != null ? ss * Math.sqrt(Math.max(0, 1 - kr20)) : null;
   const yorum = kr20 == null ? '' : kr20 >= 0.9 ? 'çok iyi' : kr20 >= 0.8 ? 'iyi' : kr20 >= 0.7 ? 'kabul edilebilir' : kr20 >= 0.5 ? 'zayıf' : 'düşük';
-  return { n: N, k: K, ort, ss, kr20, sem, yorum };
+  // Feldt (1965) %95 güven aralığı: (1−α) F dağılımıyla; F yüzdelikleri Wilson–Hilferty yaklaşımıyla
+  const ga = kr20 != null ? feldtCI(kr20, N, K) : null;
+  // ders (test) başına KR-20: bileşik sınavda tek katsayı güvenirliği olduğundan düşük gösterebilir
+  const dersler = (exam.sections || []).map((sec) => {
+    const qq = qs.filter((q) => q >= sec.from - 1 && q < sec.to), k2 = qq.length;
+    if (k2 < 5) return { ad: sec.name, k: k2, kr20: null };
+    const t2 = use.map((x) => qq.filter((q) => x.answers[q] === key[q]).length), o2 = avg(t2), v2 = t2.reduce((s, t) => s + (t - o2) ** 2, 0) / N;
+    let pq2 = 0; for (const q of qq) { const p = use.filter((x) => x.answers[q] === key[q]).length / N; pq2 += p * (1 - p); }
+    return { ad: sec.name, k: k2, kr20: v2 > 0 ? (k2 / (k2 - 1)) * (1 - pq2 / v2) : null };
+  });
+  return { n: N, k: K, ort, ss, kr20, sem, yorum, ga, dersler, fark: sem != null ? 1.96 * Math.SQRT2 * sem : null };
+}
+/** Standart normal yüzdeliği (Acklam yaklaşımı, |hata| < 1e-9). */
+function zq(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const q = p < 0.5 ? p : 1 - p, t = Math.sqrt(-2 * Math.log(q));
+  let x;
+  if (q > 0.02425) { const r = (p - 0.5) * (p - 0.5); x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * (p - 0.5) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); return x; }
+  x = (((((c[0] * t + c[1]) * t + c[2]) * t + c[3]) * t + c[4]) * t + c[5]) / ((((d[0] * t + d[1]) * t + d[2]) * t + d[3]) * t + 1);
+  return p < 0.5 ? x : -x;
+}
+/** F(d1, d2) dağılımının p yüzdeliği (Wilson–Hilferty; d1, d2 büyük olduğunda iyi). */
+function fq(p, d1, d2) {
+  const z = zq(p), a = 2 / (9 * d1), b = 2 / (9 * d2);
+  const num = (1 - b) * (1 - a) + z * Math.sqrt((1 - b) ** 2 * a + (1 - a) ** 2 * b - z * z * a * b), den = (1 - b) ** 2 - z * z * b;
+  return den > 0 ? Math.pow(num / den, 3) : Infinity;
+}
+/** KR-20/Cronbach alfa için Feldt %95 güven aralığı: [alt, üst]. N: kişi, K: soru. */
+export function feldtCI(alpha, N, K) {
+  const d1 = N - 1, d2 = (N - 1) * (K - 1);
+  const lo = 1 - (1 - alpha) * fq(0.975, d1, d2), hi = 1 - (1 - alpha) * fq(0.025, d1, d2);
+  return [Math.max(-1, lo), Math.min(1, hi)];
 }
 
 /**

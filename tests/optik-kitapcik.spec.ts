@@ -59,7 +59,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await expect(page.locator('#kt-make')).toBeEnabled();
 
     // ZIP: dört kitapçık + anahtar ve eşleşme dosyaları
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     expect(dl.suggestedFilename()).toBe('Kitapcik-Denemesi-kitapciklar.zip');
     const zipB64 = readFileSync((await dl.path())!).toString('base64');
     const z = await page.evaluate(async (b64) => {
@@ -163,7 +163,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await page.locator('#kt-note').fill('Salon 2');
     await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'sorular.pdf', mimeType: 'application/pdf', buffer: await questionsPdf() });
     await expect(page.locator('#kt-info')).toContainText('12 soru bulundu', { timeout: 30_000 });
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     const zipB64 = readFileSync((await dl.path())!).toString('base64');
     const r = await page.evaluate(async (b64) => {
       const { unzipSync } = await import('/vendor/fflate@0.8.3/fflate.browser.mjs');
@@ -182,7 +182,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await expect(page.locator('#kt-log')).toContainText('Salon 2');
     // yeniden basım: numaralar devam eder
     await page.locator('#kt-copies').fill('2'); await page.locator('#kt-note').fill('Salon 3');
-    await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     await expect(page.locator('#kt-log tr')).toHaveCount(2);
     await expect(page.locator('#kt-log')).toContainText('B-004…B-005');
     await page.locator('#kt-find').fill('b-5'); await page.locator('#kt-find-btn').click();

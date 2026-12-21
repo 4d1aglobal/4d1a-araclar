@@ -8,7 +8,7 @@ const C_RE = /^([A-E])\s*[).]/;
 const GROUP_RE = /(\d{1,3})\s*\.?\s*(?:-|–|ve)\s*(\d{1,3})\s*\.?\s*sorular/i;
 // sırası anlam taşıyan şıklar: "hepsi/hiçbiri", İngilizce karşılıkları, öncüllü sorulardaki "Yalnız I – I ve II" dizisi,
 // "belirlenemez" türü son şıklar. Böyle bir şıkkı olan sorunun şıkları karıştırılmaz.
-const KEEP_RE = /hiçbiri|hepsi|tümü|hiçbir|all of the above|none of the above|both [a-e] and [a-e]|neither|belirlenemez|bulunamaz|hesaplanamaz|yalnız\s+(I{1,3}|IV)\b|\bI{1,3}\s+ve\s+I{1,3}\b|\bI\s*,\s*II\s+ve\s+III\b/i;
+const KEEP_RE = /h[iİ]çb[iİ]r[iİ]|heps[iİ]|tümü|h[iİ]çb[iİ]r|all of the above|none of the above|both [a-e] and [a-e]|neither|belirlenemez|bulunamaz|hesaplanamaz|yaln[ıiIİ]z\s+(I{1,3}|IV)\b|\bI{1,3}\s+ve\s+I{1,3}\b|\bI\s*,\s*II\s+ve\s+III\b/i;
 // test başı ve kapak açıklamalarındaki numaralı maddeler ("1. Bu testte 40 soru vardır.") soru sayılmaz
 const INSTR_RE = /^\d{1,2}\s*[.)]\s*(bu (test|kitapçık|bölüm|sınav)|cevap(larınızı|lamaya| kâğıd)|kitapçığın|sınav(ın)? (süresi|puanlan)|her sorunun|.{0,40}(soru (vardır|bulunmaktadır)|işaretleyiniz\.?$))/i;
 
@@ -140,14 +140,19 @@ export function analyze(pages, choices = 5) {
   // soru başları: sol kenara yakın, sırayla artan numara. Kitapçıkların çoğunda numaralama her testte 1'den
   // yeniden başlar (TYT: Türkçe 1–40, Sosyal 1–25 …); o zaman soru no'su bütün kitapçıkta sıra (1, 2, … 125),
   // local testteki numarası, tests her testin [ilk, son] aralığıdır.
-  const starts = [], tests = []; let expect = cand.some((c) => +Q_RE.exec(c.l.text)[1] === 1) ? 1 : null, base = 0;
+  const starts = [], tests = [], eksik = []; let expect = cand.some((c) => +Q_RE.exec(c.l.text)[1] === 1) ? 1 : null, base = 0;
   for (const s of seq) {
     if (!isQ(s.l)) continue;
     if (s.l.x0 > colsX[s.c][0] + 4 + s.l.size * 2.2) continue;
     const local = +Q_RE.exec(s.l.text)[1];
     if (expect != null && local !== expect) {
-      if (!(local === 1 && expect > 5)) continue;
-      base = starts[starts.length - 1].no;
+      // bir numaranın metni PDF'te bozuk olabilir (ör. "17." görüntü olarak dizilmiş): en çok 3 numara atlanmışsa
+      // ve sonraki iki numara da sırayla geliyorsa eşzamanlanır; atlanan numara "bulunamadı" diye bildirilir
+      const ileri = local > expect && local - expect <= 3 && starts.length
+        && seq.some((t) => t !== s && isQ(t.l) && +Q_RE.exec(t.l.text)[1] === local + 1);
+      if (ileri) { for (let k = expect; k < local; k++) eksik.push(base + k); }
+      else if (!(local === 1 && expect > 5)) continue;
+      else base = starts[starts.length - 1].no;
     }
     if (local === 1 || !tests.length) tests.push([base + 1, base + 1]);
     starts.push({ ...s, no: base + local, local, test: tests.length - 1 }); expect = local + 1;
@@ -212,16 +217,23 @@ export function analyze(pages, choices = 5) {
     const ys = marks.map((x) => x.l.top);
     if (ys.some((y, k) => k && y - ys[k - 1] < marks[k].l.size * 0.9)) return q; // aynı satırda birden çok şık: karıştırılmaz
     const cells = marks.map((x, k) => ({ top: x.l.top - 1.5, bottom: k + 1 < marks.length ? marks[k + 1].l.top - 1.5 : p.bottom, box: prefixBox(x.l, C_RE), text: x.l.text }));
+    // her şıktaki metin satırlarının toplam yüksekliği: mürekkep bundan çok fazlaysa şıkta görsel vardır (arayüz bakar)
+    for (const cell of cells) cell.textH = inQ.filter((x) => x.l.top >= cell.top - 0.5 && x.l.bottom <= cell.bottom + 0.5).reduce((t, x) => t + (x.l.bottom - x.l.top), 0);
     // şık metinleri (çok satırlı şıklar dahil) "hiçbiri/hepsi" içeriyorsa sıra korunur
     q.keep = inQ.some((x) => x.l.top >= cells[0].top && KEEP_RE.test(x.l.text));
+    if (q.keep) q.keepWhy = 'sıralı şık';
+    // yalnızca sayıdan oluşan ve artan (ya da azalan) şıklar: sıra öğrenciye ipucu ve okunma kolaylığıdır, korunur
+    const sayi = cells.map((cell) => { const t = cell.text.replace(C_RE, '').trim().replace(',', '.'); return /^[-−]?\d+(\.\d+)?$/.test(t) ? +t.replace('−', '-') : NaN; });
+    if (!q.keep && sayi.every((v) => !Number.isNaN(v)) && (sayi.every((v, k) => !k || v > sayi[k - 1]) || sayi.every((v, k) => !k || v < sayi[k - 1]))) { q.keep = true; q.keepWhy = 'sayı sırası'; }
     q.choices = { stemBottom: cells[0].top, cells };
     return q;
   });
   const nos = questions.map((q) => q.no);
   const qs = questions;
   questions.forEach((q, k) => { q.test = regions[k].s.test; });
+  if (eksik.length) warnings.push(`Şu soruların numarası PDF metninde bulunamadı: ${eksik.join(', ')}. Bu sorular önceki sorunun içinde kalmış olabilir; kitapçık basılamaz. PDF'i yeniden kaydedin ya da numarayı metin olarak yazın.`);
   for (let k = 1; k < qs.length; k++) if (qs[k].no !== qs[k - 1].no + 1) warnings.push(`${tests.length > 1 ? `${qs[k - 1].test + 1}. testte ` : ''}${qs[k - 1].local}. sorudan sonra ${qs[k].local}. soru geliyor; aradaki sorular bulunamadı.`);
-  return { questions, cols: colsX.length, colsX, pages: P.map(pick), groups, warnings, tests: tests.length > 1 ? tests : [] };
+  return { questions, cols: colsX.length, colsX, pages: P.map(pick), groups, warnings, eksik, tests: tests.length > 1 ? tests : [] };
 }
 function pick(p) { return { w: p.w, h: p.h, top: p.top, bottom: p.bottom }; }
 
