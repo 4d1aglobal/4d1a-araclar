@@ -83,6 +83,7 @@ function refresh() {
   if (!src) return;
   const an = src.an;
   an.warnings.forEach(add);
+  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`);
   if (ex && an.questions.length && an.questions.length !== ex.n) add(`PDF'te ${an.questions.length} soru bulundu, sınav ${ex.n} soruluk. Sınavın soru sayısını ya da PDF'i düzeltin.`);
   if (ex && an.questions.length && an.questions[0].no !== 1) add(`İlk soru ${an.questions[0].no}. soru; kitapçıkta numaralar 1'den başlayacak.`);
   const tests = an.tests || [], span = (t) => t.map(([a, b]) => `${a}–${b}`).join(', ');
@@ -207,6 +208,7 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
       pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
       pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
       const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
+      if (opt.kod) pg.drawText(`Plan ${opt.kod}`, { x: colsX[0][0], y: 18, size: 7.5, font: reg, color: ink });
       if (copy) {
         // numaralı kopya: altta küçük kod + üst çizginin altında ve alt kenarda mikro yazı (kırpılsa da büyüteçle okunur)
         const ct = `Kopya ${copy}`; pg.drawText(ct, { x: W - colsX[0][0] - reg.widthOfTextAtSize(ct, 7.5), y: 18, size: 7.5, font: reg, color: ink });
@@ -333,6 +335,9 @@ async function findCopy() {
 
 /** Basılan kitapçıklar ile sınava yazılan anahtarların aynı plandan çıktığını denetlemek için planın izi. */
 const planIzi = (c) => JSON.stringify({ books: c.books, plan: c.plan, keys: c.keys });
+/** Planın kısa kodu (FNV-1a, 6 onaltılık hane): kitapçık sayfalarının altına basılır, sınav kaydına yazılır; sekreter
+ * elindeki kitapçığın alt bilgisindeki kodu Kitapçık sekmesindeki kodla karşılaştırarak yanlış basımı yakalar. */
+const planKod = (c) => { let h = 0x811c9dc5; for (const ch of planIzi(c)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).toUpperCase().padStart(8, '0').slice(0, 6); };
 const siraIzi = (ex, c) => JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, (ex.sira || {})[L] || null])));
 async function makeBooklets() {
   const c = current(); if (!c) return;
@@ -365,7 +370,7 @@ async function makeBooklets() {
     const L = Ls[k];
     setProgress(prog, k / Ls.length * 100, `${L} kitapçığı hazırlanıyor${nCopies ? ` (${nCopies} kopya)` : ''}`); await tick();
     const copies = range[L] ? Array.from({ length: nCopies }, (_, i) => code(L, range[L][0] + i)) : [];
-    const bytes = await bookletPdf(PDFLib, srcDoc, fonts, c, L, c.ex.ad, $('kt-cover').checked, { wm, copies });
+    const bytes = await bookletPdf(PDFLib, srcDoc, fonts, c, L, c.ex.ad, $('kt-cover').checked, { wm, copies, kod: planKod(c) });
     files[`${base}-${L}-kitapcigi.pdf`] = bytes; ozet[L] = await sha(bytes);
   }
   const rows = ['Kitapcik;Cevap anahtari', ...Ls.map((L) => `${L};${c.keys[L] || ''}`)];
@@ -383,7 +388,7 @@ async function makeBooklets() {
 
 /** Planın anahtarlarını ve soru eşlemesini sınava yazar. */
 async function saveKeys(c) {
-  const ex = { ...c.ex, booklet: true, books: c.books, keyA: c.keyA, sira: {} };
+  const ex = { ...c.ex, booklet: true, books: c.books, keyA: c.keyA, sira: {}, planKod: planKod(c) };
   for (const L of 'BCD') { if (c.plan[L]) ex[`key${L}`] = c.keys[L]; else delete ex[`key${L}`]; }
   for (const L in c.plan) if (L !== 'A') ex.sira[L] = c.plan[L];
   await DB.put('sinav', ex);
