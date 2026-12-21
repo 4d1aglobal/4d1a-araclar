@@ -28,14 +28,16 @@ ok(!e4.kitapcikUyari, 'onaylı kitapçıkta şüphe kapalı');
 // Y8: anahtarda boş bırakılmış (' ') soru ölçeklemede geçerli sayılmaz
 const keyBos='ABCDABCDA ';
 const e5=evaluate({booklet:false,keyA:keyBos,penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:keyBos},null);
-ok(Math.abs(e5.secs[0].netPuan-9)<1e-9, `boş anahtarlı soru ölçeklemeye girmez: puana esas ${e5.secs[0].netPuan}`);
+ok(Math.abs(e5.secs[0].netPuan-10)<1e-9, `anahtarı boş soru iptal gibi ölçeklenir: puana esas ${e5.secs[0].netPuan}`);
+const e6=evaluate({booklet:false,keyA:'ABCDABCDA',penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:'ABCDABCDA '},null);
+ok(Math.abs(e6.secs[0].netPuan-10)<1e-9, `kısa anahtar (9/10) da ölçeklenir: puana esas ${e6.secs[0].netPuan}`);
 // Feldt güven aralığı: alfa=0,80, N=100, K=40 için bilinen değer yaklaşık [0,74; 0,85]
 const ci=feldtCI(0.8,100,40);
 ok(ci[0]>0.72&&ci[0]<0.76&&ci[1]>0.83&&ci[1]<0.87, `Feldt %95 GA: ${ci.map(v=>v.toFixed(3)).join('–')}`);
 // Clopper–Pearson: 0/600 için %95 üst sınır ≈ 0,0061 (3/n kuralı 0,005'e yakın); 0/300 için ≈ 0,0122
 ok(Math.abs(cpUpper(0,600)-0.00613)<0.0003 && Math.abs(cpUpper(0,300)-0.01222)<0.0005, `CP üst: 0/600 ${cpUpper(0,600).toFixed(5)}, 0/300 ${cpUpper(0,300).toFixed(5)}`);
 // KPSS ve ALES puanı verilmez (yalnızca net)
-ok(scoreOf('kpss',{gy:30,gk:30},{x:1})===null && scoreOf('ales-say',{say:30},{x:1})===null, 'KPSS/ALES puanı gizli');
+ok(scoreOf('kpss',{gy:30,gk:30},{x:1})===null && scoreOf('ales-say',{say:30},{x:1})===null && scoreOf('dgs-ea',{say:30},{x:1})===null, 'KPSS, ALES ve DGS puanı gizli');
 // çeldirici analizi ve ders başına KR-20
 const L='ABCDE'; let sd=7; const R=()=>{sd=(sd*16807)%2147483647; return sd/2147483647;};
 const key40=Array.from({length:40},(_,i)=>L[i%5]).join('');

@@ -82,9 +82,11 @@ export function scoreOf(type, nets, P) {
     if (!al.dersler.some((c) => (nets[c.id] || 0) >= 0.5)) return null;
     return clamp(P.tyt.taban + al.dersler.reduce((s, c) => s + n(c.id) * c.agirlik, 0), P.olcek.min, P.olcek.max);
   }
-  // KPSS ve ALES resmî puanları standart puana dayanır; doğrusal tahmin barajı geçti/geçmedi yanılgısı doğurduğu için
-  // kalibre edilene kadar puan verilmez, yalnızca net gösterilir.
-  if (type === 'kpss' || type.startsWith('ales-')) return null;
+  // Kural (tek ölçüt): puan, kurumların öğrencilerine düzenli deneme olarak uyguladığı ve kurum içi sıralama ile gelişim
+  // takibi için kullandığı sınavlarda (LGS, TYT, AYT) tahmini olarak gösterilir. Yetişkinlerin başvuru sınavlarında
+  // (KPSS, ALES, DGS) puanın kendisi iş, lisansüstü ve geçiş başvurusunda sabit bir eşikle karşılaştırılır; aday kitlesi
+  // kurumun öğrencilerinden çok farklıdır ve tahmin kalibre edilmemiştir. Bu sınavlarda yalnızca net gösterilir.
+  if (type === 'kpss' || type.startsWith('ales-') || type.startsWith('dgs-')) return null;
   if (type === 'kpss') {
     const t = P.puanTurleri.find((x) => x.id === 'p3'); if (!t) return null;
     const gy = n('turkce') + n('mat'), gk = n('tarih') + n('cografya') + n('vatandaslik') + n('guncel');

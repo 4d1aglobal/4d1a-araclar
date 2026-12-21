@@ -121,7 +121,7 @@ export function evaluate(exam, r, P) {
   const nets = {};
   secs.forEach((x, i) => {
     if (!x.code) return;
-    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = ks.split('').filter((c) => LET.includes(c) || c === '-').length, gec = ks.split('').filter((c) => LET.includes(c)).length;
+    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = sec.to - sec.from + 1, gec = ks.split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
     const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
     x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
   });
@@ -151,7 +151,8 @@ export function kitapcikSupheli(exam, r, own, ans) {
 export function rank(rows, by = 'net') {
   const val = (x) => (by === 'puan' && x.ev.puan != null ? x.ev.puan : x.ev.net);
   const assign = (list, field) => {
-    const s = list.filter((x) => x.ev.ok).sort((a, b) => val(b) - val(a));
+    // numarası okunamamış (eşleşmemiş) kâğıt sıralamaya girmez: kimin olduğu belli değil, başkasının sırasını düşürmesin
+    const s = list.filter((x) => x.ev.ok && !x.eslesmedi).sort((a, b) => val(b) - val(a));
     s.forEach((x, i) => { x[field] = i > 0 && Math.abs(val(x) - val(s[i - 1])) < 1e-9 ? s[i - 1][field] : i + 1; });
     return s.length;
   };

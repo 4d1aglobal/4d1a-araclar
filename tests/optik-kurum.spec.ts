@@ -130,16 +130,21 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await page.locator('#tab-kurum').click();
     await page.locator('#ku-ad').fill('Örnek Kurs');
     await page.locator('#ku-form button[type=submit]').click();
-    const [bk] = await Promise.all([page.waitForEvent('download'), page.locator('#ku-backup').click()]);
+    // parola penceresi: alanlar boş, Tamam → şifresiz yedek
+    await page.locator('#ku-backup').click();
+    const [bk] = await Promise.all([page.waitForEvent('download'), page.locator('dialog.kp-dialog button[type=submit]').click()]);
     const backup = readFileSync((await bk.path())!);
     await page.locator('#ku-wipe').click(); await page.locator('#ku-wipe-yes').click();
     await expect(page.locator('#kp-status')).toContainText('Bütün veriler silindi');
     await page.locator('#tab-ogrenci').click();
     await expect(page.locator('#st-rows tr')).toHaveCount(0);
     await page.locator('#tab-kurum').click();
-    page.once('dialog', (d) => d.accept()); // geri yükleme onayı
+    const onay = (d: { accept: () => Promise<void> }) => d.accept(); page.on('dialog', onay); // geri yükleme onayı ve "yedek indi mi" teyidi
     await page.locator('#ku-restore').setInputFiles({ name: 'yedek.json', mimeType: 'application/json', buffer: backup });
+    // şu anki verinin ön yedeği: parolasız
+    await Promise.all([page.waitForEvent('download'), page.locator('dialog.kp-dialog button[type=submit]').click()]);
     await expect(page.locator('#kp-status')).toContainText('Yedek geri yüklendi');
+    page.off('dialog', onay);
     await expect(page.locator('#ku-ad')).toHaveValue('Örnek Kurs');
     await page.locator('#tab-ogrenci').click();
     await expect(page.locator('#st-rows tr')).toHaveCount(4);

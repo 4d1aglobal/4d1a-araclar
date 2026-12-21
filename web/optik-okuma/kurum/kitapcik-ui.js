@@ -339,6 +339,10 @@ async function makeBooklets() {
   // basım, anahtarları da aynı plandan sınava yazar (tek kaynak). Sınavın okunmuş kâğıtları varsa önce onay istenir.
   if (!c.keys.A) throw new Error('Önce A kitapçığının cevap anahtarını yazın; basım anahtarları sınava kendisi yazar.');
   if (!$('kt-telif').checked) throw new Error('Basmadan önce soru kitapçığını çoğaltma hakkınız olduğunu onaylayın.');
+  // aynı sınav için daha önce farklı ayarla basım yapıldıysa kesin engel: ilk basımın kitapçıkları dağıtılmış olabilir,
+  // yeni plan anahtarları değiştirirse o kitapçıklar sessizce yanlış puanlanır. Aynı ayarla yeniden basım serbesttir.
+  const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
+  if (son && son.plan !== planIzi(c)) throw new Error(`Bu sınav için ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} tarihinde farklı ayarla (karıştırma numarası, soru/şık karıştırma, korunan şıklar, kitapçık sayısı ya da A anahtarı) kitapçık basıldı. O kitapçıklar yanlış anahtarla puanlanmasın diye basım yapılmadı. Aynı ayarlarla basın ya da Sınavlar sekmesinde yeni bir sınav açın.`);
   const okunmus = (await DB.byExam(c.ex.id)).length;
   if (okunmus && c.ex.sira && siraIzi(c.ex, c) !== JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, c.plan[L]])))
     && !window.confirm(`Bu sınavın ${okunmus} okunmuş kâğıdı var ve bu ayarlar sınavdaki anahtarlardan farklı. Basım yeni anahtarları sınava yazacak, okunmuş kâğıtlar yeni anahtarla yeniden puanlanacak. Devam edilsin mi?`)) return;

@@ -220,7 +220,7 @@ export function analyze(pages, choices = 5) {
     // her şıktaki metin satırlarının toplam yüksekliği: mürekkep bundan çok fazlaysa şıkta görsel vardır (arayüz bakar)
     for (const cell of cells) cell.textH = inQ.filter((x) => x.l.top >= cell.top - 0.5 && x.l.bottom <= cell.bottom + 0.5).reduce((t, x) => t + (x.l.bottom - x.l.top), 0);
     // şık metinleri (çok satırlı şıklar dahil) "hiçbiri/hepsi" içeriyorsa sıra korunur
-    q.keep = inQ.some((x) => x.l.top >= cells[0].top && KEEP_RE.test(x.l.text));
+    q.keep = inQ.some((x) => x.l.top >= cells[0].top && KEEP_RE.test(x.l.text.normalize('NFC'))); // birleşik noktalı İ (I + U+0307) de yakalansın
     if (q.keep) q.keepWhy = 'sıralı şık';
     // yalnızca sayıdan oluşan ve artan (ya da azalan) şıklar: sıra öğrenciye ipucu ve okunma kolaylığıdır, korunur
     const sayi = cells.map((cell) => { const t = cell.text.replace(C_RE, '').trim().replace(',', '.'); return /^[-−]?\d+(\.\d+)?$/.test(t) ? +t.replace('−', '-') : NaN; });

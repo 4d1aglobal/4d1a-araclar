@@ -24,6 +24,8 @@ function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * 
 // gelir; okuyucu eşiklerine yakın işaretler de çıkar. 0,30'un altındaki işaretin "işaretli mi boş mu" olduğu insan için de
 // belirsizdir: orada okunan şık, boş ya da kuyruk kabul; başka bir şık okunması her koyulukta hatadır.
 const SUREKLI = process.argv[3] === 'surekli';
+// "belirsiz" sınırı okuyucunun eşiğinden bağımsız seçilebilsin diye parametre: node … 60 surekli 0.20
+const BELIRSIZ = +(process.argv[4] || 0.3);
 // panelde karar kuyruğuna düşen durumlar: şüpheli, silinti (panelde şüpheli) ve çift işaret (logic.js reviewQueue)
 const KUYRUK = new Set(['supheli', 'silinti', 'cift']);
 function plan(r) {
@@ -38,7 +40,7 @@ function plan(r) {
     if (x < 0.08) tur = 'bos'; else if (x < 0.14) tur = 'soluk'; else if (x < 0.19) tur = 'silinti'; else if (x < 0.22) tur = 'cift'; else tur = 'tek';
     turler[tur]++;
     const kalem = SUREKLI ? 0.12 + r() * 0.83 : 0.62 + r() * 0.3;
-    if (SUREKLI && (tur === 'tek' || tur === 'silinti' || tur === 'cift') && kalem < 0.3) belirsiz[q] = 'ABCDE'[pick];
+    if (SUREKLI && (tur === 'tek' || tur === 'silinti' || tur === 'cift') && kalem < BELIRSIZ) belirsiz[q] = 'ABCDE'[pick];
     if (tur === 'tek') { koy(satir, f.kolon + pick, kalem); beklenen[q] = 'ABCDE'[pick]; }
     if (tur === 'soluk') { koy(satir, f.kolon + pick, 0.36 + r() * 0.08); beklenen[q] = 'ABCDE'[pick]; }
     if (tur === 'silinti') { koy(satir, f.kolon + pick, kalem); koy(satir, f.kolon + alt, SUREKLI ? 0.04 + r() * Math.min(0.3, kalem * 0.6) : 0.12 + r() * 0.08); beklenen[q] = 'ABCDE'[pick]; }
@@ -99,7 +101,7 @@ function hucreler(f) {
 const N = Number(process.argv[2] || 24);
 const den = sablonDenetle(SABLON);
 if (den.hatalar.length) { console.error('Şablon hatalı:', den.hatalar); process.exit(1); }
-let hataliKagit = 0, belirsizSay = 0, belirsizSonuc = {}, toplam = 0, dogru = 0, yanlisOk = 0, noOk = 0, bkOk = 0, okunan = 0, isaretliKacan = 0, supheliler = 0, yakalanan = 0, sessizHata = 0;
+let bosKagit = 0, hataliKagit = 0, belirsizSay = 0, belirsizSonuc = {}, toplam = 0, dogru = 0, yanlisOk = 0, noOk = 0, bkOk = 0, okunan = 0, isaretliKacan = 0, supheliler = 0, yakalanan = 0, sessizHata = 0;
 const hataTur = {};
 const sure0 = Date.now();
 for (let k = 0; k < N; k++) {
@@ -113,7 +115,7 @@ for (let k = 0; k < N; k++) {
   okunan++;
   if (R.no === P.no) noOk++; else console.log(`kâğıt ${k + 1}: numara ${R.no} ≠ ${P.no}`);
   if (R.booklet === P.booklet) bkOk++;
-  const sessiz0 = sessizHata;
+  const sessiz0 = sessizHata, bos0 = belirsizSonuc['boş'] || 0;
   P.beklenen.forEach((b, q) => {
     toplam++; const a = R.answers[q].a;
     if (P.belirsiz[q]) { belirsizSay++; const t = KUYRUK.has(R.answers[q].s) ? 'kuyruk' : a === P.belirsiz[q] ? 'şık' : a === '' ? 'boş' : 'başka'; belirsizSonuc[t] = (belirsizSonuc[t] || 0) + 1; if (t !== 'başka') { dogru++; return; } }
@@ -129,6 +131,7 @@ for (let k = 0; k < N; k++) {
     }
   });
   if (sessizHata > sessiz0) hataliKagit++;
+  if ((belirsizSonuc['boş'] || 0) > bos0) bosKagit++;
   if (k < 3) console.log(`kâğıt ${k + 1}: dpi ${o.dpi}, eğiklik ${R.kalite.egimDerece}°, ölçülen dpi ${R.kalite.dpi}, ters ${R.kalite.ters}, eşik ${R.esik}, ${R.uyarilar.join(' | ')}`);
 }
 const oran = (a, b) => (b ? (100 * a / b).toFixed(2) : '–') + '%';
@@ -138,7 +141,7 @@ console.log(`İnceleme sonrası doğruluk (şüpheliler kullanıcıya sorulur): 
 console.log(`Başka şık okunan (en ağır hata): ${yanlisOk}; işaretli olup boş okunan: ${isaretliKacan}; incelemeye düşen: ${supheliler}`);
 console.log(`Öğrenci no: ${oran(noOk, okunan)}, kitapçık: ${oran(bkOk, okunan)}`);
 console.log('Hata türleri:', hataTur);
-console.log(`Kâğıt düzeyi: sessiz hatalı kâğıt ${hataliKagit}/${okunan}${SUREKLI ? `; belirsiz koyulukta (<0,30) işaret: ${belirsizSay} → ${JSON.stringify(belirsizSonuc)}` : ''}`);
+console.log(`Kâğıt düzeyi: sessiz hatalı kâğıt ${hataliKagit}/${okunan}${SUREKLI ? `; belirsiz koyulukta (<${BELIRSIZ}) işaret: ${belirsizSay} → ${JSON.stringify(belirsizSonuc)}; belirsiz bir işareti sessizce boş okunan kâğıt: ${bosKagit}/${okunan}` : ''}`);
 // dayanıklılık: (1) üç zamanlama izi silik → aralıktan tamamlanmalı, (2) yanlış şablon → okunmamalı, açık hata vermeli
 {
   const r = rng(424242), P = plan(r);
@@ -158,6 +161,9 @@ console.log(`Kâğıt düzeyi: sessiz hatalı kâğıt ${hataliKagit}/${okunan}$
 // basit puanlama denetimi
 const p = puanla([{ a: 'A' }, { a: 'B' }, { a: '' }, { a: 'C' }, { a: 'D' }, { a: 'E' }], ['A', 'C', 'D', 'C', 'A', 'B'], 4);
 if (p.D !== 2 || p.Y !== 3 || p.B !== 1 || p.net !== 1.25) { console.error('puanla hatalı', p); process.exit(1); }
-const basarili = okunan === N && dogru / toplam >= 0.995 && sessizHata / toplam <= 0.001 && yanlisOk === 0 && noOk === okunan;
+// sürekli kipte kendiliğinden doğruluk ölçüt değildir (eşik yakınındaki işaretler bilerek kuyruğa düşer): sessiz hata ve
+// başka şık okunması sıfır olmalı
+const basarili = SUREKLI ? okunan === N && sessizHata === 0 && yanlisOk === 0 && noOk === okunan
+  : okunan === N && dogru / toplam >= 0.995 && sessizHata / toplam <= 0.001 && yanlisOk === 0 && noOk === okunan;
 console.log(basarili ? 'SONUÇ: GEÇTİ' : 'SONUÇ: KALDI');
 process.exit(basarili ? 0 : 1);
