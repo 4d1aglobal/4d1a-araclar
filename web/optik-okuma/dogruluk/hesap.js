@@ -112,3 +112,64 @@ export function cpUpper(x, n) {
   for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (cdf(m) > 0.025) lo = m; else hi = m; }
   return hi;
 }
+
+/* ---------- saha testi: elle sayım tablosuyla karşılaştırma ---------- */
+
+/** Noktalı virgül ya da virgülle ayrılmış metni satırlara böler (tırnaklı hücre, BOM ve CRLF desteklenir). */
+export function csvSatirlari(text) {
+  const t = String(text || '').replace(/^\uFEFF/, ''), first = t.split(/\r?\n/)[0] || '';
+  const sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; continue; }
+    if (c === '"') q = true; else if (c === sep) { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
+  return rows.filter((r) => r.some((c) => String(c).trim() !== ''));
+}
+
+/** Başlıklı tabloyu { no, kitapcik, cevaplar } satırlarına çevirir. Başlıkta "No" ve "Cevaplar" sütunu aranır. */
+export function tabloOku(rows) {
+  if (!rows.length) return { satirlar: [], hata: 'Tablo boş.' };
+  const h = rows[0].map((x) => String(x).trim().toLocaleLowerCase('tr-TR'));
+  const iNo = h.findIndex((x) => x === 'no' || x === 'öğrenci no' || x === 'numara'), iC = h.findIndex((x) => x.startsWith('cevap')), iK = h.findIndex((x) => x.startsWith('kitapçık') || x === 'kitapcik');
+  if (iNo < 0 || iC < 0) return { satirlar: [], hata: 'Tabloda "No" ve "Cevaplar" başlıklı sütunlar olmalı.' };
+  return { satirlar: rows.slice(1).map((r) => ({ no: String(r[iNo] || '').trim(), kitapcik: iK >= 0 ? String(r[iK] || '').trim().toUpperCase() : '', cevaplar: String(r[iC] == null ? '' : r[iC]) })), hata: '' };
+}
+
+/**
+ * Elle sayılmış doğru tablo ile panelin sonuç tablosunu karşılaştırır (kuyruk çözüldükten sonraki ürün hatası).
+ * Doğru tablodaki cevap dizisi: her soru için bir karakter. A–E şık, "*" iki şık işaretli, "." ya da boşluk boş,
+ * "?" belirsiz (hakemin de karar veremediği silik işaret; hangi okuma olursa olsun hata sayılmaz, ayrıca sayılır).
+ * Öğrenciler numarayla eşlenir. Döner: kâğıt düzeyinde sessiz hata sayısı ve %95 Clopper–Pearson üst sınırı.
+ */
+export function sahaKarsilastir(dogru, okunan) {
+  const norm = (c) => (c === '.' || c === '-' || c === '_' || c == null || c === '' ? ' ' : String(c).toUpperCase());
+  const numarasiz = (no) => !no || no.startsWith('?') || /okunamad/i.test(no);
+  const byNo = new Map(); for (const r of okunan) if (!numarasiz(r.no)) byNo.set(r.no, r);
+  const sonuc = { kagit: 0, hataliKagit: 0, soru: 0, hata: 0, belirsiz: 0, baskaSik: 0, bosOkunan: 0, kitapcikHata: 0, hatalar: [], okunmayan: [], fazla: [] };
+  const gorulen = new Set();
+  for (const d of dogru) {
+    if (!d.no) continue;
+    const r = byNo.get(d.no); if (!r) { sonuc.okunmayan.push(d.no); continue; }
+    gorulen.add(d.no); sonuc.kagit++;
+    if (d.kitapcik && d.kitapcik !== String(r.kitapcik || '').toUpperCase()) sonuc.kitapcikHata++;
+    let hataVar = !!(d.kitapcik && d.kitapcik !== String(r.kitapcik || '').toUpperCase());
+    for (let i = 0; i < d.cevaplar.length; i++) {
+      const b = norm(d.cevaplar[i]), o = norm(r.cevaplar[i]);
+      sonuc.soru++;
+      if (b === '?') { sonuc.belirsiz++; continue; }
+      if (b === o) continue;
+      sonuc.hata++; hataVar = true;
+      if ('ABCDE'.includes(b) && 'ABCDE'.includes(o)) sonuc.baskaSik++;
+      if (b !== ' ' && o === ' ') sonuc.bosOkunan++;
+      sonuc.hatalar.push({ no: d.no, soru: i + 1, beklenen: b === ' ' ? 'boş' : b, okunan: o === ' ' ? 'boş' : o });
+    }
+    if (hataVar) sonuc.hataliKagit++;
+  }
+  for (const r of okunan) if (!numarasiz(r.no) && !gorulen.has(r.no)) sonuc.fazla.push(r.no);
+  sonuc.numarasiz = okunan.filter((r) => numarasiz(r.no)).length;
+  sonuc.kagitUst = cpUpper(sonuc.hataliKagit, sonuc.kagit);
+  return sonuc;
+}

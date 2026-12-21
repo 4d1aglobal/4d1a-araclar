@@ -72,6 +72,21 @@
         <p class="ba-note">Rapor kâğıt görüntüsü ve kişisel bilgi içermez; yalnızca hangi işaretin nasıl okunduğunu taşır. Geliştiriciyle paylaşmak için JSON dosyasını kullanın.</p>
       </div>
 
+      <h2>4. Saha testi: elle sayımla karşılaştırma</h2>
+      <p>Gerçek öğrenci kâğıtlarında doğruluğu ölçmek için iki tablo gerekir. <strong>Doğru tablo</strong>, iki kişinin birbirinden habersiz saydığı ve bir hakemin farkları çözdüğü sonuçtur; sütunları No, Kitapçık ve Cevaplar olur. Cevaplar her soru için bir karakterdir: A–E şık, * iki şık işaretli, . boş, ? hakemin de karar veremediği silik işaret. <strong>Okunan tablo</strong>, Kurum Paneli'nde Sonuçlar sekmesinden indirilen CSV'dir (kontrol kuyruğu çözüldükten sonra). Karşılaştırma bu bilgisayarda yapılır, hiçbir yere gönderilmez.</p>
+      <div class="ba-actions">
+        <label class="ba-field">Doğru tablo (CSV) <input id="st-dogru" type="file" accept=".csv,text/csv"></label>
+        <label class="ba-field">Panelin sonuç tablosu (CSV) <input id="st-okunan" type="file" accept=".csv,text/csv"></label>
+        <button id="st-karsilastir" class="ba-btn ba-btn-primary" type="button">Karşılaştır</button>
+      </div>
+      <div id="st-sonuc" hidden>
+        <p id="st-verdict" class="dt-verdict" role="status"></p>
+        <div id="st-tiles" class="dt-tiles"></div>
+        <div class="dt-wrap"><table class="dt-table"><thead><tr><th>Öğrenci no</th><th class="n">Soru</th><th>Doğru</th><th>Okunan</th></tr></thead><tbody id="st-hatalar"></tbody></table></div>
+        <div class="ba-actions"><button id="st-json" class="ba-btn" type="button">Numarasız özet raporu indir (JSON)</button></div>
+        <p class="ba-note">Özet rapor öğrenci numarası ve adı içermez; geliştiriciyle bu dosya paylaşılır.</p>
+      </div>
+
       <h2>Sonuçlar nasıl okunur?</h2>
       <p><strong>Kendiliğinden doğru</strong>: işaret insan bakmadan doğru okundu. <strong>Kuyruğa düştü</strong>: okuyucu emin olamadı ve soruyu kontrol kuyruğuna aldı; operatör kâğıdın görüntüsüne bakıp karar verir, bu yüzden sonuca hata girmez ama iş yükü artar. <strong>Sessiz hata</strong>: işaret yanlış okundu ve kuyruğa da düşmedi; bu, sonuca hata girmesi demektir ve en önemli ölçüttür. İki şık işaretli soruların çift olarak, silinip değiştirilen soruların son işaretle okunması beklenir; çok hafif ve yarım işaretlerin doğru şıkla okunması ya da kuyruğa düşmesi kabul edilir.</p>
       <p>Bu test yalnızca kullandığınız kâğıt, kalem ve tarayıcı için geçerlidir. Taramalar bu bilgisayarda okunur, hiçbir yere gönderilmez.</p>

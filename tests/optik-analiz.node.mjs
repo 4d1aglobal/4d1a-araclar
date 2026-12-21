@@ -76,3 +76,12 @@ ok(ts12.ga && ts12.ga[1]-ts12.ga[0]>0.2, `12 kâğıtta Feldt aralığı geniş:
   let bir=0; for(let t2=0;t2<200;t2++){ if(ayniEslesmemis(kayit,ogr(0.95),'1??5',ogr(0.95))) bir++; }
   console.log(`bilgi: 200 farklı öğrenci çiftinden ${bir} tanesi aynı görünüyor (birleştirme yapılmamasının gerekçesi)`);
 }
+// saha testi karşılaştırması: elle sayım tablosu ile panel CSV'si
+{
+  const { csvSatirlari, tabloOku, sahaKarsilastir } = await import('../web/optik-okuma/dogruluk/hesap.js');
+  const dogruCsv = '\uFEFFNo;Kitapçık;Cevaplar\n101;A;ABCDE\n102;B;AB.D*\n103;A;A?CDE\n104;A;ABCDE\n';
+  const panelCsv = 'Sıra;Şube Sırası;No;Ad Soyad;Sınıf;Kitapçık;Doğru;Cevaplar\n1;1;101;X;9-A;A;5;ABCDE\n2;2;102;Y;9-A;B;3;"AB D*"\n3;3;103;Z;9-A;A;4;AECDE\n4;4;104;W;9-A;A;4;ABCDA\n5;5;numara okunamadı;;;A;5;ABCDE\n';
+  const d=tabloOku(csvSatirlari(dogruCsv)), o=tabloOku(csvSatirlari(panelCsv));
+  const S=sahaKarsilastir(d.satirlar,o.satirlar);
+  ok(!d.hata && !o.hata && S.kagit===4 && S.hataliKagit===1 && S.baskaSik===1 && S.belirsiz===1 && S.numarasiz===1, `saha karşılaştırması: ${S.kagit} kâğıt, ${S.hataliKagit} hatalı, başka şık ${S.baskaSik}, belirsiz ${S.belirsiz}, numarasız ${S.numarasiz}`);
+}

@@ -4,7 +4,7 @@ import { createDropzone, setProgress, downloadBlob, showError } from '../../asse
 import * as O from '../logic.js';
 import { studentFormsPdf, pagesPdf, makeCanvas } from '../form.js';
 import { readCanvas, eachPage } from '../okuyucu.js';
-import { KIT_TAG, KINDS, newKitCode, plan, instruction, compare, summarize } from './hesap.js';
+import { KIT_TAG, KINDS, newKitCode, plan, instruction, compare, summarize, csvSatirlari, tabloOku, sahaKarsilastir } from './hesap.js';
 
 const $ = (id) => document.getElementById(id);
 const pct = (a, b) => (b ? `%${(a / b * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}` : '–');
@@ -132,3 +132,33 @@ $('dt-csv').addEventListener('click', () => {
   downloadBlob(new Blob(['\uFEFF' + rows.map((r) => r.map((c) => (/[;"]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c)).join(';')).join('\r\n')], { type: 'text/csv' }), 'dogruluk-raporu.csv');
 });
 render();
+
+/* ---------- saha testi: elle sayım tablosuyla karşılaştırma ---------- */
+let saha = null;
+$('st-karsilastir').addEventListener('click', async () => {
+  const fd = $('st-dogru').files[0], fo = $('st-okunan').files[0], err = $('dt-error');
+  showError(err, null);
+  if (!fd || !fo) { showError(err, 'Doğru tabloyu ve panelin sonuç tablosunu seçin.'); return; }
+  try {
+    const d = tabloOku(csvSatirlari(await fd.text())), o = tabloOku(csvSatirlari(await fo.text()));
+    if (d.hata || o.hata) { showError(err, `${d.hata ? 'Doğru tablo: ' + d.hata : ''} ${o.hata ? 'Sonuç tablosu: ' + o.hata : ''}`.trim()); return; }
+    const S = sahaKarsilastir(d.satirlar, o.satirlar.map((r) => ({ no: r.no, kitapcik: r.kitapcik, cevaplar: r.cevaplar })));
+    saha = S; $('st-sonuc').hidden = false;
+    const ust = S.kagitUst == null ? '–' : pct(S.kagitUst * 1e4, 1e4);
+    $('st-verdict').textContent = !S.kagit ? 'Numarası iki tabloda da bulunan kâğıt yok.' : S.kagitUst != null && S.kagitUst <= 0.005 ? `Hedef tuttu: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust}.` : `Hedef henüz gösterilemedi: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust} (hedef ≤ %0,5; 0 hatayla en az 736 kâğıt gerekir).`;
+    const tiles = $('st-tiles'); tiles.textContent = '';
+    const tile = (l, v) => { const x = el('div'); x.append(el('span', l), el('b', String(v))); tiles.append(x); };
+    tile('Karşılaştırılan kâğıt', S.kagit); tile('Sessiz hatalı kâğıt', S.hataliKagit); tile('%95 üst sınır', ust);
+    tile('Başka şık okunan soru', S.baskaSik); tile('İşaretli olup boş okunan', S.bosOkunan); tile('Kitapçığı yanlış', S.kitapcikHata);
+    tile('Belirsiz (hakem de karar veremedi)', S.belirsiz); tile('Okunmamış / fazla / numarasız', `${S.okunmayan.length} / ${S.fazla.length} / ${S.numarasiz}`);
+    const tb = $('st-hatalar'); tb.textContent = '';
+    for (const e of S.hatalar.slice(0, 500)) { const tr = document.createElement('tr'); [e.no, e.soru, e.beklenen, e.okunan].forEach((v, i) => tr.append(el('td', String(v), i === 1 ? 'n' : ''))); tb.append(tr); }
+  } catch (e) { showError(err, e.message || String(e)); }
+});
+$('st-json').addEventListener('click', () => {
+  if (!saha) return;
+  const { hatalar, okunmayan, fazla, ...ozet } = saha;
+  const rapor = { arac: 'optik-okuma-saha-testi', surum: 1, tarih: new Date().toISOString(), ...ozet, okunmayanSayi: okunmayan.length, fazlaSayi: fazla.length,
+    hataTurleri: hatalar.reduce((m, e) => { const k = `${e.beklenen}→${e.okunan}`; m[k] = (m[k] || 0) + 1; return m; }, {}) };
+  downloadBlob(new Blob([JSON.stringify(rapor, null, 1)], { type: 'application/json' }), 'saha-testi-ozet.json');
+});
