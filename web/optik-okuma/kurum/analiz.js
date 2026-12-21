@@ -449,3 +449,12 @@ export function smsPhone(t) {
 export function fillTemplate(tpl, v) {
   return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] == null || v[k] === '' ? '–' : String(v[k]))).replace(/\s+/g, ' ').trim();
 }
+
+/** Binom kuyruğu: P(X ≥ k), X ~ Binom(n, 1/2). Anahtar hatası denetiminde küçük sınıfta rastlantıyı ayırmak için. */
+export function binomUst(k, n) {
+  if (k <= 0) return 1;
+  if (n > 900) { const z = (k - 0.5 - n / 2) / Math.sqrt(n / 4); return 0.5 * Math.exp(-0.717 * z - 0.416 * z * z); } // büyük n: normal kuyruk yaklaşımı
+  let p = 0, c = 1; // c = C(n, i)
+  for (let i = 0; i <= n; i++) { if (i >= k) p += c; c = c * (n - i) / (i + 1); }
+  return p / Math.pow(2, n);
+}

@@ -9,8 +9,9 @@ import { templateInfo } from '../sablon-okuyucu.js';
 import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
+import { askPassword, yedekGovdesi } from './parola.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey } from './analiz.js';
+import { bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst } from './analiz.js';
 import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage, sheetGeo } from './dokum.js';
@@ -309,7 +310,7 @@ function examFromForm() {
 }
 $('ex-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
-  const x = examFromForm();
+  let x; try { x = examFromForm(); } catch (err) { showError($('kp-error'), err.message); return; }
   if (!x.ad) { showError($('kp-error'), 'Sınav adını yazın.'); return; }
   { const yr = parseOpen($('ex-yazili').value); if (yr.errors.length) { showError($('kp-error'), yr.errors.join(' ')); return; } }
   const fx = formOf(x);
@@ -384,8 +385,13 @@ async function saveSheet(s, force = false) {
   // seçilince gerçek numaraya taşınır (sayfa kapansa da Sonuçlar sekmesinde "Düzelt" ile eşlenebilir)
   const eslesmedi = !s.no || /\?/.test(s.no);
   // aynı kâğıt yeniden taranırsa ikinci bir eşleşmemiş kayıt açılmaz: cevapları aynı olan eşleşmemiş kaydın üzerine yazılır
-  const ayni = eslesmedi && !mine ? list.find((r) => r.eslesmedi && sameSheet(r.answers, ans) >= SAME_SHEET) : null;
-  if (ayni) s.resultId = ayni.id;
+  // birleştirme ancak aynı kâğıt olduğu çok açıksa: okunabilen numara haneleri aynı, en az 10 işaretli soru ve en az %98
+  // aynı cevap (çok başarılı iki öğrencinin kâğıdı %90 eşiğinde birbirine benzer, biri sessizce silinmesin)
+  const haneler = (t) => String(t || '').replace(/^\?/, '').split('#')[0];
+  const ayniNo = (a, b) => { a = haneler(a); b = String(b || '').trim(); if (a.length !== b.length || !/[0-9]/.test(b)) return false; for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false; return true; };
+  const isaretli = ans.replace(/[ ]/g, '').length;
+  const ayni = eslesmedi && !mine && isaretli >= 10 ? list.find((r) => r.eslesmedi && ayniNo(r.no, s.no) && sameSheet(r.answers, ans) >= 0.98) : null;
+  if (ayni) { s.resultId = ayni.id; s.birlesti = true; }
   const mine2 = mine || ayni;
   const noKayit = !eslesmedi ? s.no : mine2 && mine2.eslesmedi ? mine2.no : `?${String(s.no || '').trim()}#${Date.now().toString(36)}${s.id}`;
   const other = eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
@@ -465,7 +471,7 @@ function renderRead() {
       who.append(sel);
     } else who.textContent = st ? `${st.ad}${st.sinif ? ' · ' + st.sinif : ''}` : s.anon ? `anonim · ${s.no}` : '–';
     const f = flagsOf(s); if (s.ok) ok++; if (f) fl++;
-    const okText = s.replaced ? 'Eski sonucun yerine yazıldı' : s.dup ? 'Tekrar okundu, güncellendi' : s.qrFix ? `Numara karekoddan alındı (yuvarlaklarda ${s.noRead || 'boş'})` : 'Kaydedildi';
+    const okText = s.birlesti ? 'Aynı kâğıdın numarasız eski kaydıyla birleştirildi' : s.replaced ? 'Eski sonucun yerine yazıldı' : s.dup ? 'Tekrar okundu, güncellendi' : s.qrFix ? `Numara karekoddan alındı (yuvarlaklarda ${s.noRead || 'boş'})` : 'Kaydedildi';
     const text = !s.ok ? 'Okunamadı' : s.conflict ? `Numara çakışması: kaydedilmedi${s.conflict.kaynak ? ` (kayıtlı kâğıt: ${s.conflict.kaynak})` : ''}` : f ? `${f} soru kontrol${O.qualityNote(s.kalite) ? ' · tarama zayıf' : ''}` : s.warn || (O.qualityNote(s.kalite) ? `${okText} · tarama zayıf: ${O.qualityNote(s.kalite)}` : okText);
     const state = el('td', text, !s.ok ? 'kp-low' : s.conflict ? 'kp-low' : f || s.warn || O.qualityNote(s.kalite) ? 'kp-flag' : '');
     if (!s.ok) state.title = s.error;
@@ -783,22 +789,26 @@ function renderPending(ex, all) {
   const k = all.filter((r) => r.kontrol > 0), u = ex.anket ? [] : all.filter((r) => !r.ad);
   const kb = ex.booklet && !ex.anket && ex.keyA ? all.filter((r) => !r.ev.ok && !/^[A-D]$/.test(r.booklet || '')) : [], ks = all.filter((r) => r.ev.ok && r.ev.kitapcikUyari);
   pendingOf = { exId: ex.id, kontrol: k.length + kb.length + ks.length, kayitsiz: u.length };
-  const box = $('rs-warn'); box.hidden = !k.length && !u.length && !kb.length && !ks.length;
+  const box = $('rs-warn');
   const parts = [];
   if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri geç" ile tek tek karara bağlayın. Toplu kabul yalnızca soluk işaretleri kapatır; okuyucunun seçtiği şıkkı doğru sayar, bu yüzden son çare olarak kullanın.`);
   if (kb.length) parts.push(`${kb.length} kâğıtta kitapçık türü okunamadı; bu öğrenciler puanlanmadı ve sıralamada yok. "Düzelt" ile kitapçık türünü seçin.`);
   if (ks.length) parts.push(`${ks.length} kâğıt başka bir kitapçığın anahtarıyla çok daha yüksek puan alıyor; öğrenci kitapçık türünü yanlış kodlamış olabilir (${ks.slice(0, 5).map((r) => `${r.no}: ${r.booklet} yerine ${r.ev.kitapcikUyari}?`).join(', ')}${ks.length > 5 ? '…' : ''}). Kâğıda bakıp "Düzelt" ile değiştirin.`);
   const ue = u.filter((r) => r.eslesmedi).length;
+  // anahtarı eksik sınav: sınav günü listesi gibi anahtar sonradan tamamlanabilir; eksik sorular puanlanmaz (A sayılmaz)
+  const eksikK = (ex.booklet ? (bookCount(ex) === 4 ? 'ABCD' : 'AB') : 'A').split('').map((L) => [L, Math.max(0, ex.n - (ex[`key${L}`] || '').length)]).filter(([, e]) => e > 0 && !ex.anket);
+  pendingOf.anahtar = eksikK.length > 0;
+  if (eksikK.length) parts.push(`Cevap anahtarı eksik (${eksikK.map(([L, e]) => `${ex.booklet ? L + ': ' : ''}${e} soru`).join(', ')}): bu sorular puanlanmıyor. Sınavlar sekmesinde anahtarı tamamlayın; sonuçlar kendiliğinden yeniden hesaplanır.`);
   if (u.length) parts.push(`${u.length} sonuç öğrenci listesinde olmayan bir numaraya yazılmış${ue ? ` (${ue} kâğıdın numarası okunamadı, "?" ile başlayan geçici numarayla saklandı)` : ''}; "Düzelt" ile doğru öğrenciye taşıyın.`);
-  $('rs-warn-text').textContent = parts.join(' ');
+  $('rs-warn-text').textContent = parts.join(' '); box.hidden = !parts.length;
   $('rs-accept').hidden = !k.length;
   $('rs-accept-cift').hidden = !k.some((r) => (r.kontrolCift || 0) > 0);
 }
 /** Karne ve veli bağlantısından önce: bekleyen kontrol varsa ilk basışta uyarır, ikinci basışta devam eder. */
 function publishOk(ex) {
-  if (pendingOf.exId !== ex.id || (!pendingOf.kontrol && !pendingOf.kayitsiz) || publishAck === ex.id) return true;
+  if (pendingOf.exId !== ex.id || (!pendingOf.kontrol && !pendingOf.kayitsiz && !pendingOf.anahtar) || publishAck === ex.id) return true;
   publishAck = ex.id;
-  showError($('kp-error'), `Bu sınavda ${pendingOf.kontrol ? `${pendingOf.kontrol} kâğıt kontrol bekliyor` : ''}${pendingOf.kontrol && pendingOf.kayitsiz ? ', ' : ''}${pendingOf.kayitsiz ? `${pendingOf.kayitsiz} sonuç kayıtsız numarada` : ''}. Yanlış sonuç veliye gitmesin diye önce bunları düzeltin. Yine de devam etmek için düğmeye bir kez daha basın.`);
+  showError($('kp-error'), `Bu sınavda ${pendingOf.anahtar ? 'cevap anahtarı eksik' + (pendingOf.kontrol || pendingOf.kayitsiz ? ', ' : '') : ''}${pendingOf.kontrol ? `${pendingOf.kontrol} kâğıt kontrol bekliyor` : ''}${pendingOf.kontrol && pendingOf.kayitsiz ? ', ' : ''}${pendingOf.kayitsiz ? `${pendingOf.kayitsiz} sonuç kayıtsız numarada` : ''}. Yanlış sonuç veliye gitmesin diye önce bunları düzeltin. Yine de devam etmek için düğmeye bir kez daha basın.`);
   return false;
 }
 $('rs-accept').addEventListener('click', async () => {
@@ -1037,7 +1047,7 @@ async function renderAnalysis() {
   // soru analizi
   const items = itemAnalysis(ex, all);
   const azKagit = items.length && (items[0].n || 0) < 30;
-  $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${azKagit ? ' Kâğıt sayısı 30\'un altında: ayırt edicilik ve korelasyon güvenilir değil, soru notları gösterilmiyor; yalnızca doğru oranlarına ve şık dağılımına bakın.' : ''}${ex.booklet ? (ex.sira ? ' Kitapçıklar panelde hazırlandığı için bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.' : ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.') : ''} Ayırt edicilik 0,20'nin altındaki ya da yanlış bir şıkkı doğru şıktan çok seçilen sorular işaretlenir; anahtarı kontrol edin.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
+  $('an-item-note').textContent = items.length ? `${items[0].n || 0} kâğıda göre.${azKagit ? ' Kâğıt sayısı 30\'un altında: ayırt edicilik ve korelasyon güvenilir değil, bunlara dayanan notlar gösterilmiyor; anahtar hatası uyarısı yine verilir.' : ''}${ex.booklet ? (ex.sira ? ' Kitapçıklar panelde hazırlandığı için bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.' : ' Kitapçıklı sınavda yalnızca A kitapçığı kâğıtları değerlendirilir.') : ''} Ayırt edicilik 0,20'nin altındaki sorular ve bir yanlış şıkkı doğru şıktan anlamlı biçimde çok seçilen sorular (binom testi) işaretlenir.` : 'Analiz için anahtarla puanlanmış sonuç gerekiyor.';
   const ts = testStats(ex, all), f2 = (v) => v.toFixed(2).replace('.', ',');
   $('an-test-stats').textContent = ts.kr20 == null ? (items.length ? 'Güvenirlik hesabı için en az 5 kâğıt ve 5 soru gerekiyor.' : '') : `Güvenirlik (KR-20): ${f2(ts.kr20)}, ${ts.yorum}. Ortalama ${fmt(ts.ort)} doğru, standart sapma ${fmt(ts.ss)}. %95 güven aralığı ${f2(ts.ga[0])}–${f2(ts.ga[1])} (Feldt). Ölçme hatası ±${fmt(ts.sem)} soru: iki öğrencinin doğru sayısı arasındaki fark ${fmt(ts.fark)}'den küçükse aralarında anlamlı fark olduğu söylenemez.${ts.dersler.some((x) => x.kr20 != null) ? ` Ders başına KR-20: ${ts.dersler.filter((x) => x.kr20 != null).map((x) => `${x.ad} ${f2(x.kr20)}`).join(', ')}.` : ''}${(ex.sections || []).length > 1 ? ' Sınav birden çok testten oluştuğu için tek KR-20 güvenirliği olduğundan düşük gösterebilir; testleri ayrı değerlendirin.' : ''}${ts.kr20 < 0.7 ? ' Güvenirlik düşük: soru sayısı az, sorular birbirinden çok farklı konularda ya da bazı sorularda anahtar hatası olabilir.' : ''}`;
   const L = O.LET.slice(0, ex.choices).split('');
@@ -1050,9 +1060,12 @@ async function renderAnalysis() {
     const islevsiz = Object.entries(it.celdirici || {}).filter(([, c]) => c.islevsiz).map(([ch]) => ch);
     if (!azKagit && islevsiz.length) notes.push(`işlevsiz çeldirici (%5'ten az seçilen): ${islevsiz.join(', ')}`);
     // anahtar hatası her kâğıt sayısında aranır, ama küçük sınıfta rastlantıya karşı binom testiyle: en çok seçilen yanlış
-    // şık, doğru şıktan tek yanlı p < 0,01 düzeyinde fazla seçilmişse (iki şıkkı seçenler arasında eşit olasılık varsayımı)
+    // şık, doğru şıktan tek yanlı p < 0,02 düzeyinde fazla seçilmişse (iki şıkkı seçenler arasında eşit olasılık varsayımı)
     const wCh = L.filter((ch) => ch !== it.key).find((ch) => (it.dagilim[ch] || 0) === maxWrong), cK = it.dagilim[it.key] || 0;
-    const anahtarSupheli = maxWrong > cK && binomUst(maxWrong, maxWrong + cK) < 0.01;
+    // iki kademe: p < 0,01 "anahtarı kontrol edin"; 0,01–0,05 arası ve anahtarı en çok 2 kişi seçmişse "anahtara bakın".
+    // (En çok seçilen yanlış şık alındığı için p biraz iyimserdir; ikinci kademe küçük sınıftaki açık durumları da yakalar.)
+    const pK = maxWrong > cK ? binomUst(maxWrong, maxWrong + cK) : 1, anahtarSupheli = pK < 0.01, anahtarBak = !anahtarSupheli && pK < 0.05 && cK <= 2;
+    if (anahtarBak) notes.push(`anahtara bakmakta yarar var (${wCh} şıkkı ${maxWrong}, anahtar ${cK} kez seçilmiş)`);
     if (anahtarSupheli || (!azKagit && ((it.rpb != null && it.rpb < 0) || it.ustCeldirici))) notes.push(it.ustCeldirici ? `anahtarı kontrol edin (başarılı öğrenciler ${it.ustCeldirici} seçmiş)` : anahtarSupheli ? `anahtarı kontrol edin (${wCh} şıkkı ${maxWrong}, anahtar ${cK} kez seçilmiş)` : 'anahtarı kontrol edin');
     $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), tdN(it.rpb == null ? '–' : it.rpb.toFixed(2).replace('.', ',')), el('td', Object.entries(it.celdirici || {}).map(([ch, c]) => `${ch} ${c.fark >= 0 ? '+' : '−'}${Math.abs(c.fark).toFixed(2).replace('.', ',')}`).join(' '), 'kp-mono'), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
   }
@@ -1156,41 +1169,6 @@ $('ku-form').addEventListener('submit', async (e) => {
   try { const f = $('ku-logo').files[0]; if (f) kurum.logo = await logoData(f); kurum.ad = $('ku-ad').value.trim(); kurum.karneCevap = $('ku-cevap').checked; await DB.put('ayar', kurum); $('ku-logo').value = ''; renderKurum(); status('Kurum bilgisi kaydedildi.'); } catch (err) { fail(new Error('Logo okunamadı; PNG ya da JPG seçin.')); }
 });
 $('ku-logo-del').addEventListener('click', async () => { kurum.logo = ''; await DB.put('ayar', kurum); renderKurum(); });
-/**
- * Parola penceresi: gizli alan, isteğe bağlı ikinci giriş (yazım hatası yedeği kalıcı olarak açılamaz yapmasın).
- * Döner: parola, boş dize (parolasız) ya da null (vazgeçildi).
- */
-function askPassword({ title, text, confirm = false, allowEmpty = false }) {
-  return new Promise((resolve) => {
-    const dlg = document.createElement('dialog'); dlg.className = 'kp-dialog'; dlg.setAttribute('aria-label', title);
-    const form = document.createElement('form'); form.method = 'dialog';
-    const h = el('h3', title, 'kp-h3'), p = el('p', text), err = el('p', '', 'kp-low'); err.setAttribute('role', 'alert');
-    const mk = (lbl) => { const f = el('label', lbl, 'ba-field'), i = document.createElement('input'); i.type = 'password'; i.autocomplete = 'new-password'; f.append(i); return [f, i]; };
-    const [f1, i1] = mk('Parola'), [f2, i2] = confirm ? mk('Parolayı yeniden yazın') : [null, null];
-    const ok = el('button', 'Tamam', 'ba-btn ba-btn-primary'), no = el('button', 'Vazgeç', 'ba-btn'); ok.type = 'submit'; no.type = 'button';
-    const bar = el('div', null, 'kp-bar'); bar.append(ok, no);
-    form.append(h, p, f1, ...(f2 ? [f2] : []), err, bar); dlg.append(form); document.body.append(dlg);
-    const done = (v) => { dlg.close(); dlg.remove(); resolve(v); };
-    no.addEventListener('click', () => done(null));
-    dlg.addEventListener('cancel', (e) => { e.preventDefault(); done(null); });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = i1.value;
-      if (!v && allowEmpty) { done(''); return; }
-      if (v.length < 8) { err.textContent = 'Parola en az 8 karakter olmalı.'; i1.focus(); return; }
-      if (confirm && v !== i2.value) { err.textContent = 'İki parola aynı değil.'; i2.focus(); return; }
-      done(v);
-    });
-    dlg.showModal(); i1.focus();
-  });
-}
-/** Yedek gövdesi: parola varsa şifreler ve hemen çözerek doğrular (kayıt sayıları tutmazsa hata verir). */
-async function yedekGovdesi(d, pw) {
-  if (!pw) return JSON.stringify(d);
-  const enc = await DB.encryptBackup(d, pw), geri = await DB.decryptBackup(JSON.parse(JSON.stringify(enc)), pw);
-  for (const k of ['ogrenci', 'sinav', 'sonuc']) if ((geri[k] || []).length !== (d[k] || []).length) throw new Error('Şifreli yedek doğrulanamadı; yedek indirilmedi. Yeniden deneyin.');
-  return JSON.stringify(enc);
-}
 $('ku-backup').addEventListener('click', async () => {
   try {
     // parolalı yedek: AES-GCM (WebCrypto), anahtar paroladan PBKDF2 ile türetilir. Parola boş bırakılırsa düz yedek.
@@ -1266,11 +1244,3 @@ new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes)
 loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
 await tick();
 
-/** Binom kuyruğu: P(X ≥ k), X ~ Binom(n, 1/2). Anahtar hatası denetiminde küçük sınıfta rastlantıyı ayırmak için. */
-function binomUst(k, n) {
-  if (k <= 0) return 1;
-  if (n > 900) { const z = (k - 0.5 - n / 2) / Math.sqrt(n / 4); return 0.5 * Math.exp(-0.717 * z - 0.416 * z * z); } // büyük n: normal kuyruk yaklaşımı
-  let p = 0, c = 1; // c = C(n, i)
-  for (let i = 0; i <= n; i++) { if (i >= k) p += c; c = c * (n - i) / (i + 1); }
-  return p / Math.pow(2, n);
-}

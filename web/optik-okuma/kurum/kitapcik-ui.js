@@ -334,7 +334,12 @@ async function findCopy() {
 }
 
 /** Basılan kitapçıklar ile sınava yazılan anahtarların aynı plandan çıktığını denetlemek için planın izi. */
-const planIzi = (c) => JSON.stringify({ books: c.books, plan: c.plan, keys: c.keys });
+// planın izi yalnızca kitapçıkların yapısıdır (kitapçık sayısı, soru ve şık sırası); anahtar içermez. Böylece A anahtarı
+// meşru biçimde düzeltildiğinde aynı yapı "farklı plan" sayılmaz, B/C/D anahtarları aynı plandan yeniden hesaplanır.
+const planIzi = (c) => JSON.stringify({ books: c.books, plan: c.plan });
+/** Basım kaydındaki iz ile ekrandaki plan aynı yapıda mı (eski kayıtlarda iz anahtarı da içerir: yalnızca yapı karşılaştırılır). */
+const ayniPlan = (iz, c) => { try { const o = JSON.parse(iz); return JSON.stringify({ books: o.books, plan: o.plan }) === planIzi(c); } catch { return false; } };
+const ayarOzeti = (r) => `karıştırma numarası ${r.karistirma || '1'}, ${r.ozet && r.ozet.kitapcik ? r.ozet.kitapcik : Object.keys(r.kitapcik || {}).length} kitapçık`;
 /** Planın kısa kodu (FNV-1a, 6 onaltılık hane): kitapçık sayfalarının altına basılır, sınav kaydına yazılır; sekreter
  * elindeki kitapçığın alt bilgisindeki kodu Kitapçık sekmesindeki kodla karşılaştırarak yanlış basımı yakalar. */
 const planKod = (c) => { let h = 0x811c9dc5; for (const ch of planIzi(c)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).toUpperCase().padStart(8, '0').slice(0, 6); };
@@ -347,7 +352,7 @@ async function makeBooklets() {
   // aynı sınav için daha önce farklı ayarla basım yapıldıysa kesin engel: ilk basımın kitapçıkları dağıtılmış olabilir,
   // yeni plan anahtarları değiştirirse o kitapçıklar sessizce yanlış puanlanır. Aynı ayarla yeniden basım serbesttir.
   const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
-  if (son && son.plan !== planIzi(c)) throw new Error(`Bu sınav için ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} tarihinde farklı ayarla (karıştırma numarası, soru/şık karıştırma, korunan şıklar, kitapçık sayısı ya da A anahtarı) kitapçık basıldı. O kitapçıklar yanlış anahtarla puanlanmasın diye basım yapılmadı. Aynı ayarlarla basın ya da Sınavlar sekmesinde yeni bir sınav açın.`);
+  if (son && !ayniPlan(son.plan, c)) throw new Error(`Bu sınav için ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} tarihinde farklı soru ve şık sırasıyla kitapçık basıldı (o basımın ayarları: ${ayarOzeti(son)}; ayrıca soru/şık karıştırma ve korunan şıklar aynı olmalı). O kitapçıklar yanlış anahtarla puanlanmasın diye basım yapılmadı. Ek basım için ayarları o basımdakiyle aynı yapın. Önceki kitapçıkların hiçbiri dağıtılmadıysa ve ayarı gerçekten değiştirmek istiyorsanız yeni bir sınav açın (henüz kâğıt okunmadığı için sonuçlar bölünmez).`);
   const okunmus = (await DB.byExam(c.ex.id)).length;
   if (okunmus && c.ex.sira && siraIzi(c.ex, c) !== JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, c.plan[L]])))
     && !window.confirm(`Bu sınavın ${okunmus} okunmuş kâğıdı var ve bu ayarlar sınavdaki anahtarlardan farklı. Basım yeni anahtarları sınava yazacak, okunmuş kâğıtlar yeni anahtarla yeniden puanlanacak. Devam edilsin mi?`)) return;
@@ -407,7 +412,7 @@ async function writeKeys() {
   writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz';
   // bu sınav için kitapçık basıldıysa, yazılacak anahtarlar son basımın planıyla aynı olmalı
   const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
-  if (son && son.plan !== planIzi(c)) {
+  if (son && !ayniPlan(son.plan, c)) {
     // kesin engel: basılmış kitapçıklarla uyuşmayan anahtar hiçbir onayla yazılmaz. Ayarlar değiştiyse kitapçıklar
     // yeniden basılır; basım anahtarları da kendisi yazar.
     throw new Error(`Ekrandaki ayarlar ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} basımındaki kitapçıklardan farklı (karıştırma numarası, soru/şık karıştırma, kitapçık sayısı ya da A anahtarı). Anahtar yazılmadı. Ayarları basımdakiyle aynı yapın ya da kitapçıkları bu ayarlarla yeniden basın; basım anahtarları sınava kendisi yazar.`);

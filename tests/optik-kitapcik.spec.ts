@@ -90,6 +90,15 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     }
     expect(['B', 'C', 'D'].some((L) => ex.sira[L].q.some((q: number, i: number) => q !== i))).toBe(true);
 
+    // farklı karıştırma numarasıyla ikinci basım reddedilir; sınavın anahtarları değişmez (ilk basımın kitapçıkları korunur)
+    const seed0 = await page.locator('#kt-seed').inputValue();
+    await page.locator('#kt-seed').fill(String(Number(seed0 || 1) + 1)); await page.locator('#kt-seed').dispatchEvent('change');
+    await page.locator('#kt-make').click();
+    await expect(page.locator('#kp-error')).toContainText('farklı soru ve şık sırasıyla kitapçık basıldı');
+    const ex2 = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
+    expect(ex2.keyB).toBe(ex.keyB);
+    await page.locator('#kt-seed').fill(seed0); await page.locator('#kt-seed').dispatchEvent('change');
+
     // analizde B kâğıdı A sırasına çevrilir: B anahtarıyla tam doğru kâğıt, A'da da tam doğru olur
     const back = await page.evaluate(async (e) => {
       const K = await import('/optik-okuma/kurum/kitapcik.js');

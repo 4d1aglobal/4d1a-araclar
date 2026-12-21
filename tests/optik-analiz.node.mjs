@@ -1,6 +1,6 @@
 // Kurum paneli puanlama düzeltmelerinin testi (Node): iptal edilen sorunun kitapçıklara taşınması ve MEB/ÖSYM
 // usulü ölçekleme, yanlış kitapçık kodlaması şüphesi, kazanımın geçerli soru sayısı. Çalıştırma: node tests/optik-analiz.node.mjs
-import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis, feldtCI, testStats, itemAnalysis } from '../web/optik-okuma/kurum/analiz.js';
+import { evaluate, iptalOf, effKey, kitapcikSupheli, outcomeAnalysis, feldtCI, testStats, itemAnalysis, binomUst } from '../web/optik-okuma/kurum/analiz.js';
 import { cpUpper } from '../web/optik-okuma/dogruluk/hesap.js';
 import { scoreOf } from '../web/optik-okuma/kurum/sablon.js';
 const ok=(c,m)=>{ if(!c){console.log('KALDI:',m); process.exitCode=1;} else console.log('geçti:',m); };
@@ -29,8 +29,13 @@ ok(!e4.kitapcikUyari, 'onaylı kitapçıkta şüphe kapalı');
 const keyBos='ABCDABCDA ';
 const e5=evaluate({booklet:false,keyA:keyBos,penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:keyBos},null);
 ok(Math.abs(e5.secs[0].netPuan-10)<1e-9, `anahtarı boş soru iptal gibi ölçeklenir: puana esas ${e5.secs[0].netPuan}`);
-const e6=evaluate({booklet:false,keyA:'ABCDABCDA',penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:'ABCDABCDA '},null);
-ok(Math.abs(e6.secs[0].netPuan-10)<1e-9, `kısa anahtar (9/10) da ölçeklenir: puana esas ${e6.secs[0].netPuan}`);
+// W1: kısa anahtarda son soru işaretli olsa da (A) anahtarsız soru A sayılmaz: 9 doğru, 0 yanlış, puana esas 10
+const e6=evaluate({booklet:false,keyA:'ABCDABCDA',penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:'ABCDABCDAA'},null);
+ok(e6.D===9 && e6.Y===0 && Math.abs(e6.secs[0].netPuan-10)<1e-9, `kısa anahtar: D ${e6.D}, Y ${e6.Y}, puana esas ${e6.secs[0].netPuan}`);
+const e7=evaluate({booklet:false,keyA:'ABCDABCDA',penalty:4,iptal:{},iptalKural:'olcekle',sections:[{name:'T',from:1,to:10,code:'tr'}]},{answers:'ABCDABCDAB'},null);
+ok(e7.D===9 && e7.Y===0, `kısa anahtar, son soru B: D ${e7.D}, Y ${e7.Y} (anahtarsız soru yanlış da sayılmaz)`);
+// Z3: anahtar hatası binom testi: 20 kâğıtta 15 aynı yanlış şık, 2 anahtar → işaretlenir; 12 kâğıtta 4'e 3 → işaretlenmez
+ok(binomUst(15,17)<0.01 && binomUst(4,7)>0.01, `binom: 15/17 p=${binomUst(15,17).toExponential(1)}, 4/7 p=${binomUst(4,7).toFixed(2)}`);
 // Feldt güven aralığı: alfa=0,80, N=100, K=40 için bilinen değer yaklaşık [0,74; 0,85]
 const ci=feldtCI(0.8,100,40);
 ok(ci[0]>0.72&&ci[0]<0.76&&ci[1]>0.83&&ci[1]<0.87, `Feldt %95 GA: ${ci.map(v=>v.toFixed(3)).join('–')}`);

@@ -459,7 +459,7 @@ function crop(g, w, h, H, box, ppm) {
 function score(answers, key, penalty) {
   var D = 0, Y = 0, B = 0, cnt = 0;
   for (var i = 0; i < answers.length; i++) {
-    var kk = LET.indexOf((key[i] || '').toUpperCase()); if (kk < 0) continue;
+    var ch = (key[i] || '').toUpperCase(), kk = ch.length === 1 ? LET.indexOf(ch) : -1; if (kk < 0) continue; // eksik anahtar karakteri: '' .indexOf 0 verirdi (sessizce A sayılırdı)
     cnt++;
     var p = answers[i].pick;
     if (p === -1) B++; else if (p === kk) D++; else Y++;
