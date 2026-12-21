@@ -137,6 +137,7 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await page.locator('#tab-ogrenci').click();
     await expect(page.locator('#st-rows tr')).toHaveCount(0);
     await page.locator('#tab-kurum').click();
+    page.once('dialog', (d) => d.accept()); // geri yükleme onayı
     await page.locator('#ku-restore').setInputFiles({ name: 'yedek.json', mimeType: 'application/json', buffer: backup });
     await expect(page.locator('#kp-status')).toContainText('Yedek geri yüklendi');
     await expect(page.locator('#ku-ad')).toHaveValue('Örnek Kurs');
@@ -352,7 +353,7 @@ test.describe('Optik Okuma soru iptali', () => {
     await expect(page.locator('#kp-status')).toContainText('1 sonuç yeniden hesaplandı');
     await page.locator('#tab-sonuc').click();
     await expect(dCell).toHaveText(String(D0 - lost));
-    await expect(page.locator('#rs-info')).toContainText('İptal edilen sorular: 1, 2, 3, 4 (değerlendirme dışı)');
+    await expect(page.locator('#rs-info')).toContainText('İptal edilen sorular: 1, 2, 3, 4 (değerlendirme dışı; kalan soruların değeri yeniden hesaplandı)');
     // herkese doğru
     await page.locator('#tab-sinav').click();
     await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
@@ -500,7 +501,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await page.locator('#tab-sonuc').click();
     await expect(page.locator('#rs-warn')).toBeVisible();
     await page.locator('#rs-accept').click();
-    await expect(page.locator('#kp-status')).toContainText('1 kâğıttaki şüpheli işaretler okunduğu gibi kabul edildi');
+    await expect(page.locator('#kp-status')).toContainText('1 kâğıttaki soluk ya da silinmiş işaret şüphesi okunduğu gibi kabul edildi');
     await expect(page.locator('#rs-warn')).toBeHidden();
     await expect(page.locator('#rs-rows')).not.toContainText('kontrol bekliyor');
   });
