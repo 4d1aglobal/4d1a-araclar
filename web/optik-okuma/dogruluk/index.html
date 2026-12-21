@@ -76,7 +76,7 @@
       <p>Gerçek öğrenci kâğıtlarında doğruluğu ölçmek için iki tablo gerekir. <strong>Doğru tablo</strong>, iki kişinin birbirinden habersiz saydığı ve bir hakemin farkları çözdüğü sonuçtur; sütunları No, Kitapçık ve Cevaplar olur. Cevaplar her soru için bir karakterdir: A–E şık, * iki şık işaretli, . boş, ? hakemin de karar veremediği silik işaret. <strong>Okunan tablo</strong>, Kurum Paneli'nde Sonuçlar sekmesinden indirilen CSV'dir (kontrol kuyruğu çözüldükten sonra). Karşılaştırma bu bilgisayarda yapılır, hiçbir yere gönderilmez.</p>
       <div class="ba-actions">
         <label class="ba-field">Doğru tablo (CSV) <input id="st-dogru" type="file" accept=".csv,text/csv"></label>
-        <label class="ba-field">Panelin sonuç tablosu (CSV) <input id="st-okunan" type="file" accept=".csv,text/csv"></label>
+        <label class="ba-field">Panelin sonuç tabloları (CSV; her tarayıcı için ayrı sınav okuttuysanız hepsini birlikte seçin) <input id="st-okunan" type="file" accept=".csv,text/csv" multiple></label>
         <button id="st-karsilastir" class="ba-btn ba-btn-primary" type="button">Karşılaştır</button>
       </div>
       <div id="st-sonuc" hidden>

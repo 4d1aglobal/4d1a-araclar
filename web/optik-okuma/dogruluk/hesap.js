@@ -148,15 +148,21 @@ export function sahaKarsilastir(dogru, okunan) {
   const norm = (c) => (c === '.' || c === '-' || c === '_' || c == null || c === '' ? ' ' : String(c).toUpperCase());
   const numarasiz = (no) => !no || no.startsWith('?') || /okunamad/i.test(no);
   const byNo = new Map(); for (const r of okunan) if (!numarasiz(r.no)) byNo.set(r.no, r);
-  const sonuc = { kagit: 0, hataliKagit: 0, soru: 0, hata: 0, belirsiz: 0, baskaSik: 0, bosOkunan: 0, kitapcikHata: 0, hatalar: [], okunmayan: [], fazla: [] };
-  const gorulen = new Set();
+  const sonuc = { kagit: 0, hataliKagit: 0, soru: 0, hata: 0, belirsiz: 0, baskaSik: 0, bosOkunan: 0, kitapcikHata: 0, uzunlukFarki: 0, tekrarNo: 0, hatalar: [], okunmayan: [], fazla: [] };
+  const gorulen = new Set(), dogruNo = new Set();
   for (const d of dogru) {
     if (!d.no) continue;
+    // doğru tabloda aynı numara iki kez: ikincisi sayılmaz (payda şişmesin), uyarı olarak sayılır
+    if (dogruNo.has(d.no)) { sonuc.tekrarNo++; continue; }
+    dogruNo.add(d.no);
     const r = byNo.get(d.no); if (!r) { sonuc.okunmayan.push(d.no); continue; }
     gorulen.add(d.no); sonuc.kagit++;
     if (d.kitapcik && d.kitapcik !== String(r.kitapcik || '').toUpperCase()) sonuc.kitapcikHata++;
     let hataVar = !!(d.kitapcik && d.kitapcik !== String(r.kitapcik || '').toUpperCase());
-    for (let i = 0; i < d.cevaplar.length; i++) {
+    // iki dizi farklı uzunluktaysa uzun olanın sonuna kadar karşılaştırılır (eksik taraf boş sayılır): el tablosu kısa
+    // kaldığında son sorulardaki hayalet işaretler kaçmasın
+    if (d.cevaplar.length !== String(r.cevaplar || '').length) sonuc.uzunlukFarki++;
+    for (let i = 0; i < Math.max(d.cevaplar.length, String(r.cevaplar || '').length); i++) {
       const b = norm(d.cevaplar[i]), o = norm(r.cevaplar[i]);
       sonuc.soru++;
       if (b === '?') { sonuc.belirsiz++; continue; }
@@ -171,5 +177,9 @@ export function sahaKarsilastir(dogru, okunan) {
   for (const r of okunan) if (!numarasiz(r.no) && !gorulen.has(r.no)) sonuc.fazla.push(r.no);
   sonuc.numarasiz = okunan.filter((r) => numarasiz(r.no)).length;
   sonuc.kagitUst = cpUpper(sonuc.hataliKagit, sonuc.kagit);
+  // kimlik: doğru tablodaki kâğıtların kaçı kendi numarasıyla okundu. Okunmayan, fazla ya da numarasız kâğıt varken
+  // doğruluk hedefi "tuttu" denmez; önce bu kâğıtlar elle eşlenip karşılaştırmaya katılmalıdır.
+  sonuc.numaraDogru = dogruNo.size ? sonuc.kagit / dogruNo.size : null;
+  sonuc.eslesmeEksik = sonuc.okunmayan.length + sonuc.fazla.length + sonuc.numarasiz + sonuc.tekrarNo + sonuc.uzunlukFarki;
   return sonuc;
 }

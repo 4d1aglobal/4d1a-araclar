@@ -392,7 +392,10 @@ async function saveSheet(s, force = false) {
   const mine2 = mine;
   const noKayit = !eslesmedi ? s.no : mine2 && mine2.eslesmedi ? mine2.no : `?${String(s.no || '').trim()}#${Date.now().toString(36)}${s.id}`;
   const other = eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
-  if (other && !force && (mine || sameSheet(other.answers, ans) < SAME_SHEET)) {
+  // aynı numarada kayıtlı kâğıt: yalnızca çok açıkça aynı kâğıtsa (en az 10 işaret, %98 aynı) yeniden okuma sayılıp
+  // üzerine yazılır; değilse numara çakışması olarak kullanıcıya sorulur (benzer cevaplı iki öğrenci birbirini silmesin)
+  const yenidenOkuma = other && ans.replace(/ /g, '').length >= 10 && sameSheet(other.answers, ans) >= 0.98;
+  if (other && !force && (mine || !yenidenOkuma)) {
     if (mine) { s.no = mine.no; return false; } // kayıtlı kâğıdın öğrencisi, sonucu olan birine çevrilemez
     s.conflict = { no: s.no, kaynak: other.kaynak || '' }; return false;
   }

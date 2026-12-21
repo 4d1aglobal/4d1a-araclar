@@ -136,21 +136,23 @@ render();
 /* ---------- saha testi: elle sayım tablosuyla karşılaştırma ---------- */
 let saha = null;
 $('st-karsilastir').addEventListener('click', async () => {
-  const fd = $('st-dogru').files[0], fo = $('st-okunan').files[0], err = $('dt-error');
+  const fd = $('st-dogru').files[0], fos = Array.from($('st-okunan').files), fo = fos[0], err = $('dt-error');
   showError(err, null);
   if (!fd || !fo) { showError(err, 'Doğru tabloyu ve panelin sonuç tablosunu seçin.'); return; }
   try {
-    const d = tabloOku(csvSatirlari(await fd.text())), o = tabloOku(csvSatirlari(await fo.text()));
+    // birden çok sonuç tablosu (ör. tarayıcı başına ayrı sınav) tek listede birleştirilir; toplam bu listeden hesaplanır
+    const d = tabloOku(csvSatirlari(await fd.text())), parts = await Promise.all(fos.map(async (f) => tabloOku(csvSatirlari(await f.text()))));
+    const o = { hata: parts.map((x) => x.hata).filter(Boolean).join(' '), satirlar: parts.flatMap((x) => x.satirlar) };
     if (d.hata || o.hata) { showError(err, `${d.hata ? 'Doğru tablo: ' + d.hata : ''} ${o.hata ? 'Sonuç tablosu: ' + o.hata : ''}`.trim()); return; }
     const S = sahaKarsilastir(d.satirlar, o.satirlar.map((r) => ({ no: r.no, kitapcik: r.kitapcik, cevaplar: r.cevaplar })));
     saha = S; $('st-sonuc').hidden = false;
     const ust = S.kagitUst == null ? '–' : pct(S.kagitUst * 1e4, 1e4);
-    $('st-verdict').textContent = !S.kagit ? 'Numarası iki tabloda da bulunan kâğıt yok.' : S.kagitUst != null && S.kagitUst <= 0.005 ? `Hedef tuttu: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust}.` : `Hedef henüz gösterilemedi: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust} (hedef ≤ %0,5; 0 hatayla en az 736 kâğıt gerekir).`;
+    $('st-verdict').textContent = !S.kagit ? 'Numarası iki tabloda da bulunan kâğıt yok.' : S.eslesmeEksik ? `Önce eşleşmeyen kâğıtları çözün: ${S.okunmayan.length} kâğıt kendi numarasıyla okunmamış, ${S.fazla.length} okunan numara doğru tabloda yok, ${S.numarasiz} kâğıt numarasız, ${S.tekrarNo} numara doğru tabloda iki kez, ${S.uzunlukFarki} kâğıtta soru sayısı farklı. Şimdilik ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt var; numara hataları da hata sayılır.` : S.kagitUst != null && S.kagitUst <= 0.005 ? `Hedef tuttu: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust}.` : `Hedef henüz gösterilemedi: ${S.kagit} kâğıtta ${S.hataliKagit} sessiz hatalı kâğıt; %95 üst sınır ${ust} (hedef ≤ %0,5; 0 hatayla en az 736 kâğıt gerekir).`;
     const tiles = $('st-tiles'); tiles.textContent = '';
     const tile = (l, v) => { const x = el('div'); x.append(el('span', l), el('b', String(v))); tiles.append(x); };
     tile('Karşılaştırılan kâğıt', S.kagit); tile('Sessiz hatalı kâğıt', S.hataliKagit); tile('%95 üst sınır', ust);
     tile('Başka şık okunan soru', S.baskaSik); tile('İşaretli olup boş okunan', S.bosOkunan); tile('Kitapçığı yanlış', S.kitapcikHata);
-    tile('Belirsiz (hakem de karar veremedi)', S.belirsiz); tile('Okunmamış / fazla / numarasız', `${S.okunmayan.length} / ${S.fazla.length} / ${S.numarasiz}`);
+    tile('Belirsiz (hakem de karar veremedi)', S.belirsiz); tile('Numara doğru', S.numaraDogru == null ? '–' : pct(S.numaraDogru * 1e4, 1e4)); tile('Okunmamış / fazla / numarasız', `${S.okunmayan.length} / ${S.fazla.length} / ${S.numarasiz}`);
     const tb = $('st-hatalar'); tb.textContent = '';
     for (const e of S.hatalar.slice(0, 500)) { const tr = document.createElement('tr'); [e.no, e.soru, e.beklenen, e.okunan].forEach((v, i) => tr.append(el('td', String(v), i === 1 ? 'n' : ''))); tb.append(tr); }
   } catch (e) { showError(err, e.message || String(e)); }

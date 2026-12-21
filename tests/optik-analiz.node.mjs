@@ -85,3 +85,8 @@ ok(ts12.ga && ts12.ga[1]-ts12.ga[0]>0.2, `12 kâğıtta Feldt aralığı geniş:
   const S=sahaKarsilastir(d.satirlar,o.satirlar);
   ok(!d.hata && !o.hata && S.kagit===4 && S.hataliKagit===1 && S.baskaSik===1 && S.belirsiz===1 && S.numarasiz===1, `saha karşılaştırması: ${S.kagit} kâğıt, ${S.hataliKagit} hatalı, başka şık ${S.baskaSik}, belirsiz ${S.belirsiz}, numarasız ${S.numarasiz}`);
 }
+{
+  const { sahaKarsilastir } = await import('../web/optik-okuma/dogruluk/hesap.js');
+  const S2=sahaKarsilastir([{no:'1',kitapcik:'',cevaplar:'ABC'},{no:'1',kitapcik:'',cevaplar:'ABC'},{no:'2',kitapcik:'',cevaplar:'ABC'}],[{no:'1',kitapcik:'',cevaplar:'ABCD'},{no:'9',kitapcik:'',cevaplar:'ABC'}]);
+  ok(S2.tekrarNo===1 && S2.uzunlukFarki===1 && S2.hataliKagit===1 && S2.okunmayan.length===1 && S2.fazla.length===1 && S2.eslesmeEksik>0, `saha: tekrar no ${S2.tekrarNo}, uzunluk farkı ${S2.uzunlukFarki} (son soruda hayalet işaret hata), eşleşme eksik ${S2.eslesmeEksik}`);
+}
