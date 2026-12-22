@@ -30,7 +30,8 @@ namespace Kopru
         public volatile string Durum = "taraniyor"; // taraniyor | bitti | hata
         public string Hata;
         public readonly List<byte[]> Sayfalar = new List<byte[]>();
-        public DateTime Baslangic = DateTime.UtcNow;
+        public DateTime SonErisim = DateTime.UtcNow; // isler kilidi altında okunur ve yazılır
+        public bool Silinecek; // sayfa taramadan vazgeçti: bitince bellekten atılır (isler kilidi altında)
         public int Sayi { get { lock (Sayfalar) return Sayfalar.Count; } }
         public void Ekle(byte[] jpeg) { lock (Sayfalar) Sayfalar.Add(jpeg); }
     }
@@ -41,13 +42,40 @@ namespace Kopru
         private readonly WiaArka wia = new WiaArka();
         private readonly Dictionary<string, TaramaIsi> isler = new Dictionary<string, TaramaIsi>();
         private int calisiyor;
+        private volatile List<Cihaz> sonListe = new List<Cihaz>();
+        private readonly Timer temizlik;
+
+        public Tarayici()
+        {
+            // sayfa kapanıp görüntüleri almazsa kâğıtlar bellekte kalmasın (KVKK): son istekten 30 dakika sonra silinir
+            temizlik = new Timer(_ => Temizle(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+        }
+
+        private void Temizle()
+        {
+            lock (isler)
+            {
+                foreach (var k in isler.Where(x => x.Value.Durum != "taraniyor" && (x.Value.Silinecek || (DateTime.UtcNow - x.Value.SonErisim).TotalMinutes > 30)).Select(x => x.Key).ToList())
+                {
+                    var i = isler[k]; lock (i.Sayfalar) i.Sayfalar.Clear();
+                    isler.Remove(k);
+                }
+            }
+        }
 
         /// <summary>Bağlı tarayıcılar: önce TWAIN kaynakları, sonra WIA cihazları.</summary>
         public List<Cihaz> Cihazlar()
         {
+            // tarama sürerken TWAIN meşguldür; yeni sorgu tarama bitene kadar beklerdi
+            return Volatile.Read(ref calisiyor) != 0 ? sonListe : Listele();
+        }
+
+        private List<Cihaz> Listele()
+        {
             var sonuc = new List<Cihaz>();
             try { sonuc.AddRange(twain.Cihazlar()); } catch { }
             try { sonuc.AddRange(wia.Cihazlar()); } catch { }
+            sonListe = sonuc;
             return sonuc;
         }
 
@@ -61,8 +89,9 @@ namespace Kopru
         {
             lock (isler)
             {
-                foreach (var k in isler.Where(x => (DateTime.UtcNow - x.Value.Baslangic).TotalMinutes > 30).Select(x => x.Key).ToList()) isler.Remove(k);
-                TaramaIsi i; return isler.TryGetValue(id, out i) ? i : null;
+                TaramaIsi i;
+                if (!isler.TryGetValue(id, out i)) return null;
+                i.SonErisim = DateTime.UtcNow; return i;
             }
         }
 
@@ -72,7 +101,8 @@ namespace Kopru
             lock (isler)
             {
                 TaramaIsi i;
-                if (!isler.TryGetValue(id, out i) || i.Durum == "taraniyor") return false;
+                if (!isler.TryGetValue(id, out i)) return false;
+                if (i.Durum == "taraniyor") { i.Silinecek = true; return false; }
                 lock (i.Sayfalar) i.Sayfalar.Clear();
                 return isler.Remove(id);
             }
@@ -91,7 +121,7 @@ namespace Kopru
                     string yol, yerel;
                     if (string.IsNullOrEmpty(cihazId))
                     {
-                        var ilk = Cihazlar().FirstOrDefault();
+                        var ilk = Listele().FirstOrDefault();
                         if (ilk == null) throw new InvalidOperationException("Tarayıcı bulunamadı. Cihazın açık ve bağlı olduğunu kontrol edin.");
                         cihazId = ilk.Id;
                     }
@@ -100,7 +130,7 @@ namespace Kopru
                     if (isi.Durum != "hata") isi.Durum = "bitti";
                 }
                 catch (Exception ex) { isi.Hata = Anlasilir(ex); isi.Durum = "hata"; }
-                finally { Interlocked.Exchange(ref calisiyor, 0); }
+                finally { Interlocked.Exchange(ref calisiyor, 0); Temizle(); }
             });
             t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start();
             return isi;

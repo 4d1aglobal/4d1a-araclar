@@ -60,19 +60,50 @@ export async function backup() {
   for (const s of STORES) out[s] = (await all(s)).map((v) => { if (s !== 'sonuc' || !(v.gorsel || v.gorselGeo)) return v; const { gorsel, gorselGeo, ...rest } = v; return rest; });
   return out;
 }
-/** Yedekten geri yükler; mevcut verinin tamamı silinir. */
-export async function restore(data) {
+/* ---------- parolalı yedek (WebCrypto: PBKDF2-SHA256 310.000 tur → AES-GCM 256) ---------- */
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+async function keyOf(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+export async function encryptBackup(data, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(pw, salt), new TextEncoder().encode(JSON.stringify(data))));
+  return { tur: '4d1a-optik-kurum-yedek-sifreli', surum: 1, tarih: data.tarih, kdf: 'PBKDF2-SHA256-310000', salt: b64(salt), iv: b64(iv), veri: b64(ct) };
+}
+export async function decryptBackup(enc, pw) {
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(enc.iv) }, await keyOf(pw, unb64(enc.salt)), unb64(enc.veri));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch { throw new Error('Parola yanlış ya da yedek dosyası bozuk.'); }
+}
+
+/** Yedek dosyasını denetler: bozuk kayıt, onay istenmeden ve mevcut veri silinmeden önce ortaya çıksın. Sorun varsa hata fırlatır. */
+export function checkBackup(data) {
   if (!data || data.tur !== '4d1a-optik-kurum-yedek') throw new Error('Bu dosya bir optik okuma kurum yedeği değil.');
-  // önce dosya denetlenir: bozuk kayıt, mevcut veri silindikten sonra ortaya çıkmasın
+  const kimlik = (v, s) => (v.id === undefined ? s !== 'ayar' : typeof v.id === 'string' || Number.isFinite(v.id)); // yalnızca 'ayar' kaydı kendi kimliğini getirmek zorunda
   for (const s of STORES) {
     if (data[s] != null && !Array.isArray(data[s])) throw new Error('Yedek dosyası bozuk; mevcut veriler değiştirilmedi.');
-    if ((data[s] || []).some((v) => !v || typeof v !== 'object' || Array.isArray(v))) throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.');
+    if ((data[s] || []).some((v) => !v || typeof v !== 'object' || Array.isArray(v) || !kimlik(v, s))) throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.');
   }
+}
+
+/**
+ * Yedekten geri yükler; mevcut verinin tamamı silinir. Kâğıt görüntüleri yedekte yoktur: aynı kimlik, sınav ve
+ * numarayla geri dönen sonuçların görüntüleri korunur, diğerlerininki silinir.
+ */
+export async function restore(data) {
+  checkBackup(data);
+  const eski = new Map((await all('sonuc')).filter((v) => v.gorsel).map((v) => [v.id, v]));
   const db = await open(), t = db.transaction(STORES, 'readwrite');
   try {
     for (const s of STORES) {
       const st = t.objectStore(s); st.clear();
-      for (const v of data[s] || []) st.put(v);
+      for (const v of data[s] || []) {
+        const e = s === 'sonuc' ? eski.get(v.id) : null;
+        st.put(e && e.no === v.no && e.sinavId === v.sinavId ? { ...v, gorsel: e.gorsel, gorselGeo: e.gorselGeo } : v);
+      }
     }
   } catch (err) { console.error(err); t.abort(); throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.'); }
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Yedek yüklenemedi; dosyadaki kayıtlar çakışıyor olabilir.')); });

@@ -54,7 +54,8 @@ test.describe('Optik Okuma yıl devri', () => {
     await page.locator('#tab-kurum').click();
     await page.locator('#yd-gun').fill('2026-09-01');
     await expect(page.locator('#yd-remove')).toBeDisabled();
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#yd-archive').click()]);
+    await page.locator('#yd-archive').click(); // parola penceresi: boş bırakılır, şifresiz arşiv
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('dialog.kp-dialog button[type=submit]').click()]);
     expect(dl.suggestedFilename()).toBe('optik-arsiv-2026-09-01.json');
     const data = JSON.parse((await import('fs')).readFileSync(await dl.path(), 'utf8'));
     expect(data.tur).toBe('4d1a-optik-kurum-yedek');

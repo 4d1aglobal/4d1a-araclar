@@ -3,7 +3,8 @@
 import { getPdfJs, tick, loadScript } from '../assets/js/ba.js';
 import * as O from './logic.js';
 import { makeCanvas, toBlob } from './form.js';
-import { readWithTemplate, grayFromRgba, templateInfo } from './sablon-okuyucu.js';
+import { readWithTemplate, grayFromRgba, templateInfo, fieldCenters, fieldRadius } from './sablon-okuyucu.js';
+import { izliSablon, izliOku } from './zamanlama-okuyucu.js';
 
 export function grayOf(c) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
@@ -42,11 +43,13 @@ export async function readCanvas(c, fallback) {
 /** Kanvastaki sayfayı bir yayınevi formu şablonuyla okur. Döner: readCanvas ile aynı biçim (+ geo, inceleme için). */
 export async function readTemplateCanvas(c, tpl) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
-  const g = grayFromRgba(d, c.width, c.height, tpl.kanal), r = readWithTemplate(g, c.width, c.height, tpl);
+  const g = grayFromRgba(d, c.width, c.height, tpl.kanal);
+  // köşe karesi olmayan, kenarında zamanlama izi bulunan cihaz formu
+  const r = tpl.izli ? izliOku(g, c.width, c.height, izliSablon(tpl, fieldCenters, fieldRadius), O.FILL) : readWithTemplate(g, c.width, c.height, tpl);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
     Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, formId: tpl.id });
-    const ad = templateInfo(tpl).ad;
+    const ad = tpl.izli ? null : templateInfo(tpl).ad; // izli formda şablon pikseli görüntü pikseli değil; ad kutusu kesilmez
     if (ad) {
       const box = { x: Math.min(ad.p1[0], ad.p2[0]), y: Math.min(ad.p1[1], ad.p2[1]), w: Math.abs(ad.p2[0] - ad.p1[0]), h: Math.abs(ad.p2[1] - ad.p1[1]) };
       if (box.w > 4 && box.h > 4) {

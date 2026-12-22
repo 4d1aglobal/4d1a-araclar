@@ -74,7 +74,7 @@ test.describe('Optik Okuma cevap dökümü ve yeni şablonlar', () => {
     expect(errors).toEqual([]);
   });
 
-  test('ALES, DGS ve YDS şablonları ve yaklaşık puanları', async ({ page }) => {
+  test('ALES, DGS ve YDS şablonları; başvuru sınavlarında tahmini puan verilmez', async ({ page }) => {
     await page.goto('/optik-okuma/kurum/');
     await page.locator('#tab-sinav').click();
     await page.locator('#ex-new').click();
@@ -93,9 +93,8 @@ test.describe('Optik Okuma cevap dökümü ve yeni şablonlar', () => {
       const yds = S.scoreOf('yds', { yds: 60 }, await S.loadParams('yds'));
       return { ales, ales0, dgs, yds };
     });
-    expect(p.ales).toBe(100);
-    expect(p.ales0).toBeCloseTo(37.5, 5);
-    expect(p.dgs).toBeCloseTo(100 + 10 * 6.667 + 5 * 1.333, 2); // ÖSYM: sayısal 6,667, sözel 1,333
+    // ALES ve DGS'de puan sabit eşikle karşılaştırıldığı için kalibre edilmemiş tahmin gösterilmez, yalnızca net verilir
+    expect([p.ales, p.ales0, p.dgs]).toEqual([null, null, null]);
     expect(p.yds).toBe(75);
   });
 });

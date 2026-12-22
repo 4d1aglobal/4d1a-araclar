@@ -19,7 +19,7 @@ export function keyOf(exam, r) {
  * şıklardan birini işaretlediyse anahtarda o şık yer alır. Böylece net, karne, döküm ve yanlış defteri aynı sonucu verir.
  */
 function personalKey(exam, L, r) {
-  const key = effKey(exam, L), alt = exam.alt && exam.alt[L];
+  const key = effKey(exam, L), alt = altOf(exam, L);
   if (!alt || !r || !r.answers) return key;
   const a = key.split(''), ans = String(r.answers);
   for (const q in alt) { const i = q - 1, ch = ans[i]; if (i < a.length && LET.includes(a[i]) && ch && LET.includes(ch) && alt[q].includes(ch)) a[i] = ch; }
@@ -27,7 +27,7 @@ function personalKey(exam, L, r) {
 }
 /** Kabul edilen ikinci (üçüncü…) cevabı işaretlemiş kâğıtta o şıkkı anahtar şıkkına çevirir (soru analizleri için). */
 export function normAlt(exam, L, answers) {
-  const alt = exam.alt && exam.alt[L]; if (!alt) return answers;
+  const alt = altOf(exam, L); if (!alt) return answers;
   const key = effKey(exam, L), a = String(answers || '').split('');
   for (const q in alt) { const i = q - 1; if (LET.includes(key[i] || '-') && a[i] && LET.includes(a[i]) && alt[q].includes(a[i])) a[i] = key[i]; }
   return a.join('');
@@ -78,9 +78,35 @@ export function parseCancelled(text, n, books = 0) {
   for (const L in map) map[L].sort((x, y) => x - y);
   return { map, errors };
 }
+/**
+ * Kitapçıkta iptal edilen soru numaraları. Kitapçıklar panelde hazırlandıysa (exam.sira) A kitapçığında iptal edilen
+ * soru diğer kitapçıklarda kendi sırasıyla kendiliğinden iptal olur; elle yazılan "B: 7" satırları da eklenir.
+ */
+export function iptalOf(exam, L) {
+  const own = (exam.iptal && exam.iptal[L]) || [], A = (exam.iptal && exam.iptal.A) || [], sira = exam.sira && exam.sira[L];
+  if (L === 'A' || !sira || !A.length) return own;
+  const set = new Set(own);
+  sira.q.forEach((qa, i) => { if (A.includes(qa + 1)) set.add(i + 1); });
+  return [...set].sort((x, y) => x - y);
+}
+/**
+ * Kitapçıkta birden çok doğru cevabı olan sorular ({ soru no: şıklar }). Kitapçıklar panelde hazırlandıysa A için yazılan
+ * "12=AC" öteki kitapçıklarda sorunun ve şıkların oradaki yerine çevrilir; elle yazılan "B: 7=AC" satırları da eklenir.
+ */
+export function altOf(exam, L) {
+  const own = exam.alt && exam.alt[L], A = exam.alt && exam.alt.A, sira = exam.sira && exam.sira[L];
+  if (L === 'A' || !sira || !A) return own;
+  const out = { ...own };
+  sira.q.forEach((qa, i) => {
+    if (!A[qa + 1]) return;
+    const yeni = Array.from(A[qa + 1], (ch) => LET[(sira.c[i] || []).indexOf(LET.indexOf(ch))] || ch);
+    out[i + 1] = [...new Set([...(out[i + 1] || ''), ...yeni])].join('');
+  });
+  return out;
+}
 /** Kitapçığın puanlamada kullanılan anahtarı: iptal edilen sorular "-" olur (asıl anahtar değişmez). */
 export function effKey(exam, L) {
-  const key = String(exam[`key${L}`] || ''), iptal = (exam.iptal && exam.iptal[L]) || [];
+  const key = String(exam[`key${L}`] || ''), iptal = iptalOf(exam, L);
   if (!iptal.length) return key;
   const a = key.split(''); for (const q of iptal) if (q - 1 < a.length) a[q - 1] = '-';
   return a.join('');
@@ -105,16 +131,43 @@ export function evaluate(exam, r, P) {
   if (!key) return { ok: false, D: 0, Y: 0, B: 0, cnt: 0, net: 0, yuzde: 0, secs: [], puan: null };
   const rule = exam.iptalKural, t = scoreRule(ans, key, exam.penalty, rule);
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
-  const nets = {}; secs.forEach((x) => { if (x.code) nets[x.code] = (nets[x.code] || 0) + x.net; });
+  // MEB ve ÖSYM uygulaması (rule 'olcekle'): iptal edilen soru değerlendirme dışı kalır, testin kalan sorularının değeri
+  // yeniden hesaplanır. Puana giren net, testin soru sayısı / geçerli soru sayısı oranıyla ölçeklenir.
+  const nets = {};
+  secs.forEach((x, i) => {
+    if (!x.code) return;
+    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = sec.to - sec.from + 1, gec = ks.split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
+    const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
+    x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
+  });
   const puan = exam.scoreType && P ? scoreOf(exam.scoreType, nets, P) : null;
-  return { ok: true, D: t.D, Y: t.Y, B: t.B, cnt: t.cnt, net: t.net, yuzde: t.puan, secs, puan };
+  return { ok: true, D: t.D, Y: t.Y, B: t.B, cnt: t.cnt, net: t.net, yuzde: t.puan, secs, puan, kitapcikUyari: kitapcikSupheli(exam, r, t, ans) };
+}
+
+/**
+ * Yanlış kitapçık kodlaması şüphesi: kâğıt başka bir kitapçığın anahtarıyla belirgin biçimde daha çok doğru veriyorsa
+ * o kitapçığın harfini döndürür ('' şüphe yok). Ölçüt: fark en az 5 doğru ve geçerli soruların en az %15'i,
+ * ayrıca öğrencinin kendi kitapçığındaki doğru oranı %50'nin altında (gerçekten iyi bir öğrencide yanlış alarm olmasın).
+ */
+export function kitapcikSupheli(exam, r, own, ans) {
+  if (!exam.booklet || !r.booklet || r.kitapcikOnay) return '';
+  let best = '', bestD = own.D;
+  for (const L of (exam.books === 4 ? 'ABCD' : 'AB')) {
+    if (L === r.booklet) continue;
+    const k = personalKey(exam, L, r); if (!k) continue;
+    const t = score(ans, k, exam.penalty);
+    if (t.D > bestD) { bestD = t.D; best = L; }
+  }
+  const gec = own.cnt || 0;
+  return best && bestD - own.D >= Math.max(5, 0.15 * gec) && own.D < 0.5 * gec ? best : '';
 }
 
 /** Sıralama: aynı değere aynı sıra (1, 2, 2, 4). by: 'puan' ya da 'net'. Şube sırası da eklenir. */
 export function rank(rows, by = 'net') {
   const val = (x) => (by === 'puan' && x.ev.puan != null ? x.ev.puan : x.ev.net);
   const assign = (list, field) => {
-    const s = list.filter((x) => x.ev.ok).sort((a, b) => val(b) - val(a));
+    // numarası okunamamış (eşleşmemiş) kâğıt sıralamaya girmez: kimin olduğu belli değil, başkasının sırasını düşürmesin
+    const s = list.filter((x) => x.ev.ok && !x.eslesmedi).sort((a, b) => val(b) - val(a));
     s.forEach((x, i) => { x[field] = i > 0 && Math.abs(val(x) - val(s[i - 1])) < 1e-9 ? s[i - 1][field] : i + 1; });
     return s.length;
   };
@@ -158,10 +211,13 @@ export function itemAnalysis(exam, rows) {
   const use = rowsInA(exam, rows);
   const key = effKey(exam, 'A'), n = exam.n, out = [];
   if (!use.length) return out;
-  const sorted = use.slice().sort((a, b) => b.ev.net - a.ev.net), k = Math.max(1, Math.round(sorted.length * 0.27));
-  const top = sorted.slice(0, k), bot = sorted.slice(-k);
   const right = (x, q) => x.answers[q] === key[q];
+  // üst/alt grup ve korelasyon aynı ölçüte dayanır: geçerli sorulardaki doğru sayısı (cezasız; iptal kuralından bağımsız).
+  // Eşit toplamlılar numara sırasıyla dizilir (okuma sırasına bağlı keyfî grup ataması olmasın).
   const totals = use.map((x) => { let t = 0; for (let q = 0; q < n; q++) if (LET.includes(key[q] || '-') && right(x, q)) t++; return t; });
+  const idx = use.map((_, i) => i).sort((a, b) => totals[b] - totals[a] || String(use[a].no).localeCompare(String(use[b].no), 'tr', { numeric: true }));
+  const sorted = idx.map((i) => use[i]), k = Math.max(1, Math.round(sorted.length * 0.27));
+  const top = sorted.slice(0, k), bot = sorted.slice(-k);
   for (let q = 0; q < n; q++) {
     if (!LET.includes(key[q] || '-')) { out.push({ q, key: '-', iptal: true }); continue; }
     const d = { bos: 0, gecersiz: 0 }; for (const ch of LET.slice(0, exam.choices)) d[ch] = 0;
@@ -171,7 +227,15 @@ export function itemAnalysis(exam, rows) {
     const item = use.map((x) => (right(x, q) ? 1 : 0)), rest = totals.map((t, i) => t - item[i]);
     const tc = {}; top.forEach((x) => { const a = x.answers[q] || ' '; if (LET.includes(a)) tc[a] = (tc[a] || 0) + 1; });
     const ust = Object.entries(tc).filter(([ch]) => ch !== key[q]).sort((a, b) => b[1] - a[1])[0];
-    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, rpb: corr(item, rest), ustCeldirici: ust && ust[1] > (tc[key[q]] || 0) ? ust[0] : '', zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
+    // çeldirici analizi: her yanlış şık için üst ve alt grupta seçilme oranı farkı (iyi çeldiricide negatif) ve
+    // %5'ten az seçilen "işlevsiz" çeldirici
+    const celdirici = {};
+    for (const ch of LET.slice(0, exam.choices)) {
+      if (ch === key[q]) continue;
+      const u = top.filter((x) => x.answers[q] === ch).length / top.length, a = bot.filter((x) => x.answers[q] === ch).length / bot.length;
+      celdirici[ch] = { fark: u - a, oran: (d[ch] || 0) / use.length, islevsiz: (d[ch] || 0) / use.length < 0.05 };
+    }
+    out.push({ q, key: key[q], dogru, dagilim: d, ayirt, rpb: corr(item, rest), ustCeldirici: ust && ust[1] > (tc[key[q]] || 0) ? ust[0] : '', celdirici, zorluk: dogru >= 0.8 ? 'kolay' : dogru >= 0.4 ? 'orta' : 'zor', n: use.length });
   }
   return out;
 }
@@ -191,14 +255,48 @@ export function testStats(exam, rows) {
   const use = rowsInA(exam, rows), key = effKey(exam, 'A');
   const qs = []; for (let q = 0; q < exam.n; q++) if (LET.includes(key[q] || '-')) qs.push(q);
   const N = use.length, K = qs.length;
-  if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '' };
+  if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '', ga: null, dersler: [], fark: null };
   const tot = use.map((x) => qs.filter((q) => x.answers[q] === key[q]).length), ort = avg(tot);
   const vr = tot.reduce((s, t) => s + (t - ort) * (t - ort), 0) / N, ss = Math.sqrt(vr);
   let pq = 0; for (const q of qs) { const p = use.filter((x) => x.answers[q] === key[q]).length / N; pq += p * (1 - p); }
   const kr20 = vr > 0 ? (K / (K - 1)) * (1 - pq / vr) : null;
   const sem = kr20 != null ? ss * Math.sqrt(Math.max(0, 1 - kr20)) : null;
   const yorum = kr20 == null ? '' : kr20 >= 0.9 ? 'çok iyi' : kr20 >= 0.8 ? 'iyi' : kr20 >= 0.7 ? 'kabul edilebilir' : kr20 >= 0.5 ? 'zayıf' : 'düşük';
-  return { n: N, k: K, ort, ss, kr20, sem, yorum };
+  // Feldt (1965) %95 güven aralığı: (1−α) F dağılımıyla; F yüzdelikleri Wilson–Hilferty yaklaşımıyla
+  const ga = kr20 != null ? feldtCI(kr20, N, K) : null;
+  // ders (test) başına KR-20: bileşik sınavda tek katsayı güvenirliği olduğundan düşük gösterebilir
+  const dersler = (exam.sections || []).map((sec) => {
+    const qq = qs.filter((q) => q >= sec.from - 1 && q < sec.to), k2 = qq.length;
+    if (k2 < 5) return { ad: sec.name, k: k2, kr20: null };
+    const t2 = use.map((x) => qq.filter((q) => x.answers[q] === key[q]).length), o2 = avg(t2), v2 = t2.reduce((s, t) => s + (t - o2) ** 2, 0) / N;
+    let pq2 = 0; for (const q of qq) { const p = use.filter((x) => x.answers[q] === key[q]).length / N; pq2 += p * (1 - p); }
+    return { ad: sec.name, k: k2, kr20: v2 > 0 ? (k2 / (k2 - 1)) * (1 - pq2 / v2) : null };
+  });
+  return { n: N, k: K, ort, ss, kr20, sem, yorum, ga, dersler, fark: sem != null ? 1.96 * Math.SQRT2 * sem : null };
+}
+/** Standart normal yüzdeliği (Acklam yaklaşımı, |hata| < 1e-9). */
+function zq(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const q = p < 0.5 ? p : 1 - p, t = Math.sqrt(-2 * Math.log(q));
+  let x;
+  if (q > 0.02425) { const r = (p - 0.5) * (p - 0.5); x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * (p - 0.5) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); return x; }
+  x = (((((c[0] * t + c[1]) * t + c[2]) * t + c[3]) * t + c[4]) * t + c[5]) / ((((d[0] * t + d[1]) * t + d[2]) * t + d[3]) * t + 1);
+  return p < 0.5 ? x : -x;
+}
+/** F(d1, d2) dağılımının p yüzdeliği (Wilson–Hilferty; d1, d2 büyük olduğunda iyi). */
+function fq(p, d1, d2) {
+  const z = zq(p), a = 2 / (9 * d1), b = 2 / (9 * d2);
+  const num = (1 - b) * (1 - a) + z * Math.sqrt((1 - b) ** 2 * a + (1 - a) ** 2 * b - z * z * a * b), den = (1 - b) ** 2 - z * z * b;
+  return den > 0 ? Math.pow(num / den, 3) : Infinity;
+}
+/** KR-20/Cronbach alfa için Feldt %95 güven aralığı: [alt, üst]. N: kişi, K: soru. */
+export function feldtCI(alpha, N, K) {
+  const d1 = N - 1, d2 = (N - 1) * (K - 1);
+  const lo = 1 - (1 - alpha) * fq(0.975, d1, d2), hi = 1 - (1 - alpha) * fq(0.025, d1, d2);
+  return [Math.max(-1, lo), Math.min(1, hi)];
 }
 
 /**
@@ -214,7 +312,7 @@ export function outcomeAnalysis(exam, rows) {
     const valid = qs.filter((q) => LET.includes(key[q] || '-'));
     const per = new Map(); let tot = 0;
     use.forEach((x) => { const r = valid.length ? valid.filter((q) => x.answers[q] === key[q]).length / valid.length : 0; per.set(x.no, r); tot += r; });
-    out.push({ kod, sorular: qs, basari: use.length ? tot / use.length : 0, ogrenci: per });
+    out.push({ kod, sorular: qs, gecerli: valid.length, basari: use.length ? tot / use.length : 0, ogrenci: per });
   }
   return out.sort((a, b) => a.basari - b.basari);
 }
@@ -416,4 +514,26 @@ export function smsPhone(t) {
 /** Mesaj şablonunu doldurur: {ad} {no} {sinif} {sinav} {net} {puan} {sira} {n} {baglanti}. */
 export function fillTemplate(tpl, v) {
   return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] == null || v[k] === '' ? '–' : String(v[k]))).replace(/\s+/g, ' ').trim();
+}
+
+/** Binom kuyruğu: P(X ≥ k), X ~ Binom(n, 1/2). Anahtar hatası denetiminde küçük sınıfta rastlantıyı ayırmak için. */
+export function binomUst(k, n) {
+  if (k <= 0) return 1;
+  if (n > 900) { const z = (k - 0.5 - n / 2) / Math.sqrt(n / 4); return 0.5 * Math.exp(-0.717 * z - 0.416 * z * z); } // büyük n: normal kuyruk yaklaşımı
+  let p = 0, c = 1; // c = C(n, i)
+  for (let i = 0; i <= n; i++) { if (i >= k) p += c; c = c * (n - i) / (i + 1); }
+  return p / Math.pow(2, n);
+}
+
+/**
+ * Numarası okunamamış kayıtlı kâğıt (geçici numara "?…#…") ile yeni okunan numarasız kâğıt aynı kâğıt mı?
+ * Yalnızca çok açıksa evet: okunabilen numara haneleri aynı ve en az bir rakam okunmuş, en az 10 işaretli soru ve en az
+ * %98 aynı cevap. Çok başarılı iki öğrencinin kâğıdı %90 eşiğinde birbirine benzer; biri sessizce silinmesin.
+ */
+export function ayniEslesmemis(kayitNo, kayitCevap, yeniNo, yeniCevap) {
+  const a = String(kayitNo || '').replace(/^\?/, '').split('#')[0], b = String(yeniNo || '').trim();
+  if (a.length !== b.length || !/[0-9]/.test(b)) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false;
+  if (String(yeniCevap || '').replace(/ /g, '').length < 10) return false;
+  return sameSheet(kayitCevap, yeniCevap) >= 0.98;
 }

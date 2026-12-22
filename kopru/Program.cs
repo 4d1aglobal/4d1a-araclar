@@ -12,7 +12,7 @@ namespace Kopru
     internal static class Program
     {
         public const int Port = 47115;
-        public const string Surum = "1.1.0";
+        public const string Surum = "1.1.1";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunName = "4D1A Tarama Kopru";
 

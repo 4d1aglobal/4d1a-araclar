@@ -4,6 +4,7 @@
 import * as DB from './db.js';
 import { eachPage, readTemplateCanvas } from '../okuyucu.js';
 import { makeCanvas } from '../form.js';
+import { izBul } from '../zamanlama-okuyucu.js';
 import { fieldCenters, fieldRadius, templateInfo, templateProblems, snapMark, snapBubble, grayFromRgba, templateSignature } from '../sablon-okuyucu.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,7 @@ export function initForms(ctx) {
     forms = list; const tb = $('fm-rows'); tb.textContent = '';
     for (const f of list) {
       const info = templateInfo(f), tr = document.createElement('tr');
-      const parts = [`${f.isaretler.length} işaret`, info.numara ? 'numara' : '', info.kitapcik ? 'kitapçık' : '', info.ad ? 'ad kutusu' : ''].filter(Boolean).join(', ');
+      const parts = [f.izli ? `${f.izli.izler.length} zamanlama izi` : `${f.isaretler.length} işaret`, info.numara ? 'numara' : '', info.kitapcik ? 'kitapçık' : '', info.ad ? 'ad kutusu' : ''].filter(Boolean).join(', ');
       for (const v of [f.ad, info.n, info.choices, parts]) { const td = document.createElement('td'); td.textContent = v; if (typeof v === 'number') td.className = 'n'; tr.append(td); }
       const td = document.createElement('td');
       const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'kp-link'; ed.textContent = 'Düzenle'; ed.addEventListener('click', () => open(f).catch(ctx.fail));
@@ -58,11 +59,19 @@ export function initForms(ctx) {
     cur = JSON.parse(JSON.stringify(f)); await loadImage(cur.img);
     $('fm-editor').hidden = false; $('fm-title').textContent = cur.id ? `Formu düzenle: ${cur.ad}` : 'Yeni form şablonu';
     $('fm-ad').value = cur.ad || ''; $('fm-kirmizi').checked = cur.kanal === 'kirmizi';
+    $('fm-izli').checked = !!cur.izli; $('fm-izli-info').textContent = cur.izli ? izliMetni(cur.izli) : '';
     const nextQ = templateInfo(cur).n + 1; $('fm-bas').value = String(nextQ > 1 ? nextQ : 1);
     view = null; $('fm-back').hidden = true; $('fm-test-info').textContent = '';
     fit = Math.min(1, ($('fm-wrap').clientWidth || 800) / img.width); zoom = fit;
-    setMode(cur.isaretler.length >= 3 && !cur.alanlar.length ? 'cevap' : mode);
+    setMode((cur.isaretler.length >= 3 || cur.izli) && !cur.alanlar.length ? 'cevap' : mode);
     $('fm-ad').focus();
+  }
+  const izliMetni = (z) => `${z.izler.length} zamanlama izi bulundu (${z.kenar === 'sol' ? 'sol' : 'sağ'} kenar). Hizalama işareti gerekmez; şimdi alanları tanımlayın. Okurken her yuvarlak kendi satırının izinden bulunur.`;
+  function izleriAra() {
+    const tr = izBul(gray, img.width, img.height, 0);
+    if (!tr || tr.izler.length < 8) { cur.izli = null; $('fm-izli').checked = false; $('fm-izli-info').textContent = ''; throw new Error('Formun kenarında düzenli zamanlama izi bulunamadı. Boş formu düz, kenarları tam görünecek biçimde tarayın.'); }
+    cur.izli = { izler: tr.izler.map((p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 })), kenar: tr.kenar, adim: Math.round(tr.adim * 100) / 100 };
+    $('fm-izli-info').textContent = izliMetni(cur.izli);
   }
   function close() { cur = null; img = null; gray = null; view = null; $('fm-editor').hidden = true; }
   function setMode(m) {
@@ -103,7 +112,10 @@ export function initForms(ctx) {
       if (cur.isaretler.some((q) => Math.hypot(q.x - m.x, q.y - m.y) < 3)) { $('fm-step').textContent = 'Bu işaret zaten seçili.'; return; }
       cur.isaretler.push({ x: Math.round(m.x * 10) / 10, y: Math.round(m.y * 10) / 10, a: m.a }); changed(); return;
     }
-    pts.push(mode === 'ad' ? [Math.round(x), Math.round(y)] : snapBubble(gray, img.width, img.height, x, y, tw * 0.011));
+    const p = mode === 'ad' ? [Math.round(x), Math.round(y)] : snapBubble(gray, img.width, img.height, x, y, tw * 0.011);
+    // çift tıklama iki adımı birden aynı yuvarlağa bağlar; bütün şıklar üst üste biner ve form yanlış okunur
+    if (pts.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < tw * 0.006)) { prompt(); $('fm-step').textContent = `Bu nokta zaten seçildi. ${$('fm-step').textContent}`; return; }
+    pts.push(p);
     if (pts.length < need()) { prompt(); draw(); return; }
     let f;
     if (mode === 'cevap') {
@@ -144,6 +156,7 @@ export function initForms(ctx) {
     if (view) { drawTest(x, z); return; }
     x.lineWidth = 2;
     for (const m of cur.isaretler) { const s = Math.sqrt(m.a) * z * 0.8 + 4; x.strokeStyle = COLORS.isaret; x.strokeRect(m.x * z - s, m.y * z - s, 2 * s, 2 * s); }
+    if (cur.izli) { x.strokeStyle = COLORS.isaret; for (const p of cur.izli.izler) x.strokeRect(p.x * z - 8, p.y * z - 4, 16, 8); }
     for (const f of cur.alanlar) {
       x.strokeStyle = COLORS[f.tur];
       if (f.tur === 'ad') { x.setLineDash([6, 4]); x.strokeRect(f.p1[0] * z, f.p1[1] * z, (f.p2[0] - f.p1[0]) * z, (f.p2[1] - f.p1[1]) * z); x.setLineDash([]); continue; }
@@ -175,6 +188,10 @@ export function initForms(ctx) {
   $('fm-file').addEventListener('change', async () => {
     const f = $('fm-file').files[0]; $('fm-file').value = ''; if (!f) return;
     try { const src = await fromFile(f); await open({ ad: f.name.replace(/\.[^.]+$/, '').slice(0, 40), img: src, kanal: '', isaretler: [], alanlar: [] }); ctx.status('Boş form yüklendi. Önce hizalama işaretlerini tıklayın.'); } catch (err) { ctx.fail(err); }
+  });
+  $('fm-izli').addEventListener('change', () => {
+    if (!cur) return;
+    try { if ($('fm-izli').checked) { izleriAra(); if (!cur.alanlar.length) setMode('cevap'); } else { cur.izli = null; $('fm-izli-info').textContent = ''; } changed(); } catch (err) { ctx.fail(err); }
   });
   $('fm-modes').addEventListener('click', (e) => { const b = e.target.closest('[role=radio]'); if (b) setMode(b.dataset.mode); });
   $('fm-modes').addEventListener('keydown', (e) => {
@@ -215,6 +232,7 @@ export function initForms(ctx) {
     const pr = templateProblems(cur); if (pr.length) { ctx.fail(new Error(pr[0])); return; }
     try {
       let c = null; await eachPage(f, async (cv, l, p) => { if (p === 1) c = cv; });
+      if (!cur) return; // dosya açılırken düzenleyici kapatıldı
       const s = await readTemplateCanvas(c, { ...current(), id: cur.id || 0 });
       if (!s.ok) { $('fm-test-info').textContent = s.error; return; }
       const marked = s.answers.filter((a) => a.pick >= 0).length, flag = s.answers.filter((a) => a.st === 'supheli' || a.st === 'cift').length;

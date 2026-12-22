@@ -17,7 +17,7 @@ async function call(path, opts = {}) {
 /** Köprü çalışıyor mu? Döner: { surum, eslesik, cihazlar:[{id, ad, yol}] } ya da null. */
 export async function bridgeStatus() {
   try {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 1500);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000); // köprü yoksa bağlantı hemen reddedilir; süre, tarayıcı listesini yavaş veren sürücüler içindir
     const r = await call('/durum', { signal: ctl.signal }); clearTimeout(t);
     return await r.json();
   } catch { return null; }
@@ -49,6 +49,8 @@ export async function bridgeScan(o, onPage, onState) {
         got++; await onPage(await img.blob(), got);
       }
       if (onState) onState(st);
+      // köprü, bir bölümü alınmış taramayı 'bitti' ve hata açıklamasıyla bildirir: eksik deste tamamlandı sanılmasın
+      if (st.durum === 'bitti' && st.hata) throw new Error(`${st.hata} Bu sayfaya kadar alınan ${got} sayfa okundu; kalan kâğıtları yeniden tarayın.`);
       if (st.durum === 'bitti') return got;
       if (st.durum === 'hata') throw new Error(st.hata || 'Tarama yarıda kaldı.');
       await new Promise((res) => setTimeout(res, 400));

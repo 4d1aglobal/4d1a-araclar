@@ -130,15 +130,21 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await page.locator('#tab-kurum').click();
     await page.locator('#ku-ad').fill('Örnek Kurs');
     await page.locator('#ku-form button[type=submit]').click();
-    const [bk] = await Promise.all([page.waitForEvent('download'), page.locator('#ku-backup').click()]);
+    // parola penceresi: alanlar boş, Tamam → şifresiz yedek
+    await page.locator('#ku-backup').click();
+    const [bk] = await Promise.all([page.waitForEvent('download'), page.locator('dialog.kp-dialog button[type=submit]').click()]);
     const backup = readFileSync((await bk.path())!);
     await page.locator('#ku-wipe').click(); await page.locator('#ku-wipe-yes').click();
     await expect(page.locator('#kp-status')).toContainText('Bütün veriler silindi');
     await page.locator('#tab-ogrenci').click();
     await expect(page.locator('#st-rows tr')).toHaveCount(0);
     await page.locator('#tab-kurum').click();
+    const onay = (d: { accept: () => Promise<void> }) => d.accept(); page.on('dialog', onay); // geri yükleme onayı ve "yedek indi mi" teyidi
     await page.locator('#ku-restore').setInputFiles({ name: 'yedek.json', mimeType: 'application/json', buffer: backup });
+    // şu anki verinin ön yedeği: parolasız
+    await Promise.all([page.waitForEvent('download'), page.locator('dialog.kp-dialog button[type=submit]').click()]);
     await expect(page.locator('#kp-status')).toContainText('Yedek geri yüklendi');
+    page.off('dialog', onay);
     await expect(page.locator('#ku-ad')).toHaveValue('Örnek Kurs');
     await page.locator('#tab-ogrenci').click();
     await expect(page.locator('#st-rows tr')).toHaveCount(4);
@@ -176,7 +182,7 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await setupStudents(page);
     await createExam(page);
     const png = await sheet(page, { n: 40, key: KEY, seed: 7, student: { name: 'Elif Kaya', no: '101', cls: '' } });
-    const log: string[] = []; let paired = false; let scanBody: any = null;
+    const log: string[] = []; let paired = false, yarim = false; let scanBody: any = null;
     await page.route('http://127.0.0.1:47115/**', async (route) => {
       const req = route.request(), url = new URL(req.url()), key = req.headers()['x-kopru-anahtar'];
       const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
@@ -189,7 +195,7 @@ test.describe('Optik Okuma Kurum Paneli', () => {
       if (!ok) return json(401, { hata: 'Köprü bu sayfayla eşleşmemiş.' });
       if (url.pathname === '/yetenek') { const c = JSON.parse(req.postData() || '{}').cihaz; return json(200, c.startsWith('twain:') ? { besleyici: true, cift: true, bos: true } : { besleyici: true, cift: false, bos: false }); }
       if (url.pathname === '/tara') { scanBody = JSON.parse(req.postData() || '{}'); return json(200, { is: 'abcdef123456' }); }
-      if (url.pathname === '/is/abcdef123456' && req.method() === 'GET') return json(200, { durum: 'bitti', sayfa: 1, hata: null });
+      if (url.pathname === '/is/abcdef123456' && req.method() === 'GET') return json(200, { durum: 'bitti', sayfa: 1, hata: yarim ? 'Tarama 1. sayfadan sonra yarıda kaldı: kâğıt sıkıştı.' : null });
       if (url.pathname === '/is/abcdef123456/1') return route.fulfill({ status: 200, headers: cors, contentType: 'image/jpeg', body: png });
       if (url.pathname === '/is/abcdef123456' && req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors });
       return json(404, { hata: 'yok' });
@@ -205,6 +211,10 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     await expect(page.locator('#rd-duplex-box')).toBeVisible();
     expect(scanBody).toMatchObject({ cihaz: 'twain:fi-7160', dpi: 200, renk: 'gri', cift: true, bos: true });
     await expect.poll(() => log.includes('DELETE /is/abcdef123456')).toBe(true);
+    // deste yarıda kalırsa alınan sayfalar okunur ama tarama tamamlanmış gibi gösterilmez
+    yarim = true;
+    await page.locator('#rd-bridge').click();
+    await expect(page.locator('#kp-error')).toContainText('kalan kâğıtları yeniden tarayın', { timeout: 30_000 });
     // WIA cihazında çift yüz seçeneği gizlenir
     await page.locator('#rd-device').selectOption('wia:x');
     await expect(page.locator('#rd-duplex-box')).toBeHidden();
@@ -352,7 +362,7 @@ test.describe('Optik Okuma soru iptali', () => {
     await expect(page.locator('#kp-status')).toContainText('1 sonuç yeniden hesaplandı');
     await page.locator('#tab-sonuc').click();
     await expect(dCell).toHaveText(String(D0 - lost));
-    await expect(page.locator('#rs-info')).toContainText('İptal edilen sorular: 1, 2, 3, 4 (değerlendirme dışı)');
+    await expect(page.locator('#rs-info')).toContainText('İptal edilen sorular: 1, 2, 3, 4 (değerlendirme dışı; kalan soruların değeri yeniden hesaplandı)');
     // herkese doğru
     await page.locator('#tab-sinav').click();
     await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
@@ -500,7 +510,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await page.locator('#tab-sonuc').click();
     await expect(page.locator('#rs-warn')).toBeVisible();
     await page.locator('#rs-accept').click();
-    await expect(page.locator('#kp-status')).toContainText('1 kâğıttaki şüpheli işaretler okunduğu gibi kabul edildi');
+    await expect(page.locator('#kp-status')).toContainText('1 kâğıttaki soluk ya da silinmiş işaret şüphesi okunduğu gibi kabul edildi');
     await expect(page.locator('#rs-warn')).toBeHidden();
     await expect(page.locator('#rs-rows')).not.toContainText('kontrol bekliyor');
   });
