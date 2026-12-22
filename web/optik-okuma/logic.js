@@ -345,6 +345,22 @@ function sheetThreshold(all, base) {
   if (mM - mE < 0.18) return FILL;
   return Math.max(0.15, Math.min(0.42, mE + 0.45 * (mM - mE)));
 }
+/*
+ * Kâğıdın en küçük anlamlı koyuluğu: boş yuvarlakların kendi dalgalanmasının (gürültü, kâğıt dokusu) belirgin üstünde
+ * kalan değer. rows: soru × şık koyulukları. Taban her şık için ayrı alınır, çünkü basılı harflerin koyuluğu farklıdır.
+ * Dalgalanma tabanın altında kalan yarıdan ölçülür; işaretler bu yarıyı etkilemez. Döner: { base: [şık], lim }.
+ */
+var FAINT = 0.045;
+function faintLimit(rows, choices) {
+  var base = [], low = [], i, k;
+  for (k = 0; k < choices; k++) {
+    var col = rows.map(function (r) { return r[k]; }).sort(function (a, b) { return a - b; });
+    base.push(col[Math.floor(col.length * 0.4)]);
+    for (i = 0; i < col.length; i++) if (col[i] < base[k]) low.push(base[k] - col[i]);
+  }
+  low.sort(function (a, b) { return a - b; });
+  return { base: base, lim: Math.max(FAINT, 3 * (low[Math.floor(low.length * 0.68)] || 0)) };
+}
 /* Kararın güveni (0–1): eşiklere ne kadar uzak olduğu. Kontrol kuyruğunu sıralamak ve raporlamak için. */
 function confidence(st, top, sec) {
   if (st === 'supheli') return 0;
@@ -364,6 +380,17 @@ function digitOf(sc, soft) {
 }
 /* Sütunlardan öğrenci numarası: baştaki ve sondaki boş sütunlar atılır, arada kalan boş sütun '?' olur. */
 function joinDigits(cols) { return cols.join('').trim().replace(/ /g, '?'); }
+/*
+ * Tarama 1 bit (siyah beyaz) mi? Gri tonlu taramada kalem işareti ara tonlardan oluşur; siyah beyaz taramada
+ * işaretin pikselleri tam siyah ya da tam beyazdır ve açık işaretler tümden kaybolur. marks: [x, y] (mm), r: yarıçap.
+ */
+function isBilevel(S, marks, r) {
+  var uc = 0, m = 0;
+  for (var i = 0; i < marks.length; i++) for (var dy = -r; dy <= r; dy += 0.3) for (var dx = -r; dx <= r; dx += 0.3) {
+    var v = S.px(marks[i][0] + dx, marks[i][1] + dy); m++; if (v <= 12 || v >= 243) uc++;
+  }
+  return marks.length >= 5 && uc / m > 0.5;
+}
 /* Şüpheli sorunun kısa açıklaması (kontrol ekranı için). */
 function why(a) { return a.why === 'silinti' ? 'yarım silinmiş ikinci işaret' : a.why === 'soluk' ? 'soluk işaret' : 'soluk ya da silinti'; }
 /* Sayfa kalitesi zayıfsa kısa uyarı ('' iyi). Kayma: ince hizalamanın bulduğu en büyük kayma (mm); kontrast: siyah ile kâğıt farkı. */
@@ -371,6 +398,7 @@ function qualityNote(k) {
   if (!k) return '';
   var n = [];
   if (k.kontrast < 90) n.push('tarama soluk ya da çok koyu');
+  if (k.sb) n.push('tarama siyah beyaz yapılmış, açık işaretler kaybolabilir; tarayıcıyı gri tona alın');
   if (k.kayma >= 1.2) n.push('kâğıt kıvrık, buruşuk ya da tarayıcıda kaymış');
   return n.length ? n.join(', ') + '; şüpheli soruları kontrol edin, gerekirse yeniden tarayın' : '';
 }
@@ -378,6 +406,22 @@ function qualityNote(k) {
 function placed(s, q, k) {
   var b = bubble(q, k, s.n), o = s.answers && s.answers[q] && s.answers[q].o;
   return o ? [b[0] + o[0], b[1] + o[1]] : b;
+}
+
+/*
+ * Üst kenardaki form ayarı kareleri. Buruşuk kâğıtta kareler köşelerden hesaplanan yerden kayar ve ayar yanlış
+ * okunabilir (5 şıklı form 4 şıklı sanılır). Değerler ikircikliyse çevrede (en çok ±2 mm) karelerin en net ayrıştığı
+ * kayma aranır; ilk ve son kare her formda doludur.
+ */
+function readBits(S, dk) {
+  function at(dx, dy) {
+    var v = [], m = 1;
+    for (var i = 0; i < BIT.count; i++) { v.push(dk(S.rect(BIT.x0 + BIT.pitch * i - 1.2 + dx, BIT.y - 1.2 + dy, 2.4, 2.4))); m = Math.min(m, Math.abs(v[i] - 0.5)); }
+    return { v: v, m: v[0] > 0.5 && v[BIT.count - 1] > 0.5 ? m : -1 };
+  }
+  var best = at(0, 0);
+  if (best.m < 0.3) for (var dy = -2; dy <= 2; dy += 0.5) for (var dx = -1.5; dx <= 1.5; dx += 0.5) { var t = at(dx, dy); if (t.m > best.m) best = t; }
+  return best.v.map(function (x) { return x > 0.5 ? 1 : 0; });
 }
 
 /* Tek sayfayı okur. gray: Uint8Array (0 siyah, 255 beyaz). fallback: {n, choices} form ayarı okunamazsa kullanılır;
@@ -404,8 +448,7 @@ function readPage(g, w, h, fallback) {
   var S2 = best.S, span = best.white - best.black;
   function dk(v) { var t = (best.white - v) / span; return t < 0 ? 0 : t > 1 ? 1 : t; }
 
-  var bits = [];
-  for (i = 0; i < BIT.count; i++) bits.push(dk(S2.rect(BIT.x0 + BIT.pitch * i - 1.2, BIT.y - 1.2, 2.4, 2.4)) > 0.5 ? 1 : 0);
+  var bits = readBits(S2, dk);
   var par = 0, n = 0; for (i = 1; i <= 7; i++) { n = n * 2 + bits[i]; par ^= bits[i]; } par ^= bits[8];
   var cfgOk = bits[0] === 1 && bits[10] === 1 && par === bits[9] && n >= 1 && n <= MAXQ;
   var choices = bits[8] ? 5 : 4;
@@ -426,6 +469,7 @@ function readPage(g, w, h, fallback) {
   all.sort(function (a, b) { return a - b; });
   var base = all[Math.floor(all.length / 2)];
   var thr = sheetThreshold(all, base), gain = FILL / thr; // eşik FILL'e oturacak biçimde ölçeklenir; kararlar ve renkler aynı kalır
+  var fl = faintLimit(vals, choices);
   var answers = [];
   for (i = 0; i < n; i++) {
     var sc = vals[i].map(function (v) { return (v - base) * gain; }), ord = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; });
@@ -434,27 +478,35 @@ function readPage(g, w, h, fallback) {
     var pick = -1, st = 'bos', why = '';
     // iki işaretten biri belirgin biçimde açıksa çoğunlukla yarım silinmiş eski cevaptır: kâğıt çift sayılmaz, kontrole düşer
     if (F >= 2) { if (sec >= 0.62 * top) { pick = -2; st = 'cift'; } else { pick = ord[0]; st = 'supheli'; why = 'silinti'; } }
-    else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.5 * top) ? 'supheli' : 'ok'; if (st === 'supheli') why = 'silinti'; }
+    else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.4 * top) ? 'supheli' : 'ok'; if (st === 'supheli') why = 'silinti'; }
     else if (M === 1) { pick = ord[0]; st = 'supheli'; why = 'soluk'; }
     else if (M >= 2) { pick = -1; st = 'supheli'; why = 'soluk'; }
+    else {
+      // eşiklerin altında ama kâğıdın gürültüsünün belirgin üstünde bir iz: sessizce boş sayılmaz, kontrole düşer
+      var fs = vals[i].map(function (v, j) { return v - fl.base[j]; }), fo = fs.map(function (s, j) { return j; }).sort(function (a, b) { return fs[b] - fs[a]; });
+      if (fs[fo[0]] >= fl.lim) { pick = fs[fo[1]] >= fl.lim && fs[fo[1]] >= 0.5 * fs[fo[0]] ? -1 : fo[0]; st = 'supheli'; why = 'soluk'; }
+    }
     var a = { pick: pick, st: st, sc: sc.map(function (s) { return Math.round(s * 100) / 100; }), g: confidence(st, top, sec) };
     if (why) a.why = why;
     var oi = off[i]; if (oi[0] || oi[1]) a.o = oi;
     answers.push(a);
   }
   var sh = 0; for (i = 0; i < n; i++) sh = Math.max(sh, Math.hypot(off[i][0], off[i][1]));
+  var mk = [];
+  for (i = 0; i < n; i++) if (answers[i].pick >= 0 && answers[i].st === 'ok') { var mb = bubble(i, answers[i].pick, n); mk.push([mb[0] + off[i][0], mb[1] + off[i][1]]); }
+  var sb = span >= 250 && isBilevel(S2, mk, G.samp * 0.7);
   var noCols = [];
   for (c = 0; c < NO.cols; c++) {
     var dv = [];
     for (d = 0; d < 10; d++) { var q = digitBubble(c, d); dv.push(dk(S2.disc(q[0], q[1], 1.25))); }
     var srt = dv.slice().sort(function (a, b) { return a - b; }), bs = srt[4];
-    noCols.push(digitOf(dv.map(function (v) { return (v - bs) * gain; })));
+    noCols.push(digitOf(dv.map(function (v) { return (v - bs) * gain; }), dv.map(function (v) { return (v - bs) * Math.max(gain, MAYBE / (1.3 * fl.lim)); })));
   }
   // kitapçık türü: alan basılmamışsa yuvarlaklar boş kalır ve '' döner. Düzen (2 ya da 4 kitapçık) sınav ayarından gelir.
   var nbk = fallback && fallback.books === 4 ? 4 : 2, bk = [], bF = 0, bI = -1;
   for (k = 0; k < nbk; k++) { var kb = bookletBubble(k, nbk), bv = (dk(S2.disc(kb[0], kb[1], nbk === 4 ? 1.35 : 1.5)) - base) * gain; bk.push(bv); if (bv >= FILL) { bF++; bI = k; } }
   var booklet = bF === 1 ? BOOKS[bI] : bF > 1 ? '?' : '';
-  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: Math.round(thr * 100) / 100, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span) }, no: joinDigits(noCols), booklet: booklet, H: best.H, rot: best.rot };
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: Math.round(thr * 100) / 100, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span), sb: sb }, no: joinDigits(noCols), booklet: booklet, H: best.H, rot: best.rot };
 }
 
 /* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
@@ -565,4 +617,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { faintLimit, digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
