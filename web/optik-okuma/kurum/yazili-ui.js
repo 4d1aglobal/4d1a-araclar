@@ -56,7 +56,9 @@ function render() {
       const commit = () => save(ex, x.no, ci, inp).catch(fail);
       inp.addEventListener('input', () => drafts.set(key, { text: inp.value }));
       // yeniden çizilen hücrede tarayıcı "change" göndermez; bu yüzden hücreden çıkış da kaydeder
-      inp.addEventListener('change', commit); inp.addEventListener('blur', commit);
+      // otomatik doldurma gibi yollar "input" göndermeden yalnız "change" gönderebilir
+      inp.addEventListener('change', () => { if (!drafts.has(key)) drafts.set(key, { text: inp.value }); commit(); });
+      inp.addEventListener('blur', commit);
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const nx = tb.querySelector(`input[data-r="${ri + 1}"][data-c="${ci}"]`) || tb.querySelector(`input[data-r="0"][data-c="${ci + 1}"]`); commit(); if (nx) nx.focus(); } });
       td.append(inp); tr.append(td);
     });
