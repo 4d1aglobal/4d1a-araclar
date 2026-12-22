@@ -100,6 +100,48 @@ test.describe('Optik okuma motoru: zor taramalar', () => {
   });
 });
 
+test.describe('Optik okuma motoru: kurşun kalem benzetiminde bulunanlar', () => {
+  /** 40 soruluk kâğıt: tek işaretler koyu, verilen sorular çok açık; karekodlu, isteğe göre üst kenarı kaymış ve gürültülü. */
+  const run = (page: Page, o: { al: number; noise?: number; bitShift?: number; bw?: boolean }) => page.evaluate(async (o) => {
+    const O = await import('/optik-okuma/logic.js'), F = await import('/optik-okuma/form.js'), K = await import('/optik-okuma/okuyucu.js');
+    const R = F.rng(5), n = 40, ppm = 170 / 25.4, W = Math.round(210 * ppm), H = Math.round(297 * ppm), c = F.makeCanvas(W, H), x = c.getContext('2d')!;
+    F.drawForm(x, n, 5, 'Motor', ppm, { student: { name: 'Deneme', qrm: await F.qrModules(O.qrText({ exam: 'abc123', no: '42' })) } });
+    if (o.bitShift) { // buruşma: ayar kareleri aşağı kaymış
+      const y0 = Math.round(8.6 * ppm), h = Math.round(6 * ppm), x0 = Math.round(38 * ppm), w = Math.round(62 * ppm), id = x.getImageData(x0, y0, w, h);
+      x.fillStyle = '#fff'; x.fillRect(x0, y0, w, h); x.putImageData(id, x0, y0 + Math.round(o.bitShift * ppm));
+    }
+    const dot = (q: number, k: number, al: number) => { const b = O.bubble(q, k, n); x.fillStyle = `rgba(60,60,64,${al})`; x.beginPath(); x.arc(b[0] * ppm, b[1] * ppm, 1.8 * ppm, 0, 7); x.fill(); };
+    const faint = [4, 13, 22, 31], blank = [2, 9, 17, 26, 38];
+    for (let q = 0; q < n; q++) if (!blank.includes(q)) dot(q, q % 5, faint.includes(q) ? o.al : 0.8);
+    const id = x.getImageData(0, 0, W, H);
+    for (let i = 0; i < id.data.length; i += 4) { let v = id.data[i] * (o.bw ? 1 : 0.86) + (o.bw ? 0 : 25) + (R() + R() - 1) * (o.noise || 0); if (o.bw) v = v < 150 ? 0 : 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; }
+    x.putImageData(id, 0, 0);
+    const s: any = await K.readCanvas(c, null);
+    return { ok: s.ok, n: s.n, choices: s.choices, qr: s.qr && s.qr.no, note: O.qualityNote(s.kalite), faint: faint.map((q) => [s.answers[q].st, s.answers[q].pick === q % 5]), blank: blank.map((q) => s.answers[q].st), rest: s.answers.filter((a: any, q: number) => !faint.includes(q) && !blank.includes(q) && (a.st !== 'ok' || a.pick !== q % 5)).length };
+  }, o);
+
+  test('koyu işaretli kâğıtta çok açık işaret sessizce boş sayılmaz, kontrole düşer; boş soru boş kalır', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const r = await run(page, { al: 0.1, noise: 12 });
+    expect(r.faint).toEqual(Array(4).fill(['supheli', true]));
+    expect(r.blank).toEqual(Array(5).fill('bos'));
+    expect(r.rest).toBe(0);
+    expect(r.note).toBe('');
+  });
+
+  test('ayar kareleri kaymış, gürültülü kâğıt doğru düzenle ve karekoduyla okunur', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const r = await run(page, { al: 0.8, noise: 60, bitShift: 1.7 });
+    expect([r.ok, r.n, r.choices, r.qr]).toEqual([true, 40, 5, '42']);
+    expect(r.rest).toBe(0);
+  });
+
+  test('siyah beyaz taramada gri ton uyarısı çıkar', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    expect((await run(page, { al: 0.8, bw: true })).note).toContain('gri tona alın');
+  });
+});
+
 test.describe('Puanlama ve analiz: birden çok doğru, güvenirlik, nokta çift serili', () => {
   test('birden çok doğru: çözülür, öğrencinin anahtarı, net, döküm ve analiz aynı sonucu verir (saf işlevler)', async ({ page }) => {
     await page.goto('/optik-okuma/kurum/');
