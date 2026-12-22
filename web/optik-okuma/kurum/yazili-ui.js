@@ -60,16 +60,27 @@ function fillTotals(x, tr) {
   tds[tds.length - 1].textContent = c.eksik ? `${f2(c.toplam)} (eksik ${c.eksik})` : f2(c.toplam);
 }
 
+// Kayıtlar sıraya girer: arka arkaya hızlı girişte iki kayıt aynı eski puanları okuyup birbirinin puanını silmesin.
+let queue = Promise.resolve();
+const inTurn = (fn) => { const p = queue.then(fn); queue = p.catch(() => {}); return p; };
+
 async function save(no, ci, inp, tr) {
   const q = cur.ex.yazili[ci], c = cellPoint(inp.value, q.max);
   if (c.err) { inp.setAttribute('aria-invalid', 'true'); say(`${q.ad}: ${c.err}. Değer kaydedilmedi.`); return; }
   inp.removeAttribute('aria-invalid');
-  const fresh = await DB.get('sinav', cur.ex.id), yp = { ...(fresh.yaziliPuan || {}) }, arr = (yp[no] || []).slice();
-  while (arr.length < cur.ex.yazili.length) arr.push(null);
-  arr[ci] = c.v; yp[no] = arr; fresh.yaziliPuan = yp;
-  await DB.put('sinav', fresh); cur.ex = fresh;
+  // sırada beklerken başka sınav açılabilir: puan, yazıldığı sınava kaydedilir
+  const exId = cur.ex.id, size = cur.ex.yazili.length;
+  const fresh = await inTurn(async () => {
+    const x = await DB.get('sinav', exId), yp = { ...(x.yaziliPuan || {}) }, arr = (yp[no] || []).slice();
+    while (arr.length < size) arr.push(null);
+    arr[ci] = c.v; yp[no] = arr; x.yaziliPuan = yp;
+    await DB.put('sinav', x); return x;
+  });
   window.dispatchEvent(new CustomEvent('kp-exam-saved', { detail: fresh }));
-  fillTotals(cur.list.find((x) => x.no === no), tr); progress();
+  if (!cur || cur.ex.id !== exId) return;
+  cur.ex = fresh;
+  const row = cur.list.find((x) => x.no === no); if (row && tr.isConnected) fillTotals(row, tr);
+  progress();
 }
 
 async function template() {

@@ -146,6 +146,16 @@ test.describe('Optik Okuma gözden geçirme: kurum paneli', () => {
     await expect(page.locator('#st-rows tr')).toHaveCount(1);
   });
 
+  test('yazılı puanlar aynı anda girilse de hiçbiri kaybolmaz', async ({ page }) => {
+    await panel(page, { ogrenci: [ELIF, MERT], sinav: [exam(1, 'Yazılı', { yazili: [{ ad: '1', max: 20 }, { ad: '2', max: 30 }] })], sonuc: [{ sinavId: 1, no: '101', answers: KEY }, { sinavId: 1, no: '102', answers: KEY }] });
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#yz-rows input')).toHaveCount(4);
+    // dört hücre beklemeden peş peşe değişir
+    await page.locator('#yz-rows').evaluate((tb) => tb.querySelectorAll('input').forEach((i, k) => { i.value = String(k + 1); i.dispatchEvent(new Event('change')); }));
+    await expect.poll(async () => (await all(page, 'sinav'))[0].yaziliPuan).toEqual({ 101: [1, 2], 102: [3, 4] });
+    await expect(page.locator('#yz-info')).toContainText('2 / 2 öğrencinin');
+  });
+
   test('cihaz dosyasında yinelenen numara tek sonuç yazar; anahtarsız kâğıt Excel ve CSV sütunlarını kaydırmaz', async ({ page }) => {
     await panel(page, { ogrenci: [{ ...ELIF, no: '42' }, MERT], sinav: [exam(1, 'Birinci', { booklet: true, keyB: KEY, sections: [{ name: 'Türkçe', from: 1, to: 20 }, { name: 'Matematik', from: 21, to: 40 }] })], sonuc: [{ sinavId: 1, no: '42', answers: 'A'.repeat(40), kontrol: 3 }] });
     await page.locator('#tab-aktar').click();
