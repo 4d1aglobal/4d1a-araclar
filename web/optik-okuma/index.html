@@ -68,7 +68,8 @@
     @media (max-width: 800px) { .oo-detail { grid-template-columns: minmax(0, 1fr); } }
     .oo-flags { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow: auto; }
     .oo-flag { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 6px 10px; font-size: .92rem; }
-    .oo-flag select { padding: 6px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: inherit; }
+    .oo-flag input { width: 7em; }
+    .oo-flag select, .oo-flag input { padding: 6px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: inherit; }
     .oo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ba-text-muted); margin-top: 8px; }
     .oo-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
     .oo-answers { font: .85rem/1.9 var(--ba-mono); word-break: break-all; margin: 4px 0 0; }

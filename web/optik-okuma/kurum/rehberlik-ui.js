@@ -1,7 +1,7 @@
 // Analiz sekmesi → Rehberlik erken uyarı listesi. Bütün sınavların sonuçları bu bilgisayarda hesaplanır.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
-import { evaluate } from './analiz.js';
+import { evaluate, inClass } from './analiz.js';
 import { loadParams } from './sablon.js';
 import { earlyWarnings } from './takip.js';
 
@@ -24,7 +24,7 @@ async function compute() {
   const ss = $('an-warn-sinif'), keep = ss.value; ss.length = 1;
   for (const c of [...new Set(students.map((s) => s.sinif).filter(Boolean))].sort(coll.compare)) ss.append(new Option(c, c));
   ss.value = [...ss.options].some((o) => o.value === keep) ? keep : '';
-  return earlyWarnings(series, students.filter((s) => !sinif || s.sinif === sinif), { oran: +$('an-warn-esik').value });
+  return earlyWarnings(series, inClass(students, sinif), { oran: +$('an-warn-esik').value });
 }
 
 async function render() {

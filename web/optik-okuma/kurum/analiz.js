@@ -102,12 +102,12 @@ export const bookletOpt = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 
 /** Tek sonucun değerlendirmesi. P: puan türü parametreleri (yoksa puan hesaplanmaz). */
 export function evaluate(exam, r, P) {
   const key = keyOf(exam, r), ans = strToAns(r.answers);
-  if (!key) return { ok: false, D: 0, Y: 0, B: 0, net: 0, yuzde: 0, secs: [], puan: null };
+  if (!key) return { ok: false, D: 0, Y: 0, B: 0, cnt: 0, net: 0, yuzde: 0, secs: [], puan: null };
   const rule = exam.iptalKural, t = scoreRule(ans, key, exam.penalty, rule);
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
   const nets = {}; secs.forEach((x) => { if (x.code) nets[x.code] = (nets[x.code] || 0) + x.net; });
   const puan = exam.scoreType && P ? scoreOf(exam.scoreType, nets, P) : null;
-  return { ok: true, D: t.D, Y: t.Y, B: t.B, net: t.net, yuzde: t.puan, secs, puan };
+  return { ok: true, D: t.D, Y: t.Y, B: t.B, cnt: t.cnt, net: t.net, yuzde: t.puan, secs, puan };
 }
 
 /** Sıralama: aynı değere aynı sıra (1, 2, 2, 4). by: 'puan' ya da 'net'. Şube sırası da eklenir. */
@@ -245,33 +245,81 @@ export function progressOf(no, examRows) {
   return out.sort((a, b) => String(a.tarih).localeCompare(String(b.tarih)));
 }
 
-/** Öğrenci listesi dosyasından (CSV/Excel satırları) öğrenci kayıtları çıkarır. rows: dizi dizisi (ilk satır başlık olabilir). */
+const ascii = (s) => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c])).replace(/[^a-z0-9]+/g, ' ').trim();
+/** Öğrenci listesi başlığındaki sütunların yerleri (-1: yok). */
+function studentColumns(row) {
+  const H = Array.from(row || [], ascii), find = (re, not) => H.findIndex((h) => re.test(h) && !(not && not.test(h)));
+  const baska = /veli|okul|anne|baba|adres|ogretmen/;
+  const tel = /(^| )(tel|telefon|telefonu|gsm|cep)( |$)/, veliTel = H.findIndex((h) => /veli/.test(h) && tel.test(h));
+  return {
+    no: find(/^((ogrenci|ogr|okul) )*(no|nu|numara|numarasi)$/),
+    ad: find(/(^| )(ad|isim|ism)|^ogrenci$/, new RegExp(`${baska.source}|^(ogrenci )?soy`)),
+    soyad: find(/^(ogrenci )?soy ?(ad|is)/, baska),
+    sinif: find(/sinif/, /ogretmen/), sube: find(/sube/, /sinif|ogretmen/),
+    tel: veliTel >= 0 ? veliTel : find(tel) >= 0 ? find(tel) : find(/veli/, /(^| )(ad|isim|soyad|yakin)/),
+    dip: find(/diploma|obp/), yer: find(/yerles/),
+  };
+}
+/**
+ * Öğrenci listesi dosyasından (CSV/Excel satırları) öğrenci kayıtları çıkarır. rows: dizi dizisi. Başlık satırı ilk on satırda
+ * aranır (üstte okul adı gibi satırlar olabilir); başlık yoksa sütunlar No, Ad Soyad, Sınıf, Telefon sayılır.
+ * Ad ile soyad, sınıf ile şube ayrı sütunlardaysa birleştirilir. Aynı numara ikinci kez geçerse o satır alınmaz.
+ */
 export function studentsFromRows(rows) {
   const norm = (s) => String(s ?? '').trim();
-  const low = (s) => norm(s).toLocaleLowerCase('tr-TR');
-  let head = rows[0] || [], start = 1;
-  let iNo = head.findIndex((h) => /^(öğrenci )?(no|numara|okul no|öğrenci numarası)$/.test(low(h)));
-  let iAd = head.findIndex((h) => /ad|isim/.test(low(h)) && !/veli/.test(low(h)));
-  let iSinif = head.findIndex((h) => /sınıf|şube|sinif|sube/.test(low(h)));
-  let iTel = head.findIndex((h) => /veli|telefon|tel/.test(low(h)));
-  let iDip = head.findIndex((h) => /diploma|obp/.test(low(h)));
-  const iYer = head.findIndex((h) => /yerleş|yerles/.test(low(h)));
-  if (iNo < 0 && iAd < 0) { iNo = 0; iAd = 1; iSinif = 2; iTel = 3; iDip = -1; start = 0; }
-  const out = [], errors = [];
+  let c = null, start = 0;
+  for (let i = 0; i < Math.min(rows.length, 10) && !c; i++) { const k = studentColumns(rows[i]); if (k.no >= 0 && k.ad >= 0) { c = k; start = i + 1; } }
+  if (!c) {
+    const k = studentColumns(rows[0]);
+    if (k.no >= 0 || k.ad >= 0) return { list: [], errors: [k.no < 0 ? 'Başlıkta öğrenci numarası sütunu ("No") bulunamadı.' : 'Başlıkta ad sütunu ("Ad Soyad") bulunamadı.'] };
+    c = { no: 0, ad: 1, soyad: -1, sinif: 2, sube: -1, tel: 3, dip: -1, yer: -1 };
+  }
+  const out = [], errors = [], seen = new Map();
   for (let i = start; i < rows.length; i++) {
-    const r = rows[i]; if (!r || r.every((c) => !norm(c))) continue;
-    const no = norm(r[iNo]).replace(/\.0$/, ''), ad = norm(r[iAd]);
+    const r = rows[i]; if (!r || r.every((x) => !norm(x))) continue;
+    const at = (k) => (k >= 0 ? norm(r[k]) : '');
+    const no = at(c.no).replace(/\.0$/, ''), ad = [at(c.ad), at(c.soyad)].filter(Boolean).join(' ').replace(/\s+/g, ' ');
     if (!/^\d{1,6}$/.test(no)) { errors.push(`${i + 1}. satır: öğrenci numarası 1–6 haneli bir sayı olmalı ("${no}").`); continue; }
     if (!ad) { errors.push(`${i + 1}. satır: ad soyad boş.`); continue; }
-    const rec = { no, ad, sinif: iSinif >= 0 ? norm(r[iSinif]) : '', veliTel: iTel >= 0 ? norm(r[iTel]) : '' };
-    if (iDip >= 0 && norm(r[iDip])) {
-      const d = parseDiploma(r[iDip]);
-      if (d == null) errors.push(`${i + 1}. satır: diploma notu 0–100 arası bir sayı olmalı ("${norm(r[iDip])}"); öğrenci notsuz alındı.`); else rec.diploma = d;
+    if (seen.has(no)) { errors.push(`${i + 1}. satır: ${no} numarası ${seen.get(no)}. satırda da var; ilk satır alındı.`); continue; }
+    seen.set(no, i + 1);
+    const sn = at(c.sinif), sb = at(c.sube);
+    const rec = { no, ad, sinif: !sn || !sb ? sn || sb : sb.startsWith(sn) ? sb : `${sn}-${sb}`, veliTel: at(c.tel) };
+    if (at(c.dip)) {
+      const d = parseDiploma(r[c.dip]);
+      if (d == null) errors.push(`${i + 1}. satır: diploma notu 0–100 arası bir sayı olmalı ("${at(c.dip)}"); öğrenci notsuz alındı.`); else rec.diploma = d;
     }
-    if (iYer >= 0 && norm(r[iYer])) rec.yerlesmis = /^(evet|e|var|1|x|✓|true|yerleşti)$/i.test(low(r[iYer]));
+    if (at(c.yer)) rec.yerlesmis = /^(evet|e|var|1|x|✓|true|yerleşti)$/i.test(at(c.yer).toLocaleLowerCase('tr-TR'));
     out.push(rec);
   }
   return { list: out, errors };
+}
+
+/** Okunan numarayı öğrenci listesindeki yazımına çevirir: "000042" listede yalnızca "42" varsa "42" olur. Tek karşılık yoksa aynen döner. */
+export function matchNo(no, students) {
+  if (!/^\d+$/.test(no || '') || students.some((s) => s.no === no)) return no;
+  const z = (v) => String(v).replace(/^0+(?=\d)/, ''), hit = students.filter((s) => z(s.no) === z(no));
+  return hit.length === 1 ? hit[0].no : no;
+}
+
+/** Ayraçlı metni (CSV) satırlara böler; tırnak içindeki ayraç, satır sonu ve çift tırnak korunur. */
+export function parseCsv(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  // ayraç: en çok satırda geçen; eşitlikte noktalı virgül, sekme, virgül sırası (virgül ondalık ayracı da olabilir)
+  const bare = text.replace(/"[^"]*"/g, '').split(/\r?\n/), inLines = (c) => bare.filter((l) => l.includes(c)).length;
+  const sep = [';', '\t', ','].sort((a, b) => inLines(b) - inLines(a))[0];
+  const rows = []; let row = [], cell = '', q = false, was = false;
+  const endCell = () => { row.push(was ? cell : cell.trim()); cell = ''; was = false; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch !== '"') cell += ch; else if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+    else if (ch === '"' && !cell.trim() && !was) { q = was = true; cell = ''; }
+    else if (ch === sep) endCell();
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; endCell(); rows.push(row); row = []; }
+    else cell += ch;
+  }
+  if (cell || was || row.length) { endCell(); rows.push(row); }
+  return rows;
 }
 
 /** Diploma notu: "84,25" ya da 84.25 → 84.25; 0–100 dışı ya da sayı değilse null. 100'lük sisteme göre. */
@@ -286,13 +334,13 @@ export function keyFromRows(rows) {
   const cells = rows.flat().map((c) => String(c ?? '').trim().toLocaleUpperCase('tr-TR')).filter(Boolean);
   const long = cells.find((c) => /^[A-E-]{5,}$/.test(c.replace(/\s/g, '')));
   if (long) return long.replace(/\s/g, '');
-  let key = '';
+  const key = []; // satırlar karışık sırada gelebilir: her cevap kendi soru numarasına yazılır
   for (const r of rows) {
     const a = String(r[0] ?? '').trim(), b = String(r[1] ?? '').trim().toLocaleUpperCase('tr-TR');
-    if (/^\d+$/.test(a) && /^[A-E-]?$/.test(b)) key = key.padEnd(+a - 1, '-').slice(0, +a - 1) + (b || '-');
-    else if (/^[A-E-]$/.test(a.toLocaleUpperCase('tr-TR')) && r.length === 1) key += a.toLocaleUpperCase('tr-TR');
+    if (/^\d+$/.test(a) && /^[A-E-]?$/.test(b)) { if (+a >= 1 && +a <= 500) key[+a - 1] = b || '-'; }
+    else if (/^[A-E-]$/.test(a.toLocaleUpperCase('tr-TR')) && r.length === 1) key.push(a.toLocaleUpperCase('tr-TR'));
   }
-  return key;
+  return Array.from(key, (c) => c || '-').join('');
 }
 
 /**
@@ -312,10 +360,13 @@ export function sameSheet(a, b) {
 /** Yeniden okunan kâğıt kayıtlı sonuçla aynı kâğıt sayılır mı (eşik 0,9). */
 export const SAME_SHEET = 0.9;
 
-/** Sınava girmeyen öğrenciler: listede olup sonucu bulunmayanlar (şube süzgeciyle). */
+/** Şube süzgeci. Şube seçilmediyse yıl devrinde mezun olanlar dışarıda kalır; "Mezun 2026" gibi bir şube seçilirse gelirler. */
+export const inClass = (students, sinif) => students.filter((s) => (sinif ? s.sinif === sinif : !s.mezun));
+
+/** Sınava girmeyen öğrenciler: listede olup sonucu bulunmayanlar (şube süzgeciyle; mezunlar sayılmaz). */
 export function absentees(students, rows, sinif = '') {
   const has = new Set(rows.map((r) => r.no));
-  return students.filter((s) => !has.has(s.no) && (!sinif || s.sinif === sinif));
+  return inClass(students, sinif).filter((s) => !has.has(s.no));
 }
 
 /**

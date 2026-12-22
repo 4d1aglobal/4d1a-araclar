@@ -2,6 +2,7 @@
 // salon sırasıyla kişiye özel formlar ve okumadan sonra girmeyen/kitapçığı farklı denetimi. Veri bu bilgisayarda kalır.
 import { downloadBlob, showError, friendlyError, loadScript } from '../../assets/js/ba.js';
 import * as O from '../logic.js';
+import { inClass } from './analiz.js';
 import { studentFormsPdf } from '../form.js';
 import * as DB from './db.js';
 import { parseHalls, place, hallSummary, distributionCheck } from './salon.js';
@@ -42,7 +43,7 @@ async function examChanged(resetForm = true) {
   await render();
 }
 
-function chosen() { const c = $('sl-sinif').value; return students.filter((s) => !c || s.sinif === c); }
+const chosen = () => inClass(students, $('sl-sinif').value);
 function hallsInfo() {
   const { halls, errors } = parseHalls($('sl-halls').value), cap = halls.reduce((t, h) => t + h.kap, 0), n = chosen().length;
   $('sl-halls-info').textContent = [halls.length ? `${halls.length} salon, ${cap} kişilik; yerleştirilecek öğrenci: ${n}.` : '', cap && cap < n ? `Kapasite ${n - cap} kişi eksik.` : '', ...errors].filter(Boolean).join(' ');
