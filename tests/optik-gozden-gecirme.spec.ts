@@ -161,6 +161,12 @@ test.describe('Optik Okuma gözden geçirme: kurum paneli', () => {
     await page.locator('#tab-aktar').click();
     await page.locator('#im-def').fill('NO 1 6\nKITAPCIK 7 1\nCEVAPLAR 8 40');
     await page.locator('#im-file').setInputFiles({ name: 'o.dat', mimeType: 'text/plain', buffer: Buffer.from([`000042A${KEY}`, `000102 ${KEY}`, `000042B${'C'.repeat(40)}`].join('\r\n')) });
+    // 42'nin kayıtlı sonucu dosyadakinden farklı: önce sorulur, vazgeçilirse hiçbir şey yazılmaz
+    page.once('dialog', (d) => { expect(d.message()).toContain('1 öğrencinin'); d.dismiss(); });
+    await page.locator('#im-run').click();
+    await expect(page.locator('#kp-status')).toContainText('Aktarılmadı');
+    expect((await all(page, 'sonuc'))[0].answers).toBe('A'.repeat(40));
+    page.once('dialog', (d) => d.accept());
     await page.locator('#im-run').click();
     await expect(page.locator('#kp-status')).toContainText('2 sonuç "Birinci" sınavına aktarıldı');
     await expect(page.locator('#kp-status')).toContainText('birden çok kez geçen numaralar (ilk satırları alındı, kontrol edin): 42');

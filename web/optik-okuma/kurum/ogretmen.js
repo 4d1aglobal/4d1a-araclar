@@ -1,7 +1,7 @@
 // Öğretmen raporu (ders × şube × soru × kazanım) ve veli görüşmesi sayfası için hesaplar.
 // Saf hesap; DOM'a ve ağa dokunmaz.
 import { LET } from '../logic.js';
-import { rowsInA, effKey } from './analiz.js';
+import { rowsInA, effKey, tekil } from './analiz.js';
 
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
 const coll = new Intl.Collator('tr', { numeric: true });
@@ -13,7 +13,7 @@ const coll = new Intl.Collator('tr', { numeric: true });
  * Şube oranları ders ve soru başına doğru yüzdesidir (0–1). Çeldirici: en çok işaretlenen yanlış şık.
  */
 export function teacherReport(exam, rows) {
-  const ok = rows.filter((x) => x.ev && x.ev.ok);
+  const ok = tekil(rows).filter((x) => x.ev && x.ev.ok);
   const secs = (exam.sections || []).length ? exam.sections : [{ name: 'Toplam', from: 1, to: exam.n }];
   const subeler = [...new Set(ok.map((x) => x.sinif || '—'))].sort(coll.compare);
   const inA = rowsInA(exam, ok), key = effKey(exam, 'A'), codes = exam.kazanim || [];
@@ -21,7 +21,9 @@ export function teacherReport(exam, rows) {
   return secs.map((sec, si) => {
     const q = sec.to - sec.from + 1;
     const netOf = (x) => ((exam.sections || []).length ? x.ev.secs[si].net : x.ev.net);
-    const grp = (list) => ({ n: list.length, net: mean(list.map(netOf)), oran: list.length ? mean(list.map(netOf)) / q : null });
+    // oran, geçerli soru sayısına göredir: iptal edilen sorular başarıyı düşük göstermesin
+    const evOf = (x) => ((exam.sections || []).length ? x.ev.secs[si] : x.ev), oranOf = (x) => { const e = evOf(x), c = e.cnt ?? q; return c ? e.net / c : null; };
+    const grp = (list) => ({ n: list.length, net: mean(list.map(netOf)), oran: mean(list.map(oranOf).filter((v) => v != null)) });
     const subeRows = subeler.map((c) => ({ sinif: c, ...grp(ok.filter((x) => (x.sinif || '—') === c)) }));
     const sorular = [];
     for (let i = sec.from - 1; i < sec.to; i++) {
@@ -55,26 +57,29 @@ export function flagQuestion(s) {
 }
 
 /**
- * Veli görüşmesi için tek sayfa verisi. series: [{ exam, rows }] tarih sırasıyla (rows: ev, sinif). no: öğrenci numarası.
+ * Veli görüşmesi için tek sayfa verisi. series: [{ exam, rows }] tarih sırasıyla (rows: ev, sinif). no: öğrenci numarası,
+ * sinif: şubesi. Öğrencinin şubesinden kimsenin girmediği sınavlar (başka sınıf düzeyi) sayfaya yazılmaz.
  * Döner: { sinavlar:[{ ad, tarih, net, sira, kurumN, subeSira, subeN, katilim }], dersler:[{ ad, oranlar:[..], son, ort, kurumOrt }],
  *          zayifKazanim:[{ kod, dogru, toplam }], gucluDers, zayifDers, bosEgilim }
  * Ders eşleşmesi ders adına göredir (sınavlar arasında aynı adlı dersler birleşir).
  */
-export function parentSheet(no, series) {
+export function parentSheet(no, allSeries, sinif = '') {
+  const series = allSeries.filter(({ rows }) => rows.some((x) => x.no === no || (sinif && x.sinif === sinif)) || !rows.some((x) => x.sinif) || !sinif);
   const sinavlar = [], dersMap = new Map(), kaz = new Map();
   let bosSon = 0, bosIlk = 0, bosN = 0;
   series.forEach(({ exam, rows }, ei) => {
     const ok = rows.filter((x) => x.ev && x.ev.ok), me = ok.find((x) => x.no === no);
     sinavlar.push(me ? { ad: exam.ad, tarih: exam.tarih || '', net: me.ev.net, puan: me.ev.puan, sira: me.sira || null, kurumN: me.kurumN || ok.length, subeSira: me.subeSira || null, subeN: me.subeN || null, katilim: true }
-      : { ad: exam.ad, tarih: exam.tarih || '', katilim: false });
+      : { ad: exam.ad, tarih: exam.tarih || '', katilim: false, puanlanamadi: rows.some((x) => x.no === no) });
     if (!me) return;
     (exam.sections || []).forEach((sec, si) => {
-      const q = sec.to - sec.from + 1; if (q < 3) return;
+      const oran = (x) => { const e = x.ev.secs[si], c = e.cnt ?? sec.to - sec.from + 1; return c ? e.net / c : null; };
+      const q = me.ev.secs[si].cnt ?? sec.to - sec.from + 1; if (q < 3) return;
       const name = String(sec.name).trim();
       if (!dersMap.has(name)) dersMap.set(name, { ad: name, oranlar: new Array(series.length).fill(null), kurum: new Array(series.length).fill(null) });
       const d = dersMap.get(name);
-      d.oranlar[ei] = me.ev.secs[si].net / q;
-      d.kurum[ei] = mean(ok.map((x) => x.ev.secs[si].net)) / q;
+      d.oranlar[ei] = oran(me);
+      d.kurum[ei] = mean(ok.map(oran).filter((v) => v != null));
     });
     // kazanımlar (A sırasına çevrilmiş cevaplarla)
     const [mine] = rowsInA(exam, [me]), key = effKey(exam, 'A'), codes = exam.kazanim || [];

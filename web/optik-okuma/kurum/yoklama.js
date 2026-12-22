@@ -1,7 +1,7 @@
 // Yoklama / etüt formu: sınıf listesi basılı A4 form, öğretmen yalnızca gelmeyen, geç gelen ya da izinli öğrenciyi işaretler.
 // Saf hesap; DOM'a ve ağa dokunmaz. Ölçüler milimetredir. Köşe işaretleri ve yön çubuğu cevap kâğıdıyla aynı yerdedir
 // (logic.js MC, MK, ORI); böylece sayfa aynı okuma hattıyla düzeltilir, yuvarlaklar bu dosyadaki düzene göre okunur.
-import { project, FILL, MAYBE } from '../logic.js';
+import { project, FILL, MAYBE, faintLimit } from '../logic.js';
 
 const MC = [[12, 12], [198, 12], [198, 285], [12, 285]], MK = 7;
 const ORI = { x: 21, y: 9.5, w: 14, h: 5 };
@@ -80,7 +80,14 @@ export function readMarks(g, w, h, H, count) {
   const vals = [];
   for (let i = 0; i < count; i++) vals.push(STATUS.map((_, k) => { const [x, y] = rowBubble(i, k); return dk(disc(x, y, ROW.samp)); }));
   const all = vals.flat().sort((a, b) => a - b), base = all.length ? all[Math.floor(all.length / 2)] : 0;
-  return vals.map((v) => decide(v.map((x) => x - base)));
+  // çok açık "Yok" işareti sessizce "Geldi" okunmasın: boşların dalgalanmasının belirgin üstündeki iz kontrole düşer
+  const fl = vals.length >= 8 ? faintLimit(vals, STATUS.length) : null;
+  return vals.map((v) => {
+    const d = decide(v.map((x) => x - base));
+    if (d.st !== 'V' || !fl) return d;
+    const iz = v.map((x, k) => x - fl.base[k]), top = iz.indexOf(Math.max(...iz));
+    return iz[top] >= fl.lim ? { ...d, st: STATUS[top], supheli: true } : d;
+  });
 }
 
 /** Bir satırın kararı: hiç işaret yoksa geldi; tek işaret o durum; iki ya da daha çok işaret ya da silik işaret kontrol ister. */

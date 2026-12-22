@@ -127,7 +127,7 @@ export const bookletOpt = (exam) => (exam && exam.booklet ? (exam.books === 4 ? 
 
 /** Tek sonucun değerlendirmesi. P: puan türü parametreleri (yoksa puan hesaplanmaz). */
 export function evaluate(exam, r, P) {
-  const key = keyOf(exam, r), ans = strToAns(r.answers);
+  const key = keyOf(exam, r), ans = strToAns(String(r.answers || '').padEnd(exam.n || 0, ' ')); // kısa kâğıdın eksik soruları boş sayılır, sınav küçülmez
   if (!key) return { ok: false, D: 0, Y: 0, B: 0, cnt: 0, net: 0, yuzde: 0, secs: [], puan: null };
   const rule = exam.iptalKural, t = scoreRule(ans, key, exam.penalty, rule);
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
@@ -182,7 +182,8 @@ export function rank(rows, by = 'net') {
 const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 /** Grup ortalamaları: genel ve ders netleri. */
 export function averages(rows) {
-  const ok = rows.filter((x) => x.ev.ok);
+  // numarası okunamamış kâğıt sıralamaya girmediği gibi ortalamaya da girmez (aynı kâğıt iki kez okunmuş olabilir)
+  const ok = rows.filter((x) => x.ev.ok && !x.eslesmedi);
   const secN = ok.length ? ok[0].ev.secs.length : 0, secs = [];
   for (let i = 0; i < secN; i++) secs.push(avg(ok.map((x) => x.ev.secs[i].net)));
   const puanlar = ok.map((x) => x.ev.puan).filter((p) => p != null);
@@ -201,6 +202,8 @@ export function rowsInA(exam, rows) {
     return a == null ? null : { ...x, answers: a };
   }).filter(Boolean);
 }
+/** Soru istatistiğine girecek kâğıtlar: iki kez okunmuş olabilecek numarasız kopya sayılmaz. */
+export const tekil = (rows) => rows.filter((x) => !(x.eslesmedi && x.olasiTekrar));
 /**
  * Soru analizi. Kitapçıklı sınavda yalnızca A kitapçığı (ve türü boş olmayan) kâğıtlar katılır, çünkü B'de soru sırası farklıdır.
  * Döner: her soru için { q, key, dogru (oran), dagilim: {A:..,E:..,bos,gecersiz}, ayirt (üst %27 − alt %27 doğru oranı),
@@ -208,7 +211,7 @@ export function rowsInA(exam, rows) {
  * seçilen yanlış şık, yoksa ''), zorluk }.
  */
 export function itemAnalysis(exam, rows) {
-  const use = rowsInA(exam, rows);
+  const use = rowsInA(exam, tekil(rows));
   const key = effKey(exam, 'A'), n = exam.n, out = [];
   if (!use.length) return out;
   const right = (x, q) => x.answers[q] === key[q];
@@ -252,7 +255,7 @@ function corr(a, b) {
  * KR-20 en az 5 kâğıt ve 5 soru ister; daha azında null döner.
  */
 export function testStats(exam, rows) {
-  const use = rowsInA(exam, rows), key = effKey(exam, 'A');
+  const use = rowsInA(exam, tekil(rows)), key = effKey(exam, 'A');
   const qs = []; for (let q = 0; q < exam.n; q++) if (LET.includes(key[q] || '-')) qs.push(q);
   const N = use.length, K = qs.length;
   if (N < 5 || K < 5) return { n: N, k: K, ort: null, ss: null, kr20: null, sem: null, yorum: '', ga: null, dersler: [], fark: null };
@@ -306,10 +309,11 @@ export function feldtCI(alpha, N, K) {
 export function outcomeAnalysis(exam, rows) {
   const codes = exam.kazanim || [], map = new Map();
   codes.forEach((c, q) => { c = String(c || '').trim(); if (!c) return; if (!map.has(c)) map.set(c, []); map.get(c).push(q); });
-  const use = rowsInA(exam, rows), key = effKey(exam, 'A');
+  const use = rowsInA(exam, tekil(rows)), key = effKey(exam, 'A');
   const out = [];
   for (const [kod, qs] of map) {
     const valid = qs.filter((q) => LET.includes(key[q] || '-'));
+    if (!valid.length) continue; // bütün soruları iptal edilen kazanım "%0 başarı" diye en üste yazılmasın
     const per = new Map(); let tot = 0;
     use.forEach((x) => { const r = valid.length ? valid.filter((q) => x.answers[q] === key[q]).length / valid.length : 0; per.set(x.no, r); tot += r; });
     out.push({ kod, sorular: qs, gecerli: valid.length, basari: use.length ? tot / use.length : 0, ogrenci: per });
@@ -320,9 +324,15 @@ export function outcomeAnalysis(exam, rows) {
 /** "1-5: T.8.1.1" ya da her satıra bir kod (soru sırasıyla) biçimindeki metni kazanım dizisine çevirir. */
 export function parseOutcomes(text, n) {
   const out = new Array(n).fill(''), errors = [];
-  const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const raw = String(text || '').replace(/\s+$/, '').split(/\r?\n/).map((l) => l.trim()), lines = raw.filter(Boolean);
   const ranged = lines.some((l) => /^\d+\s*(-\s*\d+)?\s*[:;\t]/.test(l));
-  if (!ranged) { lines.slice(0, n).forEach((l, i) => { out[i] = l; }); return { list: out, errors }; }
+  if (!ranged) {
+    // her satır bir soru: aradaki boş satır "bu sorunun kazanımı yok" demektir, sonraki kazanımlar yukarı kaymaz.
+    // Dolu satır sayısı soru sayısına eşitse boş satırlar yalnızca dersleri ayırıyordur.
+    const seq = lines.length === n ? lines : raw;
+    if (seq.length > n) errors.push(`${seq.length} satır var, sınav ${n} soruluk; fazlası alınmadı. Soruların yerini kontrol edin.`);
+    seq.slice(0, n).forEach((l, i) => { out[i] = l; }); return { list: out, errors };
+  }
   lines.forEach((l, i) => {
     const m = /^(\d+)\s*(?:-\s*(\d+))?\s*[:;\t]\s*(.+)$/.exec(l);
     if (!m) { errors.push(`${i + 1}. satır anlaşılamadı: "${l}".`); return; }
@@ -333,12 +343,15 @@ export function parseOutcomes(text, n) {
   return { list: out, errors };
 }
 
+/** Netleri birbiriyle karşılaştırılabilir sınavlar aynı türdendir (TYT neti ile AYT neti karşılaştırılmaz). */
+export const examType = (ex) => `${ex.sablon || ''}|${ex.scoreType || ''}|${ex.n || 0}`;
+
 /** Öğrencinin sınavlar boyunca gelişimi: [{ examId, ad, tarih, net, puan, sira, kurumN }] tarih sırasıyla. */
 export function progressOf(no, examRows) {
   const out = [];
   for (const { exam, rows } of examRows) {
     const x = rows.find((r) => r.no === no); if (!x || !x.ev.ok) continue;
-    out.push({ examId: exam.id, ad: exam.ad, tarih: exam.tarih || '', net: x.ev.net, puan: x.ev.puan, sira: x.sira, kurumN: x.kurumN, secs: x.ev.secs });
+    out.push({ examId: exam.id, tip: examType(exam), ad: exam.ad, tarih: exam.tarih || '', net: x.ev.net, puan: x.ev.puan, sira: x.sira, kurumN: x.kurumN, secs: x.ev.secs });
   }
   return out.sort((a, b) => String(a.tarih).localeCompare(String(b.tarih)));
 }
@@ -485,14 +498,23 @@ export function outcomesFromRows(rows, n) {
   const col = (re, not) => H.findIndex((c) => re.test(c) && !(not && not.test(c)));
   const iQ = col(/^soru|^s\.? ?no$|^sıra$/, /kazanım|konu|kod/), iCode = col(/kod/), iName = col(/kazanım|kazanim|konu|hedef/, /kod/);
   const iDers = col(/^ders|^test|^alan/), iKey = col(/cevap|anahtar|doğru/);
-  const items = [];
+  const all = [];
   for (let i = hi + 1; i < rows.length; i++) {
     const r = rows[i] || [], q = parseInt(String(r[iQ] ?? '').trim(), 10);
-    if (!q) continue;
-    if (q < 1 || q > n) { errors.push(`${i + 1}. satır: soru ${q}, sınav ${n} soruluk.`); continue; }
+    if (!q || q < 1) continue;
     const kz = [iCode >= 0 ? String(r[iCode] ?? '').trim() : '', iName >= 0 ? String(r[iName] ?? '').trim() : ''].filter(Boolean).join(' ').replace(/\s+/g, ' ');
-    items.push({ q, kz, ders: iDers >= 0 ? String(r[iDers] ?? '').trim() : '', cevap: iKey >= 0 ? String(r[iKey] ?? '').trim().toLocaleUpperCase('tr-TR') : '' });
+    all.push({ i, q, kz, ders: iDers >= 0 ? String(r[iDers] ?? '').trim() : '', cevap: iKey >= 0 ? String(r[iKey] ?? '').trim().toLocaleUpperCase('tr-TR') : '' });
   }
+  // soru numarası her derste 1'den başlıyorsa dersler art arda eklenir (Türkçe 1–20, Matematik 21–40); yoksa ikinci dersin
+  // kazanımları ilk dersin üstüne yazılırdı
+  let note = '';
+  if (new Set(all.map((x) => x.q)).size < all.length) {
+    let off = 0, max = 0, last = 0, ok = true;
+    for (const x of all) { if (x.q <= last) { if (x.q !== 1) ok = false; off += max; max = 0; } last = x.q; max = Math.max(max, x.q); x.q += off; }
+    if (!ok) return { kazanimText: '', key: '', sectionsText: '', count: 0, errors: ['Aynı soru numarası birden çok satırda geçiyor. Soruları 1\'den başlayıp kesintisiz numaralayın.'] };
+    note = 'Dosyada soru numarası her derste 1\'den başladığı için dersler art arda eklendi; soru aralıklarını kontrol edin.';
+  }
+  const items = all.filter((x) => { if (x.q > n) errors.push(`${x.i + 1}. satır: soru ${x.q}, sınav ${n} soruluk.`); return x.q <= n; });
   items.sort((a, b) => a.q - b.q);
   const kazanimText = items.filter((x) => x.kz).map((x) => `${x.q}: ${x.kz}`).join('\n');
   let key = '';
@@ -500,7 +522,7 @@ export function outcomesFromRows(rows, n) {
   // ardışık aynı ders → "Ders baş-son"
   const secs = [];
   for (const x of items) { if (!x.ders) continue; const last = secs[secs.length - 1]; if (last && last.ad === x.ders && x.q === last.son + 1) last.son = x.q; else secs.push({ ad: x.ders, bas: x.q, son: x.q }); }
-  return { kazanimText, key, sectionsText: secs.map((s) => `${s.ad} ${s.bas}-${s.son}`).join('\n'), count: items.filter((x) => x.kz).length, errors };
+  return { kazanimText, key, sectionsText: secs.map((s) => `${s.ad} ${s.bas}-${s.son}`).join('\n'), count: items.filter((x) => x.kz).length, errors, note };
 }
 
 /** Telefonu toplu SMS biçimine çevirir (905XXXXXXXXX); Türkiye cep numarası değilse ''. */

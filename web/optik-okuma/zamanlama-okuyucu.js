@@ -9,6 +9,7 @@
 // Şablon bir "ızgara haritası"dır: satır/sütun numaralarıyla alanlar. Cihaz okuyucuların koordinat tanım
 // dosyaları da (FMT) aynı bilgiyi satır/sütun olarak taşır; bu yüzden ileride FMT içe alma bu biçime çevrilir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
+import { FILL, MAYBE, digitOf, joinDigits, faintLimit } from './logic.js';
 
 /** Varsayılan ölçüler (mm). Şablon bunları ezebilir. 1/6 inç = 4,233 mm cihaz formlarında yaygın adımdır. */
 export const VARSAYILAN = {
@@ -258,6 +259,9 @@ export function zamanlamaOku(g, w, h, tpl) {
   }
   if (isaretli && kayik / isaretli > 0.05) uyarilar.push('Bazı işaretler yuvarlağın ortasından kaymış görünüyor; sonuçları kontrol edin.');
   const { n, choices } = sablonDenetle(tpl);
+  // çok açık işaret: eşiğin altında ama boş yuvarlakların kendi dalgalanmasının belirgin üstündeyse sessizce boş sayılmaz
+  const soluk = new Map();
+  for (const k of new Set(cevapDeger.map((x) => x.vs.length))) { const rows = cevapDeger.filter((x) => x.vs.length === k).map((x) => x.vs); if (rows.length >= 8) soluk.set(k, faintLimit(rows, k)); }
   const answers = Array.from({ length: n }, () => ({ a: '', f: [], s: 'bos' }));
   for (const { q, vs } of cevapDeger) {
     const ord = vs.map((_, j) => j).sort((x, y) => vs[y] - vs[x]);
@@ -269,6 +273,7 @@ export function zamanlamaOku(g, w, h, tpl) {
       // silinti: biri belirgin koyu, öteki yarı silinmiş
       if (top - sec > 0.3 && sec < esik + 0.12) { a = HARF[ord[0]]; s = 'silinti'; } else { a = '*'; s = 'cift'; }
     } else if (top >= supheliAlt) { a = ''; s = 'supheli'; }
+    else { const fl = soluk.get(vs.length); if (fl && vs.some((v, j) => v - fl.base[j] >= fl.lim)) s = 'supheli'; }
     answers[q] = { a, f: vs.map((v) => Math.round(v * 100) / 100), s };
   }
   // inceleme ekranı için her sorunun şık merkezleri (görüntü pikseli) ve yarıçap
@@ -278,13 +283,17 @@ export function zamanlamaOku(g, w, h, tpl) {
   let no = '', booklet = '';
   for (const f of alanlar) {
     if (f.tur === 'numara') {
-      for (const col of alanHucreleri(f)) {
-        const vs = col.map(koyu), ord = vs.map((_, j) => j).sort((x, y) => vs[y] - vs[x]);
-        // tek ve belirgin işaret → rakam; eşiği geçen iki işaret → '?' (panel bu kâğıdı kayda almadan sorar); boş → ' '
-        const dolu = vs.filter((v) => v >= esik).length;
-        no += dolu === 1 ? String(ord[0]) : dolu > 1 ? '?' : ' ';
-      }
-      if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında iki rakam işaretli sütun var.');
+      // tek ve belirgin işaret → rakam; iki işaret ya da soluk işaret → '?' (sütun boş sayılıp numara kısalırsa kâğıt başka
+      // öğrenciye yazılırdı). Koyuluk, kâğıdın eşiği FILL'e oturacak biçimde ölçeklenir; karar öteki okuyucularla aynıdır.
+      // Soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır (basılı rakamların koyuluğu farklıdır).
+      const D = alanHucreleri(f).map((col) => col.map(koyu)), lim = Math.min(...[...soluk.values()].map((x) => x.lim), 1);
+      const baski = D[0].map((_, d) => D.map((v) => v[d]).sort((x, y) => x - y)[Math.floor((D.length - 1) / 4)]);
+      no = joinDigits(D.map((vs) => {
+        const bos = Math.min(vs.slice().sort((x, y) => x - y)[Math.floor((vs.length - 1) / 2)], esik * 0.6);
+        const kat = FILL / (esik - bos), yumusak = Math.max(kat, lim < 1 ? MAYBE / (1.3 * lim) : 0);
+        return digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak));
+      }));
+      if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında emin olunamayan hane var.');
     } else if (f.tur === 'kitapcik') {
       const vs = alanHucreleri(f).map(koyu), ok = vs.map((v, j) => [v, j]).filter(([v]) => v >= esik);
       booklet = ok.length === 1 ? f.secenek[ok[0][1]] : '';
@@ -294,7 +303,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   const supheli = answers.filter((x) => x.s === 'supheli' || x.s === 'silinti').length;
   if (supheli) uyarilar.push(`${supheli} soru kontrol edilmeli (hafif ya da silinmiş işaret).`);
   return {
-    ok: true, n, choices, answers, geo, no: no.trimEnd(), booklet, esik: Math.round(esik * 100) / 100,
+    ok: true, n, choices, answers, geo, no, booklet, esik: Math.round(esik * 100) / 100,
     kalite: { izSayisi: tr.izler.length, egimDerece: Math.round(Math.atan(tr.egim) * 1800 / Math.PI) / 10, dpi: Math.round(dpi), ters },
     uyarilar,
   };

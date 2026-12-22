@@ -21,7 +21,7 @@ function show() {
   const tile = (l, v) => { const t = el('div'); t.append(el('span', l), el('b', String(v))); tiles.append(t); };
   tile('Doğru', d.t.D); tile('Yanlış', d.t.Y); tile('Boş', d.t.B); tile('Net', fmt(d.t.n));
   if (d.t.p != null) tile(d.s.p || 'Puan', fmt(d.t.p));
-  if (Array.isArray(d.y)) { tile('Yazılı puan', fmt(d.y[0])); tile(`Toplam (${fmt(d.y[2])} üzerinden)`, fmt(d.y[1])); }
+  if (Array.isArray(d.y)) { tile('Yazılı puan', d.y[3] ? 'eksik' : fmt(d.y[0])); tile(`Toplam (${fmt(d.y[2])} üzerinden)`, fmt(d.y[1])); }
   if (d.t.sk) tile('Kurum sırası', `${d.t.sk}/${d.t.kN}`);
   if (d.t.ss) tile('Şube sırası', `${d.t.ss}/${d.t.sN}`);
   body.append(tiles);

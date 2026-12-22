@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, project, digitOf, joinDigits, faintLimit } from './logic.js';
+import { FILL, MAYBE, project, digitOf, joinDigits, emptyLevels, faintLimit } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -223,7 +223,6 @@ function discMean(g, w, h, H, cx, cy, r) {
   }
   return n ? s / n : 255;
 }
-const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 
 /**
  * Taranan sayfayı şablona göre okur. gray: Uint8Array (şablonun kanalıyla üretilmiş). Döner: logic.readPage ile aynı biçimde sonuç
@@ -255,8 +254,7 @@ export function readWithTemplate(g, w, h, tpl) {
   for (const f of info.cevap) {
     const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62;
     const vals = C.map((row) => row.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))));
-    const base = [];
-    for (let k = 0; k < f.sik; k++) base.push(f.adet >= 8 ? median(vals.map((v) => v[k])) : median(vals.flat()));
+    const base = emptyLevels(vals, f.sik);
     const fl = f.adet >= 8 ? faintLimit(vals, f.sik) : null; // kısa alanda gürültü ölçülemez
     for (let i = 0; i < f.adet; i++) {
       const sc = vals[i].map((v, k) => v - base[k]), ord = sc.map((s, j) => j).sort((p, q) => sc[q] - sc[p]);

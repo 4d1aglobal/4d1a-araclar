@@ -351,13 +351,31 @@ function sheetThreshold(all, base) {
  * Dalgalanma tabanın altında kalan yarıdan ölçülür; işaretler bu yarıyı etkilemez. Döner: { base: [şık], lim }.
  */
 var FAINT = 0.045;
-function faintLimit(rows, choices) {
-  var base = [], low = [], i, k;
+/*
+ * Boş yuvarlakların koyuluğu, şık başına. Öğrencilerin yarısından çoğu aynı şıkkı işaretlediyse (kısa test, "hepsi A")
+ * şık sütununun ortancası işaretin kendisidir; taban ondan alınırsa işaretler silinip boş okunur. Bu yüzden sütun tabanı
+ * bütün alanın boş düzeyiyle sınanır. Her soruda çoğu yuvarlağı karalanmış kâğıtta da en açık yuvarlaklar esas alınır.
+ */
+function emptyLevels(rows, choices, tol) {
+  tol = tol || 0.1; // basılı harflerin koyuluk farkı için pay (yayınevi formlarında büyük, kendi formumuzda küçük)
+  var up = function (a, b) { return a - b; }, all = [], out = [], k;
+  rows.forEach(function (r) { for (var j = 0; j < choices; j++) all.push(r[j]); });
+  if (!all.length) return out;
+  all.sort(up);
+  var g = all[Math.floor(all.length * (1 - 1 / choices) / 2)], low = all[Math.floor(all.length * 0.1)];
+  if (g > low + 0.25) g = low; // yuvarlakların çoğu dolu
+  if (g > 0.5) g = 0.1; // hepsi dolu
   for (k = 0; k < choices; k++) {
-    var col = rows.map(function (r) { return r[k]; }).sort(function (a, b) { return a - b; });
-    base.push(col[Math.floor(col.length * 0.4)]);
-    for (i = 0; i < col.length; i++) if (col[i] < base[k]) low.push(base[k] - col[i]);
+    if (rows.length < 8) { out.push(g); continue; }
+    var col = rows.map(function (r) { return r[k]; }).sort(up), b = col[Math.floor(col.length * 0.4)];
+    if (b > g + tol) { col = col.filter(function (v) { return v <= g + tol; }); b = col.length > 4 ? col[Math.floor(col.length / 2)] : g; }
+    out.push(b);
   }
+  return out;
+}
+function faintLimit(rows, choices, tol) {
+  var base = emptyLevels(rows, choices, tol), low = [];
+  rows.forEach(function (r) { for (var k = 0; k < choices; k++) if (r[k] < base[k]) low.push(base[k] - r[k]); });
   low.sort(function (a, b) { return a - b; });
   return { base: base, lim: Math.max(FAINT, 3 * (low[Math.floor(low.length * 0.68)] || 0)) };
 }
@@ -467,9 +485,12 @@ function readPage(g, w, h, fallback) {
     return t < 0 ? 0 : t > 1 ? 1 : t;
   }
   all.sort(function (a, b) { return a - b; });
-  var base = all[Math.floor(all.length / 2)];
+  var base = all[Math.floor(all.length / 2)], dip = all[Math.floor(all.length * 0.1)];
+  // her soruda şıkların çoğu karalanmışsa ortanca işaretin kendisidir: kâğıt sessizce "boş" okunmasın, sorular çift işaret olsun
+  if (base > dip + 0.25) base = dip;
+  if (base > 0.5) base = 0.1;
   var thr = sheetThreshold(all, base), gain = FILL / thr; // eşik FILL'e oturacak biçimde ölçeklenir; kararlar ve renkler aynı kalır
-  var fl = faintLimit(vals, choices);
+  var fl = faintLimit(vals, choices, 0.05);
   var answers = [];
   for (i = 0; i < n; i++) {
     var sc = vals[i].map(function (v) { return (v - base) * gain; }), ord = sc.map(function (s, j) { return j; }).sort(function (a, b) { return sc[b] - sc[a]; });
@@ -617,4 +638,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { faintLimit, digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { emptyLevels, faintLimit, digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
