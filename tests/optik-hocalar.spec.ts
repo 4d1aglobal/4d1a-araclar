@@ -228,4 +228,34 @@ test.describe('Optik Okuma hoca incelemesi: kurum paneli', () => {
     const csv = readFileSync((await d.path())!, 'utf8');
     expect(csv).toContain(";'=1+1;");
   });
+
+  test('yazılı puan girilirken ekran yenilenirse yazılan puan ve imleç kaybolmaz', async ({ page }) => {
+    const X = exam(1, 'Yazılı', { yazili: [{ ad: '1. soru', max: 20 }, { ad: '2. soru', max: 30 }] });
+    await panel(page, { ogrenci: [ELIF, MERT], sinav: [X], sonuc: [{ sinavId: 1, no: '101', answers: KEY }, { sinavId: 1, no: '102', answers: KEY }] });
+    await page.locator('#tab-sonuc').click();
+    const row = (ad: string) => page.locator('#yz-rows tr', { hasText: ad }).locator('input');
+    const redraw = async () => {
+      await page.locator('#yz-rows').evaluate((tb) => { (tb.firstElementChild as any).dataset.eski = '1'; window.dispatchEvent(new CustomEvent('kp-reload')); });
+      await expect(page.locator('#yz-rows tr[data-eski]')).toHaveCount(0);
+    };
+    await expect(row('Elif')).toHaveCount(2);
+    // yarım yazılmış puan yenilemeden sonra durur, yazmaya kaldığı yerden devam edilir
+    await row('Elif').first().click(); await page.keyboard.type('1');
+    await redraw();
+    await expect(row('Elif').first()).toBeFocused(); await expect(row('Elif').first()).toHaveValue('1');
+    await page.keyboard.type('5');
+    await redraw();
+    await page.keyboard.press('Tab'); // yeniden çizilen hücreden çıkınca da kaydedilir
+    await expect.poll(async () => (await all(page, 'sinav'))[0].yaziliPuan).toEqual({ 101: [15, null] });
+    // kayıt ile yenileme aynı anda: ekranda eski puan kalmaz
+    for (let i = 1; i <= 8; i++) {
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent('kp-reload')));
+      await page.waitForTimeout(40 + i * 3);
+      await row('Mert').first().fill(String(i)); await row('Mert').first().press('Enter');
+      await row('Mert').nth(1).fill(String(i + 10)); await row('Mert').nth(1).press('Tab');
+      await expect.poll(async () => (await all(page, 'sinav'))[0].yaziliPuan[102]).toEqual([i, i + 10]);
+      await expect(row('Mert').first()).toHaveValue(String(i)); await expect(row('Mert').nth(1)).toHaveValue(String(i + 10));
+      await expect(page.locator('#yz-rows tr', { hasText: 'Mert' }).locator('td').last()).toHaveText(String(50 + 2 * i + 10));
+    }
+  });
 });
