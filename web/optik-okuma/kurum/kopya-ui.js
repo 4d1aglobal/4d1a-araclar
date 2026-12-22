@@ -22,7 +22,7 @@ async function run() {
   const rows = (await DB.byExam(ex.id)).map((r) => ({ ...r, ev: evaluate(ex, r, null) }));
   const sameHall = $('an-cw-salon').checked && !!ex.salon;
   const res = commonWrong(ex, rows, { plan: ex.salon, minOrtak: +$('an-cw-min').value, sameHall });
-  const label = (no) => { const s = byNo.get(no); return s && s.ad ? `${s.ad} (${no})` : String(no); };
+  const label = (no) => { const s = byNo.get(no); return s && s.ad ? `${s.ad} (${no})` : String(no).startsWith('?') ? 'numarası okunamayan kâğıt' : String(no); };
   const where = (p) => { if (!ex.salon) return '–'; const A = ex.salon.atama || {}, a = A[p.a], b = A[p.b]; if (!a || !b) return 'planda yok'; const h = ex.salon.salonlar; return p.ayniSalon ? `${h[a[0]].ad}, sıra ${a[1]} ve ${b[1]}` : `${h[a[0]].ad} / ${h[b[0]].ad}`; };
   last = { ex, list: res.pairs.map((p) => ({ ...p, adA: label(p.a), adB: label(p.b), yer: where(p) })) };
   const tb = $('an-cw-rows'); tb.textContent = '';

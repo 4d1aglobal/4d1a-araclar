@@ -6,7 +6,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Değerlendirilmiş sonuçtan ders koduna göre netler: { kod: net }. */
 export function netsByCode(ev) {
   const out = {}; if (!ev || !ev.ok) return out;
-  for (const s of ev.secs || []) if (s.code) out[s.code] = (out[s.code] || 0) + s.net;
+  for (const s of ev.secs || []) if (s.code) out[s.code] = (out[s.code] || 0) + (s.netPuan ?? s.net); // iptal kuralıyla ölçeklenen net: karnedeki puanla aynı
   return out;
 }
 
@@ -55,8 +55,9 @@ export function obpOf(st, P) {
 export function combineSessions(tytRows, aytRowsList, P, students = null) {
   const byNo = new Map();
   const get = (no) => { if (!byNo.has(no)) byNo.set(no, { no, tytN: null, aytN: {} }); return byNo.get(no); };
-  for (const r of tytRows) if (r.ev && r.ev.ok) get(r.no).tytN = netsByCode(r.ev);
-  for (const rows of aytRowsList) for (const r of rows) if (r.ev && r.ev.ok) { const g = get(r.no), nn = netsByCode(r.ev); for (const k in nn) g.aytN[k] = Math.max(g.aytN[k] ?? -1e9, nn[k]); }
+  // numarası okunamamış kâğıt bir öğrenci değildir: sıralamaya girip başkasının sırasını düşürmesin
+  for (const r of tytRows) if (r.ev && r.ev.ok && !r.eslesmedi) get(r.no).tytN = netsByCode(r.ev);
+  for (const rows of aytRowsList) for (const r of rows) if (r.ev && r.ev.ok && !r.eslesmedi) { const g = get(r.no), nn = netsByCode(r.ev); for (const k in nn) g.aytN[k] = Math.max(g.aytN[k] ?? -1e9, nn[k]); }
   const out = [...byNo.values()].map((g) => ({ no: g.no, girdi: { tyt: !!g.tytN, ayt: Object.keys(g.aytN).length > 0 }, ...yksScores(g.tytN || {}, g.aytN, P) }));
   if (students) for (const x of out) {
     const o = obpOf(students.get(String(x.no)), P);

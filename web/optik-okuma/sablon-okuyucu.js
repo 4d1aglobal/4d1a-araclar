@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, project, digitOf, joinDigits } from './logic.js';
+import { FILL, MAYBE, project, digitOf, joinDigits, emptyLevels, faintLimit } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -52,7 +52,8 @@ export function templateInfo(tpl) {
 /** Şablonda eksik ya da çelişkili ne var? Döner: hata metinleri (boşsa şablon kullanılabilir). */
 export function templateProblems(tpl) {
   const e = [], info = templateInfo(tpl), seen = new Map();
-  if ((tpl.isaretler || []).length < 2) e.push('En az iki hizalama işareti seçin (tercihen dört köşeye yakın).');
+  if (tpl.izli) { if (!tpl.izli.izler || tpl.izli.izler.length < 8) e.push('Formun kenarında zamanlama izleri bulunamadı; boş formu düz ve tam tarayın.'); }
+  else if ((tpl.isaretler || []).length < 2) e.push('En az iki hizalama işareti seçin (tercihen dört köşeye yakın).');
   if (!info.cevap.length) e.push('En az bir cevap alanı tanımlayın.');
   for (const f of info.cevap) for (let q = f.bas; q < f.bas + f.adet; q++) {
     if (seen.has(q)) { e.push(`${q}. soru iki alanda birden var.`); break; }
@@ -222,7 +223,6 @@ function discMean(g, w, h, H, cx, cy, r) {
   }
   return n ? s / n : 255;
 }
-const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 
 /**
  * Taranan sayfayı şablona göre okur. gray: Uint8Array (şablonun kanalıyla üretilmiş). Döner: logic.readPage ile aynı biçimde sonuç
@@ -254,17 +254,18 @@ export function readWithTemplate(g, w, h, tpl) {
   for (const f of info.cevap) {
     const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62;
     const vals = C.map((row) => row.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))));
-    const base = [];
-    for (let k = 0; k < f.sik; k++) base.push(f.adet >= 8 ? median(vals.map((v) => v[k])) : median(vals.flat()));
+    const base = emptyLevels(vals, f.sik);
+    const fl = f.adet >= 8 ? faintLimit(vals, f.sik) : null; // kısa alanda gürültü ölçülemez
     for (let i = 0; i < f.adet; i++) {
       const sc = vals[i].map((v, k) => v - base[k]), ord = sc.map((s, j) => j).sort((p, q) => sc[q] - sc[p]);
       const top = sc[ord[0]], sec = f.sik > 1 ? sc[ord[1]] : -1; let F = 0, M = 0;
       for (const s of sc) { if (s >= FILL) F++; if (s >= MAYBE) M++; }
       let pick = -1, st = 'bos';
       if (F >= 2) { pick = -2; st = 'cift'; }
-      else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.5 * top) ? 'supheli' : 'ok'; }
+      else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.4 * top) ? 'supheli' : 'ok'; }
       else if (M === 1) { pick = ord[0]; st = 'supheli'; }
       else if (M >= 2) { pick = -1; st = 'supheli'; }
+      else if (fl && vals[i][ord[0]] - fl.base[ord[0]] >= fl.lim) { pick = ord[0]; st = 'supheli'; } // çok açık iz sessizce boş sayılmaz
       const q = f.bas - 1 + i;
       answers[q] = { pick, st, sc: sc.map((s) => Math.round(s * 100) / 100) };
       geo[q] = { c: C[i], r };

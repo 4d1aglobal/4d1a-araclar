@@ -78,7 +78,10 @@ export function parseLine(line, fields, n) {
   const r = { no: '', ad: '', sinif: '', booklet: '', answers: '' };
   for (const f of fields.slice().sort((a, b) => a.start - b.start)) {
     const v = take(f);
-    if (f.kind === 'no') r.no = v.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    if (f.kind === 'no') {
+      // ortadaki boş ya da okunamamış hane atılıp numara kısaltılmaz: "1 05" 105 numaralı öğrenciye yazılmasın
+      const t = v.trim(); if (/^\d+$/.test(t)) r.no = t.replace(/^0+(?=\d)/, ''); else r.noHata = t;
+    }
     else if (f.kind === 'ad') r.ad = v.trim();
     else if (f.kind === 'sinif') r.sinif = v.trim();
     else if (f.kind === 'kitapcik') { const b = v.trim().toUpperCase(); r.booklet = /^[A-D]$/.test(b) ? b : ''; }
@@ -94,7 +97,7 @@ export function parseDat(text, fields, n) {
   String(text).split(/\r?\n/).forEach((l, i) => {
     if (!l.trim()) return;
     const r = parseLine(l, fields, n);
-    if (!r.no) { errors.push(`${i + 1}. satırda öğrenci numarası yok.`); return; }
+    if (!r.no) { errors.push(r.noHata ? `${i + 1}. satırda numara tam okunmamış ("${r.noHata}").` : `${i + 1}. satırda öğrenci numarası yok.`); return; }
     out.push(r);
   });
   return { list: out, errors };

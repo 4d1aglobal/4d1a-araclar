@@ -75,11 +75,15 @@ test.describe('Optik Okuma yazılı sınav puanlama', () => {
       return ex.yaziliPuan;
     });
     expect(aoa).toEqual({ 101: [15, 22.5], 102: [null, 10] });
+    // 102'nin bir yazılı puanı girilmedi: ilk basış uyarır
+    await page.locator('#rs-csv').click();
+    await expect(page.locator('#kp-error')).toContainText('1 öğrencinin yazılı puanı eksik');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-csv').click()]);
     const csv = (await import('fs')).readFileSync(await dl.path(), 'utf8');
     expect(csv).toContain('1. soru (20)');
     expect(csv).toContain('Toplam puan');
     expect(csv).toMatch(/87[.,]5/);
+    expect(csv).toContain('yazılı puanı eksik');
     expect(external).toEqual([]);
   });
 });

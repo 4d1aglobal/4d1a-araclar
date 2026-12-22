@@ -51,7 +51,7 @@ async function teacherPdf() {
       { color: (ri, ci) => (ci === 4 && d.subeler[ri].net < d.kurum.net ? w.C.red : w.C.ink) });
     const subeler = d.subeler.map((x) => x.sinif), many = subeler.length > 6;
     w.h('Sorular');
-    w.text(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.`, w.M, w.y, { size: 7.5, color: w.C.mute }); w.y -= 6;
+    w.text(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.${d.nA < d.kurum.n ? ` Soru ve kazanım oranları yalnızca A kitapçığındaki ${d.nA} kâğıda göredir.` : ''}`, w.M, w.y, { size: 7.5, color: w.C.mute }); w.y -= 6;
     const shown = subeler.slice(0, 6);
     w.table([{ t: 'Soru', w: 1, align: 'right' }, { t: 'Cevap', w: 1.1 }, { t: 'Kurum', w: 1.3, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.3, align: 'right' })), { t: 'Çeldirici', w: 1.6 }, { t: 'Boş', w: 1, align: 'right' }, { t: 'Bakılacak', w: 2 }],
       d.sorular.map((q) => (q.iptal ? [q.no, 'iptal', '', ...shown.map(() => ''), '', '', ''] : [q.no, q.key, pc(q.kurum), ...shown.map((c) => pc(q.sube[c])), q.celdirici ? `${q.celdirici} (${pc(q.celdiriciOran)})` : '–', pc(q.bos), flagQuestion(q)])),
@@ -89,7 +89,7 @@ function parentPage(w, st, sheet, warns, kurum) {
   const ex = sheet.sinavlar.slice(-8);
   w.h('Denemeler', 10.5);
   w.table([{ t: 'Sınav', w: 4 }, { t: 'Tarih', w: 1.6 }, { t: 'Net', w: 1.3, align: 'right' }, { t: 'Kurum sırası', w: 1.7, align: 'right' }, { t: 'Şube sırası', w: 1.7, align: 'right' }],
-    ex.map((x) => (x.katilim ? [x.ad, dt(x.tarih), f2(x.net), x.sira ? `${x.sira} / ${x.kurumN}` : '–', x.subeSira ? `${x.subeSira} / ${x.subeN}` : '–'] : [x.ad, dt(x.tarih), 'girmedi', '', ''])),
+    ex.map((x) => (x.katilim ? [x.ad, dt(x.tarih), f2(x.net), x.sira ? `${x.sira} / ${x.kurumN}` : '–', x.subeSira ? `${x.subeSira} / ${x.subeN}` : '–'] : [x.ad, dt(x.tarih), x.puanlanamadi ? 'puanlanamadı' : 'girmedi', '', ''])),
     { color: (ri) => (ex[ri].katilim ? w.C.ink : w.C.red), size: 8.5 });
   // dersler
   if (sheet.dersler.length) {
@@ -124,7 +124,7 @@ async function parentPdf(scope) {
   const w = await pdfWriter('Veli görüşmesi'); w.foot = '';
   let n = 0;
   for (const st of list) {
-    const sheet = parentSheet(st.no, used);
+    const sheet = parentSheet(st.no, used, st.sinif);
     if (!sheet.sinavlar.some((x) => x.katilim)) continue;
     parentPage(w, st, sheet, warns.get(st.no) || [], kurum); n++;
   }

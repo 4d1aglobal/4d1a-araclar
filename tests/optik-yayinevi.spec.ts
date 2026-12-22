@@ -110,7 +110,10 @@ test.describe('Optik Okuma yayınevi formu şablonu', () => {
     await page.locator('#fm-modes [data-mode=cevap]').click();
     await page.locator('#fm-adet').fill('20');
     await expect(page.locator('#fm-step')).toContainText('1/3: 1. sorunun A şıkkının');
-    for (const [x, y] of [[201, 781], [351, 779], [199, 1541]]) await clickAt(page, x, y);
+    // çift tıklama iki adımı aynı yuvarlağa bağlamaz
+    await clickAt(page, 201, 781); await clickAt(page, 201, 781);
+    await expect(page.locator('#fm-step')).toContainText('zaten seçildi. 2/3');
+    for (const [x, y] of [[351, 779], [199, 1541]]) await clickAt(page, x, y);
     await expect(page.locator('#fm-bas')).toHaveValue('21');
     await expect(page.locator('#fm-step')).toContainText('21. sorunun A');
     for (const [x, y] of [[651, 779], [803, 781], [650, 1539]]) await clickAt(page, x, y);

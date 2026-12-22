@@ -1,6 +1,7 @@
 // Kurum sekmesi → Yıl devri: şube yükseltme (geri alınabilir), mezunlar, eski sınavların arşivi. Veri bu bilgisayarda kalır.
 import { showError, friendlyError, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { askPassword, yedekGovdesi } from './parola.js';
 import { rolloverPlan, applyRollover, planWarnings, examsBefore } from './yildevri.js';
 
 const $ = (id) => document.getElementById(id);
@@ -64,8 +65,11 @@ async function archive() {
   const list = examsBefore(await DB.all('sinav'), gun);
   if (!list.length) { $('yd-info').textContent = 'Bu tarihten önce sınav yok.'; $('yd-remove').disabled = true; return; }
   // arşiv, o anki bütün verinin yedeğidir: Kurum sekmesindeki "Yedekten geri yükle" ile açılır
+  // arşiv de yedek gibi parolayla şifrelenebilir (öğrenci bilgisi içerir; parola iki kez, inen dosya doğrulanır)
+  const pw = await askPassword({ title: 'Arşivi şifrele', text: 'Arşiv dosyası öğrenci bilgileri içerir. Parola yazarsanız dosya şifrelenir (en az 8 karakter, unutulursa açılamaz). Şifresiz için boş bırakıp Tamam\'a basın.', confirm: true, allowEmpty: true });
+  if (pw === null) return;
   const data = { ...(await DB.backup()), arsiv: { gun, sinavlar: list.map((e) => ({ id: e.id, ad: e.ad, tarih: e.tarih })) } };
-  downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), `optik-arsiv-${gun}.json`);
+  downloadBlob(new Blob([await yedekGovdesi(data, pw)], { type: 'application/json' }), `optik-arsiv-${gun}${pw ? '-sifreli' : ''}.json`);
   archived = { gun, ids: list.map((e) => e.id) };
   $('yd-remove').disabled = false; $('yd-remove').textContent = `${list.length} sınavı panelden kaldır`; delete $('yd-remove').dataset.sure;
   $('yd-info').textContent = `${list.length} sınav arşiv dosyasına yazıldı. Dosyayı güvenli bir yere kaydettiğinizden emin olun; geri yüklemek için "Yedekten geri yükle"yi kullanın.`;

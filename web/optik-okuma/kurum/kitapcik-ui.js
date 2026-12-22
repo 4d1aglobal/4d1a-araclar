@@ -15,7 +15,9 @@ const ascii = (s) => String(s || '').replace(/[çÇ]/g, (c) => (c === 'ç' ? 'c'
   .replace(/[öÖ]/g, (c) => (c === 'ö' ? 'o' : 'O')).replace(/[şŞ]/g, (c) => (c === 'ş' ? 's' : 'S')).replace(/[üÜ]/g, (c) => (c === 'ü' ? 'u' : 'U')).replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'sinav';
 const keyClean = (s) => String(s || '').toUpperCase().replace(/[^A-E-]/g, '');
 
-let exams = [], src = null; // src: { bytes, name, an, previews }
+let exams = [], src = null; // src: { bytes, name, an, grays, file, choices }
+let shown = ''; // ekrandaki sınavın kimliği ve anahtarı: aynıysa yazılmakta olan anahtar ve filigran silinmez
+let reading = 0; // son başlatılan PDF okuması (daha yavaş biten eski okuma yenisinin yerine geçmesin)
 let writeArmed = false;
 
 async function loadExams() {
@@ -25,18 +27,25 @@ async function loadExams() {
   if (!exams.length) sel.append(new Option('Önce "Sınavlar" sekmesinde sınav oluşturun', ''));
   for (const e of exams) sel.append(new Option(`${e.ad}${e.tarih ? ' · ' + new Date(e.tarih).toLocaleDateString('tr-TR') : ''} (${e.n} soru)`, String(e.id)));
   if (keep && exams.some((e) => String(e.id) === keep)) sel.value = keep;
-  examChanged();
+  const ex = exam();
+  if (ex && izOf(ex) === shown) refresh(); else examChanged();
 }
+const izOf = (ex) => JSON.stringify([ex.id, ex.ad, ex.keyA || '', ex.books || 0, ex.choices]);
 const exam = () => exams.find((e) => String(e.id) === $('kt-exam').value);
 
 function examChanged() {
-  const ex = exam();
+  const ex = exam(); shown = ex ? izOf(ex) : '';
   $('kt-key').value = ex ? ex.keyA || '' : '';
   DB.get('ayar', 'kurum').then((k) => { $('kt-wm').value = [k && k.ad, ex && ex.ad].filter(Boolean).join(' · '); }).catch(() => {});
   if (ex) $('kt-books').value = ex.books === 4 ? '4' : '2';
   writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz';
+  // şıklar PDF'te sınavın şık sayısına göre aranır: şık sayısı farklı bir sınava geçilince PDF yeniden incelenir
+  if (ex && src && src.choices !== ex.choices) { const f = src.file; src = null; refresh(); openPdf(f).catch((e) => { setProgress($('kt-progress'), null); fail(e); }); return; }
   refresh();
 }
+
+/** Anahtar sınava uygun mu: soru sayısı kadar ve yalnızca sınavdaki şıklar (fazla ya da eksik harf bütün kitapçık anahtarlarını kaydırır). */
+const keyOk = (keyA, ex) => keyA.length === ex.n && !Array.from(keyA).some((ch) => LET.indexOf(ch) >= ex.choices);
 
 /**
  * Karıştırmada kullanılacak ders aralıkları: sınavda yazılıysa onlar; yoksa PDF'te numaralaması 1'den yeniden başlayan
@@ -47,6 +56,15 @@ function sectionsFor(ex, an) {
   return (an.tests || []).map(([from, to], k) => ({ name: `${k + 1}. test`, from, to }));
 }
 
+/** Kullanıcının "şıkları karıştırılmasın" dediği soru numaraları (A kitapçığına göre; "3, 7, 12-14"). */
+function elleSabit() {
+  const out = new Set();
+  for (const part of String($('kt-keepq').value || '').split(/[,;\s]+/)) {
+    const m = /^(\d{1,3})(?:-(\d{1,3}))?$/.exec(part.trim()); if (!m) continue;
+    for (let q = +m[1]; q <= +(m[2] || m[1]) && q - +m[1] < 200; q++) out.add(q);
+  }
+  return out;
+}
 /** Plan ve anahtarları güncel seçeneklerle hesaplar. */
 function current() {
   const ex = exam(); if (!ex || !src || !src.an.questions.length) return null;
@@ -55,25 +73,26 @@ function current() {
   const plan = makePlan({
     n, choices: ex.choices, books, seed: `${ex.id}|${$('kt-seed').value || 1}`,
     groups: an.groups, sections: sectionsFor(ex, an), shuffleQ: $('kt-q').checked, shuffleC: $('kt-c').checked,
-    canShuffle: (q) => { const x = byNo.get(q); return !!(x && x.choices && !x.keep); },
+    canShuffle: (q) => { const x = byNo.get(q); return !!(x && x.choices && !x.keep && !elleSabit().has(q + 1)); },
   });
   const keyA = keyClean($('kt-key').value), keys = {};
-  for (const L in plan) keys[L] = keyA.length >= n ? keyFor(plan[L], keyA) : '';
+  for (const L in plan) keys[L] = keyOk(keyA, ex) ? keyFor(plan[L], keyA) : '';
   return { ex, an, n, books, plan, keys, keyA, secs: sectionsFor(ex, an) };
 }
 
 function refresh() {
   const ex = exam(), keyA = keyClean($('kt-key').value);
-  $('kt-key-info').textContent = ex ? `${keyA.length} / ${ex.n} cevap${keyA.length && keyA.length !== ex.n ? ' — anahtar soru sayısıyla aynı uzunlukta olmalı' : ''}` : '';
+  $('kt-key-info').textContent = ex ? `${keyA.length} / ${ex.n} cevap${keyA.length && keyA.length !== ex.n ? ' — anahtar soru sayısıyla aynı uzunlukta olmalı' : keyA && !keyOk(keyA, ex) ? ` — sınav ${ex.choices} şıklı; anahtarda ${LET[ex.choices - 1]} şıkkından sonraki harf olamaz` : ''}` : '';
   const warn = $('kt-warn'); warn.textContent = '';
   const add = (t) => { const li = document.createElement('li'); li.textContent = t; warn.append(li); };
   const c = current();
-  $('kt-make').disabled = !c || c.an.questions.length !== c.n;
+  $('kt-make').disabled = !c || c.an.questions.length !== c.n || (c.an.eksik || []).length > 0;
   $('kt-write').disabled = !c || c.an.questions.length !== c.n || !c.keys.A;
   $('kt-keys').textContent = ''; $('kt-keys-wrap').hidden = !c || !c.keys.A;
   if (!src) return;
   const an = src.an;
   an.warnings.forEach(add);
+  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`);
   if (ex && an.questions.length && an.questions.length !== ex.n) add(`PDF'te ${an.questions.length} soru bulundu, sınav ${ex.n} soruluk. Sınavın soru sayısını ya da PDF'i düzeltin.`);
   if (ex && an.questions.length && an.questions[0].no !== 1) add(`İlk soru ${an.questions[0].no}. soru; kitapçıkta numaralar 1'den başlayacak.`);
   const tests = an.tests || [], span = (t) => t.map(([a, b]) => `${a}–${b}`).join(', ');
@@ -91,7 +110,7 @@ function refresh() {
 /* ---------- PDF'i oku ---------- */
 async function openPdf(file) {
   showError($('kp-error'), null);
-  const prog = $('kt-progress'), pdfjs = await getPdfJs();
+  const prog = $('kt-progress'), turn = ++reading, pdfjs = await getPdfJs();
   const bytes = new Uint8Array(await file.arrayBuffer());
   let doc;
   try { doc = await pdfjs.getDocument({ data: bytes.slice() }).promise; } catch { throw new Error('PDF açılamadı. Dosya bozuk ya da parola korumalı olabilir.'); }
@@ -116,8 +135,9 @@ async function openPdf(file) {
     grays.push({ g, w: cv.width, h: cv.height, cv });
     await tick();
   }
+  if (turn !== reading) return;
   setProgress(prog, null);
-  const ex = exam(), an = analyze(pages, ex ? ex.choices : 5);
+  const ex = exam(), choices = ex ? ex.choices : 5, an = analyze(pages, choices);
   if (!an.questions.length && pages.every((p) => !p.items.some((t) => t.str.trim()))) an.warnings = ['PDF\'te metin yok (taranmış görüntü). Kitapçığı Word ya da dizgi programından PDF olarak kaydedin.'];
   // mürekkep sınırları: soru altındaki boşluğu kırp, şekilleri koru
   for (const q of an.questions) {
@@ -127,6 +147,16 @@ async function openPdf(file) {
     }).filter(Boolean);
     if (q.choices && q.parts.length === 1) {
       const last = q.choices.cells[q.choices.cells.length - 1]; last.bottom = Math.max(last.top + 4, q.parts[0].bottom);
+      // görselli şık: şık kutusundaki mürekkepli satır yüksekliği metin satırlarından belirgin biçimde fazlaysa şekil,
+      // grafik ya da resim vardır; hücre sınırı görseli kesebileceğinden şıklar karıştırılmaz
+      if (!q.keep) {
+        const G = grays[q.parts[0].page], [x0, x1] = an.colsX[q.parts[0].col];
+        for (const cell of q.choices.cells) {
+          const y0 = Math.max(0, Math.floor(cell.top * SC)), y1 = Math.min(G.h, Math.ceil(cell.bottom * SC)), a = Math.max(0, Math.floor(x0 * SC)), b = Math.min(G.w, Math.ceil(x1 * SC));
+          let ink = 0; for (let y = y0; y < y1; y++) { const r = y * G.w; for (let x = a; x < b; x++) if (G.g[r + x] < 160) { ink++; break; } }
+          if (ink > (cell.textH || 0) * SC * 1.6 + 8) { q.keep = true; q.keepWhy = 'görselli şık'; break; }
+        }
+      }
     } else q.choices = null;
   }
   // kapak açıklaması: ilk sorunun üstünde mürekkep varsa
@@ -135,10 +165,11 @@ async function openPdf(file) {
     const G = grays[0], top = an.pages[0].top, bot = q1.parts[0].top - 2;
     an.cover = bot - top > 12 ? inkBounds(G.g, G.w, G.h, SC, { top, bottom: bot }, an.colsX[0][0], an.colsX[an.colsX.length - 1][1]) : null;
   }
-  src = { bytes, name: file.name, an, grays };
-  const okC = an.questions.filter((q) => q.choices && !q.keep).length;
+  src = { bytes, name: file.name, an, grays, file, choices };
+  const okC = an.questions.filter((q) => q.choices && !q.keep).length, neden = {};
+  for (const q of an.questions) if (q.keep) neden[q.keepWhy || 'sıralı şık'] = (neden[q.keepWhy || 'sıralı şık'] || 0) + 1;
   $('kt-info').textContent = an.questions.length
-    ? `${file.name}: ${pages.length} sayfa, ${an.cols} sütun, ${an.questions.length} soru bulundu. Şıkları karıştırılabilen soru: ${okC}.${an.groups.length ? ` Birlikte kalacak soru grubu: ${an.groups.map((g) => g.join('–')).join(', ')}.` : ''}`
+    ? `${file.name}: ${pages.length} sayfa, ${an.cols} sütun, ${an.questions.length} soru bulundu. Şıkları karıştırılabilen soru: ${okC}.${Object.keys(neden).length ? ` Şıkları korunan: ${Object.entries(neden).map(([k, v]) => `${v} ${k}`).join(', ')}.` : ''}${an.groups.length ? ` Birlikte kalacak soru grubu: ${an.groups.map((g) => g.join('–')).join(', ')}.` : ''}`
     : `${file.name}: soru bulunamadı.`;
   drawPreview();
   refresh();
@@ -187,6 +218,7 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
       pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
       pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
       const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
+      if (opt.kod) pg.drawText(`Plan ${opt.kod}`, { x: colsX[0][0], y: 18, size: 7.5, font: reg, color: ink });
       if (copy) {
         // numaralı kopya: altta küçük kod + üst çizginin altında ve alt kenarda mikro yazı (kırpılsa da büyüteçle okunur)
         const ct = `Kopya ${copy}`; pg.drawText(ct, { x: W - colsX[0][0] - reg.widthOfTextAtSize(ct, 7.5), y: 18, size: 7.5, font: reg, color: ink });
@@ -311,8 +343,29 @@ async function findCopy() {
     : `${code(L, n)} kodlu kopya basım kaydında yok. Kod başka bir bilgisayarda basılmış ya da kayıt silinmiş olabilir.`;
 }
 
+/** Basılan kitapçıklar ile sınava yazılan anahtarların aynı plandan çıktığını denetlemek için planın izi. */
+// planın izi yalnızca kitapçıkların yapısıdır (kitapçık sayısı, soru ve şık sırası); anahtar içermez. Böylece A anahtarı
+// meşru biçimde düzeltildiğinde aynı yapı "farklı plan" sayılmaz, B/C/D anahtarları aynı plandan yeniden hesaplanır.
+const planIzi = (c) => JSON.stringify({ books: c.books, plan: c.plan });
+/** Basım kaydındaki iz ile ekrandaki plan aynı yapıda mı (eski kayıtlarda iz anahtarı da içerir: yalnızca yapı karşılaştırılır). */
+const ayniPlan = (iz, c) => { try { const o = JSON.parse(iz); return JSON.stringify({ books: o.books, plan: o.plan }) === planIzi(c); } catch { return false; } };
+const ayarOzeti = (r) => `karıştırma numarası ${r.karistirma || '1'}, ${r.ozet && r.ozet.kitapcik ? r.ozet.kitapcik : Object.keys(r.kitapcik || {}).length} kitapçık`;
+/** Planın kısa kodu (FNV-1a, 6 onaltılık hane): kitapçık sayfalarının altına basılır, sınav kaydına yazılır; sekreter
+ * elindeki kitapçığın alt bilgisindeki kodu Kitapçık sekmesindeki kodla karşılaştırarak yanlış basımı yakalar. */
+const planKod = (c) => { let h = 0x811c9dc5; for (const ch of planIzi(c)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).toUpperCase().padStart(8, '0').slice(0, 6); };
+const siraIzi = (ex, c) => JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, (ex.sira || {})[L] || null])));
 async function makeBooklets() {
   const c = current(); if (!c) return;
+  // basım, anahtarları da aynı plandan sınava yazar (tek kaynak). Sınavın okunmuş kâğıtları varsa önce onay istenir.
+  if (!c.keys.A) throw new Error('Önce A kitapçığının cevap anahtarını yazın; basım anahtarları sınava kendisi yazar.');
+  if (!$('kt-telif').checked) throw new Error('Basmadan önce soru kitapçığını çoğaltma hakkınız olduğunu onaylayın.');
+  // aynı sınav için daha önce farklı ayarla basım yapıldıysa kesin engel: ilk basımın kitapçıkları dağıtılmış olabilir,
+  // yeni plan anahtarları değiştirirse o kitapçıklar sessizce yanlış puanlanır. Aynı ayarla yeniden basım serbesttir.
+  const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
+  if (son && !ayniPlan(son.plan, c)) throw new Error(`Bu sınav için ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} tarihinde farklı soru ve şık sırasıyla kitapçık basıldı (o basımın ayarları: ${ayarOzeti(son)}; ayrıca soru/şık karıştırma ve korunan şıklar aynı olmalı). O kitapçıklar yanlış anahtarla puanlanmasın diye basım yapılmadı. Ek basım için ayarları o basımdakiyle aynı yapın. Önceki kitapçıkların hiçbiri dağıtılmadıysa ve ayarı gerçekten değiştirmek istiyorsanız yeni bir sınav açın (henüz kâğıt okunmadığı için sonuçlar bölünmez).`);
+  const okunmus = (await DB.byExam(c.ex.id)).length;
+  if (okunmus && c.ex.sira && siraIzi(c.ex, c) !== JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, c.plan[L]])))
+    && !window.confirm(`Bu sınavın ${okunmus} okunmuş kâğıdı var ve bu ayarlar sınavdaki anahtarlardan farklı. Basım yeni anahtarları sınava yazacak, okunmuş kâğıtlar yeni anahtarla yeniden puanlanacak. Devam edilsin mi?`)) return;
   const PDFLib = await getPdfLib();
   await loadScript(`${VENDOR}pdf-lib-fontkit@1.1.1/fontkit.umd.min.js`);
   const fonts = await loadFonts();
@@ -332,7 +385,7 @@ async function makeBooklets() {
     const L = Ls[k];
     setProgress(prog, k / Ls.length * 100, `${L} kitapçığı hazırlanıyor${nCopies ? ` (${nCopies} kopya)` : ''}`); await tick();
     const copies = range[L] ? Array.from({ length: nCopies }, (_, i) => code(L, range[L][0] + i)) : [];
-    const bytes = await bookletPdf(PDFLib, srcDoc, fonts, c, L, c.ex.ad, $('kt-cover').checked, { wm, copies });
+    const bytes = await bookletPdf(PDFLib, srcDoc, fonts, c, L, c.ex.ad, $('kt-cover').checked, { wm, copies, kod: planKod(c) });
     files[`${base}-${L}-kitapcigi.pdf`] = bytes; ozet[L] = await sha(bytes);
   }
   const rows = ['Kitapcik;Cevap anahtari', ...Ls.map((L) => `${L};${c.keys[L] || ''}`)];
@@ -341,12 +394,26 @@ async function makeBooklets() {
   for (let i = 0; i < c.n; i++) map.push([i + 1, ...Ls.map((L) => c.plan[L].q[i] + 1)].join(';'));
   files['soru-eslesmesi.csv'] = strToU8('\uFEFF' + map.join('\r\n'));
   setProgress(prog, null);
-  await DB.put('ayar', { id: `${LOG}${Date.now()}`, sinavId: c.ex.id, sinavAd: c.ex.ad, tarih: new Date().toISOString(), kitapcik: range, filigran: wm, not: $('kt-note').value.trim(), karistirma: $('kt-seed').value || '1', ozet });
+  await DB.put('ayar', { id: `${LOG}${Date.now()}`, sinavId: c.ex.id, sinavAd: c.ex.ad, tarih: new Date().toISOString(), kitapcik: range, filigran: wm, not: $('kt-note').value.trim(), karistirma: $('kt-seed').value || '1', ozet, plan: planIzi(c), telifOnay: true });
   await renderLog();
+  await saveKeys(c);
   downloadBlob(new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' }), `${base}-kitapciklar.zip`);
-  status(`${Ls.length} kitapçık indirildi (${Ls.join(', ')})${nCopies ? `, her birinden ${nCopies} numaralı kopya` : ''}. Basım kayda yazıldı. Basmadan önce her kitapçığı açıp kontrol edin.`);
+  status(`${Ls.length} kitapçık indirildi (${Ls.join(', ')})${nCopies ? `, her birinden ${nCopies} numaralı kopya` : ''}. Basım kayda yazıldı, anahtarlar sınava yazıldı. Basmadan önce her kitapçığı açıp kontrol edin.`);
 }
 
+/** Planın anahtarlarını ve soru eşlemesini sınava yazar. */
+async function saveKeys(c) {
+  // sınav bu sekme açıkken başka sekmede düzenlenmiş olabilir: yalnızca kitapçık alanları güncel kayda yazılır
+  const son = await DB.get('sinav', c.ex.id); if (!son) throw new Error('Sınav bulunamadı; silinmiş olabilir.');
+  if (son.n !== c.n || son.choices !== c.ex.choices) { await loadExams(); throw new Error('Sınavın soru ya da şık sayısı değişmiş. Anahtarlar yazılmadı; kitapçığı yeniden hazırlayın.'); }
+  const ex = { ...son, booklet: true, books: c.books, keyA: c.keyA, sira: {}, planKod: planKod(c) };
+  for (const L of 'BCD') { if (c.plan[L]) ex[`key${L}`] = c.keys[L]; else delete ex[`key${L}`]; }
+  for (const L in c.plan) if (L !== 'A') ex.sira[L] = c.plan[L];
+  await DB.put('sinav', ex);
+  await loadExams();
+  window.dispatchEvent(new CustomEvent('kp-reload'));
+  return ex;
+}
 async function writeKeys() {
   const c = current(); if (!c || !c.keys.A) return;
   const count = (await DB.byExam(c.ex.id)).length;
@@ -356,23 +423,25 @@ async function writeKeys() {
     return;
   }
   writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz';
-  const ex = { ...c.ex, booklet: true, books: c.books, keyA: c.keyA, sira: {} };
-  for (const L of 'BCD') { if (c.plan[L]) ex[`key${L}`] = c.keys[L]; else delete ex[`key${L}`]; }
-  for (const L in c.plan) if (L !== 'A') ex.sira[L] = c.plan[L];
-  await DB.put('sinav', ex);
-  window.dispatchEvent(new CustomEvent('kp-reload'));
-  await loadExams();
+  // bu sınav için kitapçık basıldıysa, yazılacak anahtarlar son basımın planıyla aynı olmalı
+  const son = (await logs()).filter((r) => r.sinavId === c.ex.id && r.plan).sort((a, b) => (a.tarih < b.tarih ? 1 : -1))[0];
+  if (son && !ayniPlan(son.plan, c)) {
+    // kesin engel: basılmış kitapçıklarla uyuşmayan anahtar hiçbir onayla yazılmaz. Ayarlar değiştiyse kitapçıklar
+    // yeniden basılır; basım anahtarları da kendisi yazar.
+    throw new Error(`Ekrandaki ayarlar ${new Date(son.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })} basımındaki kitapçıklardan farklı (karıştırma numarası, soru/şık karıştırma, kitapçık sayısı ya da A anahtarı). Anahtar yazılmadı. Ayarları basımdakiyle aynı yapın ya da kitapçıkları bu ayarlarla yeniden basın; basım anahtarları sınava kendisi yazar.`);
+  }
+  const ex = await saveKeys(c);
   status(`${ex.ad}: ${Object.keys(c.plan).join(', ')} anahtarları sınava yazıldı. Soru ve kazanım analizinde bütün kitapçıklar A sırasına çevrilerek birlikte değerlendirilir.`);
 }
 
 /* ---------- olaylar ---------- */
 createDropzone({ el: $('kt-drop'), accept: 'application/pdf,.pdf', multiple: false, onFiles: (f) => openPdf(f[0]).catch((e) => { setProgress($('kt-progress'), null); fail(e); }) });
 $('kt-exam').addEventListener('change', examChanged);
-for (const id of ['kt-books', 'kt-seed', 'kt-q', 'kt-c', 'kt-key']) $(id).addEventListener(id === 'kt-key' ? 'input' : 'change', () => { writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz'; refresh(); });
+for (const id of ['kt-books', 'kt-seed', 'kt-q', 'kt-c', 'kt-key', 'kt-keepq']) $(id).addEventListener(id === 'kt-key' ? 'input' : 'change', () => { writeArmed = false; $('kt-write').textContent = 'Anahtarları sınava yaz'; refresh(); });
 $('kt-make').addEventListener('click', () => makeBooklets().catch((e) => { setProgress($('kt-progress'), null); fail(e); }));
 $('kt-write').addEventListener('click', () => writeKeys().catch(fail));
 $('tab-kitapcik').addEventListener('click', () => { loadExams().catch(fail); renderLog().catch(fail); });
 $('kt-find-btn').addEventListener('click', () => findCopy().catch(fail));
 $('kt-find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findCopy().catch(fail); } });
-window.addEventListener('kp-exams-changed', () => loadExams().catch(fail));
+for (const ev of ['kp-reload', 'kp-exam-saved']) window.addEventListener(ev, () => loadExams().catch(fail));
 loadExams().catch(() => {});

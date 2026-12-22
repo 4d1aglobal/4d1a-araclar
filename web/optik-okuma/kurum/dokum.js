@@ -12,7 +12,8 @@ export function breakdown(ex, x) {
   const out = [];
   for (let i = 0; i < ex.n; i++) {
     const a = ans[i] || ' ', k = key[i] || ' ', sec = secs.find((s) => i + 1 >= s.from && i + 1 <= s.to);
-    const orig = sira ? sira.q[i] : i, kaz = (ex.kazanim || [])[orig] || '';
+    const orig = sira ? sira.q[i] : !ex.booklet || x.booklet === 'A' ? i : -1, // elle anahtarlı kitapçıkta A'daki karşılığı bilinmez
+      kaz = (ex.kazanim || [])[orig] || '';
     const sonuc = k === '-' ? 'İptal' : !LET.includes(k) ? '–' : a === ' ' ? 'Boş' : a === '*' ? 'Geçersiz' : a === k ? 'Doğru' : 'Yanlış';
     out.push({ q: i + 1, ders: sec ? sec.name : '', kazanim: kaz, isaret: a === ' ' ? '' : a === '*' ? 'çift' : a, anahtar: k === '-' ? 'iptal' : k.trim(), sonuc });
   }

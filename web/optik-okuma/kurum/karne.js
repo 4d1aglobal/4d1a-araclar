@@ -16,7 +16,7 @@ const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
  * Bir öğrencinin karne verisi (kısa alan adlarıyla; bağlantı ve PDF aynı veriyi kullanır).
  * k: kurum adı, s: sınav, o: öğrenci, t: toplam, d: dersler, g: gelişim, z: zayıf kazanımlar, c: cevaplar/anahtar
  */
-export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak, scoreName }) {
+export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak, scoreName, cevaplar = true }) {
   const ev = row.ev;
   return {
     v: 1, k: kurum || '', s: { a: exam.ad, t: exam.tarih || '', p: scoreName || '' },
@@ -25,7 +25,14 @@ export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak
     d: ev.secs.map((x, i) => [x.name, x.D, x.Y, x.B, r2(x.net), r2(avgSube.secs[i]), r2(avgKurum.secs[i])]),
     g: (progress || []).slice(-6).map((p) => [p.ad, p.tarih, r2(p.net)]),
     z: (weak || []).slice(0, 5).map((w) => [w.kod, Math.round(w.oran * 100)]),
-    c: [row.answers, row.key || ''],
+    c: cevaplar ? [row.answers, row.key || ''] : ['', ''],
+    // toplu kabulle doğrulanmadan sayılan soru sayısı (karnede belirtilir)
+    u: row.dogrulanmadi || 0,
+    // iptal edilen soru varsa ve puan "kalan sorular yeniden ölçeklenir" kuralıyla hesaplandıysa: ders netleri ham haldedir
+    ip: exam.iptalKural === 'olcekle' && Object.values(exam.iptal || {}).some((q) => q && q.length) ? 1 : 0,
+    // geçerlilik: bağlantı 180 gün sonra veli sayfasında açılmaz (bağlantı adresin kendisinde taşındığı için silinemez;
+    // süre sınırı, yıllar sonra eline geçen birinin sonucu kolayca görmesini önler)
+    x: Date.now() + 180 * 864e5,
   };
 }
 
@@ -80,7 +87,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     y -= 50;
     const tiles = [['Doğru', d.t.D], ['Yanlış', d.t.Y], ['Boş', d.t.B], ['Net', fmt(d.t.n)]];
     if (d.t.p != null) tiles.push([d.s.p || 'Puan', fmt(d.t.p)]);
-    if (d.y) tiles.push(['Yazılı', fmt(d.y[0])], [`Toplam / ${Math.round(d.y[2])}`, fmt(d.y[1])]);
+    if (d.y) tiles.push(['Yazılı', d.y[3] ? 'eksik' : fmt(d.y[0])], [`Toplam / ${Math.round(d.y[2])}`, d.y[3] ? '–' : fmt(d.y[1])]);
     if (d.t.sk) tiles.push(['Kurum sırası', `${d.t.sk} / ${d.t.kN}`]);
     if (d.t.ss) tiles.push(['Şube sırası', `${d.t.ss} / ${d.t.sN}`]);
     const tw = (W - 2 * M - (tiles.length - 1) * 6) / tiles.length;
@@ -128,13 +135,17 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
       y = gy - 14;
     }
     // zayıf kazanımlar
+    if (d.t.p != null) { y -= 16; text('Puan tahminidir, resmî puan değildir.', M, y, { size: 8, color: mute }); }
+    if (d.ip) { y -= 14; text('İptal edilen sorular puana katılmadı, kalan soruların değeri yeniden hesaplandı; tablodaki ders netleri ham nettir.', M, y, { size: 8, color: mute }); }
+    if (d.u) { y -= 14; text(`${d.u} soru otomatik okunup kâğıda bakılmadan kabul edildi (doğrulanmadı).`, M, y, { size: 8, color: mute }); }
+    if (d.zx) { y -= 22; text('Kazanım analizi bu kitapçık için yapılamadı (kitapçık anahtarı elle girildi).', M, y, { size: 9, color: mute }); }
     if (d.z.length) {
       y -= 22; text('Tekrar edilmesi önerilen kazanımlar', M, y, { bold: true, size: 10.5 });
       for (const [k, p] of d.z) { y -= 14; text(`• ${String(k).slice(0, 80)}`, M + 4, y, { size: 9 }); text(`%${p}`, W - M - 130, y, { size: 9, color: p < 50 ? red : mute, align: 'right' }); }
     }
     // cevaplar
     const [ans, key] = d.c;
-    if (key) {
+    if (key && ans) {
       y -= 28; text('Cevaplar', M, y, { bold: true, size: 10.5 });
       text('Yeşil doğru, kırmızı yanlış, gri boş. Altta doğru cevap.', M + 60, y, { size: 8, color: mute });
       const per = 30, cw = (W - 2 * M - 130) / per;

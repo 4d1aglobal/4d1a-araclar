@@ -59,7 +59,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await expect(page.locator('#kt-make')).toBeEnabled();
 
     // ZIP: dört kitapçık + anahtar ve eşleşme dosyaları
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     expect(dl.suggestedFilename()).toBe('Kitapcik-Denemesi-kitapciklar.zip');
     const zipB64 = readFileSync((await dl.path())!).toString('base64');
     const z = await page.evaluate(async (b64) => {
@@ -90,6 +90,15 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     }
     expect(['B', 'C', 'D'].some((L) => ex.sira[L].q.some((q: number, i: number) => q !== i))).toBe(true);
 
+    // farklı karıştırma numarasıyla ikinci basım reddedilir; sınavın anahtarları değişmez (ilk basımın kitapçıkları korunur)
+    const seed0 = await page.locator('#kt-seed').inputValue();
+    await page.locator('#kt-seed').fill(String(Number(seed0 || 1) + 1)); await page.locator('#kt-seed').dispatchEvent('change');
+    await page.locator('#kt-make').click();
+    await expect(page.locator('#kp-error')).toContainText('farklı soru ve şık sırasıyla kitapçık basıldı');
+    const ex2 = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
+    expect(ex2.keyB).toBe(ex.keyB);
+    await page.locator('#kt-seed').fill(seed0); await page.locator('#kt-seed').dispatchEvent('change');
+
     // analizde B kâğıdı A sırasına çevrilir: B anahtarıyla tam doğru kâğıt, A'da da tam doğru olur
     const back = await page.evaluate(async (e) => {
       const K = await import('/optik-okuma/kurum/kitapcik.js');
@@ -103,10 +112,45 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await page.locator('#ex-keyA').fill('EEEEEEEEEEEE');
     await page.locator('#ex-form button[type=submit]').click();
     await expect(page.locator('#kp-status')).toContainText('kaydedildi');
-    const ex2 = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
-    for (const L of 'BCD') for (let i = 0; i < 12; i++) expect(ex2[`key${L}`][i]).toBe('ABCDE'[ex2.sira[L].c[i].indexOf(4)]);
+    const ex3 = await page.evaluate(async () => (await import('/optik-okuma/kurum/db.js')).all('sinav').then((a: any[]) => a[0]));
+    for (const L of 'BCD') for (let i = 0; i < 12; i++) expect(ex3[`key${L}`][i]).toBe('ABCDE'[ex3.sira[L].c[i].indexOf(4)]);
 
     expect(external).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('fazla harfli anahtar yazılmaz, şık sayısı farklı sınavda PDF yeniden incelenir, yazılmakta olan anahtar silinmez', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/optik-okuma/kurum/');
+    await createExam(page);
+    await page.locator('#ex-new').click();
+    await page.locator('#ex-ad').fill('Dört Şıklı');
+    await page.locator('#ex-n').fill('12');
+    await page.locator('#ex-choices').selectOption('4');
+    await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#ex-rows tr')).toHaveCount(2);
+    // ok tuşuyla gelinen sekmede de sınav listesi dolar
+    await page.locator('#tab-kitapcik').click();
+    await page.locator('#kt-exam').selectOption({ label: await page.locator('#kt-exam option', { hasText: 'Kitapçık Denemesi' }).innerText() });
+    await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'sorular.pdf', mimeType: 'application/pdf', buffer: await questionsPdf() });
+    await expect(page.locator('#kt-info')).toContainText('karıştırılabilen soru: 10', { timeout: 30_000 });
+    await expect(page.locator('#kt-write')).toBeEnabled();
+    // araya fazladan bir harf girmiş anahtar bütün kitapçıkların anahtarını kaydırırdı
+    await page.locator('#kt-key').fill('ABB' + KEY.slice(2));
+    await expect(page.locator('#kt-key-info')).toContainText('13 / 12');
+    await expect(page.locator('#kt-write')).toBeDisabled();
+    await expect(page.locator('#kt-keys-wrap')).toBeHidden();
+    // başka sekmeye gidip dönünce yazılan anahtar durur
+    await page.locator('#kt-key').fill('BBBBBBBBBBBB');
+    await page.locator('#tab-sinav').click(); await page.locator('#tab-kitapcik').click();
+    await expect(page.locator('#kt-key')).toHaveValue('BBBBBBBBBBBB');
+    // 5 şıklı PDF, 4 şıklı sınava geçilince eski çözümlemeyle basılamaz: şıklar yeniden aranır (E şıkkı kaybolmaz)
+    await page.locator('#kt-exam').selectOption({ label: await page.locator('#kt-exam option', { hasText: 'Dört Şıklı' }).innerText() });
+    await expect(page.locator('#kt-info')).toContainText('karıştırılabilen soru: 0', { timeout: 30_000 });
+    await page.locator('#kt-key').fill('ABCDABCDABCE');
+    await expect(page.locator('#kt-key-info')).toContainText('4 şıklı');
+    await expect(page.locator('#kt-write')).toBeDisabled();
     expect(errors).toEqual([]);
   });
 
@@ -163,7 +207,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await page.locator('#kt-note').fill('Salon 2');
     await page.locator('#kt-drop input[type=file]').setInputFiles({ name: 'sorular.pdf', mimeType: 'application/pdf', buffer: await questionsPdf() });
     await expect(page.locator('#kt-info')).toContainText('12 soru bulundu', { timeout: 30_000 });
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     const zipB64 = readFileSync((await dl.path())!).toString('base64');
     const r = await page.evaluate(async (b64) => {
       const { unzipSync } = await import('/vendor/fflate@0.8.3/fflate.browser.mjs');
@@ -182,7 +226,7 @@ test.describe('Optik Okuma kitapçık hazırlayıcı', () => {
     await expect(page.locator('#kt-log')).toContainText('Salon 2');
     // yeniden basım: numaralar devam eder
     await page.locator('#kt-copies').fill('2'); await page.locator('#kt-note').fill('Salon 3');
-    await Promise.all([page.waitForEvent('download'), page.locator('#kt-make').click()]);
+    await Promise.all([page.waitForEvent('download'), (await page.locator('#kt-telif').check(), page.locator('#kt-make').click())]);
     await expect(page.locator('#kt-log tr')).toHaveCount(2);
     await expect(page.locator('#kt-log')).toContainText('B-004…B-005');
     await page.locator('#kt-find').fill('b-5'); await page.locator('#kt-find-btn').click();

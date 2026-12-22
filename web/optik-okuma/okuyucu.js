@@ -3,7 +3,8 @@
 import { getPdfJs, tick, loadScript } from '../assets/js/ba.js';
 import * as O from './logic.js';
 import { makeCanvas, toBlob } from './form.js';
-import { readWithTemplate, grayFromRgba, templateInfo } from './sablon-okuyucu.js';
+import { readWithTemplate, grayFromRgba, templateInfo, fieldCenters, fieldRadius } from './sablon-okuyucu.js';
+import { izliSablon, izliOku } from './zamanlama-okuyucu.js';
 
 export function grayOf(c) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
@@ -11,15 +12,34 @@ export function grayOf(c) {
   return g;
 }
 
+/** Kare pencereli yumuşatma (r: yarıçap, piksel). */
+function boxBlur(g, w, h, r) {
+  const pass = (src, n, m, at) => {
+    const o = new Uint8Array(src.length);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      let s = 0, c = 0;
+      for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) { s += src[at(k, j)]; c++; }
+      o[at(i, j)] = s / c;
+    }
+    return o;
+  };
+  return pass(pass(g, w, h, (i, j) => j * w + i), h, w, (i, j) => i * w + j);
+}
+
 /** Düzeltilmiş karekod kutusunu keser ve çözer. Karekod yoksa ya da bizim formumuza ait değilse null. */
 export async function readQr(g, w, h, H) {
   try {
     if (!window.jsQR) await loadScript(new URL('../vendor/jsqr@1.4.0/jsQR.js', import.meta.url).href);
-    const m = 3, cr = O.crop(g, w, h, H, { x: O.QRB.x - m, y: O.QRB.y - m, w: O.QRB.s + 2 * m, h: O.QRB.s + 2 * m }, 10);
-    const rgba = new Uint8ClampedArray(cr.w * cr.h * 4);
-    for (let i = 0; i < cr.g.length; i++) { rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = cr.g[i]; rgba[i * 4 + 3] = 255; }
-    const code = window.jsQR(rgba, cr.w, cr.h, { inversionAttempts: 'dontInvert' });
-    return code ? O.parseQr(code.data) : null;
+    const m = 3, box = { x: O.QRB.x - m, y: O.QRB.y - m, w: O.QRB.s + 2 * m, h: O.QRB.s + 2 * m };
+    // Gürültülü, gölgeli ya da kıvrık taramada ilk deneme tutmazsa kesit yumuşatılıp farklı ölçeklerde yeniden denenir.
+    for (const [ppm, soft] of [[10, 0], [10, 3], [8, 2], [14, 5], [6, 1], [12, 2]]) {
+      const cr = O.crop(g, w, h, H, box, ppm), px = soft ? boxBlur(cr.g, cr.w, cr.h, soft) : cr.g;
+      const rgba = new Uint8ClampedArray(cr.w * cr.h * 4);
+      for (let i = 0; i < px.length; i++) { rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = px[i]; rgba[i * 4 + 3] = 255; }
+      const code = window.jsQR(rgba, cr.w, cr.h, { inversionAttempts: 'dontInvert' }), qr = code ? O.parseQr(code.data) : null;
+      if (qr) return qr;
+    }
+    return null;
   } catch { return null; }
 }
 
@@ -42,11 +62,13 @@ export async function readCanvas(c, fallback) {
 /** Kanvastaki sayfayı bir yayınevi formu şablonuyla okur. Döner: readCanvas ile aynı biçim (+ geo, inceleme için). */
 export async function readTemplateCanvas(c, tpl) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
-  const g = grayFromRgba(d, c.width, c.height, tpl.kanal), r = readWithTemplate(g, c.width, c.height, tpl);
+  const g = grayFromRgba(d, c.width, c.height, tpl.kanal);
+  // köşe karesi olmayan, kenarında zamanlama izi bulunan cihaz formu
+  const r = tpl.izli ? izliOku(g, c.width, c.height, izliSablon(tpl, fieldCenters, fieldRadius), O.FILL) : readWithTemplate(g, c.width, c.height, tpl);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
     Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, formId: tpl.id });
-    const ad = templateInfo(tpl).ad;
+    const ad = tpl.izli ? null : templateInfo(tpl).ad; // izli formda şablon pikseli görüntü pikseli değil; ad kutusu kesilmez
     if (ad) {
       const box = { x: Math.min(ad.p1[0], ad.p2[0]), y: Math.min(ad.p1[1], ad.p2[1]), w: Math.abs(ad.p2[0] - ad.p1[0]), h: Math.abs(ad.p2[1] - ad.p1[1]) };
       if (box.w > 4 && box.h > 4) {

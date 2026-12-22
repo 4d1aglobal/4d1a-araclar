@@ -161,6 +161,12 @@ test.describe('Optik Okuma gözden geçirme: kurum paneli', () => {
     await page.locator('#tab-aktar').click();
     await page.locator('#im-def').fill('NO 1 6\nKITAPCIK 7 1\nCEVAPLAR 8 40');
     await page.locator('#im-file').setInputFiles({ name: 'o.dat', mimeType: 'text/plain', buffer: Buffer.from([`000042A${KEY}`, `000102 ${KEY}`, `000042B${'C'.repeat(40)}`].join('\r\n')) });
+    // 42'nin kayıtlı sonucu dosyadakinden farklı: önce sorulur, vazgeçilirse hiçbir şey yazılmaz
+    page.once('dialog', (d) => { expect(d.message()).toContain('1 öğrencinin'); d.dismiss(); });
+    await page.locator('#im-run').click();
+    await expect(page.locator('#kp-status')).toContainText('Aktarılmadı');
+    expect((await all(page, 'sonuc'))[0].answers).toBe('A'.repeat(40));
+    page.once('dialog', (d) => d.accept());
     await page.locator('#im-run').click();
     await expect(page.locator('#kp-status')).toContainText('2 sonuç "Birinci" sınavına aktarıldı');
     await expect(page.locator('#kp-status')).toContainText('birden çok kez geçen numaralar (ilk satırları alındı, kontrol edin): 42');
@@ -169,11 +175,38 @@ test.describe('Optik Okuma gözden geçirme: kurum paneli', () => {
     expect(rs.find((r) => r.no === '42')).toMatchObject({ answers: KEY, booklet: 'A', kontrol: 0 });
     await page.locator('#tab-sonuc').click();
     await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+    // B anahtarı ve kitapçık türü eksik: ilk basış uyarır, ikinci basış indirir
+    await page.locator('#rs-csv').click();
+    await expect(page.locator('#kp-error')).toContainText('bir kez daha basın');
     const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#rs-csv').click()]);
     const rows = readFileSync((await d.path())!, 'utf8').replace('\uFEFF', '').split('\r\n').map((l) => l.split(';'));
     expect(rows[2]).toHaveLength(rows[0].length);
     expect(rows[2][rows[0].indexOf('Cevaplar')]).toBe(KEY);
     expect(rows[2][rows[0].indexOf('Net')]).toBe('');
+  });
+
+  test('numarası okunamayan kâğıt saklanır; öğrenciye yazma kararı geri alınınca silinen eski sonuç yerine konur', async ({ page }) => {
+    await panel(page, { ogrenci: [ELIF, MERT], sinav: [exam(1, 'Birinci')], sonuc: [{ sinavId: 1, no: '101', answers: 'B'.repeat(40), kontrol: 0, kaynak: 'eski.png' }] });
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-drop input[type=file]').setInputFiles(png('numarasiz.png', await sheet(page, { seed: 51, no: '' })));
+    await expect(page.locator('#rd-rows tr').first()).toContainText('Numarasız saklandı', { timeout: 30_000 });
+    let rs = await all(page, 'sonuc');
+    expect(rs).toHaveLength(2);
+    expect(rs.find((r) => r.eslesmedi).no).toMatch(/^\?/);
+    await page.locator('#rd-review').click();
+    // sonucu olan öğrenci seçilirse yazılmaz ve kâğıt yine numarasız kalır
+    await page.locator('#rd-rv-list').selectOption('101');
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'Bu öğrenciye yaz' }).click();
+    await expect(page.locator('#kp-error')).toContainText('başka bir kâğıdı kayıtlı');
+    expect(await all(page, 'sonuc')).toHaveLength(2);
+    // boştaki öğrenciye yazılır, geri alınınca kâğıt yeniden eşleşmemiş olur
+    await page.locator('#rd-rv-list').selectOption('102');
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'Bu öğrenciye yaz' }).click();
+    await expect.poll(async () => (await all(page, 'sonuc')).map((r) => r.no).sort()).toEqual(['101', '102']);
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'Geri al' }).click();
+    await expect.poll(async () => (await all(page, 'sonuc')).filter((r) => r.eslesmedi).length).toBe(1);
+    rs = await all(page, 'sonuc');
+    expect(rs.find((r) => r.no === '101').kaynak).toBe('eski.png');
   });
 
   test('bozuk yedek mevcut veriyi silmez; hatalı ders aralığıyla sınav kaydedilmez; mezunlar yeni sınava girmeyen sayılmaz', async ({ page }) => {

@@ -55,7 +55,7 @@ Her istek yalnızca `Host: 127.0.0.1:47115` (ya da `localhost:47115`) ve `Origin
 
 | İstek | Yanıt |
 |---|---|
-| `GET /durum` | `{"surum":"1.1.0","eslesik":true,"cihazlar":[{"id":"twain:…","ad":"…","yol":"twain"}]}` (eşleşmemişse cihaz listesi yok) |
+| `GET /durum` | `{"surum":"1.1.1","eslesik":true,"cihazlar":[{"id":"twain:…","ad":"…","yol":"twain"}]}` (eşleşmemişse cihaz listesi yok) |
 | `POST /eslestir` | Kullanıcı onaylarsa `{"anahtar":"…"}` |
 | `POST /yetenek` gövde `{"cihaz":"…"}` | `{"besleyici":true,"cift":true,"bos":true}` |
 | `POST /tara` gövde `{"cihaz":"…","dpi":200,"renk":"gri","cift":false,"bos":true}` | `{"is":"…"}` |

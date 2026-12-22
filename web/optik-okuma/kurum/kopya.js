@@ -20,6 +20,16 @@ export function pairThreshold(pairCount) {
   return Math.max(3.5, z);
 }
 
+/** Poisson-binom dağılımında P(X ≥ m): bağımsız denemelerin başarı olasılıkları ps. */
+export function tailAtLeast(ps, m) {
+  if (m <= 0) return 1;
+  if (m > ps.length) return 0;
+  let f = new Float64Array(ps.length + 1); f[0] = 1;
+  ps.forEach((p, i) => { for (let k = i + 1; k >= 1; k--) f[k] = f[k] * (1 - p) + f[k - 1] * p; f[0] *= 1 - p; });
+  let t = 0; for (let k = m; k < f.length; k++) t += f[k];
+  return Math.min(1, t);
+}
+
 export function commonWrong(exam, rows, o = {}) {
   const minOrtak = o.minOrtak ?? 5, max = o.max ?? 200, plan = o.plan || null;
   const use = rowsInA(exam, rows.filter((x) => x.ev && x.ev.ok)), key = effKey(exam, 'A'), n = exam.n;
@@ -60,10 +70,21 @@ export function commonWrong(exam, rows, o = {}) {
       if (ortak < minOrtak) continue;
       // süreklilik düzeltmesi (−0,5): az beklenen değerde normal yaklaşım fazla alarm vermesin
       const zi = vi > 0 ? (ortak - 0.5 - ei) / Math.sqrt(vi) : 0, zj = vj > 0 ? (ortak - 0.5 - ej) / Math.sqrt(vj) : 0, z = Math.min(zi, zj);
-      if (z < zEsik) continue;
-      pairs.push({ a: use[i].no, b: use[j].no, ortak, beklenen: Math.max(ei, ej), z, bos, ayniSalon, mesafe: ayniSalon ? Math.abs(si[1] - sj[1]) : null, seviye: z >= zEsik + 1.5 ? 'yüksek' : z >= zEsik + 0.5 ? 'belirgin' : 'dikkat' });
+      if (z < zEsik - 1) continue;
+      // Kesin kuyruk olasılığı (Poisson-binom, dinamik programlama): normal yaklaşım küçük beklenen değerde kuyruğu
+      // küçümser ve fazla alarm verir. Karar kesin olasılıkla verilir: P(ortak ≥ gözlenen) < 0,05 / çift sayısı.
+      const ppi = [], ppj = [];
+      for (let k = 0; k < K; k++) {
+        const x = ai[k], y = aj[k], kk = keyIdx[k];
+        if (x >= 0 && x !== kk) ppi.push(pwj[k] * share[k][x]);
+        if (y >= 0 && y !== kk) ppj.push(pwi[k] * share[k][y]);
+      }
+      const pKesin = Math.max(tailAtLeast(ppi, ortak), tailAtLeast(ppj, ortak));
+      if (pKesin >= 0.05 / Math.max(1, pc)) continue;
+      pairs.push({ a: use[i].no, b: use[j].no, ortak, beklenen: Math.max(ei, ej), z, p: pKesin, bos, ayniSalon, mesafe: ayniSalon ? Math.abs(si[1] - sj[1]) : null, seviye: pKesin < 0.05 / Math.max(1, pc) / 1000 ? 'yüksek' : pKesin < 0.05 / Math.max(1, pc) / 30 ? 'belirgin' : 'dikkat' });
     }
   }
-  pairs.sort((x, y) => y.z - x.z || y.ortak - x.ortak);
+  // etiket ve sıra kesin olasılıktan: normal yaklaşımın z'si kuyruğu küçümsediği için yalnızca bilgi amaçlı kalır
+  pairs.sort((x, y) => x.p - y.p || y.ortak - x.ortak);
   return { pairs: pairs.slice(0, max), n: N, q: K, toplam: pairs.length, esik: zEsik };
 }

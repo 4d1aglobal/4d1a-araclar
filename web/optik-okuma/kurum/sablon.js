@@ -38,9 +38,9 @@ export const sectionsText = (t) => t.sections.map((s) => `${s[0]} ${s[1]}-${s[2]
 export const SCORE_TYPES = {
   lgs: { ad: 'LGS puanı (yaklaşık)', dosya: 'lgs-puan-hesapla' },
   tyt: { ad: 'TYT puanı (yaklaşık)', dosya: 'tyt-puan-hesapla' },
-  'ayt-say': { ad: 'AYT SAY katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'say' },
-  'ayt-ea': { ad: 'AYT EA katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'ea' },
-  'ayt-soz': { ad: 'AYT SÖZ katkısı (yaklaşık, TYT hariç)', dosya: 'ayt-puan-hesapla', alan: 'soz' },
+  'ayt-say': { ad: 'AYT SAY puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'say' },
+  'ayt-ea': { ad: 'AYT EA puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'ea' },
+  'ayt-soz': { ad: 'AYT SÖZ puanı (yaklaşık; taban puan dahil, TYT katkısı hariç)', dosya: 'ayt-puan-hesapla', alan: 'soz' },
   kpss: { ad: 'KPSS P3 (yaklaşık)', dosya: 'kpss-puan-hesapla' },
   'ales-say': { ad: 'ALES SAY (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'say' },
   'ales-ea': { ad: 'ALES EA (yaklaşık)', dosya: 'ales-puan-hesapla', tur: 'ea' },
@@ -66,6 +66,8 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
  */
 export function scoreOf(type, nets, P) {
   if (!P) return null;
+  // Negatif ders neti puan hesabında 0 sayılır: eksi net, öteki derslerin katkısını azaltmasın. Bu, resmî hesabın
+  // birebir kopyası değildir; ÖSYM/MEB puanları standart puana dayanır, buradaki değer yalnızca tahmindir.
   const n = (id) => Math.max(0, nets[id] || 0);
   if (type === 'lgs') {
     const w = P.dersler.reduce((s, c) => s + n(c.id) * c.katsayi, 0), max = P.dersler.reduce((s, c) => s + c.soru * c.katsayi, 0);
@@ -80,6 +82,11 @@ export function scoreOf(type, nets, P) {
     if (!al.dersler.some((c) => (nets[c.id] || 0) >= 0.5)) return null;
     return clamp(P.tyt.taban + al.dersler.reduce((s, c) => s + n(c.id) * c.agirlik, 0), P.olcek.min, P.olcek.max);
   }
+  // Kural (tek ölçüt): puan, kurumların öğrencilerine düzenli deneme olarak uyguladığı ve kurum içi sıralama ile gelişim
+  // takibi için kullandığı sınavlarda (LGS, TYT, AYT) tahmini olarak gösterilir. Yetişkinlerin başvuru sınavlarında
+  // (KPSS, ALES, DGS) puanın kendisi iş, lisansüstü ve geçiş başvurusunda sabit bir eşikle karşılaştırılır; aday kitlesi
+  // kurumun öğrencilerinden çok farklıdır ve tahmin kalibre edilmemiştir. Bu sınavlarda yalnızca net gösterilir.
+  if (type === 'kpss' || type.startsWith('ales-') || type.startsWith('dgs-')) return null;
   if (type === 'kpss') {
     const t = P.puanTurleri.find((x) => x.id === 'p3'); if (!t) return null;
     const gy = n('turkce') + n('mat'), gk = n('tarih') + n('cografya') + n('vatandaslik') + n('guncel');
