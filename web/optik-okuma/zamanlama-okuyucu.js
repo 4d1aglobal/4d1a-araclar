@@ -9,7 +9,7 @@
 // Şablon bir "ızgara haritası"dır: satır/sütun numaralarıyla alanlar. Cihaz okuyucuların koordinat tanım
 // dosyaları da (FMT) aynı bilgiyi satır/sütun olarak taşır; bu yüzden ileride FMT içe alma bu biçime çevrilir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, digitOf, joinDigits, faintLimit } from './logic.js';
+import { sureDigit, isBilevel, FILL, MAYBE, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /** Varsayılan ölçüler (mm). Şablon bunları ezebilir. 1/6 inç = 4,233 mm cihaz formlarında yaygın adımdır. */
 export const VARSAYILAN = {
@@ -68,11 +68,16 @@ const median = (a) => { const s = a.slice().sort((p, q) => p - q); return s.leng
  * Döner: { izler: [{x,y}] (yukarıdan aşağı), puan } ya da null.
  */
 function findTrack(blobs, beklenen) {
+  // Siyah beyaz taramada harf ve çember kırıntıları izlerden çok olabilir: hem ortanca boyda hem büyükler arasında aranır.
+  const L = [0.5, 0.85].map((q) => trackBySize(blobs, beklenen, q)).filter(Boolean), fark = (t) => Math.abs(t.izler.length - beklenen) * 3 - t.puan;
+  return L.sort((p, q) => fark(p) - fark(q))[0] || null;
+}
+function trackBySize(blobs, beklenen, q) {
   // yatay uzun ve en az birkaç piksel büyüklüğünde bileşenler
   let c = blobs.filter((b) => b.n >= 12 && b.w >= b.h * 1.6 && b.w <= b.h * 12);
   if (c.length < Math.max(4, beklenen * 0.6)) return null;
-  // boyut kümesi: ortanca alana yakın olanlar
-  const mA = median(c.map((b) => b.n));
+  // boyut kümesi: seçilen boya yakın olanlar
+  const mA = c.map((b) => b.n).sort((p, r) => p - r)[Math.floor(c.length * q)];
   c = c.filter((b) => b.n > mA * 0.45 && b.n < mA * 2.2);
   // aynı doğru üzerindekiler: eğim taramalı oylama (x - a*y değerlerinin en kalabalık kümesi), sonra en küçük kareler
   c.sort((a, b) => a.y - b.y);
@@ -192,8 +197,8 @@ export function zamanlamaOku(g, w, h, tpl) {
   const pxmm = (L / (izler.length - 1)) / S.satirAdimi; // milimetre başına piksel
   const dpi = pxmm * 25.4;
   // 4) örnekleyici: dairesel ortalama (bilineer değil; yarıçap birkaç piksel olduğu için yeterli)
-  const R = Math.max(1.5, S.yaricap * pxmm), R2 = R * R;
-  function disk(cx, cy) {
+  const R0 = Math.max(1.5, S.yaricap * pxmm);
+  function disk(cx, cy, R = R0, R2 = R * R) {
     let s = 0, k = 0;
     const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(w - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(h - 1, Math.ceil(cy + R));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const dx = x - cx, dy = y - cy; if (dx * dx + dy * dy <= R2) { s += g[y * w + x]; k++; } }
@@ -229,18 +234,45 @@ export function zamanlamaOku(g, w, h, tpl) {
     const b = v.length ? median(v.sort((a, b) => b - a).slice(0, Math.max(1, v.length >> 1))) : 255;
     beyazCache.set(satir, b); return b;
   }
-  const koyu = (c) => { const wl = beyaz(c.satir), v = disk(...merkez(c)); const t = (wl - v) / Math.max(30, wl - siyah); return t < 0 ? 0 : t > 1 ? 1 : t; };
+  const koyu = (c, o, R, yb) => { const wl = yb || beyaz(c.satir), m = merkez(c), v = disk(m[0] + (o ? o[0] : 0), m[1] + (o ? o[1] : 0), R); const t = (wl - v) / Math.max(30, wl - siyah); return t < 0 ? 0 : t > 1 ? 1 : t; };
 
-  // 5) alanları ölç
+  const at = (x, y) => { const ix = Math.round(x), iy = Math.round(y), t = ix < 0 || iy < 0 || ix >= w || iy >= h ? 0 : (255 - g[iy * w + ix]) / Math.max(30, 255 - siyah); return t < 0 ? 0 : t > 1 ? 1 : t; };
+
+  // sorunun kendi çevresindeki kâğıt beyazı (gölge sayfanın bir yanından öbürüne değişir): yuvarlakların arasındaki parlak örnekler
+  const satirBeyazi = (P, o, adim) => {
+    const v = [], a = P[0], b = P[P.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    for (let s = -0.5 * adim; s <= L + 0.5 * adim; s += adim * 0.15) for (let t = -0.45 * adim; t <= 0.45 * adim; t += adim * 0.15) {
+      const x = Math.round(a[0] + o[0] + ux * s - uy * t), y = Math.round(a[1] + o[1] + uy * s + ux * t); if (x >= 0 && y >= 0 && x < w && y < h) v.push(g[y * w + x]);
+    }
+    return v.sort((p, q) => p - q)[Math.floor(v.length * 0.85)] || 255;
+  };
+
+  // 5) alanları ölç: satırın yeri izden gelir, kâğıdın izden uzak yerdeki kıvrımı işaretlerin ve çemberlerin kendisinden düzeltilir
   const alanlar = tpl.alanlar || [];
-  const cevapDeger = [], hepsi = [];
+  const cevapDeger = [];
   for (const f of alanlar) if (f.tur === 'cevap') {
-    const H = alanHucreleri(f);
-    H.forEach((row, i) => { const vs = row.map(koyu); cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs, row }); hepsi.push(...vs); });
+    const H = alanHucreleri(f), M = H.map((row) => row.map(merkez)), ara = [];
+    if (M.length > 1) ara.push(Math.hypot(M[1][0][0] - M[0][0][0], M[1][0][1] - M[0][0][1])); if (M[0].length > 1) ara.push(Math.hypot(M[0][1][0] - M[0][0][0], M[0][1][1] - M[0][0][1]));
+    const adim = ara.length ? Math.min(...ara) : R0 * 3, off = alignMarks(at, M, adim, R0 / 0.75), Rg = Math.min(R0 * 1.8, adim * 0.48);
+    H.forEach((row, i) => {
+      const yb = satirBeyazi(M[i], off[i], adim);
+      cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs: row.map((c) => koyu(c, off[i], R0, yb)), genis: row.map((c) => koyu(c, off[i], Rg, yb)), row, o: off[i], yb });
+    });
   }
-  // 6) kâğıda göre eşik: koyulukların Otsu ayrımı; belirgin iki küme yoksa sabit eşik
+  // 6) karar: öteki okuyucularla aynı kural. Şık sayısı farklı alanlar ayrı değerlendirilir.
+  const { n, choices } = sablonDenetle(tpl);
+  const answers = Array.from({ length: n }, () => ({ a: '', f: [], s: 'bos', p: -1, sc: [] })), hepsi = [];
+  let lim = 1;
+  for (const k of new Set(cevapDeger.map((x) => x.vs.length))) {
+    const L = cevapDeger.filter((x) => x.vs.length === k), gr = gradeRows(L.map((x) => x.vs), k, { genis: L.map((x) => x.genis), kuskulu: L.map((x) => x.o[2]) });
+    if (L.length >= 8) lim = Math.min(lim, gr.fl.lim);
+    L.forEach((x, i) => {
+      const r = gr.answers[i], s = r.why === 'silinti' ? 'silinti' : r.st;
+      hepsi.push(...x.vs); x.r = r;
+      answers[x.q] = { a: r.pick === -2 ? '*' : s === 'supheli' || r.pick < 0 ? '' : HARF[r.pick], f: x.vs.map((v) => Math.round(v * 100) / 100), s, p: r.pick, sc: r.sc, w: r.why };
+    });
+  }
   const esik = kagitEsigi(hepsi);
-  const supheliAlt = esik * 0.55;
   // hizalama denetimi: işaretli yuvarlakta koyuluk merkezde olmalı; yarım adım yana kaymış noktalar daha koyuysa
   // şablon kâğıda oturmamıştır (yanlış şablon, telefonla eğik çekim). Sessizce yanlış okumak yerine reddedilir.
   let isaretli = 0, kayik = 0;
@@ -252,33 +284,15 @@ export function zamanlamaOku(g, w, h, tpl) {
     if (!nb) continue;
     const ds = (nb.satir - c.satir) / 2, dc = (nb.kolon - c.kolon) / 2;
     const yan = [{ satir: c.satir - ds, kolon: c.kolon - dc }, { satir: c.satir + ds, kolon: c.kolon + dc }];
-    if (Math.max(...yan.map(koyu)) > x.vs[j] * 0.92) kayik++;
+    if (Math.max(...yan.map((y) => koyu(y, x.o, R0, x.yb))) > x.vs[j] * 0.92) kayik++;
   }
   if (isaretli >= 10 && kayik / isaretli > 0.15) {
     return { ok: false, error: 'Şablon kâğıda oturmadı: işaretler yuvarlakların ortasında değil. Kâğıt düz taranmamış (telefonla eğik çekim) ya da şablon bu forma ait değil. Tarayıcıyla düz tarayın.', kalite: { kayikOran: Math.round(100 * kayik / isaretli) } };
   }
   if (isaretli && kayik / isaretli > 0.05) uyarilar.push('Bazı işaretler yuvarlağın ortasından kaymış görünüyor; sonuçları kontrol edin.');
-  const { n, choices } = sablonDenetle(tpl);
-  // çok açık işaret: eşiğin altında ama boş yuvarlakların kendi dalgalanmasının belirgin üstündeyse sessizce boş sayılmaz
-  const soluk = new Map();
-  for (const k of new Set(cevapDeger.map((x) => x.vs.length))) { const rows = cevapDeger.filter((x) => x.vs.length === k).map((x) => x.vs); if (rows.length >= 8) soluk.set(k, faintLimit(rows, k)); }
-  const answers = Array.from({ length: n }, () => ({ a: '', f: [], s: 'bos' }));
-  for (const { q, vs } of cevapDeger) {
-    const ord = vs.map((_, j) => j).sort((x, y) => vs[y] - vs[x]);
-    const top = vs[ord[0]], sec = vs.length > 1 ? vs[ord[1]] : 0;
-    const dolu = vs.filter((v) => v >= esik).length;
-    let a = '', s = 'bos';
-    if (dolu === 1) { a = HARF[ord[0]]; s = sec >= supheliAlt ? 'silinti' : 'ok'; }
-    else if (dolu > 1) {
-      // silinti: biri belirgin koyu, öteki yarı silinmiş
-      if (top - sec > 0.3 && sec < esik + 0.12) { a = HARF[ord[0]]; s = 'silinti'; } else { a = '*'; s = 'cift'; }
-    } else if (top >= supheliAlt) { a = ''; s = 'supheli'; }
-    else { const fl = soluk.get(vs.length); if (fl && vs.some((v, j) => v - fl.base[j] >= fl.lim)) s = 'supheli'; }
-    answers[q] = { a, f: vs.map((v) => Math.round(v * 100) / 100), s };
-  }
   // inceleme ekranı için her sorunun şık merkezleri (görüntü pikseli) ve yarıçap
   const geo = new Array(n);
-  for (const x of cevapDeger) geo[x.q] = { c: x.row.map(merkez), r: R / 0.75 };
+  for (const x of cevapDeger) geo[x.q] = { c: x.row.map((c) => { const m = merkez(c); return [m[0] + x.o[0], m[1] + x.o[1]]; }), r: R0 / 0.75 };
   // 7) numara ve kitapçık: her sütunda en koyu, eşiği geçen ve rakibinden belirgin olan
   let no = '', booklet = '';
   for (const f of alanlar) {
@@ -286,25 +300,29 @@ export function zamanlamaOku(g, w, h, tpl) {
       // tek ve belirgin işaret → rakam; iki işaret ya da soluk işaret → '?' (sütun boş sayılıp numara kısalırsa kâğıt başka
       // öğrenciye yazılırdı). Koyuluk, kâğıdın eşiği FILL'e oturacak biçimde ölçeklenir; karar öteki okuyucularla aynıdır.
       // Soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır (basılı rakamların koyuluğu farklıdır).
-      const D = alanHucreleri(f).map((col) => col.map(koyu)), lim = Math.min(...[...soluk.values()].map((x) => x.lim), 1);
+      const H = alanHucreleri(f), M = H.map((col) => col.map(merkez)), adim = Math.min(...[M[0][1], M[1] && M[1][0]].filter(Boolean).map((p) => Math.hypot(p[0] - M[0][0][0], p[1] - M[0][0][1])));
+      const off = alignMarks(at, M[0].map((_, d) => M.map((col) => col[d])), adim, R0 / 0.75), D = H.map((col) => col.map((c, d) => koyu(c, off[d])));
       const baski = D[0].map((_, d) => D.map((v) => v[d]).sort((x, y) => x - y)[Math.floor((D.length - 1) / 4)]);
+      const bad = off.map((o) => o[2]);
       no = joinDigits(D.map((vs) => {
         const bos = Math.min(vs.slice().sort((x, y) => x - y)[Math.floor((vs.length - 1) / 2)], esik * 0.6);
         const kat = FILL / (esik - bos), yumusak = Math.max(kat, lim < 1 ? MAYBE / (1.3 * lim) : 0);
-        return digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak));
+        return sureDigit(digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak)), bad);
       }));
       if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında emin olunamayan hane var.');
     } else if (f.tur === 'kitapcik') {
-      const vs = alanHucreleri(f).map(koyu), ok = vs.map((v, j) => [v, j]).filter(([v]) => v >= esik);
+      const vs = alanHucreleri(f).map((c) => koyu(c)), ok = vs.map((v, j) => [v, j]).filter(([v]) => v >= esik);
       booklet = ok.length === 1 ? f.secenek[ok[0][1]] : '';
       if (ok.length !== 1) uyarilar.push('Kitapçık türü okunamadı.');
     }
   }
+  const okm = []; answers.forEach((x, q) => { if (x.s === 'ok' && geo[q]) okm.push(geo[q].c[x.p]); });
+  const sb = isBilevel({ px: (x, y) => g[Math.max(0, Math.min(h - 1, Math.round(y))) * w + Math.max(0, Math.min(w - 1, Math.round(x)))] }, okm, R0 * 0.7);
   const supheli = answers.filter((x) => x.s === 'supheli' || x.s === 'silinti').length;
   if (supheli) uyarilar.push(`${supheli} soru kontrol edilmeli (hafif ya da silinmiş işaret).`);
   return {
     ok: true, n, choices, answers, geo, no, booklet, esik: Math.round(esik * 100) / 100,
-    kalite: { izSayisi: tr.izler.length, egimDerece: Math.round(Math.atan(tr.egim) * 1800 / Math.PI) / 10, dpi: Math.round(dpi), ters },
+    kalite: { izSayisi: tr.izler.length, egimDerece: Math.round(Math.atan(tr.egim) * 1800 / Math.PI) / 10, dpi: Math.round(dpi), ters, sb },
     uyarilar,
   };
 }
@@ -387,17 +405,13 @@ export function izliSablon(tpl, merkezler, yaricapFn) {
 /**
  * Zamanlama izli şablonla okuma; sonucu kurum panelinin yayınevi şablonu okumasıyla aynı biçimde döndürür
  * ({ pick, st, sc } cevaplar, geo, H birim matris: merkezler zaten görüntü pikselidir).
- * esikOlcek: koyulukları panelin sabit eşiğine (fill) oturtmak için.
  */
-export function izliOku(g, w, h, gridTpl, fill = 0.3) {
+export function izliOku(g, w, h, gridTpl) {
   const R = zamanlamaOku(g, w, h, gridTpl);
   if (!R.ok) return { ok: false, error: R.error };
-  const k = fill / R.esik;
   const answers = R.answers.map((x) => {
-    const pick = x.a === '*' ? -2 : x.a ? HARF.indexOf(x.a) : -1;
-    const st = x.s === 'silinti' ? 'supheli' : x.s;
-    const ans = { pick, st, sc: x.f.map((v) => Math.round(v * k * 100) / 100) };
-    if (x.s === 'silinti') ans.why = 'silinti';
+    const ans = { pick: x.p, st: x.s === 'silinti' ? 'supheli' : x.s, sc: x.sc };
+    if (x.w) ans.why = x.w;
     return ans;
   });
   return {

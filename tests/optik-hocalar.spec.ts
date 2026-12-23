@@ -58,7 +58,8 @@ test.describe('Optik Okuma hoca incelemesi: okuma', () => {
     expect(r.solukA).toBe('A?'.repeat(20));
     expect(r.hepsiDolu).toBe('*'.repeat(20));
     expect(r.tplA).toBe('A'.repeat(20));
-    expect(r.tplBos).toMatch(/^(\.|[A-E]\?)+$/); // basılı halka yüzünden kontrole düşen olabilir; kesin cevap okunmaz
+    expect(r.tplBos).toMatch(/^(\.|[.A-E]\?)+$/); // basılı halka yüzünden kontrole düşen olabilir (şıklı ya da şıksız); kesin cevap okunmaz
+    expect(r.tplBos.split('?').length - 1).toBeLessThanOrEqual(4);
     expect(r.tplYari).toBe('A'.repeat(12) + 'BCDEBCDE');
   });
 });

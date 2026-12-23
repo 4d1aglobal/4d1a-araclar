@@ -91,20 +91,22 @@ def kagit(arg):
     a = blur(a, .8); ink = 1 - a * 1.0
     tooth = R.normal(0, 1, (H, W)).astype(np.float32); tooth = (np.asarray(Image.fromarray(np.uint8(np.clip(tooth * 40 + 128, 0, 255))).filter(ImageFilter.GaussianBlur(1.1)), np.float32) - 128) / 14
     D = np.zeros((H, W), np.float32); r = plan['r']; aciS = R.uniform(-60, 60); bas = k['bas']
+    # silinenler önce çizilir: silgi komşu sorunun daha sonra atılan işaretini götürmesin
+    for it, pos in zip(plan['items'], plan['pos']):
+        if it['kind'] == 'silinti': sl = isaret(R, D, tooth, pos[it['alt']], r, k, bas, None, aciS); sil(R, D, sl, R.uniform(.08, .30))
     for it, pos in zip(plan['items'], plan['pos']):
         kd = it['kind']
         if kd == 'bos':
             if R.random() < .15: # kararsız öğrencinin kalem ucuyla dokunduğu nokta
-                isaret(R, D, tooth, pos[R.integers(5)], .35, dict(k, tasma=1, sap=.6, ara=.3), bas * .7)
+                isaret(R, D, tooth, pos[R.integers(len(pos))], .35, dict(k, tasma=1, sap=.6, ara=.3), bas * .7)
             continue
-        if kd == 'silinti': sl = isaret(R, D, tooth, pos[it['alt']], r, k, bas, None, aciS); sil(R, D, sl, R.uniform(.08, .30))
         if kd == 'soluk': isaret(R, D, tooth, pos[it['pick']], r, k, bas * R.uniform(.38, .55), None, aciS)
         elif kd == 'yarim': isaret(R, D, tooth, pos[it['pick']], r, k, bas, R.choice([-1, 1]), aciS)
         else: isaret(R, D, tooth, pos[it['pick']], r, k, bas, None, aciS)
         if kd == 'cift': isaret(R, D, tooth, pos[it['alt']], r, k, bas, None, aciS)
-    for c in plan['noPos']: isaret(R, D, tooth, c, 1.9, k, bas, None, aciS)
-    isaret(R, D, tooth, plan['bkPos'], 2.2, k, bas, None, aciS)
-    yazi(R, D, tooth, 72, 56, 34)
+    for c in plan['noPos']: isaret(R, D, tooth, c, plan.get('noR', 1.9), k, bas, None, aciS)
+    if plan.get('bkPos'): isaret(R, D, tooth, plan['bkPos'], plan.get('bkR', 2.2), k, bas, None, aciS)
+    yazi(R, D, tooth, *plan.get('yazi', (72, 56, 34)))
     if k.get('bulas'):  # el sürtmesi
         D += blur(D, 14) * .5
         for _ in range(3):
@@ -150,4 +152,4 @@ def main():
             o = f'{od}/{no + 1:03d}-{kit}-{pl["idx"]}.jpg'; isler.append((f'{fd}/{f}', pl, kal, tar, foto, sd, o, 0)); kay.append(dict(sira=no + 1, kit=kit, kagit=pl['idx'], n=pl['n'], kalem=kal, tarayici=tar, fotokopi=foto)); no += 1
     with Pool(4) as p: p.map(kagit, isler, chunksize=1)
     json.dump(kay, open(f'{od}/kosullar.json', 'w'), ensure_ascii=False, indent=1)
-main()
+if __name__ == '__main__': main()

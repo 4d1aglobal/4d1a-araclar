@@ -1,7 +1,7 @@
 // Yoklama / etüt formu: sınıf listesi basılı A4 form, öğretmen yalnızca gelmeyen, geç gelen ya da izinli öğrenciyi işaretler.
 // Saf hesap; DOM'a ve ağa dokunmaz. Ölçüler milimetredir. Köşe işaretleri ve yön çubuğu cevap kâğıdıyla aynı yerdedir
 // (logic.js MC, MK, ORI); böylece sayfa aynı okuma hattıyla düzeltilir, yuvarlaklar bu dosyadaki düzene göre okunur.
-import { project, FILL, MAYBE, faintLimit } from '../logic.js';
+import { project, FILL, MAYBE, gradeRows, alignMarks } from '../logic.js';
 
 const MC = [[12, 12], [198, 12], [198, 285], [12, 285]], MK = 7;
 const ORI = { x: 21, y: 9.5, w: 14, h: 5 };
@@ -77,17 +77,22 @@ export function readMarks(g, w, h, H, count) {
   ws.sort((a, b) => a - b);
   const white = ws[Math.floor(ws.length * 0.9)], span = Math.max(1, white - black);
   const dk = (v) => Math.max(0, Math.min(1, (white - v) / span));
-  const vals = [];
-  for (let i = 0; i < count; i++) vals.push(STATUS.map((_, k) => { const [x, y] = rowBubble(i, k); return dk(disc(x, y, ROW.samp)); }));
-  const all = vals.flat().sort((a, b) => a - b), base = all.length ? all[Math.floor(all.length / 2)] : 0;
-  // çok açık "Yok" işareti sessizce "Geldi" okunmasın: boşların dalgalanmasının belirgin üstündeki iz kontrole düşer
-  const fl = vals.length >= 8 ? faintLimit(vals, STATUS.length) : null;
-  return vals.map((v) => {
-    const d = decide(v.map((x) => x - base));
-    if (d.st !== 'V' || !fl) return d;
-    const iz = v.map((x, k) => x - fl.base[k]), top = iz.indexOf(Math.max(...iz));
-    return iz[top] >= fl.lim ? { ...d, st: STATUS[top], supheli: true } : d;
-  });
+  const at = (x, y) => dk(px(x, y));
+  // karar cevap kâğıdıyla aynı: yuvarlak yerleri kâğıdın kıvrımına, eşik kaleme ve gölgeye uyar; soluk iz sessizce "geldi" sayılmaz
+  const vals = [], genis = [], kuskulu = [];
+  for (let c = 0; c * PER_COL < count; c++) {
+    const rows = [];
+    for (let i = c * PER_COL; i < Math.min(count, (c + 1) * PER_COL); i++) rows.push(STATUS.map((_, k) => rowBubble(i, k)));
+    alignMarks(at, rows, ROW.dy, ROW.r).forEach(([dx, dy, bad], i) => {
+      const row = rows[i].map((q) => [q[0] + dx, q[1] + dy]), v = [];
+      // satır zemini (açık gri şerit) ve gölge: yuvarlakların arasındaki kâğıt
+      for (let y = row[0][1] - 2.8; y <= row[0][1] + 2.8; y += 0.7) for (let x = row[0][0] - 3.6; x <= row[2][0] + 3.6; x += 0.7) v.push(px(x, y));
+      v.sort((p, q) => p - q);
+      const wl = v[Math.floor(v.length * 0.85)], f = wl > black + 10 ? white / wl : 1;
+      vals.push(row.map((q) => dk(disc(q[0], q[1], ROW.samp) * f))); genis.push(row.map((q) => dk(disc(q[0], q[1], ROW.r * 1.15) * f))); kuskulu.push(bad);
+    });
+  }
+  return gradeRows(vals, STATUS.length, { tol: 0.05, genis, kuskulu }).answers.map((a) => ({ st: a.st === 'bos' ? 'V' : a.pick >= 0 ? STATUS[a.pick] : '?', sc: a.sc, supheli: a.st === 'supheli' || a.st === 'cift' }));
 }
 
 /** Bir satırın kararı: hiç işaret yoksa geldi; tek işaret o durum; iki ya da daha çok işaret ya da silik işaret kontrol ister. */
