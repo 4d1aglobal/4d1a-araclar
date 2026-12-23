@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, project, digitOf, joinDigits, emptyLevels, faintLimit } from './logic.js';
+import { FILL, MAYBE, sureDigit, isBilevel, project, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -36,6 +36,12 @@ export function fieldRadius(f) {
   if (f.tur === 'kitapcik') ps.push(len(sub(f.p2, f.p1)) / (f.secenek.length - 1));
   const p = ps.length ? Math.min(...ps) : 20;
   return f.r || p * 0.36;
+}
+/** Alandaki en yakın iki yuvarlağın aralığı (şablon pikseli). */
+export function fieldPitch(f) {
+  const C = fieldCenters(f), d = [];
+  if (C.length > 1) d.push(len(sub(C[1][0], C[0][0]))); if (C[0].length > 1) d.push(len(sub(C[0][1], C[0][0])));
+  return d.length ? Math.min(...d) : fieldRadius(f) / 0.36;
 }
 /** Şablonun özeti: soru sayısı, şık sayısı, alanların merkezleri. */
 export function templateInfo(tpl) {
@@ -206,11 +212,19 @@ export function templateSignature(g, w, h) { return cellMeans((u, v) => g[Math.m
 function signatureScore(g, w, h, H, tpl) {
   if (!tpl.imza || tpl.imza.length !== SW * SH) return null;
   const got = cellMeans((u, v) => { const p = project(H, u * tpl.tw, v * tpl.th), ix = Math.round(p[0]), iy = Math.round(p[1]); return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 255 : g[iy * w + ix]; });
-  // Pearson korelasyonu
-  const n = got.length, ma = got.reduce((s, x) => s + x, 0) / n, mb = tpl.imza.reduce((s, x) => s + x, 0) / n;
+  // Pearson korelasyonu; gölge, kırışık ve kalem işaretleri basılı düzeni bastırmasın diye yalnız yerel koyuluk karşılaştırılır
+  const A = localDark(got), B = localDark(tpl.imza), n = A.length, ma = A.reduce((s, x) => s + x, 0) / n, mb = B.reduce((s, x) => s + x, 0) / n;
   let sab = 0, saa = 0, sbb = 0;
-  for (let i = 0; i < n; i++) { const a = got[i] - ma, b = tpl.imza[i] - mb; sab += a * b; saa += a * a; sbb += b * b; }
+  for (let i = 0; i < n; i++) { const p = A[i] - ma, r = B[i] - mb; sab += p * r; saa += p * p; sbb += r * r; }
   return saa && sbb ? sab / Math.sqrt(saa * sbb) : 0;
+}
+/** Hücrelerin çevrelerindeki kâğıda göre koyuluğu; en çok 6 gri düzeyinde kırpılır (dolu yuvarlak ile harf aynı sayılır). */
+function localDark(m) {
+  return m.map((v, i) => {
+    const x = i % SW, y = (i - x) / SW, c = [];
+    for (let yy = Math.max(0, y - 2); yy <= Math.min(SH - 1, y + 2); yy++) for (let xx = Math.max(0, x - 2); xx <= Math.min(SW - 1, x + 2); xx++) c.push(m[yy * SW + xx]);
+    c.sort((p, r) => p - r); return Math.min(6, Math.max(0, c[Math.floor(c.length * 0.8)] - v));
+  });
 }
 
 /* ---------- okuma ---------- */
@@ -222,6 +236,15 @@ function discMean(g, w, h, H, cx, cy, r) {
     s += (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 255 : g[iy * w + ix]; n++;
   }
   return n ? s / n : 255;
+}
+
+/** Satırın çevresindeki kâğıt beyazı: yuvarlakların arasından ve kenarlarından alınan örneklerin parlak olanı. */
+function localWhite(g, w, h, H, row, pitch) {
+  const v = [], x0 = row[0][0] - pitch * 0.5, x1 = row[row.length - 1][0] + pitch * 0.5, y0 = Math.min(...row.map((c) => c[1])), y1 = Math.max(...row.map((c) => c[1]));
+  for (let y = y0 - pitch * 0.45; y <= y1 + pitch * 0.45; y += pitch * 0.15) for (let x = x0; x <= x1; x += pitch * 0.15) {
+    const p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]); if (ix >= 0 && iy >= 0 && ix < w && iy < h) v.push(g[iy * w + ix]);
+  }
+  v.sort((p, q) => p - q); return v.length ? v[Math.floor(v.length * 0.85)] : 255;
 }
 
 /**
@@ -236,7 +259,7 @@ export function readWithTemplate(g, w, h, tpl) {
   for (const c of cands) c.sig = signatureScore(g, w, h, c.H, tpl);
   const al = cands.sort((p, q) => (q.sig != null && p.sig != null ? q.sig - p.sig : 0) || q.found.length - p.found.length || p.resid - q.resid)[0];
   if (!al) return { ok: false, error: 'Formun hizalama işaretleri bulunamadı. Kâğıt bu şablonun formu mu, işaretler taramada görünüyor mu?' };
-  if (al.sig != null && al.sig < 0.35) return { ok: false, error: 'Kâğıt bu form şablonuna benzemiyor. Sınavın formu doğru mu seçildi?' };
+  if (al.sig != null && al.sig < 0.2) return { ok: false, error: 'Kâğıt bu form şablonuna benzemiyor. Sınavın formu doğru mu seçildi?' };
   const H = al.H, info = templateInfo(tpl);
   // beyaz: alanların çevresindeki kâğıt; siyah: hizalama işaretleri
   const ws = [];
@@ -249,49 +272,53 @@ export function readWithTemplate(g, w, h, tpl) {
   if (span < 40) return { ok: false, error: 'Taramanın karşıtlığı çok düşük; daha koyu ya da gri tonlamalı tarayın.' };
   const dk = (v) => { const t = (white - v) / span; return t < 0 ? 0 : t > 1 ? 1 : t; };
 
-  // cevaplar: her alanda şık sütununa göre taban (basılı harfler şıktan şıka farklı koyulukta olabilir)
-  const answers = new Array(info.n), geo = new Array(info.n);
+  const at = (x, y) => { const p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]); return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 0 : dk(g[iy * w + ix]); };
+  // cevaplar: yuvarlak yerleri kâğıdın kıvrımına göre bölge bölge düzeltilir, koyuluk satırın kendi beyazına göre ölçülür
+  // (gölge); eşik kâğıttaki kaleme uyar. Basılı harflerin koyuluğu şıktan şıka değiştiği için taban şık başınadır.
+  const answers = new Array(info.n), geo = new Array(info.n), groups = new Map(); let shift = 0;
   for (const f of info.cevap) {
-    const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62;
-    const vals = C.map((row) => row.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))));
-    const base = emptyLevels(vals, f.sik);
-    const fl = f.adet >= 8 ? faintLimit(vals, f.sik) : null; // kısa alanda gürültü ölçülemez
-    for (let i = 0; i < f.adet; i++) {
-      const sc = vals[i].map((v, k) => v - base[k]), ord = sc.map((s, j) => j).sort((p, q) => sc[q] - sc[p]);
-      const top = sc[ord[0]], sec = f.sik > 1 ? sc[ord[1]] : -1; let F = 0, M = 0;
-      for (const s of sc) { if (s >= FILL) F++; if (s >= MAYBE) M++; }
-      let pick = -1, st = 'bos';
-      if (F >= 2) { pick = -2; st = 'cift'; }
-      else if (F === 1) { pick = ord[0]; st = (sec >= MAYBE && sec >= 0.4 * top) ? 'supheli' : 'ok'; }
-      else if (M === 1) { pick = ord[0]; st = 'supheli'; }
-      else if (M >= 2) { pick = -1; st = 'supheli'; }
-      else if (fl && vals[i][ord[0]] - fl.base[ord[0]] >= fl.lim) { pick = ord[0]; st = 'supheli'; } // çok açık iz sessizce boş sayılmaz
-      const q = f.bas - 1 + i;
-      answers[q] = { pick, st, sc: sc.map((s) => Math.round(s * 100) / 100) };
-      geo[q] = { c: C[i], r };
-    }
+    const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62, pitch = fieldPitch(f), off = alignMarks(at, C, pitch, r);
+    const G = groups.get(f.sik) || { vals: [], genis: [], kuskulu: [], q: [] }; groups.set(f.sik, G);
+    C.forEach((row, i) => {
+      const [dx, dy] = off[i], moved = row.map((c) => [c[0] + dx, c[1] + dy]); shift = Math.max(shift, Math.hypot(dx, dy) / pitch);
+      const wl = localWhite(g, w, h, H, moved, pitch), k = wl > black + 10 ? white / wl : 1;
+      G.vals.push(moved.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr) * k))); G.genis.push(moved.map((c) => dk(discMean(g, w, h, H, c[0], c[1], Math.min(r * 1.15, pitch * 0.48)) * k))); G.kuskulu.push(off[i][2]); G.q.push(f.bas - 1 + i);
+      geo[f.bas - 1 + i] = { c: moved, r };
+    });
   }
-  const noCols = [];
+  let gain = 1, lim = 1;
+  for (const [sik, G] of groups) {
+    const gr = gradeRows(G.vals, sik, { genis: G.genis, kuskulu: G.kuskulu }); gr.answers.forEach((a, i) => { answers[G.q[i]] = a; });
+    if (G.vals.length >= 8) { gain = gr.gain; lim = Math.min(lim, gr.fl.lim); }
+  }
+  const noCols = [], soft = Math.max(gain, lim < 1 ? MAYBE / (1.3 * Math.max(0.045, lim)) : 0);
   const marks = []; // numara ve kitapçıkta okunan yuvarlaklar (deneme görünümü için)
   if (info.numara) {
-    const C = fieldCenters(info.numara), sr = fieldRadius(info.numara) * 0.62;
-    const all = C.map((col) => col.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr))));
+    const f = info.numara, sr = fieldRadius(f) * 0.62, C = fieldCenters(f), pitch = fieldPitch(f);
+    // rakam satırları da cevaplar gibi kâğıdın kıvrımına ve gölgesine göre düzeltilir
+    const off = alignMarks(at, C[0].map((_, d) => C.map((col) => col[d])), pitch, sr / 0.62);
+    C.forEach((col) => col.forEach((c, d) => { c[0] += off[d][0]; c[1] += off[d][1]; }));
+    const wk = C[0].map((_, d) => { const wl = localWhite(g, w, h, H, C.map((col) => col[d]), pitch); return wl > black + 10 ? white / wl : 1; });
+    const all = C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], sr) * wk[d])));
     // basılı rakamların koyuluğu farklıdır (8, 1'den koyu): soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır
     const print = all[0].map((_, d) => all.map((dv) => dv[d]).sort((p, q) => p - q)[Math.floor((all.length - 1) / 4)]);
     for (let ci = 0; ci < C.length; ci++) {
       const col = C[ci], dv = all[ci], bs = dv.slice().sort((p, q) => p - q)[4];
-      noCols.push(digitOf(dv.map((v) => v - bs), all.length >= 3 ? dv.map((v, d) => v - Math.max(bs, Math.min(print[d], bs + 0.15))) : undefined));
-      dv.forEach((v, d) => { if (v - bs >= FILL) marks.push({ c: col[d], r: sr / 0.62 }); });
+      noCols.push(sureDigit(digitOf(dv.map((v) => (v - bs) * gain), dv.map((v, d) => (v - (all.length >= 3 ? Math.max(bs, Math.min(print[d], bs + 0.15)) : bs)) * soft)), off.map((o) => o[2])));
+      dv.forEach((v, d) => { if ((v - bs) * gain >= FILL) marks.push({ c: col[d], r: sr / 0.62 }); });
     }
   }
   let booklet = '';
   if (info.kitapcik) {
     const f = info.kitapcik, C = fieldCenters(f), sr = fieldRadius(f) * 0.62, bv = C.map((c) => dk(discMean(g, w, h, H, c[0], c[1], sr)));
-    const base = Math.min(...bv), hits = bv.map((v, k) => (v - base >= FILL ? k : -1)).filter((k) => k >= 0);
+    const base = Math.min(...bv), hits = bv.map((v, k) => ((v - base) * gain >= FILL ? k : -1)).filter((k) => k >= 0);
     // hepsi aynı koyulukta (hepsi boş ya da hepsi karalanmış) olabilir: en küçüğe göre bak, birden çoksa '?'
     for (const k of hits) marks.push({ c: C[k], r: sr / 0.62 });
     booklet = hits.length === 1 ? f.secenek[hits[0]] : hits.length > 1 ? '?' : '';
   }
+  // siyah beyaz (1 bit) taramada açık işaret pikselleri tümden kaybolur; okuyucu bunu göremez, kullanıcı uyarılır
+  const ok = []; answers.forEach((a, i) => { if (a && a.st === 'ok') ok.push(geo[i].c[a.pick]); });
+  const sb = span >= 250 && isBilevel({ px: (x, y) => { const p = project(H, x, y); return g[Math.min(h - 1, Math.max(0, Math.round(p[1]))) * w + Math.min(w - 1, Math.max(0, Math.round(p[0])))]; } }, ok, fieldRadius(info.cevap[0]) * 0.45);
   const warn = al.found.length < al.total ? `${al.total} hizalama işaretinden ${al.found.length} tanesi bulundu.` : '';
-  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: joinDigits(noCols), booklet, H, geo, marks, warn };
+  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: joinDigits(noCols), booklet, H, geo, marks, warn, kalite: { kontrast: Math.round(span), sb, kayma: shift > 0.3 ? 1.2 : 0 } };
 }

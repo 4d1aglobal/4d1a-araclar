@@ -64,10 +64,10 @@ export async function readTemplateCanvas(c, tpl) {
   const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
   const g = grayFromRgba(d, c.width, c.height, tpl.kanal);
   // köşe karesi olmayan, kenarında zamanlama izi bulunan cihaz formu
-  const r = tpl.izli ? izliOku(g, c.width, c.height, izliSablon(tpl, fieldCenters, fieldRadius), O.FILL) : readWithTemplate(g, c.width, c.height, tpl);
+  const r = tpl.izli ? izliOku(g, c.width, c.height, izliSablon(tpl, fieldCenters, fieldRadius)) : readWithTemplate(g, c.width, c.height, tpl);
   const s = { ok: r.ok, error: r.error, w: c.width, h: c.height };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, formId: tpl.id });
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, kalite: r.kalite, formId: tpl.id });
     const ad = tpl.izli ? null : templateInfo(tpl).ad; // izli formda şablon pikseli görüntü pikseli değil; ad kutusu kesilmez
     if (ad) {
       const box = { x: Math.min(ad.p1[0], ad.p2[0]), y: Math.min(ad.p1[1], ad.p2[1]), w: Math.abs(ad.p2[0] - ad.p1[0]), h: Math.abs(ad.p2[1] - ad.p1[1]) };
