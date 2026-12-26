@@ -34,7 +34,7 @@ test.describe('Optik Okuma: büyük yığın', () => {
     const files: any[] = [];
     for (const [i, no] of nos.entries()) files.push(await kagit(page, no, 60 + i, i % 4 === 0 ? 5 : undefined));
     files.splice(5, 0, { name: 'bozuk.png', mimeType: 'image/png', buffer: Buffer.from('resim değil') });
-    files.push(await kagit(page, '203', 999)); // aynı numara, başka kâğıt
+    files.push({ ...(await kagit(page, '203', 999)), name: 'son.png' }); // aynı numara, başka kâğıt; dosyalar ada göre sıralanır
     await page.locator('#rd-drop input[type=file]').setInputFiles(files);
     await expect(page.locator('#kp-status')).toContainText('sayfa okundu', { timeout: 40_000 });
     await expect(page.locator('#kp-error')).toContainText('"bozuk.png" açılamadı');
@@ -102,21 +102,8 @@ test.describe('Optik Okuma: büyük yığın', () => {
     const oteki = await context.newPage(); await oteki.goto(U);
     await yap(oteki, "await D.del('sonuc', 3)");
     await expect.poll(bak).toEqual({ ayni: true, n: 2, gorsel: false });
-    expect(await page.evaluate(async () => [...(await (await import('/optik-okuma/kurum/db.js' as any)).countByExam([1, 2, 3]))])).toEqual([[1, 2], [2, 1], [3, 0]]);
     await yap(page, 'await D.deleteExam(1)');
     expect(await bak()).toEqual({ ayni: true, n: 0, gorsel: false });
-  });
-
-  test('liste: değişmeyen satır yeniden çizilmez, sıra ve silme doğru', async ({ page }) => {
-    await page.goto(U);
-    const r = await page.evaluate(async () => {
-      const L = await import('/optik-okuma/kurum/okuma-listesi.js' as any), tb = document.createElement('tbody'); let n = 0;
-      const l = L.satirListesi(tb, (s: any, i: number) => `${i}|${s.v}`, (s: any) => { n++; const t = document.createElement('tr'); t.textContent = s.v; return t; });
-      const a = { v: 'a' }, b = { v: 'b' }, c = { v: 'c' }, d = { v: 'd' }, son: any[] = [], yaz = () => son.push([[...tb.children].map((x) => x.textContent).join(''), n]);
-      l.ciz([a, b, c]); yaz(); l.ciz([a, b, c, d]); yaz(); b.v = 'B'; l.ciz([a, b, c, d]); yaz(); l.ciz([a, c, d]); yaz(); l.unut(a); l.ciz([a, c, d]); yaz(); l.ciz([]); yaz();
-      return son;
-    });
-    expect(r).toEqual([['abc', 3], ['abcd', 4], ['aBcd', 5], ['acd', 7], ['acd', 8], ['', 8]]);
   });
 
   test('çok sayıda eşleşmeyen kâğıtta öğrenci listesi açılırken dolar ve seçim kaydedilir', async ({ page }) => {

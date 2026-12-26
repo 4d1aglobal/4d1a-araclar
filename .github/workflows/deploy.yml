@@ -3,7 +3,7 @@ name: Deploy (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["web/**"]
+    paths: ["web/**", "scripts/yayin/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:

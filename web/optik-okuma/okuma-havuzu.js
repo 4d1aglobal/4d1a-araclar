@@ -57,36 +57,27 @@ export async function readSheet(kaynak, { sablon = null, ayar = null, enBuyuk = 
 
 /**
  * Dosyaları sırayla açar, sayfaları aynı anda okutur, sonuçları sırayla kaydettirir. Bellekte yalnızca birkaç sayfa durur.
- * oku(kaynak) → söz; kaydet(okuma, etiket, bilgi) (bilgi: { sayfa, toplam, dosya, dosyaSayisi }); dur(): true ise yeni dosyaya geçilmez.
- * Bir sayfada hata çıkarsa o dosyanın kalanı atlanır, öteki dosyalar okunur. Döner: hata metinleri.
+ * oku(kaynak) → söz; kaydet(okuma, etiket, { i: dosya sırası (0'dan), sayfa, toplam }); dur(): true ise yeni dosyaya geçilmez.
+ * Bir sayfada hata çıkarsa o dosyanın kalanı atlanır, öteki dosyalar okunur. Döner: { hatalar, acilan: açılan dosya sayısı }.
  */
 export async function readBatch(files, { oku, kaydet, dur = () => false }) {
   const n = await kur(), pencere = n ? 2 * n : 1, acik = [], hatalar = [];
-  let son = Promise.resolve();
-  for (const [i, f] of files.entries()) {
-    if (dur()) break;
-    const D = { hata: null };
+  let son = Promise.resolve(), i = 0;
+  for (; i < files.length; i++) {
+    const f = files[i], sira = i, D = { hata: null };
     const ekle = (is, etiket, sayfa, toplam) => {
       is.catch(() => {}); // hata aşağıda, sırası gelince ele alınır
-      son = son.then(() => (D.hata ? null : is)).then((s) => (D.hata ? null : kaydet(s, etiket, { sayfa, toplam, dosya: i + 1, dosyaSayisi: files.length })))
-        .catch((err) => { if (!D.hata) { D.hata = err; hatalar.push(err.message); } });
+      son = son.then(() => (D.hata ? null : is)).then((s) => (D.hata ? null : kaydet(s, etiket, { i: sira, sayfa, toplam })))
+        .catch((err) => { if (!D.hata) { D.hata = err; hatalar.push(err); } });
       acik.push(son);
     };
     const yer = async () => { while (acik.length >= pencere) await acik.shift(); };
     await yer(); if (dur()) break;
-    try {
-      if (!isPdf(f)) ekle(oku(f), f.name, 1, 1);
-      else await eachPage(f, async (c, etiket, p, toplam) => { if (D.hata) throw D.hata; const is = oku(c); ekle(is, etiket, p, toplam); await yer(); });
-    } catch (err) { if (err !== D.hata) { D.hata = D.hata || err; await son; hatalar.push(err.message); } }
+    if (!isPdf(f)) { ekle(oku(f), f.name, 1, 1); continue; }
+    try { await eachPage(f, async (c, etiket, p, toplam) => { if (D.hata) throw D.hata; ekle(oku(c), etiket, p, toplam); await yer(); }); }
+    catch (err) { await son; if (err !== D.hata) hatalar.push(err); }
   }
   await son;
-  return [...new Set(hatalar)];
+  return { hatalar, acilan: i };
 }
 const isPdf = (f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
-
-/** Kalan süre: "yaklaşık 3 dk kaldı". İlk birkaç sayfada ve kısa işlerde boş döner. */
-export function kalanSure(basladi, biten, toplam, simdi = Date.now()) {
-  if (biten < 8 || toplam - biten < 1) return '';
-  const sn = (simdi - basladi) / biten * (toplam - biten) / 1000;
-  return sn < 10 ? '' : sn < 60 ? `yaklaşık ${Math.ceil(sn / 10) * 10} sn kaldı` : `yaklaşık ${Math.ceil(sn / 60)} dk kaldı`;
-}

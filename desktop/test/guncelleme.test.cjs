@@ -92,6 +92,7 @@ test('sürüm ayarı: sertifika yoksa imzasız, tamsa zorunlu imza, eksikse hata
   const { build } = require('../imza/surum-ayari');
   const win32 = { ES_USERNAME: 'a', ES_PASSWORD: 'b', ES_TOTP_SECRET: 'c', WIN_PUBLISHER_NAME: 'd' };
   assert.equal(build({}, {}, 'win32').extraMetadata.imzali, false);
+  assert.equal(build({ electronFuses: { enableNodeCliInspectArguments: true } }, win32, 'win32').electronFuses.enableNodeCliInspectArguments, false);
   assert.equal(build({}, win32, 'win32').forceCodeSigning, true);
   assert.throws(() => build({}, { ES_USERNAME: 'a' }, 'win32'), /eksik/);
   assert.equal(build({ mac: { target: ['dmg', 'zip'] } }, {}, 'darwin').mac.identity, '-');

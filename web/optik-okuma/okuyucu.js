@@ -126,16 +126,19 @@ export async function eachPage(file, onPage) {
     const t = String(err && (err.name + ' ' + err.message));
     throw new Error(/Password|encrypted/i.test(t) ? `"${file.name}" şifreli; şifresiz bir kopyasını yükleyin.` : `"${file.name}" açılamadı; dosya bozuk ya da geçerli bir PDF değil.`);
   }
-  for (let p = 1; p <= doc.numPages; p++) {
-    await tick();
-    const page = await doc.getPage(p), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
-    const c = makeCanvas(Math.round(vp.width), Math.round(vp.height)), ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    await onPage(c, `${file.name} · s.${p}`, p, doc.numPages);
-    page.cleanup();
-  }
-  const n = doc.numPages; await doc.destroy(); return n;
+  // okuma yarıda kesilse de (durdurma, hata) belge bellekten atılır
+  try {
+    for (let p = 1; p <= doc.numPages; p++) {
+      await tick();
+      const page = await doc.getPage(p), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
+      const c = makeCanvas(Math.round(vp.width), Math.round(vp.height)), ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      await onPage(c, `${file.name} · s.${p}`, p, doc.numPages);
+      page.cleanup();
+    }
+    return doc.numPages;
+  } finally { await doc.destroy(); }
 }
 
 /** Sorunun satırını düzeltilmiş olarak kanvasa çizer; şüpheli yuvarlakları halkayla gösterir. px: tarama pikselleri. */

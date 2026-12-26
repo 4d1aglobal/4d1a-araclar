@@ -1,36 +1,30 @@
 # Optik okuma lisans sunucusu
 
-Kurum lisansını bilgisayara bağlayan küçük Cloudflare Worker. Panel (`web/optik-okuma/kurum/`) lisans yüklenince bir kez
-`POST /etkinlestir` çağırır, 45 gün geçerli imzalı bir etkinleştirme belgesi alır ve 30 günde bir yeniler. İnternet yokken
-belge süresi bitene kadar (en çok 45 gün) çalışır.
+Cloudflare Worker + D1. Adres: `https://optik-lisans.4d1a.workers.dev`
 
-**Gizlilik (KVKK):** sunucuya yalnızca lisans dosyası (kurum adı, lisans no, öğrenci/cihaz sınırı, tarihler) ve tarayıcının
-ürettiği rastgele cihaz kimliği gider. İsteğe bağlı cihaz adı ("Müdür odası" gibi) kullanıcı yazarsa gider. Öğrenci verisi,
-kâğıt görüntüsü ya da IP adresi gitmez, kaydedilmez.
+- **Yönetim sayfası** `/yonetim`: 4D1A parolayla girer, kurum adı, öğrenci ve bilgisayar sayısı ile bitiş tarihini yazar,
+  lisans kodu alır. Uzatma, iptal ve bilgisayarları sıfırlama aynı sayfadadır. Kimse dosya ya da anahtar saklamaz.
+- **Program** (`web/optik-okuma/kurum/lisans.js`): kurum kodu bir kez yazar. Program `POST /etkinlestir {kod, cihaz}` ile bu
+  bilgisayara özel, en çok 45 gün geçerli imzalı belge alır; internet varken haftada bir yeniler. Uzatma ve iptal bu
+  yenilemeyle ulaşır. `POST /birak {kod, cihaz}` bilgisayar hakkını geri verir.
 
-| İstek | Gövde | Yanıt |
-|---|---|---|
-| `POST /etkinlestir` | `{lisans, cihaz, ad?}` | `{belge, kullanilan, sinir}`; sınır doluysa 409 |
-| `POST /birak` | `{lisans, cihaz}` | `{tamam:true}` |
-| `GET /durum` | | `{surum, belgeAnahtari}` |
+## Gizlilik (KVKK)
 
-Lisanstaki `cihaz` alanı bilgisayar sınırıdır (yoksa 2). İptal edilen lisanslar `IPTAL` değişkenine yazılır.
+Programdan yalnız lisans kodu ve rastgele cihaz kimliği gelir. Öğrenci verisi ve kâğıt gelmez. IP adresi her internet
+isteğinde olduğu gibi Cloudflare'e ulaşır; hız sınırı için bir dakikalık sayaçta kullanılır, bizim tarafımızdan kaydedilmez
+(istek günlüğü kapalı). Veritabanında kurum adı, sınırlar, tarihler, cihaz kimliği ve ilk/son kullanım günü durur.
+Kullanıcıya açık metin: `web/gizlilik/`.
 
-## Kurulum (bir kez, terminal gerekmez)
+## Güvenlik
 
-1. Lisans imzalama aracının açık anahtarını `wrangler.toml` (`LISANS_ACIK_ANAHTARLAR`) ve
-   `web/optik-okuma/kurum/lisans.js` (`PUBLIC_KEYS`) içine yazın.
-2. Cloudflare'de ücretsiz hesap açın. Workers & Pages → **Import a repository** ile bu depoyu seçin; proje adı
-   `optik-lisans`, kök klasör `lisans-sunucu`. Cihaz kayıt deposu (KV) ilk dağıtımda kendiliğinden oluşur.
-3. `https://optik-lisans.<hesap>.workers.dev/durum` adresini **bir kez** açın. Sunucu belge imza anahtarını o anda üretir,
-   özel kısmı kendi deposunda saklar ve açık kısmı `belgeAnahtari` olarak gösterir.
-4. Bu adresi `lisans.js` `ACTIVATION_URL` değerine, `belgeAnahtari`'nı `TOKEN_KEYS` listesine yazın. Kurulabilir programda
-   aynı adres izin listesine eklenir (`desktop/`).
+- Belge imza anahtarı D1 `ayar` tablosunda `anahtar` kaydıdır, dışarı verilmez. **Silinmez**; silinirse D1 Time Travel ile geri
+  alınır. Değişirse açık kısmı `lisans.js` `PUBLIC_KEYS` listesine eklenip program yeniden yayımlanmalıdır.
+- Yönetici parolası sunucuya gelmez: tarayıcı PBKDF2 (600.000 tur) ile türetir, sunucu türetilmiş değerin özetini saklar.
+- Parola unutulursa: `ayar` tablosuna `kurulum` = `{"ozet": "<sha256(jeton), base64url>", "son": <ms>}` yazılır,
+  `/yonetim#kur=<jeton>` bağlantısıyla yenisi belirlenir. Bağlantı bir kez çalışır ve eski oturumları kapatır.
 
-KV'deki `anahtar` kaydı silinmez: silinirse bütün kurumların etkinleştirmesi yenilenemez. Anahtar elle verilecekse
-`node anahtar-uret.mjs` çıktısı `JETON_OZEL_ANAHTAR` gizli değerine girilir; o durumda KV'de anahtar üretilmez.
+## Kurulum
 
-Bir kurum bilgisayar değiştirip eskisini bırakamadıysa: `npx wrangler kv key get --binding CIHAZLAR "l:<lisans no>"` ile
-bakılır, `kv key delete` ile sıfırlanır.
-
-Test: `tests/optik-lisans.spec.ts` sunucu kodunu sahte KV ile doğrudan çalıştırır.
+`sema.sql` D1 veritabanında çalıştırılır, `ayar` tablosuna `anahtar` = `{"ozel": <pkcs8>, "acik": <ham>}` (Ed25519, base64url)
+yazılır, açık kısım `PUBLIC_KEYS`'e eklenir, `npx wrangler deploy` ile dağıtılır. Test: `tests/optik-lisans.spec.ts`
+(gerçek sunucu kodu, bellekte SQLite).

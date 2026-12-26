@@ -1,6 +1,7 @@
 // 4D1A Tarama Köprüsü (Mac): menü çubuğunda çalışır, 127.0.0.1:47115 adresinde küçük bir HTTP sunucusu açar.
 // Yalnızca izinli ve kullanıcının bir kez onayladığı sayfalara yanıt verir. İnternete bağlanmaz; taranan sayfalar
-// yalnızca bellekte tutulur. "--ana-surec <pid>" ile başlatılırsa o süreç kapanınca kendisi de kapanır.
+// yalnızca bellekte tutulur. "--uygulama" ile kurulu 4D1A Optik Okuma programının alt süreci olarak, simgesiz çalışır:
+// stdin'in ilk satırında oturum anahtarını alır, stdin kapanınca kapanır (bkz. desktop/src/kopru.js; Windows köprüsüyle aynı).
 import AppKit
 import ServiceManagement
 
@@ -13,42 +14,30 @@ final class Uygulama: NSObject, NSApplicationDelegate {
     private var eslesme: Eslesme!
     private var sunucu: Sunucu!
     private var simge: NSStatusItem?
-    private var anaSurecGozcusu: DispatchSourceProcess?
     private let baslangicta = NSMenuItem(title: "Oturum açılışında başlat", action: #selector(acilisDegistir), keyEquivalent: "")
 
-    private var anaSurec: pid_t? {
-        let a = CommandLine.arguments
-        guard let i = a.firstIndex(of: "--ana-surec"), i + 1 < a.count, let p = pid_t(a[i + 1]), p > 1 else { return nil }
-        return p
-    }
-
     func applicationDidFinishLaunching(_ n: Notification) {
-        if let p = anaSurec {
-            let g = DispatchSource.makeProcessSource(identifier: p, eventMask: .exit, queue: .main)
-            g.setEventHandler { exit(0) }
-            g.resume(); anaSurecGozcusu = g
-            if kill(p, 0) != 0 && errno == ESRCH { exit(0) }
-        }
         #if SINAMA
         let arka = SahteArka()
-        eslesme = Eslesme(sor: { _ in ProcessInfo.processInfo.environment["KOPRU_SINAMA_ESLESME"] != "hayir" })
+        eslesme = Eslesme(oturumAnahtari: oturumAnahtari, sor: { _ in ProcessInfo.processInfo.environment["KOPRU_SINAMA_ESLESME"] != "hayir" })
         #else
         let arka = IccArka()
         arka.baslat()
-        eslesme = Eslesme(sor: Self.eslesmeSor)
+        eslesme = Eslesme(oturumAnahtari: oturumAnahtari, sor: Self.eslesmeSor)
         #endif
         tarayici = Tarayici(arka)
         sunucu = Sunucu(port: kopruPort, tarayici: tarayici, eslesme: eslesme)
         do { try sunucu.baslat() } catch {
-            // köprünün başka bir kopyası çalışıyorsa programla açılan kopya sessizce çekilir
+            if programIci { exit(4) }
             let digeri = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").contains { $0.processIdentifier != getpid() }
-            if anaSurec == nil || !digeri {
-                Self.uyari("4D1A Tarama Köprüsü", digeri ? "Köprü zaten çalışıyor (menü çubuğundaki tarayıcı simgesi)."
-                    : "Köprü \(kopruPort) numaralı yerel bağlantı noktasını açamadı. Başka bir program kullanıyor olabilir.\n\n\(error.localizedDescription)")
-            }
-            exit(digeri ? 0 : 1)
+            Self.uyari("4D1A Tarama Köprüsü", digeri ? "Köprü zaten çalışıyor (menü çubuğundaki tarayıcı simgesi ya da açık olan 4D1A Optik Okuma programı)."
+                : "Köprü \(kopruPort) numaralı yerel bağlantı noktasını açamadı. Başka bir program kullanıyor olabilir.\n\n\(error.localizedDescription)")
+            exit(1)
         }
-        menuKur()
+        if programIci {
+            // stdin kapanınca (program kapandı ya da çöktü) köprü de kapanır
+            Thread.detachNewThread { while readLine() != nil {}; exit(0) }
+        } else { menuKur() }
     }
 
     private func menuKur() {
@@ -59,11 +48,9 @@ final class Uygulama: NSObject, NSApplicationDelegate {
         let durum = NSMenuItem(title: "Çalışıyor · 127.0.0.1:\(kopruPort)", action: nil, keyEquivalent: "")
         m.addItem(durum); m.addItem(.separator())
         m.addItem(NSMenuItem(title: "Bağlı tarayıcıları göster", action: #selector(cihazlariGoster), keyEquivalent: ""))
-        if anaSurec == nil { // programın içinden başlatıldıysa açılışı ve paneli program yönetir
-            m.addItem(NSMenuItem(title: "Optik okuma kurum panelini aç", action: #selector(paneliAc), keyEquivalent: ""))
-            baslangicta.state = SMAppService.mainApp.status == .enabled ? .on : .off
-            m.addItem(baslangicta)
-        }
+        m.addItem(NSMenuItem(title: "Optik okuma kurum panelini aç", action: #selector(paneliAc), keyEquivalent: ""))
+        baslangicta.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        m.addItem(baslangicta)
         m.addItem(NSMenuItem(title: "Sayfa eşleşmelerini sıfırla", action: #selector(sifirla), keyEquivalent: ""))
         m.addItem(.separator())
         m.addItem(NSMenuItem(title: "Kapat", action: #selector(kapat), keyEquivalent: "q"))
@@ -116,6 +103,10 @@ final class Uygulama: NSObject, NSApplicationDelegate {
         return izin
     }
 }
+
+let programIci = CommandLine.arguments.contains("--uygulama")
+let oturumAnahtari = programIci ? (readLine() ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : nil
+if let oturumAnahtari, oturumAnahtari.utf8.count < 32 { exit(2) }
 
 let uygulama = NSApplication.shared
 let temsilci = Uygulama()
