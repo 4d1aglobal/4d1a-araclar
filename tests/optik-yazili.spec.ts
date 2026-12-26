@@ -97,6 +97,6 @@ test('karne ve veli bağlantısında yazılı puan ve toplam görünür', async 
   });
   await page.goto(link);
   await expect(page.locator('body')).toContainText('Yazılı puan');
-  await expect(page.locator('body')).toContainText('Toplam (100,00 üzerinden)');
+  await expect(page.locator('body')).toContainText('Toplam (100 üzerinden)');
   await expect(page.locator('body')).toContainText('87,50');
 });

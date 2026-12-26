@@ -360,30 +360,33 @@
             <div class="ba-actions"><button id="rs-sms-xlsx" class="ba-btn ba-btn-primary" type="button">SMS listesi (Excel)</button><button id="rs-sms-csv" class="ba-btn" type="button">SMS listesi (CSV)</button></div>
           </div><div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Öğrenci</th><th>Bağlantı</th></tr></thead><tbody id="rs-links-rows"></tbody></table></div></div>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="rs-head"></tr></thead><tbody id="rs-rows"></tbody></table></div>
-        <div id="rs-absent" class="kp-card" hidden><h3 class="kp-h3" id="rs-absent-title">Sınava girmeyenler</h3><p class="kp-muted">Öğrenci listesinde olup bu sınavda kâğıdı okunmayanlar. Kâğıdı okunduğu hâlde burada görünen öğrenci varsa sonucu yanlış numaraya yazılmış olabilir; sonuç satırındaki "Düzelt" ile öğrenciyi değiştirin.</p><ul id="rs-absent-list" class="kp-cols"></ul></div>
+        <div id="rs-absent" class="kp-card" hidden><h3 class="kp-h3" id="rs-absent-title">Sınava girmeyenler</h3><p class="kp-muted">Öğrenci listesinde olup bu sınavda kâğıdı okunmayanlar. Kâğıdı okunduğu hâlde burada görünen öğrenci varsa sonucu yanlış numaraya yazılmış olabilir; sonuç satırındaki "Düzelt" ile öğrenciyi değiştirin. <span id="rs-absent-note"></span></p><ul id="rs-absent-list" class="kp-cols"></ul></div>
       </section>
 
       <section id="p-analiz" role="tabpanel" aria-labelledby="tab-analiz" hidden>
         <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-exam">Sınav</label><select id="an-exam"></select></div></div>
+        <nav class="kp-jump" aria-label="Analiz bölümleri"><a class="kp-puanli" href="#an-b-sube">Şubeler</a><a class="kp-puanli" href="#an-b-soru">Sorular</a><a class="kp-puanli" href="#an-b-kazanim">Kazanımlar</a><a href="#an-b-ogrenci">Öğrenci gelişimi</a><a href="#an-b-rehberlik">Rehberlik</a><a href="#an-b-rapor">Öğretmen ve veli raporları</a><a class="kp-puanli" href="#an-b-ortak">Ortak yanlış</a></nav>
         <div id="an-anket" hidden>
           <h2 class="kp-h">Anket sonuçları</h2>
           <p id="an-anket-info" class="kp-muted" role="status"></p>
           <div class="ba-actions"><button id="an-anket-sheet" class="ba-btn" type="button">Anket soru kâğıdı (PDF)</button><button id="an-anket-pdf" class="ba-btn ba-btn-primary" type="button">Sonuç raporu (PDF)</button><button id="an-anket-xlsx" class="ba-btn" type="button">Excel indir</button></div>
           <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="an-anket-head"></tr></thead><tbody id="an-anket-rows"></tbody></table></div>
         </div>
-        <h2 class="kp-h">Şube ortalamaları</h2>
+        <div class="kp-puanli">
+        <h2 class="kp-h" id="an-b-sube">Şube ortalamaları</h2>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="an-avg-head"></tr></thead><tbody id="an-avg-rows"></tbody></table></div>
-        <h2 class="kp-h">Soru analizi</h2>
+        <h2 class="kp-h" id="an-b-soru">Soru analizi</h2>
         <p class="kp-muted" id="an-item-note"></p>
         <p id="an-test-stats"></p>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr id="an-item-head"></tr></thead><tbody id="an-item-rows"></tbody></table></div>
-        <h2 class="kp-h">Kazanım analizi</h2>
+        <h2 class="kp-h" id="an-b-kazanim">Kazanım analizi</h2>
         <p class="kp-muted" id="an-out-note"></p>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Kazanım</th><th>Sorular</th><th class="n">Kurum başarısı</th></tr></thead><tbody id="an-out-rows"></tbody></table></div>
-        <h2 class="kp-h">Öğrenci gelişimi</h2>
+        </div>
+        <h2 class="kp-h" id="an-b-ogrenci">Öğrenci gelişimi</h2>
         <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-student">Öğrenci</label><select id="an-student"></select></div></div>
         <div id="an-progress"></div>
-        <h2 class="kp-h">Rehberlik erken uyarı listesi</h2>
+        <h2 class="kp-h" id="an-b-rehberlik">Rehberlik erken uyarı listesi</h2>
         <p class="kp-muted" id="an-warn-note">Bütün sınavlara bakar: art arda düşen, kendi ortalamasının belirgin altına inen, son sınava girmeyen ya da bir derste başarısı eşiğin altında kalan öğrenciler.</p>
         <div class="kp-bar">
           <div class="ba-field"><label for="an-warn-esik">Ders başarısı eşiği</label><select id="an-warn-esik"><option value="0.2">%20</option><option value="0.3" selected>%30</option><option value="0.4">%40</option><option value="0.5">%50</option></select></div>
@@ -391,7 +394,7 @@
           <div class="ba-actions"><button id="an-warn-xlsx" class="ba-btn" type="button">Listeyi indir (Excel)</button></div>
         </div>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Öğrenci</th><th>Şube</th><th class="n">Son net</th><th class="n">Önceki</th><th>Uyarı</th></tr></thead><tbody id="an-warn-rows"></tbody></table></div>
-        <h2 class="kp-h">Öğretmen ve veli raporları</h2>
+        <h2 class="kp-h" id="an-b-rapor">Öğretmen ve veli raporları</h2>
         <p class="kp-muted">Öğretmen raporu seçili sınavı ders ders ele alır: şube ortalamaları, her sorunun şubelere göre doğru yüzdesi, en çok seçilen yanlış şık ve kazanımlar. Veli görüşmesi sayfası öğrencinin bütün denemelerini tek A4'te toplar ve görüşme notları için yer bırakır.</p>
         <div class="kp-bar">
           <div class="ba-field"><label for="an-rp-ders">Ders</label><select id="an-rp-ders"><option value="">Bütün dersler</option></select></div>
@@ -403,7 +406,8 @@
           <div class="ba-actions"><button id="an-rp-parents" class="ba-btn" type="button">Şubenin bütün öğrencileri için</button></div>
         </div>
         <p class="kp-muted" id="an-rp-info" role="status"></p>
-        <h2 class="kp-h">Ortak yanlış incelemesi</h2>
+        <div class="kp-puanli">
+        <h2 class="kp-h" id="an-b-ortak">Ortak yanlış incelemesi</h2>
         <p class="kp-muted">Seçili sınavda aynı yanlış şıkları, o şıkların sınavdaki yaygınlığına göre beklenenden çok paylaşan öğrenci çiftlerini bulur. Bu liste kanıt değildir: birlikte çalışan öğrenciler ya da aynı yanlış anlatımı duyanlar da benzer yanlışlar yapabilir. Kâğıtları ve oturma düzenini inceleyin; listeyi öğrencilerle paylaşmayın.</p>
         <div class="kp-bar">
           <div class="ba-field"><label for="an-cw-min">En az ortak yanlış</label><select id="an-cw-min"><option value="4">4</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option></select></div>
@@ -412,6 +416,7 @@
         </div>
         <p class="kp-muted" id="an-cw-info" role="status"></p>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>1. öğrenci</th><th>2. öğrenci</th><th>Salon / sıra</th><th class="n">Ortak yanlış</th><th class="n">Beklenen</th><th class="n">Aynı boş</th><th>Değerlendirme</th></tr></thead><tbody id="an-cw-rows"></tbody></table></div>
+        </div>
       </section>
 
       <section id="p-aktar" role="tabpanel" aria-labelledby="tab-aktar" hidden>

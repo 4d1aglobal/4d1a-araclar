@@ -5,6 +5,7 @@ import * as O from '../logic.js';
 import { inClass } from './analiz.js';
 import { studentFormsPdf } from '../form.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { parseHalls, place, hallSummary, distributionCheck } from './salon.js';
 import { reconcile } from './takip.js';
 
@@ -131,12 +132,12 @@ async function xlsx() {
   const all = seated(ex), kit = !!booksOf(ex), used = new Set();
   // kapı listesi: ada göre, öğrenci salonunu ve sırasını bulsun
   const door = [['Ad soyad', 'No', 'Şube', 'Salon', 'Sıra', ...(kit ? ['Kitapçık'] : [])], ...all.slice().sort((a, b) => coll.compare(a.st.ad || '', b.st.ad || '')).map((x) => [x.st.ad, x.st.no, x.st.sinif || '', x.salon, x.sira, ...(kit ? [x.L] : [])])];
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(door), 'Kapı listesi'); used.add('kapı listesi');
+  X.utils.book_append_sheet(wb, sheetOf(X, door), 'Kapı listesi'); used.add('kapı listesi');
   ex.salon.salonlar.forEach((h, hi) => {
     const rows = all.filter((x) => x.h === hi);
     const aoa = [[`${ex.ad} · ${h.ad}`], [], ['Sıra', 'No', 'Ad soyad', 'Şube', ...(kit ? ['Kitapçık'] : []), 'İmza'], ...rows.map((x) => [x.sira, x.st.no, x.st.ad, x.st.sinif || '', ...(kit ? [x.L] : []), ''])];
     let nm = safe(h.ad); while (used.has(nm.toLocaleLowerCase('tr-TR'))) nm = safe(`${nm.slice(0, 28)} ${hi + 1}`); used.add(nm.toLocaleLowerCase('tr-TR'));
-    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), nm);
+    X.utils.book_append_sheet(wb, sheetOf(X, aoa, 2), nm);
   });
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `salon-listeleri-${fileSafe(ex.ad)}.xlsx`);
   status(`Salon listeleri indirildi (${ex.salon.salonlar.length} salon + kapı listesi).`);

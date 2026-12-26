@@ -2,6 +2,7 @@
 // Formlar bu bilgisayarda okunur; kayıtlar tarayıcının deposunda (ayar deposu, 'yoklama:' kimliğiyle) durur.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import * as O from '../logic.js';
 import { makeCanvas, pagesPdf, qrModules } from '../form.js';
 import { grayOf, eachPage } from '../okuyucu.js';
@@ -42,7 +43,7 @@ export async function pageCanvas(rec, page, ppm = 300 / 25.4) {
     else if (p.t === 'circle') { x.beginPath(); x.arc(p.cx * ppm, p.cy * ppm, p.r * ppm, 0, Math.PI * 2); if (p.fill) { x.fillStyle = p.fill; x.fill(); } x.strokeStyle = p.stroke; x.lineWidth = p.sw * ppm; x.stroke(); }
     else {
       x.fillStyle = p.color; x.font = `${p.weight} ${p.size * ppm}px Arial, Helvetica, sans-serif`;
-      x.textAlign = p.anchor === 'end' ? 'right' : p.anchor === 'middle' ? 'center' : 'left'; x.fillText(p.s, p.x * ppm, p.y * ppm);
+      x.textAlign = p.anchor === 'end' ? 'right' : p.anchor === 'middle' ? 'center' : 'left'; if (p.max) x.fillText(p.s, p.x * ppm, p.y * ppm, p.max * ppm); else x.fillText(p.s, p.x * ppm, p.y * ppm);
     }
   }
   return c;
@@ -126,7 +127,7 @@ function renderRec() {
 
 async function xlsxOf(aoa, name, sheet) {
   await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
-  const X = window.XLSX, wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), sheet);
+  const X = window.XLSX, wb = X.utils.book_new(); X.utils.book_append_sheet(wb, sheetOf(X, aoa), sheet);
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
 }
 
