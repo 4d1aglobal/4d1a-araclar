@@ -39,18 +39,42 @@ test.describe('Optik okuma: ortak karar ve ince hizalama (saf işlevler)', () =>
     expect(r.c).toBeGreaterThan(15);
   });
 
-  test('alignMarks: tam bir şık yana oturan hizalama kenardaki eksik çemberden anlaşılır, boş satır da kesin sayılmaz', async ({ page }) => {
+  test('alignMarks: basılı çemberleri izler; bir şık yana ya da bir satır aşağı kaymış alan yerine oturur, çemberi eksik alan kuşkuludur', async ({ page }) => {
     const r = await page.evaluate(async () => {
       const O: any = await import('/optik-okuma/logic.js');
       const rows = Array.from({ length: 20 }, (_, i) => [0, 1, 2, 3, 4].map((k) => [k * 10, i * 10]));
-      const run = (dx: number, dy: number, ink: number) => O.alignMarks((x: number, y: number) => { // yalnız basılı çemberler, yarıçap 3
-        const k = Math.round((x - dx) / 10), i = Math.round((y - dy) / 10);
-        return k >= 0 && k < 5 && i >= 0 && i < 20 && Math.abs(Math.hypot(x - dx - k * 10, y - dy - i * 10) - 3) < 0.6 ? ink : 0;
-      }, rows, 10, 3).filter((o: any) => o[2] === 2).length;
+      // yalnız basılı çemberler, yarıçap 3; egri(i): kıvrık kâğıtta satırın yana kayması
+      const run = (dx: number, dy: number, ink: number, sut = 5, egri = (_: number) => 0) => {
+        const a = O.alignMarks((x: number, y: number) => {
+          const i = Math.round((y - dy) / 10); if (i < 0 || i >= 20) return 0;
+          const u = x - dx - egri(i), k = Math.round(u / 10);
+          return k >= 0 && k < sut && Math.abs(Math.hypot(u - k * 10, y - dy - i * 10) - 3) < 0.6 ? ink : 0;
+        }, rows, 10, 3);
+        return { hata: Math.max(...a.map((o: any, i: number) => Math.hypot(o[0] - dx - egri(i), o[1] - dy))), kuskulu: a.filter((o: any) => o[2] === 2).length, iz: !!a.r };
+      };
+      const egri = (i: number) => 7 * Math.sin(i / 19 * Math.PI);
       const bos = Array.from({ length: 20 }, () => [0.01, 0.01, 0.01, 0.01, 0.01]);
-      return { duz: run(0, 0, 0.6), yan: run(10, 0, 0.6), alt: run(0, 10, 0.6), renkli: run(10, 0, 0.05), bos: O.gradeRows(bos, 5, { kuskulu: bos.map((_, i) => (i === 4 ? 2 : false)) }).answers.map((a: any) => a.st).filter((s: string) => s !== 'bos').length };
+      return {
+        duz: run(0, 0, 0.6), yan: run(10, 0, 0.6), alt: run(0, 10, 0.6), soluk: run(10, 0, 0.05), kivrik: run(0, 0, 0.3, 5, egri), eksik: run(0, 0, 0.6, 4), yok: run(0, 0, 0),
+        bos: O.gradeRows(bos, 5, { kuskulu: bos.map((_, i) => (i === 4 ? 2 : false)) }).answers.map((a: any) => a.st).filter((s: string) => s !== 'bos').length,
+      };
     });
-    expect(r).toEqual({ duz: 0, yan: 20, alt: 20, renkli: 0, bos: 1 });
+    for (const k of ['duz', 'yan', 'alt', 'soluk', 'kivrik'] as const) {
+      expect(r[k].iz, k).toBe(true); expect(r[k].kuskulu, k).toBe(0); expect(r[k].hata, k).toBeLessThan(1.3);
+    }
+    expect(r.eksik.kuskulu).toBe(20);
+    expect(r.yok).toEqual({ hata: 0, kuskulu: 0, iz: false });
+    expect(r.bos).toBe(1);
+  });
+
+  test('edgeTraces: boş okunan numara sütununda yuvarlağın kenarında kalan iz bulunur', async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const O: any = await import('/optik-okuma/logic.js');
+      const w = Array.from({ length: 6 }, (_, c) => Array.from({ length: 10 }, (_, d) => 0.2 + ((c + d) % 3) * 0.005));
+      const temiz = O.edgeTraces(w); w[4][7] = 0.4;
+      return [temiz.some(Boolean), O.edgeTraces(w).map(Boolean)];
+    });
+    expect(r).toEqual([false, [false, false, false, false, true, false]]);
   });
 
   test('sureDigit: kâğıdın kaydığı yerde ne rakam ne boş sütun kesin sayılır', async ({ page }) => {
