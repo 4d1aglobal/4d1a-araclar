@@ -1,0 +1,46 @@
+# Paketleme ayarı. appId, productName ve package.json'daki name ilk sürümden sonra DEĞİŞMEZ:
+# kurulum dizini, kullanıcı verisi klasörü ve güncelleme bunlara bağlıdır.
+appId: com.4d1a.optikokuma
+productName: 4D1A Optik Okuma
+copyright: © 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. Tüm hakları saklıdır.
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - src/**/*
+  - web/**/*
+asar: true
+npmRebuild: false
+electronLanguages: [tr, en, en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  # Açık kalır: paketli program Playwright ile (--inspect) denenir.
+  enableNodeCliInspectArguments: true
+
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+  # kopru/ derlemesi (dotnet build … -o desktop/kopru-cikti) pakete girer; Windows dışında gerekmez.
+  extraResources:
+    - from: kopru-cikti
+      to: kopru
+nsis:
+  # Yönetici izni istemeyen, kullanıcı başına kurulum.
+  oneClick: true
+  perMachine: false
+  artifactName: 4D1A-Optik-Okuma-Kurulum-${version}.${ext}
+  shortcutName: 4D1A Optik Okuma
+  uninstallDisplayName: 4D1A Optik Okuma
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  # Kaldırınca öğrenci verisi silinmez; yeniden kurulunca kaldığı yerden devam eder.
+  deleteAppDataOnUninstall: false
+  installerLanguages: [tr_TR, en_US]
+  language: "1055"
