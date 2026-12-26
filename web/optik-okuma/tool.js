@@ -300,7 +300,7 @@ $('detail-remove').addEventListener('click', () => {
   if (next) openSheet(next); else $('results-title').focus({ preventScroll: true });
 });
 /** Elle düzeltmeden sonra tablo ve ayrıntı yeniden çizilir; klavye odağı aynı kutuda kalır. */
-function afterEdit(s, id) { if (!s.sample) unsaved = true; render(); showDetail(s); const e = $(id); if (e) e.focus({ preventScroll: true }); }
+function afterEdit(s, id) { if (!s.sample) unsaved = true; render(); showDetail(s); if (!$('review-panel').hidden) showReview(); const e = $(id); if (e) e.focus({ preventScroll: true }); }
 function showDetail(s) {
   removeAsk = 0; $('detail-remove').textContent = 'Bu kâğıdı listeden çıkar';
   { const l = shown(), i = l.indexOf(s); $('detail-prev').disabled = i <= 0; $('detail-next').disabled = i >= l.length - 1; }
@@ -400,6 +400,10 @@ function rowsText(sep) {
 
 /* ---- kontrol kuyruğu: şüpheli işaretler tek tek, klavyeyle karara bağlanır ---- */
 let rvHist = [], rvCache = null;
+// rvSeen: satırı ekrana çizilmiş, karara açık soru. Kullanıcının görmediği soru karara bağlanmaz.
+// rvTurn: son çizim isteği (geciken eski çizim yenisinin üstüne yazmasın); rvClick: son tıklama (çift tıklama sonraki soruya geçmesin)
+let rvSeen = null, rvTurn = 0, rvClick = -Infinity;
+const DOUBLE_MS = 500;
 function queueUi() {
   const n = O.reviewQueue(sheets).length, bad = sheets.filter((s) => !s.ok).length;
   $('review').hidden = n === 0 && $('review-panel').hidden;
@@ -428,8 +432,9 @@ async function pixelsOf(s) {
   return rvCache;
 }
 /** Sorunun satırını düzeltilmiş (döndürülmüş) olarak çizer ve şüpheli yuvarlakları halkayla gösterir. */
-async function drawRow(s, q) {
-  const px = await pixelsOf(s), c = $('rv-canvas'), b0 = O.placed(s, q, 0), bl = O.placed(s, q, s.choices - 1);
+async function drawRow(s, q, turn) {
+  const px = await pixelsOf(s); if (turn !== rvTurn) return;
+  const c = $('rv-canvas'), b0 = O.placed(s, q, 0), bl = O.placed(s, q, s.choices - 1);
   const box = { x: b0[0] - 10, y: b0[1] - 4, w: bl[0] - b0[0] + 15, h: 8 }, ppm = 640 / box.w;
   c.width = 640; c.height = Math.round(box.h * ppm);
   const x = c.getContext('2d'), id = x.createImageData(c.width, c.height);
@@ -452,28 +457,33 @@ function rvCurrent() {
   return { s: sheets.find((x) => x.id === it.id), q: it.q };
 }
 async function showReview() {
-  const p = $('review-panel'), cur = rvCurrent(), bt = $('rv-buttons'); bt.textContent = '';
+  const p = $('review-panel'), cur = rvCurrent(), bt = $('rv-buttons'), turn = ++rvTurn; bt.textContent = ''; rvSeen = null;
   const btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ba-btn' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', fn); bt.appendChild(b); return b; };
+  // klavyeyle basışta detail 0'dır; süre yalnızca fare ve dokunma için
+  const once = (fn) => (e) => { if (e.detail) { if (e.timeStamp - rvClick < DOUBLE_MS) return; rvClick = e.timeStamp; } fn(); };
+  p.setAttribute('aria-busy', String(!!cur));
   if (!cur) {
     $('rv-info').textContent = rvHist.length ? `Kuyruk boş. ${rvHist.length} soru karara bağlandı.` : 'Kontrol gerektiren soru yok.';
     $('rv-canvas').hidden = true;
-    if (rvHist.length) btn('Geri al', undoReview);
+    if (rvHist.length) btn('Geri al', once(undoReview));
     btn('Kapat', closeReview);
     return;
   }
   const { s, q } = cur, a = s.answers[q], left = O.reviewQueue(sheets).length, i = sheets.indexOf(s) + 1;
   $('rv-info').textContent = `${left} soru kaldı · ${i}. kâğıt (${s.label}${s.no ? ', no ' + s.no : ''}) · ${q + 1}. soru · ${a.st === 'cift' ? 'çift işaret' : O.why(a)}${a.pick >= 0 ? ` · okunan: ${O.LET[a.pick]}` : ''}`;
   $('rv-canvas').hidden = false;
-  for (let k = 0; k < s.choices; k++) btn(O.LET[k], () => decide(k), a.pick === k ? 'ba-btn-primary' : '');
-  btn('Boş', () => decide(-1)); btn('Geçersiz', () => decide(-2));
-  btn('Okunduğu gibi bırak', () => decide(a.pick));
-  if (rvHist.length) btn('Geri al', undoReview);
+  for (let k = 0; k < s.choices; k++) btn(O.LET[k], once(() => decide(k)), a.pick === k ? 'ba-btn-primary' : '');
+  btn('Boş', once(() => decide(-1))); btn('Geçersiz', once(() => decide(-2)));
+  btn('Okunduğu gibi bırak', once(() => decide(a.pick)));
+  if (rvHist.length) btn('Geri al', once(undoReview));
   btn('Kapat', closeReview);
   p.hidden = false;
-  await drawRow(s, q);
+  await drawRow(s, q, turn);
+  if (turn !== rvTurn) return;
+  rvSeen = { s, q }; p.setAttribute('aria-busy', 'false');
 }
 function decide(pick) {
-  const cur = rvCurrent(); if (!cur) return;
+  const cur = rvCurrent(); if (!cur || !rvSeen || rvSeen.s !== cur.s || rvSeen.q !== cur.q) return;
   const a = cur.s.answers[cur.q];
   rvHist.push({ s: cur.s, q: cur.q, pick: a.pick, st: a.st });
   a.pick = pick; a.st = 'elle'; if (!cur.s.sample) unsaved = true;
@@ -490,10 +500,12 @@ function afterReview(s) {
 }
 function openReview() { rvHist = []; $('review-panel').hidden = false; showReview(); $('review-panel').focus(); }
 function closeReview() { $('review-panel').hidden = true; rvCache = null; queueUi(); $('review').focus(); }
-$('review').addEventListener('click', openReview);
+$('review').addEventListener('click', (e) => { if (e.detail) rvClick = e.timeStamp; openReview(); });
 $('review-panel').addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
   const cur = rvCurrent(), k = e.key.toUpperCase(), li = O.LET.indexOf(k);
+  // basılı tutulan tuş tek basış sayılır; Tab ile gezinme etkilenmez
+  if (e.repeat && e.key !== 'Tab') { e.preventDefault(); return; }
   if (e.key === 'Escape') closeReview();
   else if (e.key === 'ArrowLeft' || e.key === 'Backspace') undoReview();
   else if (!cur) return;
