@@ -2,6 +2,7 @@ name: Tarama köprüsü (Mac)
 
 on:
   push:
+    branches: [main, claude/project-thread-v99z1p] # Mac makinesi kıt: başka dala birleşince yeniden koşmasın
     paths: ['kopru-mac/**', 'web/optik-okuma/kopru.js', '.github/workflows/kopru-mac.yml']
   workflow_dispatch:
 
@@ -13,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: # köprü iki işlemcide de gerçekten çalıştırılır
-        makine: [macos-15, macos-15-intel]
+        makine: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.makine }}
     timeout-minutes: 20
     steps:
@@ -55,7 +56,7 @@ jobs:
           kill $p
       - name: Arşivle
         run: ditto -c -k --keepParent "kopru-mac/build/4D1A Tarama.app" 4D1A-Tarama-Mac.zip
-      - if: matrix.makine == 'macos-15'
+      - if: matrix.makine == 'macos-26'
         uses: actions/upload-artifact@v4
         with:
           name: 4D1A-Tarama-Mac
