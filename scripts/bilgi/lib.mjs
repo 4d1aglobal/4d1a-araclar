@@ -330,6 +330,7 @@ export function renderHub(list, ctx) {
     <nav class="bb-toc" aria-labelledby="h-kat"><h2 id="h-kat">Kategoriler</h2><ol>
 ${used.map((k) => `      <li><a href="#${k}">${esc(KATEGORI[k].ad)}</a> (${list.filter((s) => s.kategori === k).length})</li>`).join('\n')}
       <li><a href="../#rehber">Araç rehberleri</a> (${ctx.rehber.size})</li>
+      <li><a href="../optik-okuma/bilgi/">Optik okuma: form, tarama, net ve analiz</a></li>
     </ol></nav>
     <div class="ba-ad" data-slot="bilgi-hub-a" aria-label="Reklam"></div>
 `;

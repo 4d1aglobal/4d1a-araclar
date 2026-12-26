@@ -1,5 +1,5 @@
 // Optik okumayı yayından kaldırır (26.12.2026): yeni sürüm hazır olana dek sitede yalnızca "yeni sürüm hazırlanıyor"
-// sayfası ve velilere gönderilmiş bağlantıların açtığı karne sayfası kalır. Kaynak kod web/ içinde durur; bu betik yalnız
+// sayfası, velilere gönderilmiş bağlantıların açtığı karne sayfası ve bilgi bankası (bilgi/) kalır. Kaynak kod web/ içinde durur; bu betik yalnız
 // yayına giden kopyada çalışır (deploy.yml). Kurumların tarayıcısındaki kayıtlara (IndexedDB, localStorage) dokunmaz.
 // Yeni sürüm yayınlanırken: deploy.yml'deki "Optik okumayı kapat" adımını ve bu dosyayı silmek yeterlidir.
 //   node scripts/yayin/optik-kapat.mjs <yayın klasörü>
@@ -33,6 +33,8 @@ const ANA = `<main>
       <h2>Daha önce kullandıysanız</h2>
       <p>Öğrenci, sınav ve sonuç kayıtlarınız silinmedi. Kayıtlar kendi bilgisayarınızda, programı kullandığınız tarayıcıda durur. Yeni sürüm açılana kadar bu tarayıcının site verilerini temizlemeyin.</p>
       <p>Velilere gönderdiğiniz sonuç bağlantıları çalışmaya devam eder.</p>
+      <h2>Bu arada</h2>
+      <p>Form hazırlama, tarama, net hesabı ve sonuç analizi yazıları için <a href="../../optik-okuma/bilgi/">Optik Okuma Bilgi Bankası</a> açık.</p>
       <h2>Sorularınız için</h2>
       <p><a href="mailto:bilgi@4d1a.com">bilgi@4d1a.com</a> adresine ya da <a href="https://wa.me/905354105721" rel="noopener">WhatsApp</a> üzerinden bize yazabilirsiniz.</p>
       <p><a href="../../">Öteki ücretsiz araçlara dönün</a></p>
@@ -45,7 +47,7 @@ sayfa = degistir(sayfa, /<style>[\s\S]*?<\/style>/, '');
 sayfa = degistir(sayfa, '<script type="module" src="goster.js"></script>', '<script type="module" src="../../assets/js/pwa.js"></script>');
 const ust = degistir(degistir(sayfa, /\.\.\/\.\.\//g, '../'), /\n\s*<meta name="robots"[^>]*>/, '\n  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/">');
 
-for (const ad of readdirSync(optik)) if (ad !== 'karne') rmSync(join(optik, ad), { recursive: true });
+for (const ad of readdirSync(optik)) if (!['karne', 'bilgi'].includes(ad)) rmSync(join(optik, ad), { recursive: true });
 writeFileSync(join(optik, 'karne/goster.js'), goster);
 writeFileSync(join(optik, 'karne/coz.js'), cozucu);
 writeFileSync(join(optik, 'index.html'), ust);
@@ -59,7 +61,7 @@ writeFileSync(ana, degistir(oku(ana), /(href="optik-okuma\/">)[\s\S]*?Aracı aç
 writeFileSync(join(kok, 'sw.js'), oku(join(kok, 'sw.js')) + `
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.open(VERSION).then(async (c) => {
-    for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (p.startsWith(ROOT + 'optik-okuma/') && !p.startsWith(ROOT + 'optik-okuma/karne/')) await c.delete(k); }
+    for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (p.startsWith(ROOT + 'optik-okuma/') && !/^(karne|bilgi)\\//.test(p.slice((ROOT + 'optik-okuma/').length))) await c.delete(k); }
   }));
 });
 `);

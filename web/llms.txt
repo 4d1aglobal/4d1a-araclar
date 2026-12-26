@@ -1,0 +1,21 @@
+# 4D1A Araçlar
+
+> 4D1A'nın Türkçe araç ve bilgi sitesi. Araçlar tarayıcıda çalışır; seçilen dosyalar sunucuya yüklenmez.
+
+## Optik okuma bilgi bankası
+
+Optik form, cevap kâğıdı, sınav okuma ve sonuç değerlendirme üzerine Türkçe makaleler.
+
+- [Optik Okuma Bilgi Bankası](https://araclar.4d1a.com/optik-okuma/bilgi/): Optik okuma nasıl çalışır, optik form nasıl hazırlanır, hangi tarayıcı seçilir, net nasıl hesaplanır? Dershane, kurs ve okullar için sade rehberler.
+
+## Sitenin öteki bölümleri
+
+- [Optik Okuma](https://araclar.4d1a.com/optik-okuma/): 4D1A'nın cevap kâğıdı okuma programının sayfası
+- [Bilgi Bankası](https://araclar.4d1a.com/bilgi-bankasi/): hesaplama, eğitim, iş ve günlük yaşam üzerine makaleler
+- [Tüm araçlar](https://araclar.4d1a.com/): PDF, görüntü, hesaplama ve eğitim araçları
+
+## İletişim ve ilkeler
+
+- [Hakkımızda](https://araclar.4d1a.com/hakkimizda/)
+- [İletişim](https://araclar.4d1a.com/iletisim/)
+- [Gizlilik](https://araclar.4d1a.com/gizlilik/)
