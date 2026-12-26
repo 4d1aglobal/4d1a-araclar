@@ -3,9 +3,11 @@
 import Foundation
 
 enum Kaynaklar {
+    /// Kurulu 4D1A Optik Okuma programının sayfa adresi (desktop/); internetteki bir sayfa bu adresi taşıyamaz.
+    static let program = "app://optik"
     static let izinli: Set<String> = [
         "https://araclar.4d1a.com", // yayındaki kurum paneli
-        "app://optik",              // kurulan masaüstü programı (özel şema; web sayfaları bu adresi taklit edemez)
+        program,
     ]
 
     /// Geliştirme: defaults write com.4d1a.tarama-koprusu GelistiriciModu -bool true

@@ -76,7 +76,11 @@ const on = await istek('/tara', { method: 'OPTIONS', headers: O });
 assert.equal(on.status, 204); assert.match(on.headers['access-control-allow-headers'], /X-Kopru-Anahtar/);
 assert.equal(on.headers['access-control-allow-private-network'], 'true');
 
-// masaüstü programının adresi ayrıca eşleşir ve tarar
-origin = 'app://optik'; depo.clear();
-await bridgePair(); assert.equal((await tara({})).length, 3);
+// kurulu programın oturum anahtarı: soru sorulmadan geçer, ama yalnızca programın kendi adresinde
+const OTURUM = process.env.OTURUM_ANAHTARI;
+assert.ok(OTURUM, 'OTURUM_ANAHTARI verilmeli');
+assert.equal(JSON.parse((await istek('/durum', { headers: { ...O, 'X-Kopru-Anahtar': OTURUM } })).body).eslesik, false);
+origin = 'app://optik'; depo.clear(); depo.set('optik-kopru-anahtar', OTURUM);
+assert.equal((await bridgeStatus()).eslesik, true);
+assert.equal((await tara({})).length, 3);
 console.log('Protokol ve güvenlik: tamam');
