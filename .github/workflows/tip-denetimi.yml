@@ -15,6 +15,14 @@ jobs:
           cp ../kopru-mac/Kaynak/{Kaynaklar,Eslesme,Tarayici,IccArka,Sunucu,Sayfa}.swift ../kopru-mac/sinama/SahteArka.swift ../tip-denetimi/stub/Ek.swift .
           sed -i '/^import \(CryptoKit\|Security\|CoreGraphics\|ImageIO\|UniformTypeIdentifiers\)/d' *.swift
           sed -i '/^enum Goruntu {/,$d' Sayfa.swift
-          sed -i 's/import Darwin/import Glibc/' Sunucu.swift
-          echo 'let surum = "0"' > main.swift
-          swiftc -swift-version 5 -typecheck -I . *.swift 2>&1 | grep -E "error|warning" | sort -u
+          sed -i 's/import Darwin/import Glibc/; s/socket(AF_INET, SOCK_STREAM/socket(AF_INET, Int32(SOCK_STREAM.rawValue)/; s/a.sin_len = [^;]*; //; /SO_NOSIGPIPE/d' Sunucu.swift
+          cp ../tip-denetimi/stub/main.swift .
+          swiftc -swift-version 5 -typecheck -I . *.swift 2>&1 | grep -E "error|warning" | sort -u || true
+          rm IccArka.swift
+          swiftc -swift-version 5 -D SINAMA -o kopru *.swift 2>&1 | grep error || true
+          cd ..
+          echo | KOPRU_SINAMA_ESLESME=hayir ./t/kopru & sleep 1
+          node kopru-mac/sinama/protokol.mjs red; pkill -x kopru; sleep 1; rm -rf ~/.config
+          export OTURUM_ANAHTARI=$(openssl rand -hex 32)
+          echo $OTURUM_ANAHTARI | ./t/kopru & sleep 1
+          node kopru-mac/sinama/protokol.mjs; pkill -x kopru
