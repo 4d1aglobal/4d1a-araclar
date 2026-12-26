@@ -259,8 +259,8 @@ test.describe('Optik okuma kurum lisansı', () => {
     expect(await cors('app://optik')).toBe('app://optik'); expect(await cors('https://baska.example')).toBeNull();
     expect((await s.call('/etkinlestir', { kod: code, cihaz: 'a'.repeat(24) }, { Origin: 'app://optik' })).headers.get('Access-Control-Allow-Origin')).toBe('app://optik');
     const guess = (now?: Date) => st(s.call('/yonetim/giris', { parola: 'y'.repeat(43) }, {}, now));
-    for (let i = 0; i < 30; i++) expect(await guess()).toBe(403);
-    expect(await guess()).toBe(429); expect(await guess(new Date(Date.now() + 16 * 6e4))).toBe(403);
+    const codes = await Promise.all(Array.from({ length: 150 }, () => guess())); // eşzamanlı denemeler de sayılır
+    expect(codes.filter((c) => c === 403).length).toBeLessThanOrEqual(100); expect(await guess()).toBe(429); expect(await guess(new Date(Date.now() + 16 * 6e4))).toBe(403);
     s.env.HIZ = { limit: async () => ({ success: false }) };
     expect(await st(s.call('/yonetim/giris', { parola: 'p'.repeat(43) }))).toBe(429);
   });

@@ -9,7 +9,7 @@ import { HTML, CSS, JS } from './yonetim.js';
 export const SURUM = '2.0.0';
 const BELGE_GUN = 45;               // internetsiz çalışma süresi; program internet varken haftada bir yeniler
 const OTURUM_SAAT = 12;
-const DENEME_SINIRI = 30, DENEME_MS = 15 * 6e4;
+const DENEME_SINIRI = 100, DENEME_MS = 15 * 6e4;
 const HARFLER = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';   // I, L, O, U yok: elle yazarken karışmaz
 const enc = new TextEncoder();
 
@@ -92,11 +92,13 @@ const yonetim = {
     return { cerez: await oturumAc(env, now) };
   },
   async giris(env, g, now) {
-    // yanlış denemeler IP'den bağımsız sayılır: adres değiştirerek parola denemek işe yaramaz
-    const p = turetilmis(g), y = await ayar(env, 'yonetici'), d = await ayar(env, 'deneme'), n = d && now.getTime() - d.ilk < DENEME_MS ? d : { n: 0, ilk: now.getTime() };
-    if (n.n >= DENEME_SINIRI) throw new Hata(429, 'Çok fazla yanlış parola denendi. 15 dakika sonra tekrar deneyin.');
-    if (!y || !esit(y.ozet, await sha(p))) { await ayarYaz(env, 'deneme', { n: n.n + 1, ilk: n.ilk }).run(); throw new Hata(403, 'Parola yanlış.'); }
-    if (d) await env.DB.prepare("DELETE FROM ayar WHERE ad = 'deneme'").run();
+    // Deneme, parola denetlenmeden önce tek komutla sayılır: aynı anda gelen istekler de adres değiştirenler de sınırı aşamaz
+    const p = turetilmis(g), pencere = `deneme:${Math.floor(now.getTime() / DENEME_MS)}`;
+    const d = await env.DB.prepare("INSERT INTO ayar (ad, deger) VALUES (?, '1') ON CONFLICT (ad) DO UPDATE SET deger = CAST(deger AS INTEGER) + 1 RETURNING deger").bind(pencere).first();
+    if (Number(d.deger) > DENEME_SINIRI) throw new Hata(429, 'Çok fazla yanlış parola denendi. 15 dakika sonra tekrar deneyin.');
+    const y = await ayar(env, 'yonetici');
+    if (!y || !esit(y.ozet, await sha(p))) throw new Hata(403, 'Parola yanlış.');
+    await env.DB.prepare("DELETE FROM ayar WHERE ad LIKE 'deneme%'").run();
     return { cerez: await oturumAc(env, now) };
   },
   async cikis() { return { cerez: '__Host-oturum=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0' }; },
