@@ -8,7 +8,7 @@
    tarayıcıdan "Uygulama olarak yükle", çevrimdışı çalışır, AdSense **gösterilebilir** (hâlâ
    bizim alan adımızdaki web sayfasıdır). (b) Optik Okuma kurulum paketleri (`desktop/`, Electron) — Windows ve
    macOS; içinde AdSense **asla yok** (politika ihlali, hesap kapatır), yalnızca kendi
-   tanıtımımız. Sayfadan internete istek çıkmaz; dış bağlantılar
+   tanıtımımız. Lisans denetimi dışında sayfadan internete istek çıkmaz; dış bağlantılar
    sistem tarayıcısında açılır. Kurallar: `desktop/README.md`.
 
 ## Teknoloji

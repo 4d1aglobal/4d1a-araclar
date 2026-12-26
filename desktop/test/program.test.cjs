@@ -38,6 +38,8 @@ test('program açılır, örnek kâğıtları okur, veriyi saklar ve internete �
 
   await t.test('internete istek gitmez', async () => {
     assert.equal(await s.evaluate(() => fetch('https://araclar.4d1a.com/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
+    // aynı barındırıcıdaki başka bir adres de kapalıdır
+    assert.equal(await s.evaluate(() => fetch('https://baska.workers.dev/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
     // sayfanın CSP'si olmadan da ana süreç engeller
     assert.equal(await app.evaluate(({ session }) => session.defaultSession.fetch('https://araclar.4d1a.com/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
   });

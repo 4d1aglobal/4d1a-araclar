@@ -1,5 +1,5 @@
-// 4D1A Optik Okuma masaüstü programı: web/optik-okuma sayfalarını paketin içinden açar. Sayfa internete istek gönderemez;
-// yalnızca paketteki dosyalara ve bu bilgisayardaki tarama köprüsüne erişir (KVKK).
+// 4D1A Optik Okuma masaüstü programı: web/optik-okuma sayfalarını paketin içinden açar. Sayfa, lisans denetimi dışında internete
+// istek gönderemez; yalnızca paketteki dosyalara ve bu bilgisayardaki tarama köprüsüne erişir (KVKK).
 const { app, BrowserWindow, dialog, protocol, screen, session, shell } = require('electron');
 const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
@@ -42,7 +42,7 @@ function oturumuKur() {
     dialog.showMessageBoxSync(pencere, { type: 'warning', title: '4D1A Optik Okuma', message: 'Bu klasör izlenemez.', detail: 'Sistem klasörü yerine tarayıcınızın kaydettiği klasörü ya da Belgeler içinde bir klasör seçin.', buttons: ['Tamam'] });
     cevap('tryAgain');
   });
-  // CSP'ye ek ikinci engel: sayfadan internete hiçbir istek çıkmaz
+  // CSP'ye ek ikinci engel: lisans sunucusu dışında sayfadan internete istek çıkmaz
   s.webRequest.onBeforeRequest((d, cevap) => {
     const u = d.url;
     cevap({ cancel: !(bizden(u) || /^(blob|data|devtools|chrome-extension|chrome|about):/.test(u) || [KOPRU, ...IZINLI_SUNUCULAR].some((x) => u.startsWith(`${x}/`))) });

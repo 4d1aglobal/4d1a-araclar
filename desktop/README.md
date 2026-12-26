@@ -20,7 +20,8 @@ lisans bu adlara bağlı klasörde ve adreste durur; değişirse kullanıcı ver
 
 ## Gizlilik
 
-Sayfa yalnızca paketteki dosyalara ve `127.0.0.1:47115` adresindeki tarama köprüsüne erişir. İnternet adresi açmak gerekirse
+Sayfa yalnızca paketteki dosyalara ve `127.0.0.1:47115` adresindeki tarama köprüsüne erişir;
+tek istisna lisans sunucusudur (yalnızca lisans kodu ve rastgele bilgisayar kimliği gider, kod girilmemişse bağlanılmaz). Başka adres açmak gerekirse
 `src/protokol.js` içindeki `IZINLI_SUNUCULAR` listesine tam adres yazılır; joker kullanılmaz.
 
 ## Tarama köprüsü
