@@ -105,3 +105,38 @@
 .kp-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
 .kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
 .kp-dialog .kp-low { color: var(--ba-danger); font-weight: 600; min-height: 1.2em; }
+/* okuma sekmesi */
+.kp-badge { display: inline-block; min-width: 1.5em; margin-left: 7px; padding: 0 6px; border-radius: 999px; background: #b45309; color: #fff; font-size: .78rem; line-height: 1.6; text-align: center; }
+.kp-note { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.kp-note p { margin: 0; flex: 1 1 320px; font-size: .92rem; }
+.kp-stop { margin-top: 10px; }
+#rd-source-info:not(:empty) { border-left: 4px solid var(--ba-primary); background: var(--ba-surface-2); padding: 10px 14px; border-radius: var(--ba-radius-sm); }
+.kp-rd td img { height: 32px; width: 250px; max-width: none; object-fit: cover; object-position: left center; }
+.kp-rd td:last-child { white-space: normal; min-width: 210px; }
+.kp-rd td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; min-width: 150px; }
+.kp-rd button.kp-link { padding: 2px 0; text-align: left; min-height: 28px; }
+.kp-rv-name { width: auto; height: 60px; }
+.kp-rv-list { min-height: 11em; }
+.kp-paper { max-width: min(960px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding-top: 0; }
+.kp-paper img { width: 100%; height: auto; background: #fff; border: 1px solid var(--ba-border); }
+.kp-paper-h { display: flex; gap: 12px; align-items: center; justify-content: space-between; position: sticky; top: 0; padding: 10px 0; background: var(--ba-surface); }
+.kp-paper-h h3 { margin: 0; overflow-wrap: anywhere; }
+#rd-camera-box { scroll-margin-top: 72px; }
+#rd-camera-box video { max-height: 62vh; object-fit: contain; }
+#rd-camera-state { margin: 0 0 8px; font-weight: 600; }
+#rd-source > .kp-check { margin-top: 10px; }
+@media (max-width: 640px) {
+  /* telefonda her kâğıt bir kart: durum ve öğrenci seçimi yana kaydırmadan görünür */
+  .ba-tool .kp-rd, .kp-rd tbody { display: block; }
+  .kp-rd thead { display: none; }
+  .kp-rd tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--ba-border); }
+  .kp-rd tr[hidden] { display: none; }
+  .kp-rd td, .kp-rd td.n { display: block; border: 0; padding: 2px 0; text-align: left; white-space: normal; min-width: 0; }
+  .kp-rd td:nth-child(1) { display: none; }
+  .kp-rd td:nth-child(3), .kp-rd td:nth-child(5), .kp-rd td:nth-child(7) { grid-column: 1 / -1; }
+  .kp-rd td:nth-child(3):empty { display: none; }
+  .kp-rd td:nth-child(4)::before, .kp-rd td:nth-child(6)::before { content: attr(data-l) ' '; font: 400 .8rem var(--ba-font, inherit); color: var(--ba-text-muted); }
+  .kp-rd td:nth-child(6) { order: 1; } .kp-rd td:nth-child(3) { order: 2; } .kp-rd td:nth-child(5) { order: 3; } .kp-rd td:nth-child(7) { order: 4; }
+  .kp-rd td img { width: auto; max-width: 100%; height: auto; max-height: 44px; }
+  .kp-rd select { width: 100%; max-width: none; min-height: 40px; }
+}
