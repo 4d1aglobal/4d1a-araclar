@@ -41,6 +41,9 @@ const fail = (err) => { console.error(err); showError($('kp-error'), (err && err
 
 let students = [], exams = [], forms = [], kurum = { id: 'kurum', ad: '', logo: '' };
 
+// yeni dosya seçilince önceki işin bildirimi ve hatası silinir; yeni sonuçla karışmasın
+document.addEventListener('change', (e) => { if (e.target.type === 'file' && e.target.files.length && e.target.closest('.kp')) { status(''); showError($('kp-error'), null); } }, true);
+
 /* ---------- sekmeler ---------- */
 const tabs = Array.from(document.querySelectorAll('.kp-tabs [role=tab]'));
 function selectTab(t, focus) {
@@ -225,12 +228,10 @@ $('st-search').addEventListener('input', renderStudents);
 $('st-file').addEventListener('change', async () => {
   const f = $('st-file').files[0]; $('st-file').value = ''; if (!f) return;
   try {
-    // önceki bildirim ve hata, bu yüklemenin sonucuyla karışmasın
-    status(''); showError($('kp-error'), null);
     const { list, errors } = studentsFromRows(await rowsOfFile(f));
     const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0;
     const recs = list.map((s) => { const old = byNo.get(s.no); if (old) upd++; else add++; return old ? { ...old, ...s, sinif: s.sinif || old.sinif, veliTel: s.veliTel || old.veliTel } : s; });
-    if (!recs.length) throw new Error(errors.length ? errors.slice(0, 3).join(' ') : 'Dosyada öğrenci satırı bulunamadı.');
+    if (!recs.length) throw new Error(errors.length ? `${errors.slice(0, 3).join(' ')} Sütunların sırası için "Boş liste örneği"ni indirin.` : 'Dosyada öğrenci satırı bulunamadı.');
     const sahip = await sahipDegisen(recs.map((s) => ({ no: s.no, ad: s.ad, eskiAd: (byNo.get(s.no) || {}).ad || '' })));
     if (sahip.length && !sahipSor(sahip)) { $('st-import-info').textContent = 'Liste alınmadı; hiçbir öğrenci değiştirilmedi.'; return; }
     await DB.putMany('ogrenci', recs); await sahipBirak(recs.map((s) => s.no));
