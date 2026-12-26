@@ -59,29 +59,46 @@ test('program açılır, örnek kâğıtları okur, veriyi saklar ve internete �
     await s.setInputFiles('#rd-drop input', pdf);
     await s.waitForFunction(() => document.querySelectorAll('#rd-rows tr').length > 0, null, { timeout: 90_000 });
     await s.waitForTimeout(3000);
+    console.log(await s.evaluate(() => `${document.querySelector('#kp-status').innerText}\n${document.querySelector('#rd-rows').innerText}`));
     await s.screenshot({ path: path.join(goruntu, 'okuma.png') });
+  });
+
+  await t.test('tarama köprüsü programla birlikte çalışır', { skip: !process.env.KOPRU_BEKLE }, async () => {
+    const durum = () => s.evaluate(() => fetch('http://127.0.0.1:47115/durum').then((r) => r.json(), () => null));
+    let d = null;
+    for (let i = 0; i < 40 && !d; i++) { d = await durum(); if (!d) await s.waitForTimeout(500); }
+    assert.ok(d, 'köprü yanıt vermedi');
+    assert.equal(d.eslesik, true);
+    // anahtarı bilmeyen başka bir program ya da sayfa cihaz listesini göremez
+    const r = await fetch('http://127.0.0.1:47115/durum', { headers: { Origin: 'app://optik' } }).then((x) => x.json());
+    assert.equal(r.eslesik, false); assert.equal(r.cihazlar, undefined);
+    assert.equal((await fetch('http://127.0.0.1:47115/durum', { headers: { Origin: 'https://ornek.com' } })).status, 403);
   });
 
   await t.test('sayfada hata oluşmaz', () => assert.deepEqual(hatalar, []));
 
-  // engellenen gezinme Playwright'ı bekletir; bu yüzden sayfaya dokunan son adım budur
   await t.test('dış bağlantı sistem tarayıcısına verilir, programda sayfa değişmez', async () => {
-    await app.evaluate(({ shell }) => { global.acilan = []; shell.openExternal = async (u) => { global.acilan.push(u); }; });
-    await s.evaluate(() => {
-      for (const [h, t] of [['https://wa.me/905000000000', '_blank'], ['../../net-hesaplama/', ''], ['file:///etc/passwd', '_blank']]) {
+    await app.evaluate(({ shell, dialog }) => { global.acilan = []; global.soru = 0; dialog.showMessageBoxSync = () => { global.soru++; return 1; }; shell.openExternal = async (u) => { global.acilan.push(u); }; });
+    await s.evaluate(() => { setTimeout(() => {
+      for (const [h, t] of [['https://wa.me/905000000000', '_blank'], ['file:///C:/Windows/win.ini', '_blank'], ['../../net-hesaplama/', '']]) {
         const a = document.createElement('a'); a.href = h; if (t) a.target = t; document.body.append(a); a.click(); a.remove();
       }
-    });
-    await s.waitForTimeout(1000);
+    }, 50); });
+    await new Promise((r) => setTimeout(r, 1500));
     assert.deepEqual((await app.evaluate(() => global.acilan)).sort(), ['https://araclar.4d1a.com/net-hesaplama/', 'https://wa.me/905000000000']);
+    assert.equal(await app.evaluate(() => global.soru), 0); // okunmuş kâğıtlar varken bile gereksiz soru çıkmaz
     assert.match(s.url(), /^app:\/\/optik\/optik-okuma\/kurum\//);
   });
 
   await t.test('kapatıp açınca öğrenciler durur', async () => {
-    await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; });
     await app.close();
     ({ app, s } = await ac(veri));
     await s.waitForFunction(() => document.querySelectorAll('#st-rows tr').length >= 12);
   });
   await app.close();
+  if (process.env.KOPRU_BEKLE) await t.test('program kapanınca köprü de kapanır', async () => {
+    let acik = true;
+    for (let i = 0; i < 20 && acik; i++) { await new Promise((r) => setTimeout(r, 500)); acik = await fetch('http://127.0.0.1:47115/durum').then(() => true, () => false); }
+    assert.equal(acik, false);
+  });
 });
