@@ -4,6 +4,7 @@ import { createDropzone, setProgress, downloadBlob, showError, friendlyError, lo
 import { zipSync, strToU8 } from '../../vendor/fflate@0.8.3/fflate.browser.mjs';
 import * as DB from './db.js';
 import { loadFonts } from './karne.js';
+import { parseKey } from './analiz.js';
 import { analyze, inkBounds, makePlan, keyFor } from './kitapcik.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +14,7 @@ const fail = (err) => { console.error(err); showError($('kp-error'), err && err.
 const status = (m) => { $('kp-status').textContent = m || ''; };
 const ascii = (s) => String(s || '').replace(/[çÇ]/g, (c) => (c === 'ç' ? 'c' : 'C')).replace(/[ğĞ]/g, (c) => (c === 'ğ' ? 'g' : 'G')).replace(/ı/g, 'i').replace(/İ/g, 'I')
   .replace(/[öÖ]/g, (c) => (c === 'ö' ? 'o' : 'O')).replace(/[şŞ]/g, (c) => (c === 'ş' ? 's' : 'S')).replace(/[üÜ]/g, (c) => (c === 'ü' ? 'u' : 'U')).replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'sinav';
-const keyClean = (s) => String(s || '').toUpperCase().replace(/[^A-E-]/g, '');
+const keyClean = (s) => parseKey(s).key;
 
 let exams = [], src = null; // src: { bytes, name, an, grays, file, choices }
 let shown = ''; // ekrandaki sınavın kimliği ve anahtarı: aynıysa yazılmakta olan anahtar ve filigran silinmez

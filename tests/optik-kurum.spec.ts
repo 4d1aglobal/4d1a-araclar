@@ -28,6 +28,7 @@ async function createExam(page: Page, name = 'Deneme 1', date = '2026-12-01') {
   await page.locator('#ex-penalty').selectOption('4');
   await page.locator('#ex-sections').fill('Türkçe 1-20\nMatematik 21-40');
   await page.locator('#ex-keyA').fill(KEY);
+  await page.locator('#ex-more-kazanim summary').click();
   await page.locator('#ex-kazanim').fill('1-10: T.1 Paragraf\n11-20: T.2 Dil bilgisi\n21-40: M.1 Problemler');
   await expect(page.locator('#ex-kazanim-info')).toContainText('40 soruya kazanım atandı');
   await page.locator('#ex-form button[type=submit]').click();
@@ -356,6 +357,7 @@ test.describe('Optik Okuma soru iptali', () => {
     const cancelled = [0, 1, 2, 3], lost = cancelled.filter(ok).length;
     await page.locator('#tab-sinav').click();
     await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
+    await page.locator('#ex-more-iptal summary').click();
     await page.locator('#ex-iptal').fill('1-4');
     await expect(page.locator('#ex-iptal-info')).toContainText('İptal: 1, 2, 3, 4');
     await page.locator('#ex-form button[type=submit]').click();

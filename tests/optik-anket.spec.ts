@@ -33,6 +33,7 @@ test.describe('Optik Okuma anket', () => {
     await page.locator('#kg-hide').click();
     await page.locator('#tab-sinav').click(); await page.locator('#ex-new').click();
     await page.locator('#ex-ad').fill('Memnuniyet Anketi');
+    await page.locator('#ex-more-anket summary').click();
     await page.locator('#ex-anket').check();
     await page.locator('#ex-olcek').selectOption('memnuniyet');
     await page.locator('#ex-anket-sorular').fill('Dersler anlaşılır\nÖdevler yeterli\nEtüt saatleri uygun\nRehberlik yararlı\nTesisler temiz\nDeneme sınavları faydalı');

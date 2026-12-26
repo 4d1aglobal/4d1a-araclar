@@ -12,9 +12,10 @@ import * as DB from './db.js';
 import { sheetOf } from './excel.js';
 import { askPassword, yedekGovdesi } from './parola.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
+import { parseKey, examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
 import { reportData, parentLink, reportsPdf, scoreLabel } from './karne.js';
 import { keyFor } from './kitapcik.js';
+import { initKeyGrid } from './sinav-ui.js';
 import { toggleBreakdown, pinDetail, shrinkImage, sheetGeo } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
 import { parseOpen, combined, testMaxOf } from './yazili.js';
@@ -33,6 +34,11 @@ const collator = new Intl.Collator('tr', { numeric: true });
 /** Bugünün yerel tarihi (toISOString UTC verir; gece yarısından sonra bir önceki gün çıkar). */
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const status = (m) => { $('kp-status').textContent = m || ''; };
+// bildirim yazılınca birkaç saniye ekranın üstünde sabit durur: uzun formun altındaki düğmeye basan da görür
+{
+  let t = 0; const st = $('kp-status');
+  new MutationObserver(() => { clearTimeout(t); st.classList.toggle('is-new', !!st.textContent); t = setTimeout(() => st.classList.remove('is-new'), 7000); }).observe(st, { childList: true, characterData: true, subtree: true });
+}
 const fail = (err) => { console.error(err); showError($('kp-error'), (err && err.message && /[çğıöşüÇĞİÖŞÜ]/.test(err.message)) ? err.message : friendlyError(err)); };
 
 let students = [], exams = [], forms = [], kurum = { id: 'kurum', ad: '', logo: '' };
@@ -200,14 +206,16 @@ function renderStudents() {
     act.append(e, d);
     tb.append(trOf([tdN(s.no), s.ad, s.sinif || '', s.veliTel || '', tdN(s.diploma == null ? '' : `${dipText(s.diploma)}${s.yerlesmis ? ' (Y)' : ''}`), act]));
   }
+  if (students.length && !list.length) { const td = el('td', 'Bu aramaya uyan öğrenci yok.', 'kp-muted'); td.colSpan = 6; tb.append(trOf([td])); }
+  $('st-export').disabled = !students.length;
   $('st-count').textContent = students.length ? `${list.length} öğrenci gösteriliyor (toplam ${students.length}).${list.length > 1000 ? ' İlk 1000 satır gösterildi; aramayı daraltın.' : ''}` : 'Henüz öğrenci yok. Excel ya da CSV dosyasından alın veya tek tek ekleyin.';
 }
 function editStudent(s) {
   editingStudent = s; $('st-no').value = s.no; $('st-ad').value = s.ad; $('st-sinif').value = s.sinif || ''; $('st-tel').value = s.veliTel || '';
   $('st-dip').value = dipText(s.diploma); $('st-yer').checked = !!s.yerlesmis;
-  $('st-save').textContent = 'Güncelle'; $('st-cancel').hidden = false; $('st-ad').focus();
+  $('st-form-title').textContent = `Öğrenciyi düzenle: ${s.ad}`; $('st-save').textContent = 'Güncelle'; $('st-cancel').hidden = false; $('st-ad').focus();
 }
-function resetStudentForm() { editingStudent = null; $('st-form').reset(); $('st-save').textContent = 'Ekle'; $('st-cancel').hidden = true; }
+function resetStudentForm() { editingStudent = null; $('st-form').reset(); $('st-form-title').textContent = 'Yeni öğrenci'; $('st-save').textContent = 'Ekle'; $('st-cancel').hidden = true; }
 $('st-cancel').addEventListener('click', resetStudentForm);
 $('st-form').addEventListener('submit', async (e) => {
   e.preventDefault(); showError($('kp-error'), null);
@@ -247,6 +255,12 @@ $('st-file').addEventListener('change', async () => {
     $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}`;
     await loadAll();
   } catch (err) { console.error(err); showError($('kp-error'), `Öğrenci listesi alınamadı. ${/[çğıöşüÇĞİÖŞÜ]/.test((err && err.message) || '') ? err.message : 'No, Ad Soyad ve Sınıf başlıkları olan bir Excel ya da CSV dosyası seçin.'}`); }
+});
+$('st-sample').addEventListener('click', () => {
+  xlsxDownload([['No', 'Ad Soyad', 'Sınıf', 'Veli Telefonu', 'Diploma Notu']], 'ogrenci-listesi-ornegi.xlsx', 'Öğrenciler', [['Açıklama', [
+    ['Sütun', 'Nasıl doldurulur'], ['No', 'Zorunlu. 1–6 haneli sayı; her öğrencide farklı olmalı.'], ['Ad Soyad', 'Zorunlu.'], ['Sınıf', 'İsteğe bağlı. Ör. 11-A'],
+    ['Veli Telefonu', 'İsteğe bağlı. Ör. 05xx xxx xx xx'], ['Diploma Notu', 'İsteğe bağlı. 0–100 arası; yalnızca yerleştirme puanı için kullanılır.'],
+  ]]]).then(() => status('Boş liste örneği indirildi. "Öğrenciler" sayfasını doldurup "Excel / CSV\'den al" ile yükleyin.')).catch(fail);
 });
 $('st-export').addEventListener('click', () => {
   const aoa = [['No', 'Ad Soyad', 'Sınıf', 'Veli Telefonu', 'Diploma Notu', 'Önceki Yıl Yerleşti'], ...students.slice().sort((a, b) => collator.compare(a.no, b.no)).map((s) => [s.no, s.ad, s.sinif || '', s.veliTel || '', s.diploma ?? '', s.yerlesmis ? 'Evet' : ''])];
@@ -291,21 +305,48 @@ function renderExams() {
   const tb = $('ex-rows'); tb.textContent = '';
   const sorted = exams.slice().sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
   for (const x of sorted) {
-    const act = el('td'), open = el('button', 'Düzenle', 'kp-link'), read = el('button', 'Oku', 'kp-link'), res = el('button', 'Sonuçlar', 'kp-link'), del = el('button', 'Sil', 'kp-link');
-    [open, read, res, del].forEach((b) => { b.type = 'button'; });
-    open.addEventListener('click', () => openExam(x));
+    const act = el('td'), open = el('button', 'Düzenle', 'kp-link'), read = el('button', 'Oku', 'kp-link'), res = el('button', 'Sonuçlar', 'kp-link'), copy = el('button', 'Kopyala', 'kp-link'), del = el('button', 'Sil', 'kp-link');
+    [open, read, res, copy, del].forEach((b) => { b.type = 'button'; });
+    for (const [b, ad] of [[open, 'düzenle'], [read, 'kâğıtlarını oku'], [res, 'sonuçları'], [copy, 'kopyala'], [del, 'sil']]) b.title = `${x.ad}: ${ad}`;
+    copy.title = 'Aynı ayarlarla yeni sınav açar; cevap anahtarı ve sonuçlar kopyalanmaz';
+    open.addEventListener('click', () => { if (leaveExam()) openExam(x); });
+    copy.addEventListener('click', () => { if (leaveExam()) copyExam(x); });
     read.addEventListener('click', () => { $('rd-exam').value = String(x.id); selectTab($('tab-okuma')); });
     res.addEventListener('click', () => { $('rs-exam').value = String(x.id); selectTab($('tab-sonuc')); });
     del.addEventListener('click', async () => {
-      if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Sonuçlarıyla birlikte silinsin mi? Evet'; return; }
+      if (!armed(del, 'Sonuçlarıyla birlikte silinsin mi? Evet')) return;
       await DB.deleteExam(x.id); dropSession((s) => s.examId === x.id); if (editingExam && editingExam.id === x.id) { editingExam = null; $('ex-form').hidden = true; } await loadAll(); status(`"${x.ad}" ve sonuçları silindi.`);
     });
-    act.append(open, read, res, del);
-    tb.append(trOf([x.ad, x.tarih ? new Date(x.tarih).toLocaleDateString('tr-TR') : '', tplById(x.sablon).ad.replace(/ \(.*/, ''), tdN(x.n), tdN(resultCounts.get(x.id) || 0), act]));
+    act.append(open, read, res, copy, del);
+    tb.append(trOf([x.ad, x.tarih ? new Date(x.tarih).toLocaleDateString('tr-TR') : '', tplById(x.sablon).ad.replace(/ \(.*/, ''), tdN(x.n), tdN(resultCounts.get(x.id) || 0), keyState(x), act]));
   }
-  if (!exams.length) tb.append(trOf([el('td', 'Henüz sınav yok.', 'kp-muted')]));
+  if (!exams.length) { const td = el('td', 'Henüz sınav yok. "Yeni sınav" ile başlayın; TYT, AYT, LGS gibi hazır şablonlar var.', 'kp-muted'); td.colSpan = 7; tb.append(trOf([td])); }
 }
-const keyClean = (v) => v.toUpperCase().replace(/[^A-E-]/g, '');
+/** Listede anahtarın durumu: okumadan önce eksik anahtar burada görünsün. */
+function keyState(x) {
+  if (x.anket) return el('td', 'Anket');
+  const books = x.booklet ? (x.books === 4 ? 'ABCD' : 'AB') : 'A';
+  const eksik = Array.from(books).filter((L) => (x[`key${L}`] || '').replace(/-/g, '').length < x.n || x[`key${L}`].length !== x.n);
+  if (!eksik.length) return el('td', 'Tamam');
+  return el('td', books.length > 1 ? `Eksik: ${eksik.join(', ')}` : (x.keyA || '').replace(/-/g, '') ? `Eksik: ${x.keyA.replace(/-/g, '').length} / ${x.n}` : 'Girilmedi', 'kp-flag');
+}
+const keyClean = (v) => parseKey(v).key;
+/* cevap anahtarı önizlemesi: en son yazılan kitapçığın anahtarını gösterir */
+let keyShown = 'A';
+const keyGrid = initKeyGrid($('ex-keygrid'), (k) => { $(`ex-key${keyShown}`).value = k; examFormInfo(); });
+for (const L of 'ABCD') {
+  $(`ex-key${L}`).addEventListener('focus', () => { if (keyShown !== L) { keyShown = L; examFormInfo(); } });
+  // numaralı ya da boşluklu yazım, alandan çıkınca düz anahtara çevrilir
+  $(`ex-key${L}`).addEventListener('change', () => { const b = $(`ex-key${L}`), r = parseKey(b.value); if (b.value !== r.key) { b.value = r.key; if (!r.atlanan.length) examFormInfo(); } });
+}
+/** Anahtarın sorunları: uzunluk ve sınavda olmayan şık. */
+function keyProblem(k, n, choices) {
+  if (!k) return '';
+  const fazla = Array.from(k).findIndex((c) => c !== '-' && c.charCodeAt(0) - 65 >= choices);
+  if (fazla >= 0) return `${fazla + 1}. soruda ${k[fazla]} var, sınav ${choices} şıklı.`;
+  if (k.length !== n) return `Soru sayısıyla aynı olmalı: ${k.length < n ? `${n - k.length} cevap eksik` : `${k.length - n} cevap fazla`}.`;
+  const bos = (k.match(/-/g) || []).length; return bos ? `${bos} soru boş (ilk boş: ${k.indexOf('-') + 1}. soru).` : '';
+}
 function yaziliInfo() {
   const r = parseOpen($('ex-yazili').value), sum = r.list.reduce((t, q) => t + q.max, 0);
   const tm = $('ex-testmax').value === '' ? Math.max(0, 100 - sum) : Number($('ex-testmax').value);
@@ -320,9 +361,13 @@ function examFormInfo() {
   const n = Math.max(5, Math.min(O.MAXQ, parseInt($('ex-n').value, 10) || 40)), booklet = $('ex-booklet').checked, four = booklet && $('ex-books').value === '4';
   $('ex-books-field').hidden = !booklet; $('ex-keyB-field').hidden = !booklet; $('ex-keyC-field').hidden = !four; $('ex-keyD-field').hidden = !four;
   $('ex-keyA-label').textContent = booklet ? 'A kitapçığı anahtarı' : 'Cevap anahtarı';
-  const line = (k) => (k.length ? `${k.length} / ${n} soru girildi${k.length !== n ? ' (soru sayısıyla aynı olmalı)' : ''}.` : 'Anahtar girilmeden sonuçlar hesaplanmaz.');
-  $('ex-keyA-info').textContent = line(keyClean($('ex-keyA').value));
-  for (const L of 'BCD') $(`ex-key${L}-info`).textContent = line(keyClean($(`ex-key${L}`).value));
+  const ch = Number($('ex-choices').value);
+  for (const L of 'ABCD') {
+    const r = parseKey($(`ex-key${L}`).value), pr = keyProblem(r.key, n, ch), info = $(`ex-key${L}-info`);
+    info.textContent = r.key ? [`${r.key.length} / ${n} soru girildi.`, pr, r.atlanan.length ? `Tanınmayan işaret boş bırakıldı: ${[...new Set(r.atlanan)].slice(0, 5).join(', ')}.` : ''].filter(Boolean).join(' ') : 'Anahtar girilmeden sonuçlar hesaplanmaz.';
+    info.classList.toggle('is-bad', !!pr || r.atlanan.length > 0);
+  }
+  for (const L of 'ABCD') $(`ex-key${L}`).closest('.ba-field').hidden = an || (L === 'B' && !booklet) || ('CD'.includes(L) && !four);
   const sec = O.parseSections($('ex-sections').value, n);
   $('ex-sections-info').textContent = [sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1}`).join(' · '), ...sec.errors].filter(Boolean).join(' ') || 'Ders yazılmazsa yalnızca toplam net hesaplanır.';
   const k = parseOutcomes($('ex-kazanim').value, n);
@@ -333,6 +378,12 @@ function examFormInfo() {
   const al = parseAlt($('ex-alt').value, n, booklet ? (four ? 4 : 2) : 0, Number($('ex-choices').value)), alN = Object.values(al.map).reduce((a, x) => a + Object.keys(x).length, 0);
   $('ex-alt-info').textContent = al.errors.length ? al.errors.join(' ') : alN ? `Birden çok doğru: ${Object.entries(al.map).map(([L, m]) => `${booklet ? L + ' kitapçığı ' : ''}${Object.entries(m).map(([q, ls]) => `${q}. soru ${ls.split('').join(' ya da ')}`).join(', ')}`).join(' · ')}. Anahtardaki şık da doğru sayılır.${booklet && al.map.A && !Object.keys(al.map).some((L) => L !== 'A') && !(editingExam && editingExam.sira && Object.keys(editingExam.sira).length) ? ' Dikkat: kitapçık anahtarları elle girildiği için bu yalnızca A kitapçığına uygulanır. Aynı sorunun öteki kitapçıklardaki numarasını da yazın ("B: 7=AC").' : ''}${booklet && al.map.A && editingExam && editingExam.sira ? ' A için yazılanlar panelde hazırlanan öteki kitapçıklara kendi soru ve şık sırasıyla uygulanır.' : ''}` : '';
   $('ex-kazanim-info').textContent = k.errors.length ? k.errors.join(' ') : cnt ? `${cnt} soruya kazanım atandı.` : '';
+  if ($(`ex-key${keyShown}`).closest('.ba-field').hidden) keyShown = 'A';
+  if (an) $('ex-keygrid').hidden = true;
+  else keyGrid.render({ key: keyClean($(`ex-key${keyShown}`).value), n, choices: ch, sections: sec.sections, title: booklet ? `${keyShown} kitapçığı` : 'Cevap anahtarı' });
+  // kapalı bölümlerin içinde ne olduğu başlıkta yazar
+  const yz = parseOpen($('ex-yazili').value).list.length;
+  for (const [id, t] of [['iptal', [ipN && `${ipN} iptal`, alN && `${alN} çok doğrulu`].filter(Boolean).join(', ')], ['kazanim', cnt ? `${cnt} soru` : ''], ['yazili', yz ? `${yz} soru` : ''], ['anket', an ? 'açık' : '']]) $(`ex-more-${id}`).querySelector('.kp-sum').textContent = t ? `· ${t}` : '';
 }
 function applyTemplate(t) {
   $('ex-n').value = t.n; $('ex-choices').value = String(t.choices); $('ex-penalty').value = String(t.penalty);
@@ -357,14 +408,29 @@ function openExam(x) {
   } else { $('ex-tarih').value = today(); $('ex-iptal-kural').value = 'olcekle'; applyTemplate(tplById('serbest')); }
   if (!x) $('ex-formid').value = '';
   applyFormChoice(false);
-  $('ex-ad').focus();
+  for (const id of ['iptal', 'kazanim', 'yazili', 'anket']) $(`ex-more-${id}`).open = !!$(`ex-more-${id}`).querySelector('.kp-sum').textContent;
+  examSaved = examState();
+  $('ex-ad').focus(); f.scrollIntoView({ block: 'start' });
+}
+/* kaydedilmemiş değişiklik denetimi */
+let examSaved = '';
+const examState = () => JSON.stringify(Array.from($('ex-form').elements).filter((e) => e.id && e.type !== 'file' && e.id !== 'ex-form-sinif').map((e) => (e.type === 'checkbox' ? e.checked : e.value)));
+const examDirty = () => !$('ex-form').hidden && examState() !== examSaved;
+const leaveExam = () => !examDirty() || window.confirm('Açık sınav formundaki değişiklikler kaydedilmedi. Kaydetmeden devam edilsin mi?');
+window.addEventListener('beforeunload', (e) => { if (examDirty()) { e.preventDefault(); e.returnValue = ''; } });
+/** Aynı ayarlarla yeni sınav: anahtar, iptal, kazanım, salon ve sonuç taşınmaz; addaki son sayı bir artar. */
+function copyExam(x) {
+  const ad = /\d+(?=\D*$)/.test(x.ad) ? x.ad.replace(/\d+(?=\D*$)/, (d) => String(+d + 1)) : `${x.ad} (yeni)`.slice(0, 40);
+  openExam({ ...x, keyA: '', keyB: '', keyC: '', keyD: '', iptalText: '', altText: '', kazanimText: '', tarih: today(), ad });
+  editingExam = null; $('ex-form-title').textContent = `Yeni sınav (${x.ad} ayarlarıyla)`; examFormInfo(); examSaved = '';
+  status(`"${x.ad}" ayarları kopyalandı. Cevap anahtarını girip kaydedin.`);
 }
 $('ex-formid').addEventListener('change', () => applyFormChoice(true));
-$('ex-new').addEventListener('click', () => openExam(null));
-$('ex-cancel').addEventListener('click', () => { $('ex-form').hidden = true; editingExam = null; });
+$('ex-new').addEventListener('click', () => { if (leaveExam()) openExam(null); });
+$('ex-cancel').addEventListener('click', () => { if (!leaveExam()) return; $('ex-form').hidden = true; editingExam = null; });
 $('ex-tpl').addEventListener('change', () => { const t = tplById($('ex-tpl').value); applyTemplate(t); if (!$('ex-ad').value) $('ex-ad').value = t.ad.replace(/ \(.*/, ''); });
 ['ex-n', 'ex-keyA', 'ex-keyB', 'ex-keyC', 'ex-keyD', 'ex-sections', 'ex-kazanim', 'ex-iptal', 'ex-alt'].forEach((id) => $(id).addEventListener('input', examFormInfo));
-$('ex-booklet').addEventListener('change', examFormInfo);
+$('ex-booklet').addEventListener('change', examFormInfo); $('ex-choices').addEventListener('change', examFormInfo);
 $('ex-anket').addEventListener('change', examFormInfo); $('ex-anket-sorular').addEventListener('input', examFormInfo);
 $('ex-books').addEventListener('change', examFormInfo);
 $('ex-keyfile').addEventListener('change', async () => {
@@ -431,6 +497,10 @@ $('ex-form').addEventListener('submit', async (e) => {
     const nb = bookCount(x), errs = [['Ders dağılımı', O.parseSections($('ex-sections').value, x.n)], ['İptal edilen sorular', parseCancelled($('ex-iptal').value, x.n, nb)], ['Birden çok doğru cevap', parseAlt($('ex-alt').value, x.n, nb, x.choices)]].filter(([, r]) => r.errors.length);
     if (errs.length) { showError($('kp-error'), `Sınav kaydedilmedi. ${errs.map(([ad, r]) => `${ad}: ${r.errors.join(' ')}`).join(' ')}`); return; }
   }
+  if (!x.anket) for (const L of (x.booklet ? (x.books === 4 ? 'ABCD' : 'AB') : 'A')) {
+    const k = x[`key${L}`], i = Array.from(k).findIndex((c) => c !== '-' && c.charCodeAt(0) - 65 >= x.choices);
+    if (i >= 0) { showError($('kp-error'), `Sınav kaydedilmedi. ${x.booklet ? L + ' kitapçığı ' : 'Cevap '}anahtarında ${i + 1}. soru ${k[i]}; sınav ${x.choices} şıklı. Anahtarı ya da şık sayısını düzeltin.`); return; }
+  }
   const fx = formOf(x);
   if (fx && x.n > templateInfo(fx).n) { showError($('kp-error'), `"${fx.ad}" formunda ${templateInfo(fx).n} soru var; sınavın soru sayısı bundan fazla olamaz.`); return; }
   if (editingExam && editingExam.id) {
@@ -439,7 +509,7 @@ $('ex-form').addEventListener('submit', async (e) => {
     if (!cur) { showError($('kp-error'), 'Bu sınav başka bir sekmede silinmiş. Kaydedilmedi.'); return; }
     if (EXAM_FIELDS.some((k) => JSON.stringify(cur[k] ?? null) !== JSON.stringify(editingExam[k] ?? null))) {
       exams = exams.map((y) => (y.id === cur.id ? cur : y)); renderExams();
-      showError($('kp-error'), 'Sınav kaydedilmedi: siz formu açtıktan sonra bu sınav başka bir sekmede değiştirilmiş. Listeden "Düzenle"ye yeniden basın; güncel hâli açılır, değişikliğinizi onun üzerinde yapın.'); return;
+      showError($('kp-error'), 'Sınav kaydedilmedi: siz formu açtıktan sonra bu sınav başka bir sekmede değiştirilmiş. Listeden "Düzenle"ye yeniden basın; güncel hâli açılır, değişikliğinizi onun üzerinde yapın.'); examSaved = examState(); return;
     }
     editingExam = cur; x = examFromForm(); // salon, yazılı puanı gibi formda olmayan alanlar güncel kayıttan gelir
   }
@@ -455,7 +525,8 @@ $('ex-form').addEventListener('submit', async (e) => {
       changeNote = ` Puanlama değişti: ${res.length} kâğıttan ${deg.length} öğrencinin neti ya da sırası değişti${deg.some((c) => c.eskiPuan != null || c.yeniPuan != null) ? ' (puan değişiklikleri dahil)' : ''} (Sonuçlar sekmesinde liste var).`;
     }
   }
-  try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}${changeNote}`); editingExam = { ...x, id }; await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
+  const keyNote = x.anket ? '' : Array.from(x.booklet ? (x.books === 4 ? 'ABCD' : 'AB') : 'A').map((L) => [L, x[`key${L}`] ? keyProblem(x[`key${L}`], x.n, x.choices) : 'henüz girilmedi.']).filter(([, p]) => p).map(([L, p]) => ` ${x.booklet ? `${L} kitapçığı anahtarı` : 'Cevap anahtarı'}: ${p}`).join('');
+  try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}${changeNote}${keyNote}`); editingExam = { ...x, id }; examSaved = examState(); await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
 });
 $('ex-form-pdf').addEventListener('click', async () => {
   const x = examFromForm(), b = $('ex-form-pdf'); b.disabled = true;
@@ -1367,12 +1438,12 @@ $('im-run').addEventListener('click', async () => {
 
 /* ---------- kurum ve yedek ---------- */
 function renderKurum() {
-  $('ku-ad').value = kurum.ad || ''; $('ku-cevap').checked = kurum.karneCevap !== false; $('ku-logo-img').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
+  $('ku-ad').value = kurum.ad || ''; $('ku-cevap').checked = kurum.karneCevap !== false; $('ku-logo-img').hidden = $('ku-logo-del').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
   // saklama süresi hatırlatması: sınav tarihi 13 aydan eskiyse (eğitim yılı sonu + 1 yıl önerisi) arşivleyip silmeyi önerir
   const eskiSinav = exams.filter((x) => x.tarih && Date.parse(x.tarih) < Date.now() - 395 * 864e5).length;
   const yedek = (kurum.sonYedek ? `Son yedek: ${new Date(kurum.sonYedek).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}.` : 'Henüz yedek alınmadı.')
     + (eskiSinav ? ` ${eskiSinav} sınav 13 aydan eski: saklama süreniz dolduysa "Yıl devri" bölümünden arşivleyip panelden kaldırın.` : '');
-  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `${yedek} Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {}); else $('ku-storage').textContent = yedek;
+  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `${yedek} Kullanılan alan yaklaşık ${(e.usage / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {}); else $('ku-storage').textContent = yedek;
   bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
 async function logoData(file) {
@@ -1420,8 +1491,10 @@ $('ku-persist').addEventListener('click', async () => {
   if (!navigator.storage || !navigator.storage.persist) { status('Bu tarayıcı kalıcı depolamayı desteklemiyor.'); return; }
   const ok = await navigator.storage.persist(); status(ok ? 'Kalıcı depolama açıldı; tarayıcı yer darlığında verileri kendiliğinden silmez.' : 'Tarayıcı kalıcı depolama izni vermedi. Düzenli yedek almayı unutmayın.'); renderKurum();
 });
-$('ku-wipe').addEventListener('click', () => { $('ku-wipe-yes').hidden = false; $('ku-wipe-yes').focus(); });
-$('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); try { localStorage.removeItem('optik-sms-tpl'); } catch { /* depolama kapalı */ } $('rs-sms-tpl').value = SMS_DEFAULT; dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; $('ku-wipe-yes').hidden = true; await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
+const wipeAsk = (on) => { $('ku-wipe-yes').hidden = $('ku-wipe-no').hidden = !on; $('ku-wipe').hidden = on; $(on ? 'ku-wipe-no' : 'ku-wipe').focus(); };
+$('ku-wipe').addEventListener('click', () => wipeAsk(true));
+$('ku-wipe-no').addEventListener('click', () => wipeAsk(false));
+$('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); try { localStorage.removeItem('optik-sms-tpl'); } catch { /* depolama kapalı */ } $('rs-sms-tpl').value = SMS_DEFAULT; dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; wipeAsk(false); await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
 
 /* ---------- yayınevi formları ---------- */
 const formsUi = initForms({ status, fail, onChange: () => loadAll() });
@@ -1445,7 +1518,7 @@ window.addEventListener('kp-exam-saved', (e) => {
 // başka sekme (kitapçık, salon) sınavı değiştirdiğinde: listeler yenilenir, açık sınav formu güncel kayıtla yeniden doldurulur
 window.addEventListener('kp-reload', () => loadAll().then(() => {
   const id = editingExam && editingExam.id, fresh = id && exams.find((e) => e.id === id);
-  if (fresh && !$('ex-form').hidden) openExam(fresh);
+  if (fresh && !$('ex-form').hidden && !examDirty()) openExam(fresh); // yazılmakta olan form silinmez; kaydederken çakışma denetlenir
 }).catch(fail));
 // Dar ekranda yatay kaydırılan tablolar klavyeyle de kaydırılabilsin: kutu odaklanabilir bir bölge olur (WCAG 2.1.1).
 function scrollableTables(root) {
