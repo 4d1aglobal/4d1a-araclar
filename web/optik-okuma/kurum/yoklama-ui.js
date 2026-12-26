@@ -78,16 +78,17 @@ async function readFiles(files) {
   const byKod = new Map(recs.map((r) => [r.kod, r])), changed = new Set(), notes = [];
   let ok = 0, bad = 0, sup = 0, limit = 0;
   await licenseReady().catch(() => null);
-  if (remaining() < 1) { showError($('kp-error'), limitMessage()); return; }
+  if (remaining() < 1 && !recs.some((r) => (r.okunan || []).length)) { showError($('kp-error'), limitMessage()); return; }
   for (const f of files) {
     await eachPage(f, async (c, label) => {
-      if (remaining() < 1) { limit++; return; }
       const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: 1, choices: 4 });
       if (!r.ok) { bad++; notes.push(`${label}: ${r.error}`); return; }
       const q = await decodeQr(g, c.width, c.height, r.H);
       if (!q) { bad++; notes.push(`${label}: yoklama formunun karekodu okunamadı.`); return; }
       const rec = byKod.get(q.kod);
       if (!rec) { bad++; notes.push(`${label}: bu form bu bilgisayarda hazırlanmamış.`); return; }
+      const okunmus = (rec.okunan || []).includes(q.page); // yeniden okutulan yoklama sayfası deneme hakkından düşmez
+      if (!okunmus && remaining() < 1) { limit++; return; }
       const nos = rec.nos.slice(q.page * PER_PAGE, (q.page + 1) * PER_PAGE), marks = readMarks(g, c.width, c.height, r.H, nos.length);
       rec.durum = rec.durum || {}; rec.supheli = (rec.supheli || []).filter((no) => !nos.includes(no));
       nos.forEach((no, i) => {
@@ -96,7 +97,7 @@ async function readFiles(files) {
         if (m.supheli) { rec.supheli.push(no); sup++; }
       });
       rec.okunan = [...new Set([...(rec.okunan || []), q.page])].sort((a, b) => a - b);
-      changed.add(rec); ok++; countSheets();
+      changed.add(rec); ok++; if (!okunmus) countSheets();
     });
   }
   for (const rec of changed) await DB.put('ayar', rec);

@@ -120,7 +120,7 @@ export const KONULAR = [
     metin: ['Hayır. Kâğıtlar bu bilgisayarda okunur; öğrenci listesi ve sonuçlar bu tarayıcıda saklanır. Bilgi ancak siz karne, bağlantı ya da dosya gönderdiğinizde dışarı çıkar.',
       'Ortak kullanılan bilgisayarda kendi kullanıcı hesabınızla çalışın. Bilgisayarı devrederken önce yedek alın, sonra **Kurum ve yedek** sekmesindeki **Bütün verileri sil** bölümünü kullanın.'] },
   { id: 'lisans', tab: 'kurum', grup: 'sorun', varsa: '#ku-lic-form', baslik: 'Ücretsiz deneme bitti, ne yapmalıyım?', anahtar: 'lisans kodu ücret fiyat satın al deneme 100 kâğıt sınır aktivasyon',
-    metin: ['İlk 100 kâğıt ücretsizdir. Sonrasında yeni kâğıt okutmak için kurum lisansı gerekir. Kayıtlı öğrencileriniz ve sonuçlarınız silinmez; görmeye ve indirmeye devam edersiniz.',
+    metin: ['İlk 100 kâğıt ücretsizdir. Sonrasında yeni kâğıt okutmak için kurum lisansı gerekir. Kayıtlı öğrencileriniz ve sonuçlarınız silinmez; görmeye ve indirmeye devam edersiniz. Daha önce okuttuğunuz kâğıdı yeniden okutmak da hak istemez.',
       'Lisans kodunuzu **Kurum ve yedek** sekmesindeki Lisans bölümüne yazın. Kodunuz yoksa aşağıdaki iletişim bağlantılarından bize yazın.'] },
 ];
 

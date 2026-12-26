@@ -1,9 +1,11 @@
 // Optik Okuma — cevap kâğıdı üretir, taranan PDF/resimleri tarayıcıda okur, doğru/yanlış/boş ve net hesaplar.
 // Hiçbir veri ağa gitmez; pdf.js aynı origin'deki vendor/ klasöründen yüklenir.
-import { createDropzone, setProgress, downloadBlob, showError, friendlyError, getPdfJs, tick } from '../assets/js/ba.js';
+import { createDropzone, setProgress, downloadBlob, showError, friendlyError, tick } from '../assets/js/ba.js';
 import * as O from './logic.js';
 import * as E from './erisim.js';
-import { makeCanvas, drawForm, formPdf, toBlob, rng, sample } from './form.js';
+import { makeCanvas, drawForm, formPdf, rng, sample } from './form.js';
+import { readCanvas } from './okuyucu.js';
+import { readSheet, readBatch } from './okuma-havuzu.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = { n: 40, choices: 5, title: '', booklet: false };
@@ -65,43 +67,32 @@ function keyInfo() {
 }
 
 /* ---- okuma ---- */
-function grayOf(c) {
-  const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
-  for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-  return g;
-}
-async function addPage(c, label, isSample) {
-  const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: cfg.n, choices: cfg.choices });
+/** Okunmuş sayfayı listeye ekler. Sayfalar aynı anda okunur ama buraya taranma sırasıyla, birer birer gelir. */
+function addPage(okunan, label, isSample) {
+  const s = Object.assign(okunan, { id: ++seq, label, sample: !!isSample }), drop = () => URL.revokeObjectURL(s.img);
   // anahtar bekleniyorken okunamayan sayfa: sıradaki öğrenci kâğıdı anahtar sayılmasın diye okuma durur
-  if (!r.ok && keysPending > 0 && !isSample) return 'keyfail';
-  const s = { id: ++seq, label, sample: !!isSample, ok: r.ok, error: r.error, w: c.width, h: c.height };
-  if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, kalite: r.kalite });
-    if (keysPending > 0 && !isSample) {
-      // anahtar kâğıdı: kitapçıklı modda kâğıttaki türe göre A ya da B kutusuna yazılır (tür boşsa sırayla A, sonra B)
-      const ans = r.answers.map((a) => (a.pick >= 0 ? O.LET[a.pick] : '-')).join('');
-      const target = !cfg.booklet ? 'opt-key' : r.booklet === 'B' ? 'opt-key-b' : r.booklet === 'A' ? 'opt-key' : (keysPending === 2 ? 'opt-key' : 'opt-key-b');
-      $(target).value = ans;
-      const weak = r.answers.map((a, i) => (a.st === 'supheli' || a.st === 'cift' || a.st === 'bos' ? i + 1 : 0)).filter(Boolean);
-      if (weak.length) keyWarn.push(`${cfg.booklet ? (target === 'opt-key-b' ? 'B kitapçığı anahtarında' : 'A kitapçığı anahtarında') : 'Anahtar kâğıdında'} şu sorular boş, çift ya da soluk: ${weak.join(', ')}. Anahtar kutusunda "-" olan sorular puanlanmaz; kutudan düzeltin.`);
-      if (--keysPending === 0) $('opt-firstkey').checked = false;
-      demoKey = null; keyInfo();
-      return 'key';
-    }
-    const cr = O.crop(g, c.width, c.height, r.H, { x: O.NAME.x + 0.6, y: O.NAME.y + 3.6, w: O.NAME.w - 1.2, h: O.NAME.h - 4.2 }, 4);
-    const nc = makeCanvas(cr.w, cr.h), id = nc.getContext('2d').createImageData(cr.w, cr.h);
-    for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
-    nc.getContext('2d').putImageData(id, 0, 0); s.name = nc.toDataURL('image/png');
+  if (!s.ok && keysPending > 0 && !isSample) { drop(); return 'keyfail'; }
+  if (s.ok && keysPending > 0 && !isSample) {
+    // anahtar kâğıdı: kitapçıklı modda kâğıttaki türe göre A ya da B kutusuna yazılır (tür boşsa sırayla A, sonra B)
+    const ans = s.answers.map((a) => (a.pick >= 0 ? O.LET[a.pick] : '-')).join('');
+    const target = !cfg.booklet ? 'opt-key' : s.booklet === 'B' ? 'opt-key-b' : s.booklet === 'A' ? 'opt-key' : (keysPending === 2 ? 'opt-key' : 'opt-key-b');
+    $(target).value = ans; drop();
+    const weak = s.answers.map((a, i) => (a.st === 'supheli' || a.st === 'cift' || a.st === 'bos' ? i + 1 : 0)).filter(Boolean);
+    if (weak.length) keyWarn.push(`${cfg.booklet ? (target === 'opt-key-b' ? 'B kitapçığı anahtarında' : 'A kitapçığı anahtarında') : 'Anahtar kâğıdında'} şu sorular boş, çift ya da soluk: ${weak.join(', ')}. Anahtar kutusunda "-" olan sorular puanlanmaz; kutudan düzeltin.`);
+    if (--keysPending === 0) $('opt-firstkey').checked = false;
+    demoKey = null; keyInfo();
+    return 'key';
   }
+  // deneme hakkı bitince yalnızca yeni kâğıt durur; daha önce okunan aynı dosya yeniden okunur
+  if (s.ok && !isSample && E.remaining() < 1 && !E.sheetSeen(s.iz)) { drop(); return 'limit'; }
   if (!isSample) unsaved = true;
-  s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
   sheets.push(s);
-  if (s.ok && !isSample) E.countSheets(); // örnekler ve cevap anahtarı deneme hakkından düşmez
+  if (s.ok && !isSample) E.countSheets(1, s.iz); // örnekler ve cevap anahtarı deneme hakkından düşmez
   return s;
 }
 const KEYFAIL = 'cevap anahtarı sayfası okunamadı, okuma durduruldu. Öğrenci kâğıdı anahtar sayılmasın diye sonraki sayfalara geçilmedi. Anahtar kâğıdını yeniden tarayın ya da cevapları kutuya yazıp "ilk sayfa anahtar" seçimini kaldırın.';
 let keyWarn = [];
-const quotaOver = () => keysPending <= 0 && E.remaining() < 1;
+const DURDU = new Error('durduruldu'), ayarNow = () => ({ n: cfg.n, choices: cfg.choices, karekod: false });
 E.mountTrialBox($('trial'), 'kurum/#lisans');
 E.licenseReady().catch(() => null);
 async function readFiles(files) {
@@ -110,54 +101,29 @@ async function readFiles(files) {
   keyWarn = [];
   await E.licenseReady().catch(() => null);
   if (busy) return;
-  if (E.remaining() < 1) { showError($('error'), E.limitMessage()); return; }
+  if (E.remaining() < 1 && !E.anySeen()) { showError($('error'), E.limitMessage()); return; }
   busy = true; showError($('error'), null);
   keysPending = $('opt-firstkey').checked ? (cfg.booklet ? 2 : 1) : 0;
   if (sheets.some((s) => s.sample)) clearDemo();
-  let done = 0, keyRead = false, stop = false, nth = 0; const bad = [];
-  $('status').textContent = '';
+  let done = 0, keyRead = false, stop = false; const bad = [], ayar = ayarNow();
+  $('status').textContent = ''; setProgress($('progress'), 0, 'Okuma başlıyor…');
   try {
-    for (const file of files) {
-      if (stop) break;
-      nth++;
-      const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
-      if (isPdf) {
-        let doc;
-        try {
-          const pdfjs = await getPdfJs();
-          doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-        } catch (err) {
-          const t = String(err && (err.name + ' ' + err.message));
-          bad.push(/Password|encrypted/i.test(t) ? `"${file.name}" şifreli; şifresiz bir kopyasını yükleyin.` : `"${file.name}" açılamadı; dosya bozuk ya da geçerli bir PDF değil.`);
-          continue;
+    const { hatalar } = await readBatch(files, {
+      oku: (kaynak) => readSheet(kaynak, { ayar }), dur: () => stop,
+      kaydet: (s, label, { i, sayfa, toplam }) => {
+        if (stop) { URL.revokeObjectURL(s.img); throw DURDU; }
+        const file = files[i], isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
+        setProgress($('progress'), (i + (sayfa - 1) / toplam) / files.length * 100, isPdf ? `${file.name}: sayfa ${sayfa} / ${toplam} okunuyor…` : `${file.name} okunuyor…${files.length > 1 ? ` (${i + 1} / ${files.length})` : ''}`);
+        const res = addPage(s, label);
+        if (res === 'limit' || res === 'keyfail') {
+          bad.push(res === 'limit' ? E.limitMessage() : `${file.name}${isPdf ? `, sayfa ${sayfa}` : ''}: ${KEYFAIL}`);
+          stop = true; throw DURDU;
         }
-        for (let p = 1; p <= doc.numPages; p++) {
-          setProgress($('progress'), (p - 1) / doc.numPages * 100, `${file.name}: sayfa ${p} / ${doc.numPages} okunuyor…`);
-          await tick();
-          if (quotaOver()) { bad.push(E.limitMessage()); stop = true; break; }
-          const page = await doc.getPage(p), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
-          const c = makeCanvas(Math.round(vp.width), Math.round(vp.height)), ctx = c.getContext('2d', { willReadFrequently: true });
-          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          const res = await addPage(c, `${file.name} · s.${p}`); page.cleanup();
-          if (res === 'keyfail') { bad.push(`${file.name}, sayfa ${p}: ${KEYFAIL}`); stop = true; break; }
-          if (res === 'key') keyRead = true;
-          done++; render();
-        }
-        await doc.destroy();
-      } else {
-        if (quotaOver()) { bad.push(E.limitMessage()); break; }
-        let bmp;
-        try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { bad.push(`"${file.name}" açılamadı; PDF, JPG ya da PNG yükleyin.`); continue; }
-        setProgress($('progress'), (nth - 0.5) / files.length * 100, `${file.name} okunuyor…${files.length > 1 ? ` (${nth} / ${files.length})` : ''}`); await tick();
-        const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * sc), Math.round(bmp.height * sc)), ctx = c.getContext('2d', { willReadFrequently: true });
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
-        const res = await addPage(c, file.name);
-        if (res === 'keyfail') { bad.push(`${file.name}: ${KEYFAIL}`); stop = true; break; }
         if (res === 'key') keyRead = true;
         done++; render();
-      }
-    }
+      },
+    });
+    bad.unshift(...new Set(hatalar.filter((err) => err !== DURDU).map((err) => { if (/[çğıöşüÇĞİÖŞÜ]/.test(err.message || '')) return err.message; console.error(err); return friendlyError(err); })));
     $('status').textContent = `${done} sayfa okundu.${keyRead ? (cfg.booklet ? ' İlk sayfalar cevap anahtarı olarak alındı.' : ' İlk sayfa cevap anahtarı olarak alındı.') : ''}`;
     if (bad.length || keyWarn.length) showError($('error'), [...bad, ...keyWarn].join('\n'));
     else if (done && !autoRead) $('results').scrollIntoView({ block: 'start' });
@@ -414,6 +380,13 @@ let rvHist = [], rvCache = null;
 // rvTurn: son çizim isteği (geciken eski çizim yenisinin üstüne yazmasın); rvClick: son tıklama (çift tıklama sonraki soruya geçmesin)
 let rvSeen = null, rvTurn = 0, rvClick = -Infinity;
 const DOUBLE_MS = 500;
+/** Kâğıtların en az beşte dördü aynı uzunlukta numara taşıyorsa bundan kısa, elle yazılmamış numaralar. */
+function shortNos(ok) {
+  const no = ok.filter((s) => s.no && !/\?/.test(s.no)), cnt = new Map();
+  for (const s of no) cnt.set(s.no.length, (cnt.get(s.no.length) || 0) + 1);
+  const [len, c] = [...cnt].sort((a, b) => b[1] - a[1])[0] || [0, 0];
+  return no.length >= 5 && c >= no.length * 0.8 ? no.filter((s) => s.no.length < len && !s.noSet).map((s) => s.no) : [];
+}
 function queueUi() {
   const n = O.reviewQueue(sheets).length, bad = sheets.filter((s) => !s.ok).length;
   $('review').hidden = n === 0 && $('review-panel').hidden;
@@ -426,6 +399,8 @@ function queueUi() {
   const noBook = cfg.booklet ? ok.filter((s) => !'AB'.includes(s.booklet || 'x')).length : 0;
   if (noBook) w.push(`${noBook} kâğıtta kitapçık türü belli değil; satıra tıklayıp seçin, seçilene kadar puanlanmaz.`);
   if (half) w.push(`${half} kâğıtta öğrenci numarası eksik okundu; satıra tıklayıp düzeltin.`);
+  const short = shortNos(ok); // listesi olmayan sayfada kısa numaranın tek belirtisi, ötekilerden kısa oluşudur
+  if (short.length) w.push(`${short.length} kâğıtta numara ötekilerden kısa: ${short.slice(0, 6).join(', ')}${short.length > 6 ? '…' : ''}. Bir hane çok soluk kalmış olabilir; kâğıda bakıp doğrulayın.`);
   if (none) w.push(`${none} kâğıtta öğrenci numarası boş.`);
   if (twice.length) w.push(`Aynı numara birden çok kâğıtta: ${twice.slice(0, 6).join(', ')}${twice.length > 6 ? '…' : ''}.`);
   const off = ok.filter((s) => { const k = keyFor(s); return k && k.length !== s.n; }).length;
@@ -603,7 +578,7 @@ async function demo() {
   if (!keyStr()) { demoKey = key; $('opt-key').value = key; } else key = keyStr().padEnd(cfg.n, 'A').replace(/-/g, 'A');
   const defs = [{ name: 'Elif Kaya', no: '1042', rot: 0.8, dx: 6, dy: -4, dbl: 17, seed: 11 }, { name: 'Mert Yıldız', no: '1057', rot: -1.1, dx: -5, dy: 8, faint: 9, erase: true, seed: 23 }, { name: 'Zeynep Arslan', no: '1063', rot: 180.6, dx: 3, dy: 5, seed: 35 }];
   if (cfg.booklet) defs.forEach((d) => { d.booklet = 'A'; });
-  for (let j = 0; j < defs.length; j++) await addPage(sample(cfg.n, cfg.choices, key, defs[j].seed, defs[j]).canvas, `Örnek kâğıt ${j + 1}`, true);
+  for (let j = 0; j < defs.length; j++) addPage(await readCanvas(sample(cfg.n, cfg.choices, key, defs[j].seed, defs[j]).canvas, ayarNow()), `Örnek kâğıt ${j + 1}`, true);
   $('status').textContent = 'Üç örnek kâğıt okundu.';
   busy = false; $('demo').disabled = false; keyInfo();
   $('results').scrollIntoView({ block: 'start' }); $('results-title').focus({ preventScroll: true });

@@ -419,6 +419,16 @@ export function matchNo(no, students) {
   return hit.length === 1 ? hit[0].no : no;
 }
 
+/**
+ * Okunan numaranın ucundaki boş hanede zayıf bir iz varsa (uzun: o izle uzamış numaralar, logic.js longerNos) ve hem kısa hem uzun
+ * numara listede ayrı öğrencilerinse hangisi olduğu kâğıttan kesin anlaşılmaz: izin olduğu hane '?' yapılır, kâğıt kontrole düşer.
+ */
+export function kisaNo(no, uzun, students) {
+  const kayitli = (v) => { const m = matchNo(v, students); return students.some((s) => s.no === m) ? m : null; }, kisa = kayitli(no);
+  const u = kisa && (uzun || []).find((v) => { const m = kayitli(v); return m && m !== kisa; });
+  return !u ? no : u.startsWith(no) ? `${no}?` : `?${no}`;
+}
+
 /** Ayraçlı metni (CSV) satırlara böler; tırnak içindeki ayraç, satır sonu ve çift tırnak korunur. */
 export function parseCsv(text) {
   text = String(text || '').replace(/^\uFEFF/, '');

@@ -165,7 +165,25 @@ async function readSheets(page) {
   await until(async () => (await page.locator('#rd-rows tr').count()) === STUDENTS.length, 60_000, 'Kâğıtlar 60 saniyede okunmadı');
   const expected = sheets.map((s, i) => ({ no: STUDENTS[i][0], answers: s.truth.map((p) => (p < 0 ? ' ' : 'ABCDE'[p])).join('') }));
   await compare(page, expected);
+  dosyalar = sheets.map((s, i) => ({ name: `kagit-${i + 1}.png`, mimeType: 'image/png', buffer: Buffer.from(s.png, 'base64') }));
   return expected;
+}
+let dosyalar = [];
+/** Deneme sınırı kurulu programda da çalışıyor mu: okunan kâğıt haktan düşer; hak bitince yeni kâğıt durur, eski kâğıt yeniden okunur. */
+async function trialLimit(page) {
+  const satir = () => page.locator('#rd-rows tr').count(), kutu = () => page.locator('#kp-trial').innerText(), n = STUDENTS.length;
+  await until(async () => (await kutu()).includes(`${100 - n} kâğıt hakkınız kaldı`), 15_000, 'Okunan kâğıtlar deneme hakkından düşmedi');
+  await page.evaluate(() => { localStorage.setItem('optik-deneme', '100'); });
+  const yeni = await page.evaluate(async (key) => {
+    const F = await import(new URL('../form.js', location.href).href);
+    return F.sample(40, 5, key, 77, { student: { name: 'Yeni', no: '909', cls: '' } }).canvas.toDataURL('image/png').split(',')[1];
+  }, KEY);
+  const input = page.locator('#rd-drop input[type=file]');
+  await input.setInputFiles({ name: 'yeni.png', mimeType: 'image/png', buffer: Buffer.from(yeni, 'base64') });
+  await until(async () => (await page.locator('#kp-error').innerText()).includes('ücretsiz deneme bitti'), 60_000, 'Hak bitince okuma durmadı');
+  check(await satir() === n, 'Hak bittiği hâlde yeni kâğıt okundu');
+  await input.setInputFiles(dosyalar[0]);
+  await until(async () => await satir() === n + 1, 60_000, 'Hak bitince okunmuş kâğıt yeniden okunamadı');
 }
 /** Kayıtlı sonuçlar beklenen cevaplarla birebir aynı mı? (sayfanın kendi veri katmanından okunur) */
 async function compare(page, expected) {
@@ -188,6 +206,7 @@ try {
   app = await step('Aç', () => launch(installed.exe));
   const expected = await step('Örnek kâğıtları oku (sentetik)', () => readSheets(app.page));
   await app.page.screenshot({ path: join(OUT, 'okuma.png') }).catch((e) => note(`Ekran görüntüsü alınamadı: ${e.message}`));
+  await step('Deneme sınırı: 100 kâğıtta durur, okunmuş kâğıt yeniden okunur', () => trialLimit(app.page));
   await step('Pencere dışarıya istek göndermedi, hata vermedi', () => {
     check(!app.external.length, `Dış istekler: ${app.external.join(', ')}`);
     check(!app.errors.length, `Sayfa hataları: ${app.errors.join(' | ')}`);

@@ -15,7 +15,7 @@ import { sheetOf } from './excel.js';
 import { askPassword, yedekGovdesi } from './parola.js';
 import * as otoYedek from './otoyedek.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { parseKey, examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
+import { parseKey, examType, inClass, matchNo, kisaNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
 import { reportData, parentLink, reportsPdf, scoreLabel } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { initKeyGrid } from './sinav-ui.js';
@@ -729,13 +729,11 @@ function resultsSoon() {
 const okuSayfa = (kaynak, ex) => readSheet(kaynak, { sablon: formOf(ex), ayar: ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null, enBuyuk: ex && $('rd-keep').checked ? SHRINK_W : 0 });
 /** Sayfayı okur ve kaydeder. kaynak: kanvas ya da resim. examId: okumanın başladığı sınav (verilmezse seçili sınav), tur: aynı yığının sayfalarını birbirine bağlayan sıra. */
 async function addCanvas(kaynak, label, examId, tur = null) {
-  if (E.remaining() < 1) throw new Error(E.limitMessage());
   const ex = examId == null ? curExam() : exams.find((x) => x.id === examId) || null;
   return addSheet(await okuSayfa(kaynak, ex), label, ex, tur);
 }
 /** Okunmuş sayfayı listeye ekler ve kaydeder. Yığında taranma sırasıyla, birer birer çağrılır. */
 async function addSheet(okunan, label, ex, tur) {
-  if (E.remaining() < 1) { URL.revokeObjectURL(okunan.img); throw new Error(E.limitMessage()); }
   if (ex) ex = exams.find((x) => x.id === ex.id) || null; // okunurken sınav silinmiş ya da düzenlenmiş olabilir
   const fx = formOf(ex), s = Object.assign(okunan, { id: ++seq, label });
   if (fx) {
@@ -750,23 +748,37 @@ async function addSheet(okunan, label, ex, tur) {
     if (s.qr.booklet && !s.booklet) s.booklet = s.qr.booklet;
     if (ex && s.qr.exam && !kodUyar(ex, s.qr.exam)) { s.sinavUyari = 'baska'; s.warn = ['Bu form başka bir sınav için basılmış; sınav seçimini kontrol edin.', s.warn].filter(Boolean).join(' '); }
   }
-  if (s.ok && s.no) s.no = matchNo(s.no, students);
+  if (s.ok && s.no) s.no = matchNo(s.qr && s.qr.no || ex && ex.anket ? s.no : kisaNo(s.no, s.noUzun, students), students);
   if (s.ok) s.okunan = ansToStr(s.answers);
   s.okNo = s.no || ''; s.okBk = s.booklet || ''; // düzeltmeden önce kâğıttan okunanlar
+  // yeniden okunan aynı kâğıt ve örnek kurumun hazır kâğıtları deneme hakkından düşmez; hak bitince yalnız yeni kâğıt durur
+  const ornekKagit = ex && ex.ornek && students.some((x) => x.ornek && x.no === s.no);
+  if (s.ok && E.remaining() < 1 && !ornekKagit && !await okunmustu(s, ex)) { URL.revokeObjectURL(s.img); throw new HakBitti(); }
   // anket: kâğıt anonimdir, numara okunmaz; sırayla K0001, K0002… verilir
   if (s.ok && ex && ex.anket && s.resultId == null) { s.no = nextAnonNo(await DB.byExamLight(ex.id)); s.anon = true; }
   session.push(s);
   if (s.ok) await saveSheet(s);
-  // yeniden okunan aynı kâğıt ve örnek kurumun hazır kâğıtları deneme hakkından düşmez
-  const ornekKagit = ex && ex.ornek && students.some((x) => x.ornek && x.no === s.no);
-  if (s.ok && !s.dup && !ornekKagit) E.countSheets();
+  if (s.ok && !s.dup && !ornekKagit) E.countSheets(1, s.iz);
   if (busy) sonraCiz.iste(); else renderRead(); // yığında liste seyrek çizilir
   return s;
 }
-/** Deneme hakkı bittiyse nedenini gösterir ve true döner. */
-async function limitReached() {
+/** Deneme hakkı bittikten sonra gelen yeni kâğıt. */
+class HakBitti extends Error { constructor() { super(E.limitMessage()); } }
+/** Kâğıt daha önce okunmuş mu: aynı görüntü ya da sınavdaki kaydıyla kesin olarak aynı kâğıt. Kuşkulu benzerlik sayılmaz. */
+async function okunmustu(s, ex) {
+  if (E.sheetSeen(s.iz)) return true;
+  if (!ex || ex.anket) return false;
+  const list = await DB.byExamLight(ex.id), ans = ansToStr(s.answers), once = oncekiKayit(ex, s, list, ans), ayni = list.find((r) => r.no === s.no);
+  return !!(once && !once.sor || ayni && ayniKagit(ex, ayni, ans));
+}
+/** Hak bitti ve bu sınavda yeniden okutulabilecek kâğıt da yok mu? */
+async function hakYok(ex) {
   await E.licenseReady().catch(() => null);
-  if (E.remaining() > 0) return false;
+  return E.remaining() < 1 && !E.anySeen() && !(ex && (ex.ornek || (await DB.byExamLight(ex.id)).length));
+}
+/** Okumaya başlanamayacaksa nedenini gösterir ve true döner. */
+async function limitReached(ex = curExam()) {
+  if (!await hakYok(ex)) return false;
   showError($('kp-error'), E.limitMessage()); return true;
 }
 const errText = (err) => (/[çğıöşüÇĞİÖŞÜ]/.test((err && err.message) || '') ? err.message : friendlyError(err));
@@ -784,21 +796,22 @@ async function readFiles(files, ex = curExam(), sirali = false) {
   if (!ex) { showError($('kp-error'), 'Önce okunacak sınavı seçin (Sınavlar sekmesinden ekleyebilirsiniz).'); return; }
   // okuma sürerken bırakılan dosyalar kaybolmaz: bırakıldıkları andaki sınavla sıraya girer
   const sirada = () => { if (busy) { dosyaSira.push({ files, ex }); status(`${files.length} dosya sıraya alındı; süren okuma bitince "${ex.ad}" sınavına okunacak.`); } return busy; };
-  if (sirada() || await limitReached() || sirada()) return;
+  if (sirada() || await limitReached(ex) || sirada()) return;
   const onceki = sirali && $('kp-status').textContent ? `${$('kp-status').textContent} ` : '';
   // okuma sürerken sınav seçimi değişirse kâğıtlar yine başlanan sınava yazılır
-  setBusy(true); if (!sirali) showError($('kp-error'), null); status(''); const first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '', kesik = files.length;
+  setBusy(true); if (!sirali) showError($('kp-error'), null); status(''); const first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '', kesik = files.length, hakBitti = false;
   const biten = files.map(() => 0); // dosya başına kaydedilen sayfa
   setProgress($('rd-progress'), 0, 'Okuma başlıyor…');
   try {
     const { hatalar, acilan } = await readBatch(files, {
-      oku: (kaynak) => okuSayfa(kaynak, ex), dur: () => okuma.dur || E.remaining() < 1,
+      oku: (kaynak) => okuSayfa(kaynak, ex), dur: () => okuma.dur || hakBitti,
       kaydet: async (s, label, { i, sayfa, toplam }) => {
         if (okuma.dur) { kesik = Math.min(kesik, i); URL.revokeObjectURL(s.img); throw DURDU; }
-        if (E.remaining() < 1) { kesik = Math.min(kesik, i); URL.revokeObjectURL(s.img); throw new Error(E.limitMessage()); }
+        if (hakBitti) { URL.revokeObjectURL(s.img); throw new HakBitti(); } // sıra bozulmasın: durulan kâğıttan sonrakiler de okunmaz
         const pay = (i + (sayfa - 1) / toplam) / files.length;
         setProgress($('rd-progress'), pay * 100, `${label} okunuyor · ${files.length > 1 ? `${i + 1}/${files.length} dosya` : `${sayfa}/${toplam} sayfa`}${kalanSure(t0, pay)}`);
-        await addSheet(s, label, ex, tur); n++; biten[i]++;
+        try { await addSheet(s, label, ex, tur); } catch (err) { if (err instanceof HakBitti) { hakBitti = true; kesik = Math.min(kesik, i); } throw err; }
+        n++; biten[i]++;
       },
     });
     const bad = [...new Set(hatalar.filter((err) => err !== DURDU).map(errText))];
@@ -824,8 +837,9 @@ function okumaBitti() {
 async function siradaki() {
   while (dosyaSira.length && !exams.some((e) => e.id === dosyaSira[0].ex.id)) okunmayan.push(dosyaSira.shift());
   if (dosyaSira.length) {
-    await E.licenseReady().catch(() => null);
-    if (E.remaining() < 1) { okunmayan.push(...dosyaSira); dosyaSira = []; if (!$('kp-error').textContent) ekHata(E.limitMessage()); }
+    const kalan = []; for (const x of dosyaSira) (await hakYok(x.ex) ? okunmayan : kalan).push(x);
+    if (kalan.length < dosyaSira.length && !$('kp-error').textContent) ekHata(E.limitMessage());
+    dosyaSira = kalan;
     const x = dosyaSira.shift(); if (x) { readFiles(x.files, x.ex, true).catch(fail); return; }
   }
   if (!okunmayan.length) return;
@@ -1257,8 +1271,8 @@ $('rd-camera').addEventListener('click', async () => {
     const show = (s) => { $('rd-camera-state').textContent = `${msg[s] || ''}${okunan ? ` · ${okunan} kâğıt okundu` : ''}${son}`; };
     cam = await startCamera($('rd-video'), {
       onSheet: async (c) => {
-        if (await limitReached()) { stopCam(); return; }
-        k++; const r = await addCanvas(c, `Kamera · ${k}`);
+        k++; let r;
+        try { r = await addCanvas(c, `Kamera · ${k}`); } catch (err) { if (!(err instanceof HakBitti)) throw err; stopCam(); fail(err); return; }
         // okunan kâğıdın kime yazıldığı kameranın altında görünsün: yanlış eşleşme kâğıt eldeyken fark edilir
         if (r.ok) { okunan++; const o = students.find((x) => x.no === r.no); son = ` · son: ${r.anon ? 'anonim' : r.conflict ? `${r.conflict.no} (numara çakışması, kaydedilmedi)` : o ? `${o.ad} (${o.no})` : r.no ? `${r.no} (listede yok)` : 'numara okunamadı'}`; $('rd-source-info').textContent = ''; }
         // kamerada okunamayan ya da çok şüpheli işaret çıkan kâğıt: ışık/açı uyarısı
@@ -1813,7 +1827,7 @@ $('ku-persist').addEventListener('click', async () => {
 const wipeAsk = (on) => { $('ku-wipe-yes').hidden = $('ku-wipe-no').hidden = !on; $('ku-wipe').hidden = on; $(on ? 'ku-wipe-no' : 'ku-wipe').focus(); };
 $('ku-wipe').addEventListener('click', () => wipeAsk(true));
 $('ku-wipe-no').addEventListener('click', () => wipeAsk(false));
-$('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); try { localStorage.removeItem('optik-sms-tpl'); } catch { /* depolama kapalı */ } $('rs-sms-tpl').value = SMS_DEFAULT; dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; wipeAsk(false); await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
+$('ku-wipe-yes').addEventListener('click', async () => { await DB.wipe(); E.forgetSheets(); try { localStorage.removeItem('optik-sms-tpl'); } catch { /* depolama kapalı */ } $('rs-sms-tpl').value = SMS_DEFAULT; dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; wipeAsk(false); await loadAll(); renderKurum(); status('Bütün veriler silindi.'); });
 
 /* ---------- yayınevi formları ---------- */
 const formsUi = initForms({ status, fail, onChange: () => loadAll() });
@@ -1839,6 +1853,29 @@ window.addEventListener('kp-reload', () => loadAll().then(() => {
   const id = editingExam && editingExam.id, fresh = id && exams.find((e) => e.id === id);
   if (fresh && !$('ex-form').hidden && !examDirty()) openExam(fresh); // yazılmakta olan form silinmez; kaydederken çakışma denetlenir
 }).catch(fail));
+/* Başka bir sekmede (ya da pencerede) yapılan değişiklik: yazma durulunca listeler yenilenir. Okuma sürerken, kontrol kutusu ya da
+   Sonuçlar'da bir düzeltme açıkken ve yazı yazılırken beklenir; arka plandaki sekme öne gelince yenilenir. */
+let sekmeSaat = 0, sonYazi = 0, sekmeBekliyor = false;
+document.addEventListener('input', () => { sonYazi = Date.now(); }, true);
+const sekmeMesgul = () => busy || Date.now() - sonYazi < 4000 || !$('rd-review-panel').hidden || !$('rs-links-box').hidden || !!document.querySelector('#rs-rows .kp-pin, dialog[open]');
+function sekmeYenile() {
+  clearTimeout(sekmeSaat);
+  sekmeSaat = setTimeout(() => {
+    if (document.hidden) return; // öne gelince (visibilitychange)
+    if (sekmeMesgul()) { sekmeYenile(); return; }
+    sekmeBekliyor = false; window.dispatchEvent(new CustomEvent('kp-reload'));
+  }, 1200);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sekmeBekliyor) sekmeYenile(); });
+window.addEventListener('kp-baska-sekme', (e) => {
+  // veri topluca silindi ya da yedekten geri yüklendi: bu sekmede okunmuş kâğıtlar ve açık formlar eski veriye aittir, yenisine yazılmaz
+  if (e.detail === 'silindi' || e.detail === 'yuklendi') {
+    if (okuma) okuma.dur = true;
+    dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' };
+    status(e.detail === 'silindi' ? 'Bütün veriler başka bir sekmede silindi.' : 'Başka bir sekmede yedek geri yüklendi; liste yenilendi.');
+  }
+  sekmeBekliyor = true; sekmeYenile();
+});
 // Dar ekranda yatay kaydırılan tablolar klavyeyle de kaydırılabilsin: kutu odaklanabilir bir bölge olur (WCAG 2.1.1).
 function scrollableTables(root) {
   for (const w of root.querySelectorAll ? root.querySelectorAll('.kp-tablewrap:not([tabindex])') : []) {

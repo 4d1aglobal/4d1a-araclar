@@ -9,7 +9,7 @@
 // Şablon bir "ızgara haritası"dır: satır/sütun numaralarıyla alanlar. Cihaz okuyucuların koordinat tanım
 // dosyaları da (FMT) aynı bilgiyi satır/sütun olarak taşır; bu yüzden ileride FMT içe alma bu biçime çevrilir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { edgeTraces, sureDigit, isBilevel, FILL, MAYBE, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
+import { edgeTraces, longerNos, sureDigit, isBilevel, FILL, MAYBE, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /** Varsayılan ölçüler (mm). Şablon bunları ezebilir. 1/6 inç = 4,233 mm cihaz formlarında yaygın adımdır. */
 export const VARSAYILAN = {
@@ -312,7 +312,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   const geo = new Array(n);
   for (const x of cevapDeger) geo[x.q] = { c: x.row.map((c) => { const m = merkez(c); return [m[0] + x.o[0], m[1] + x.o[1]]; }), r: R0 / 0.75 };
   // 7) numara ve kitapçık: her sütunda en koyu, eşiği geçen ve rakibinden belirgin olan
-  let no = '', booklet = '';
+  let no = '', noUzun = [], booklet = '';
   for (const f of alanlar) {
     if (f.tur === 'numara') {
       // tek ve belirgin işaret → rakam; iki işaret ya da soluk işaret → '?' (sütun boş sayılıp numara kısalırsa kâğıt başka
@@ -322,13 +322,14 @@ export function zamanlamaOku(g, w, h, tpl) {
       const off = hizala(H[0].map((_, d) => H.map((col) => col[d])), adim), D = H.map((col) => col.map((c, d) => koyu(c, off[d])));
       const baski = D[0].map((_, d) => D.map((v) => v[d]).sort((x, y) => x - y)[Math.floor((D.length - 1) / 4)]);
       const bad = off.map((o) => o[2]);
-      const kenarda = edgeTraces(H.map((col) => col.map((c, d) => koyu(c, off[d], Math.min(R0 * 1.8, adim * 0.48)))));
-      no = joinDigits(D.map((vs, hane) => {
+      const genis = H.map((col) => col.map((c, d) => koyu(c, off[d], Math.min(R0 * 1.8, adim * 0.48)))), kenarda = edgeTraces(genis);
+      const haneler = D.map((vs, hane) => {
         const bos = Math.min(vs.slice().sort((x, y) => x - y)[Math.floor((vs.length - 1) / 2)], esik * 0.6);
         const kat = FILL / (esik - bos), yumusak = Math.max(kat, lim < 1 ? MAYBE / (1.3 * lim) : 0);
         const rakam = sureDigit(digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak)), bad);
         return rakam === ' ' && kenarda[hane] ? '?' : rakam;
-      }));
+      });
+      no = joinDigits(haneler); noUzun = longerNos(genis, haneler);
       if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında emin olunamayan hane var.');
     } else if (f.tur === 'kitapcik') {
       const vs = alanHucreleri(f).map((c) => koyu(c)), ok = vs.map((v, j) => [v, j]).filter(([v]) => v >= esik);
@@ -341,7 +342,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   const supheli = answers.filter((x) => x.s === 'supheli' || x.s === 'silinti').length;
   if (supheli) uyarilar.push(`${supheli} soru kontrol edilmeli (hafif ya da silinmiş işaret).`);
   return {
-    ok: true, n, choices, answers, geo, no, booklet, esik: Math.round(esik * 100) / 100,
+    ok: true, n, choices, answers, geo, no, noUzun, booklet, esik: Math.round(esik * 100) / 100,
     kalite: { izSayisi: tr.izler.length, egimDerece: Math.round(Math.atan(tr.egim) * 1800 / Math.PI) / 10, dpi: Math.round(dpi), ters, sb },
     uyarilar,
   };
@@ -435,7 +436,7 @@ export function izliOku(g, w, h, gridTpl) {
     return ans;
   });
   return {
-    ok: true, n: R.n, choices: R.choices, cfgOk: true, answers, no: R.no, booklet: R.booklet,
+    ok: true, n: R.n, choices: R.choices, cfgOk: true, answers, no: R.no, noUzun: R.noUzun, booklet: R.booklet,
     H: [1, 0, 0, 0, 1, 0, 0, 0], geo: R.geo, marks: [], warn: R.uyarilar.join(' '), kalite: R.kalite,
   };
 }

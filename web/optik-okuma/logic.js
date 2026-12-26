@@ -509,6 +509,24 @@ function edgeTraces(wide) {
   var lim = Math.max(0.05, 4 * rankOf(dev, 0.68));
   return top.map(function (t) { return t > lim; });
 }
+/*
+ * Okunan numaranın hemen ardındaki (ya da önündeki) boş hanede, uyarı vermeye yetmeyecek kadar zayıf bir iz varsa numaranın o
+ * rakamla uzamış hâlini verir: çok soluk son hane sessizce düşerse kısa numara başka bir öğrencinin olabilir. Tek başına karar
+ * değildir; ancak uzun numara listede kayıtlıysa kâğıt kontrole düşer (analiz.js kisaNo). wide: edgeTraces ile aynı, cols: haneler.
+ */
+function longerNos(wide, cols) {
+  var no = joinDigits(cols), out = [];
+  if (!no || wide.length < 3 || /\?/.test(no)) return out;
+  var ilk = 0, son = cols.length - 1; while (cols[ilk] === ' ') ilk++; while (cols[son] === ' ') son--;
+  [son + 1, ilk - 1].forEach(function (c) {
+    if (c < 0 || c >= cols.length) return;
+    // aynı rakamın öteki hanelerdeki boş hâli; öteki hanede işaretliyse o hane sayılmaz
+    var e = wide[c].map(function (v, d) { var o = wide.filter(function (_, j) { return j !== c && cols[j] !== String(d); }).map(function (w) { return w[d]; }); return v - (o.length ? rankOf(o, 0.5) : v); });
+    var s = e.map(function (_, d) { return d; }).sort(function (a, b) { return e[b] - e[a]; }), orta = rankOf(e, 0.5);
+    if (e[s[0]] - orta > 0.012 && e[s[0]] - orta > 1.5 * (e[s[1]] - orta)) out.push(c > son ? no + s[0] : s[0] + no);
+  });
+  return out;
+}
 function rankOf(v, q) { return v.slice().sort(function (a, b) { return a - b; })[Math.floor((v.length - 1) * q)]; }
 /* Sütunlardan öğrenci numarası: baştaki ve sondaki boş sütunlar atılır, arada kalan boş sütun '?' olur. */
 function joinDigits(cols) { return cols.join('').trim().replace(/ /g, '?'); }
@@ -628,7 +646,7 @@ function readPage(g, w, h, fallback) {
   var nbk = fallback && fallback.books === 4 ? 4 : 2, bk = [], bF = 0, bI = -1;
   for (k = 0; k < nbk; k++) { var kb = bookletBubble(k, nbk), bv = (dk(S2.disc(kb[0], kb[1], nbk === 4 ? 1.35 : 1.5)) - base) * gain; bk.push(bv); if (bv >= FILL) { bF++; bI = k; } }
   var booklet = bF === 1 ? BOOKS[bI] : bF > 1 ? '?' : '';
-  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: gr.esik, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span), sb: sb }, no: joinDigits(noCols), booklet: booklet, H: best.H, rot: best.rot };
+  return { ok: true, n: n, choices: choices, cfgOk: cfgOk, answers: answers, kalite: { esik: gr.esik, kayma: Math.round(sh * 10) / 10, kontrast: Math.round(span), sb: sb }, no: joinDigits(noCols), noUzun: longerNos(genisNo, noCols), booklet: booklet, H: best.H, rot: best.rot };
 }
 
 /* Düzeltilmiş bir bölgeyi keser (ör. ad soyad kutusu). ppm: milimetre başına piksel */
@@ -739,4 +757,4 @@ function reviewQueue(sheets) {
   return q;
 }
 
-export { edgeTraces, sureDigit, isBilevel, gradeRows, alignMarks, emptyLevels, faintLimit, digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };
+export { edgeTraces, longerNos, sureDigit, isBilevel, gradeRows, alignMarks, emptyLevels, faintLimit, digitOf, joinDigits, placed, why, qualityNote, BOOK4, bookGeom, QRB, examCode, qrText, parseQr, PW, PH, NAME, ANS, ANS2, MAXQ, geom, NO, BOOK, BOOKS, LET, FILL, MAYBE, bubble, digitBubble, bookletBubble, formPrims, readPage, crop, score, parseSections, scoreSections, project, configBits, parseLayout, fixedLine, reviewQueue };

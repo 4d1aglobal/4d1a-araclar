@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, edgeTraces, sureDigit, isBilevel, project, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
+import { FILL, MAYBE, edgeTraces, longerNos, sureDigit, isBilevel, project, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -292,6 +292,7 @@ export function readWithTemplate(g, w, h, tpl) {
     const gr = gradeRows(G.vals, sik, { genis: G.genis, kuskulu: G.kuskulu }); gr.answers.forEach((a, i) => { answers[G.q[i]] = a; });
     if (G.vals.length >= 8) { gain = gr.gain; lim = Math.min(lim, gr.fl.lim); }
   }
+  let noUzun = [];
   const noCols = [], soft = Math.max(gain, lim < 1 ? MAYBE / (1.3 * Math.max(0.045, lim)) : 0);
   const marks = []; // numara ve kitapçıkta okunan yuvarlaklar (deneme görünümü için)
   if (info.numara) {
@@ -303,13 +304,14 @@ export function readWithTemplate(g, w, h, tpl) {
     const all = C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], sr) * wk[d])));
     // basılı rakamların koyuluğu farklıdır (8, 1'den koyu): soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır
     const print = all[0].map((_, d) => all.map((dv) => dv[d]).sort((p, q) => p - q)[Math.floor((all.length - 1) / 4)]);
-    const kenarda = edgeTraces(C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], Math.min(sr / 0.62 * 1.15, pitch * 0.48)) * wk[d]))));
+    const genis = C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], Math.min(sr / 0.62 * 1.15, pitch * 0.48)) * wk[d]))), kenarda = edgeTraces(genis);
     for (let ci = 0; ci < C.length; ci++) {
       const col = C[ci], dv = all[ci], bs = dv.slice().sort((p, q) => p - q)[4];
       noCols.push(sureDigit(digitOf(dv.map((v) => (v - bs) * gain), dv.map((v, d) => (v - (all.length >= 3 ? Math.max(bs, Math.min(print[d], bs + 0.15)) : bs)) * soft)), off.map((o) => o[2])));
       if (kenarda[ci] && noCols[ci] === ' ') noCols[ci] = '?';
       dv.forEach((v, d) => { if ((v - bs) * gain >= FILL) marks.push({ c: col[d], r: sr / 0.62 }); });
     }
+    noUzun = longerNos(genis, noCols);
   }
   let booklet = '';
   if (info.kitapcik) {
@@ -323,5 +325,5 @@ export function readWithTemplate(g, w, h, tpl) {
   const ok = []; answers.forEach((a, i) => { if (a && a.st === 'ok') ok.push(geo[i].c[a.pick]); });
   const sb = span >= 250 && isBilevel({ px: (x, y) => { const p = project(H, x, y); return g[Math.min(h - 1, Math.max(0, Math.round(p[1]))) * w + Math.min(w - 1, Math.max(0, Math.round(p[0])))]; } }, ok, fieldRadius(info.cevap[0]) * 0.45);
   const warn = al.found.length < al.total ? `${al.total} hizalama işaretinden ${al.found.length} tanesi bulundu.` : '';
-  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: joinDigits(noCols), booklet, H, geo, marks, warn, kalite: { kontrast: Math.round(span), sb, kayma: shift > 0.3 ? 1.2 : 0 } };
+  return { ok: true, n: info.n, choices: info.choices, cfgOk: true, answers, no: joinDigits(noCols), noUzun, booklet, H, geo, marks, warn, kalite: { kontrast: Math.round(span), sb, kayma: shift > 0.3 ? 1.2 : 0 } };
 }
