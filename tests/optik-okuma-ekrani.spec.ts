@@ -221,6 +221,26 @@ test.describe('Optik Okuma kurum paneli: okuma ekranı', () => {
     await expect.poll(async () => (await all(page))[0].answers[5]).toBe('C');
   });
 
+  test('kontrol kuyruğunda basılı tutulan tuş ve çift tıklama sıradaki soruyu karara bağlamaz', async ({ page }) => {
+    await panel(page, [exam(1, 'Deneme')]);
+    const [a] = await sheets(page, [{ seed: 4, no: '101', dbl: 5, faint: 9 }]);
+    await birak(page, [png('a.png', a)]);
+    await expect(page.locator('#rd-review')).toHaveText('Şüphelileri kontrol et (2)', { timeout: 30_000 });
+    await page.locator('#rd-review').click();
+    const info = page.locator('#rd-rv-info');
+    await expect(info).toContainText('2 karar kaldı');
+    await page.waitForTimeout(300); // satır çizilsin
+    await page.keyboard.down('b');
+    for (let i = 0; i < 6; i++) { await page.waitForTimeout(40); await page.keyboard.down('b'); }
+    await page.keyboard.up('b');
+    await expect(info).toContainText('1 karar kaldı');
+    await page.keyboard.press('ArrowLeft');
+    await expect(info).toContainText('2 karar kaldı');
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'C', exact: true }).dblclick({ delay: 40 });
+    await page.waitForTimeout(300);
+    await expect(info).toContainText('1 karar kaldı');
+  });
+
   test('sınav yokken yönlendirir; başka sekmeye geçince kamera kapanır', async ({ page }) => {
     await panel(page, []);
     await expect(page.locator('#rd-noexam')).toBeVisible(); await expect(page.locator('#rd-drop')).toBeHidden();

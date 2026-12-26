@@ -864,7 +864,7 @@ $('rd-only').addEventListener('change', renderRead);
 function renderWrongExam() {
   const box = $('rd-wrong'), list = lastTur().filter((s) => s.ok && !s.silindi), bad = list.filter((s) => s.sinavUyari), ex = list[0] && examOf(list[0]);
   box.hidden = !ex || bad.length < 3 || bad.length * 2 < list.length; if (box.hidden) return;
-  const s = bad[0], fit = exams.filter((x) => x.id !== ex.id && !x.formId && (s.qr && s.qr.exam ? s.qr.exam === O.examCode(x.ad, x.tarih) : x.n === s.n && x.choices === s.choices));
+  const s = bad[0], fit = exams.filter((x) => x.id !== ex.id && !x.formId && (s.qr && s.qr.exam ? kodUyar(x, s.qr.exam) : x.n === s.n && x.choices === s.choices));
   $('rd-wrong-text').textContent = `Son okumadaki ${list.length} kâğıdın ${bad.length === list.length ? 'tamamı' : `${bad.length} tanesi`} "${ex.ad}" sınavına uymuyor (${s.sinavUyari === 'baska' ? 'form başka bir sınav için basılmış' : `kâğıt ${s.n}, sınav ${ex.n} soruluk`}). Yanlış sınav seçilmiş olabilir.${fit.length ? '' : ' Bu okumayı silip doğru sınavı seçin ve kâğıtları yeniden okutun.'}`;
   const bt = $('rd-wrong-acts'), key = `${fit.map((x) => x.id)}|${busy}`; if (bt.dataset.key === key) return;
   bt.dataset.key = key; bt.textContent = '';
@@ -1134,8 +1134,8 @@ $('rd-review-panel').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeReview(); e.preventDefault(); return; }
   // öğrenci arama kutusunda ve listede harfler aramaya gider
   if (e.target.closest && e.target.closest('#rd-rv-id')) return;
+  if (e.repeat && e.key !== 'Tab') { e.preventDefault(); return; } // basılı tutulan tuş tek basış sayılır
   if (e.key === 'Enter' && e.target !== $('rd-review-panel')) return;
-  if (e.repeat) return; // basılı tutulan tuş tek karar sayılır
   const it = queue()[0], k = e.key.toUpperCase(), li = O.LET.indexOf(k), s = it && session.find((x) => x.id === it.id);
   if (e.key === 'ArrowLeft' || e.key === 'Backspace') geriAl();
   else if (!it || it.kind) return;
