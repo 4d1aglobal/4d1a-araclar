@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Kazanım Testi Nasıl Değerlendirilir? Örnek Hesaplama</title>
+  <meta name="description" content="Kazanım testinde her soru bir kazanıma bağlanır, doğru sayısı toplam cevap sayısına bölünerek yüzde bulunur. Örnek tablo, yorumlama ve telafi planı burada.">
+  <meta name="ob-kume" content="sinav">
+  <meta name="ob-kisa" content="Kazanım testini değerlendirmek">
+</head>
+<body>
+<main>
+<h1>Kazanım testi nasıl değerlendirilir? Örnek tabloyla hesaplama</h1>
+<p class="lead">Kazanım testi, her sorusu öğretim programındaki bir kazanıma bağlanan ve o kazanımın ne ölçüde öğrenildiğini gösteren testtir. Değerlendirmede bir kazanıma ait doğru cevap sayısı, o kazanımın soru sayısı ile öğrenci sayısının çarpımına bölünür. Çıkan yüzde öğrenciye not vermek için değil, hangi konunun yeniden ele alınacağına karar vermek için kullanılır.</p>
+<section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>Kazanım yüzdesi = doğru sayısı ÷ (soru sayısı × öğrenci sayısı) × 100.</li>
+<li>Bir kazanımı tek soruyla ölçmek yanıltır; mümkünse en az üç soru kullanın.</li>
+<li>Yüzdeyi yorumlamadan önce sorunun ve cevap anahtarının hatasız olduğunu kontrol edin.</li>
+<li>Sonuç, öğrencileri ya da şubeleri sıralamak için kullanılamaz.</li>
+</ul></section>
+
+<h2>Kazanım testi normal testten nasıl ayrılır?</h2>
+<p>Kazanım testinin farkı, sonucun tek bir net yerine konu konu okunmasıdır. İki öğrenci aynı testte 7 doğru yapabilir; biri bütün yanlışlarını oran konusunda, diğeri dağınık biçimde yapmış olabilir. Toplam puan ikisini aynı gösterir, kazanım tablosu ise birine hedefli bir tekrar gerektiğini ortaya koyar.</p>
+<p>Yeni öğretim programlarında “öğrenme çıktısı” ifadesi de kullanılır. Değerlendirme mantığı değişmez: soruyu, ölçtüğü şeye bağlarsınız.</p>
+
+<h2>Sorular kazanımlara nasıl eşlenir?</h2>
+<p>Eşleme test yazılırken yapılır; sınavdan sonra yapılan eşleme çoğu zaman zorlama olur. Her soru için bir satır açın ve tek bir kazanım yazın. Soru iki kazanımı birden ölçüyorsa yanlışın hangisinden geldiği anlaşılmaz; soruyu bölün ya da sadeleştirin.</p>
+<ol class="bb-adim" data-ad="Kazanım testi hazırlama ve değerlendirme">
+<li><strong>Kazanımları seçin.</strong> Son iki üç haftada işlenen, en çok üç dört kazanımla sınırlı kalın.</li>
+<li><strong>Soruları dağıtın.</strong> Her kazanıma kolaydan zora en az üç soru ayırın.</li>
+<li><strong>Eşleme tablosunu yazın.</strong> Soru numarası, doğru cevap ve kazanım aynı tabloda dursun.</li>
+<li><strong>Testi uygulayın ve okutun.</strong> Cevapları optik formla toplayıp şüpheli işaretleri elle kontrol edin.</li>
+<li><strong>Yüzdeleri hesaplayın.</strong> Önce soru, sonra kazanım bazında doğru oranını bulun.</li>
+<li><strong>Telafiyi planlayın.</strong> Düşük çıkan kazanım için kısa bir etkinlik belirleyin ve sonra birkaç soruyla yeniden yoklayın.</li>
+</ol>
+
+<h2>Kazanım yüzdesi nasıl hesaplanır?</h2>
+<p>Kazanım yüzdesi, o kazanımın sorularına verilen doğru cevapların, verilebilecek en çok doğru cevaba oranıdır. Aşağıdaki sayılar hesabı göstermek için uydurulmuş bir örnektir: 24 öğrenci, 10 soru, 3 kazanım.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Kazanım</th><th>Sorular</th><th>Soru başına doğru</th><th>Toplam doğru</th><th>En çok</th><th>Yüzde</th></tr></thead><tbody>
+<tr><td>A: Kesirleri sıralama</td><td>1, 2, 3</td><td>20, 18, 16</td><td>54</td><td>3 × 24 = 72</td><td>%75</td></tr>
+<tr><td>B: Kesirlerle toplama</td><td>4, 5, 6, 7</td><td>15, 12, 9, 12</td><td>48</td><td>4 × 24 = 96</td><td>%50</td></tr>
+<tr><td>C: Kesir problemleri</td><td>8, 9, 10</td><td>8, 10, 6</td><td>24</td><td>3 × 24 = 72</td><td>%33</td></tr>
+</tbody></table></div>
+<p>Bu sınıfta öncelik C kazanımıdır. Ancak B kazanımı problem çözmenin ön koşulu olduğu için telafiye B ile başlamak daha mantıklı olabilir. Yüzde size nereye bakacağınızı söyler; sırayı öğretmen belirler.</p>
+
+<h2>Elektronik tabloda nasıl hesaplanır?</h2>
+<p>Satırlara öğrencileri, sütunlara soruları yazın; doğruya 1, yanlış ve boşa 0 koyun. Yukarıdaki örnekte 24 öğrenci 2–25. satırlarda, ilk kazanımın üç sorusu B, C ve D sütunlarındaysa formül şöyledir:</p>
+<p><code>=TOPLA(B2:D25)/(3*24)</code></p>
+<p>Hücreyi yüzde biçimine çevirdiğinizde %75 görürsünüz. Sınava girmeyen öğrencinin satırını silin; 0 yazarsanız yüzde haksız yere düşer. Boş bırakılan soruları ayrıca saymak da yararlıdır: çok boş, sürenin yetmediğini ya da konunun hiç bilinmediğini gösterebilir.</p>
+
+<h2>Yüzde kaç olursa kazanım öğrenilmiş sayılır?</h2>
+<p>Her test için geçerli tek bir sınır yoktur; sınırı zümre, testin zorluğuna ve kazanımın önemine göre önceden belirler. Sınırı sonuçları gördükten sonra seçmek, kararı sonuca uydurmak olur. Başlangıç için üç gruplu bir plan yeterlidir:</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Durum</th><th>Ne anlama gelebilir?</th><th>Ne yapılır?</th></tr></thead><tbody>
+<tr><td>Sınıfın çoğu doğru</td><td>Kazanım büyük ölçüde yerleşmiş</td><td>Yanlış yapan birkaç öğrenciyle ayrıca çalışılır</td></tr>
+<tr><td>Yarıya yakını doğru</td><td>Konu kısmen anlaşılmış</td><td>Yanlış seçenekler incelenir, ortak hata üzerinde durulur</td></tr>
+<tr><td>Çoğu yanlış</td><td>Konu ya da soru sorunlu</td><td>Önce soru kontrol edilir, sonra konu başka yolla anlatılır</td></tr>
+</tbody></table></div>
+
+<h2>Sonuçları yorumlarken hangi hatalardan kaçınmalı?</h2>
+<p>En sık hata, düşük yüzdeyi hemen öğrencinin eksikliğine bağlamaktır. Önce şu soruları sorun:</p>
+<ul>
+<li><strong>Soru açık mıydı?</strong> Başarılı öğrenciler de aynı yanlış seçeneğe yöneldiyse ifade yanıltıcı olabilir.</li>
+<li><strong>Anahtar doğru muydu?</strong> Bütün sınıfın yanlış yaptığı soruda önce anahtara bakın.</li>
+<li><strong>Şans payı var mı?</strong> Dört seçenekli bir soruda rastgele işaretleyen öğrencinin doğruyu bulma ihtimali dörtte birdir; %25'e yakın bir oran bilgi göstergesi sayılmaz.</li>
+<li><strong>Grup çok mu küçük?</strong> On kişilik bir grupta tek öğrenci sonucu 10 puan oynatır.</li>
+</ul>
+<div class="rh-note">Kasım 2026'daki yönetmelik değişikliğine göre ölçme sonuçları öğrencileri, sınıfları, okulları ya da illeri sıralamak ve karşılaştırmak için kullanılamaz. Kazanım tablosunu destek planı için kullanın.</div>
+
+<h2>Sonuç öğrenciye nasıl anlatılmalı?</h2>
+<p>Öğrenciye yüzde yerine yapılacak iş söylenmelidir: “Kesirlerle toplamada paydayı eşitlemeyi atlıyorsun, şu üç soruyu bu adımı yazarak çöz” cümlesi, “%50 yaptın” cümlesinden daha yararlıdır. Geri bildirimi test unutulmadan, birkaç gün içinde verin ve yalnız öğrencinin kendisiyle ya da velisiyle paylaşın.</p>
+<p>Elle tablo doldurmak kalabalık sınıfta zaman alır. <a href="../../">4D1A Optik Okuma</a>, soruların kazanımlara bağlanmasını ve sonucun kazanım bazında görülmesini destekleyecek biçimde hazırlanıyor. İlk uygulamanız için <a href="../okulda-optik-okuma-nasil-yapilir/">öğretmenler için optik okuma adımlarına</a>, birden çok şube için <a href="../okulda-tek-tarayiciyla-optik-okuma/">tek tarayıcıyla okul düzenine</a> bakabilirsiniz.</p>
+
+<h2>Sık sorulan sorular</h2>
+<details><summary>Bir kazanım için kaç soru sorulmalı?</summary><p>Kesin bir sayı yoktur, ama tek soru yeterli bilgi vermez; dikkatsizlik ya da şans sonucu değiştirir. Uygulamada kazanım başına en az üç soru iyi bir başlangıçtır. Süre yetmiyorsa soru sayısını değil kazanım sayısını azaltın.</p></details>
+<details><summary>Kazanım testi yazılı notu yerine geçer mi?</summary><p>Hayır. Okulun yaptığı yazılılarda cevabı öğrencinin oluşturması gerekir ve açık uçlu soru esastır. Çoktan seçmeli kazanım testi, öğrenme eksiğini görmek ve ders planını düzeltmek için kullanılır.</p></details>
+<details><summary>Kazanım testinde yanlış doğruyu götürür mü?</summary><p>Kazanım yüzdesi hesaplanırken yanlış cevaplar doğrudan düşülmez, çünkü amaç sıralama değil durumu görmektir. Merkezî sınava hazırlık denemesinde net ayrıca hesaplanabilir; bu durumda o sınavın kendi kuralı uygulanır.</p></details>
+<details><summary>Boş bırakılan soru yanlış mı sayılır?</summary><p>Yüzde hesabında boş da yanlış da doğru sayılmaz, ikisi de 0 alır. Yorumlarken ayrı bakın: yanlış, çoğu zaman bir kavram hatasını; boş ise süre yetersizliğini, çekingenliği ya da konunun hiç bilinmediğini düşündürür.</p></details>
+<details><summary>Test ne sıklıkla yapılmalı?</summary><p>Konu bittikçe yapılan kısa testler, dönemde bir kez yapılan uzun testten daha erken bilgi verir. Sıklığı, sonuçlara göre telafi yapabileceğiniz zamana göre belirleyin; değerlendirilmeyen test öğrenciye yük olmaktan öteye geçmez.</p></details>
+
+<h2>Kaynaklar</h2>
+<ul class="bb-src">
+<li><a href="https://www.meb.gov.tr/olcme-ve-degerlendirme-yonetmeliginde-degisiklik-resmi-gazetede-yayimlandi/haber/42511/tr" rel="noopener">Millî Eğitim Bakanlığı: Ölçme ve Değerlendirme Yönetmeliği'nde değişiklik duyurusu (14 Kasım 2026)</a></li>
+<li><a href="https://odsgm.meb.gov.tr/meb_iys_dosyalar/2024_02/07101329_odsgm_mevzuat_kitapcigi.pdf" rel="noopener">MEB Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğü: ölçme mevzuatı kitapçığı (2024)</a></li>
+</ul>
+</main>
+</body>
+</html>
