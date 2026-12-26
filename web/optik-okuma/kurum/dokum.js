@@ -44,6 +44,7 @@ export function toggleBreakdown(ex, x, tr, span, opts = {}) {
   for (const r of rows) {
     const tr2 = el('tr');
     for (const v of [r.q, ...(hasD ? [r.ders] : []), ...(hasK ? [r.kazanim] : []), r.isaret, r.anahtar]) tr2.append(el('td', String(v)));
+    if (hasK) tr2.cells[hasD ? 2 : 1].className = 'kp-kaz';
     tr2.append(el('td', r.sonuc, r.sonuc === 'Yanlış' || r.sonuc === 'Geçersiz' ? 'kp-flag' : ''));
     tb.append(tr2);
   }

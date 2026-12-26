@@ -64,6 +64,11 @@
 /* sonuç ve analiz tabloları */
 .kp-table td.kp-wrap { white-space: normal; min-width: 14rem; }
 #rs-rows td.kp-ad { white-space: normal; min-width: 12rem; }
+@media (max-width: 899px) {
+  /* telefonda tablo yana kayarken öğrencinin adı solda kalır; hangi satırın düğmesine basıldığı belli olur */
+  #rs-rows td.kp-ad, #rs-head th.kp-ad { position: sticky; left: 0; z-index: 1; background: var(--ba-surface); box-shadow: 8px 0 8px -8px rgba(15, 23, 42, .25); }
+  #rs-rows td.kp-ad { min-width: 7rem; }
+}
 #rs-rows td.kp-sinif { white-space: normal; min-width: 4.5rem; }
 #p-sonuc .kp-tablewrap:has(> table > #rs-rows:empty) { display: none; }
 #rs-info, #yks-info, #yz-info { margin-top: 12px; }
@@ -84,6 +89,7 @@
 .kp-dokum-tek > .kp-tablewrap { max-height: 26rem; overflow: auto; }
 .kp-dokum-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .kp-dokum-table td, .kp-dokum-table th { padding: 3px 8px; }
+.kp-dokum-table td.kp-kaz { white-space: normal; min-width: 12rem; }
 .kp-dokum-img { margin: 0; }
 .kp-dokum-img img { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); }
 .kp-dokum-img figcaption { font-size: .85rem; color: var(--ba-muted, #5b6270); }
