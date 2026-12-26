@@ -490,12 +490,13 @@ function eslesenNo(no) {
   // bir öğrencinin numarasına dönüştürülmez (1005'in "1  5" okunması 15'e yazılmasın)
   return matchNo(String(no || '').trim().replace(/\s/g, '?'), students);
 }
-// Kayıtlar sırayla yapılır: hızlı verilen iki kararın kaydı üst üste binerse geç biten eski kayıt yeni cevabın üzerine yazardı.
+// Kayıtlar sırayla yazılır: kontrol kuyruğunda art arda hızlı verilen iki karardan öncekinin (görüntü küçültmeyi
+// beklerken geciken) kaydı sonrakinin üzerine yazıp kararı geri almasın.
 let kayitSirasi = Promise.resolve();
 function saveSheet(s, force = false) {
-  const p = kayitSirasi.then(() => saveSheetNow(s, force));
-  kayitSirasi = p.catch(() => {});
-  return p;
+  const is = kayitSirasi.then(() => saveSheetNow(s, force));
+  kayitSirasi = is.catch(() => {}); // hata çağırana gider, sıradaki kaydı durdurmaz
+  return is;
 }
 async function saveSheetNow(s, force) {
   const ex = examOf(s); if (s.ok && s.no) s.no = eslesenNo(s.no);
