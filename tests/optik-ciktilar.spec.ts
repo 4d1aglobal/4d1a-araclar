@@ -91,4 +91,27 @@ test.describe('Optik Okuma sonuç ekranları ve çıktılar', () => {
     expect(r.s).toBe('Yağmur Kılıçdaroğlu Şahinbaşoğlu  (1010)');
     expect(r.sag).toBeLessThan(r.sol);
   });
+
+  test('rapor PDF yazıcısı uzun metni kenar boşluğunda keser, üst satırda iki ad çakışmaz', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const { pdfWriter } = await import('/optik-okuma/kurum/pdfyaz.js');
+      const w: any = await pdfWriter('deneme'); w.page();
+      const cizim: any[] = [], asil = w.pg.drawText.bind(w.pg); w.pg.drawText = (t: string, o: any) => { cizim.push({ t, x: o.x, son: o.x + w.width(t, o.size), size: o.size }); asil(t, o); };
+      const uzun = 'Çok uzun kurum ve sınav adı '.repeat(12);
+      w.text(uzun, w.M, 500, { size: 12, min: 9 }); w.band(uzun, uzun); w.band('Kurs', 'Deneme 1');
+      return { cizim, sag: w.W - w.M };
+    });
+    const [duz, sol, sag, k, d] = r.cizim;
+    expect(duz.size).toBe(9); expect(duz.t.endsWith('…')).toBe(true); expect(duz.son).toBeLessThanOrEqual(r.sag + 0.5);
+    expect(sol.son).toBeLessThan(sag.x); expect(sag.son).toBeLessThanOrEqual(r.sag + 0.5);
+    expect([k.t, d.t]).toEqual(['Kurs', 'Deneme 1']);
+  });
+
+  test('sınav yokken analizde boş başlık kalmaz', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await page.locator('#tab-analiz').click();
+    await expect(page.locator('#an-b-sube')).toBeHidden(); await expect(page.locator('#an-b-ogrenci')).toBeVisible();
+    await expect(page.locator('#an-student')).toContainText('sınav gerekir');
+  });
 });

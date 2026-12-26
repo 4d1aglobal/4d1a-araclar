@@ -909,7 +909,7 @@ async function renderResults() {
   lastRows = rows;
   $('rs-sort-note').textContent = sort === 'net' && rows.some((x) => x.ev.puan != null) ? 'Satırlar nete göre dizildi. "Sıra" ve "Şube sırası" sütunları puana göredir; karnede de bu sıra yazar.' : '';
   const av = averages(rows), hasP = rows.some((x) => x.ev.puan != null);
-  for (const [l, v] of [['Öğrenci', av.n], ['Ortalama net', fmt(av.net)], ['En yüksek net', fmt(av.max)], ...(hasP ? [['Ortalama puan', fmt(av.puan)]] : [])]) { const d = el('div'); d.append(el('span', l), el('b', String(v))); tiles.append(d); }
+  for (const [l, v] of [['Öğrenci', av.n], ['Ortalama net', av.n ? fmt(av.net) : '–'], ['En yüksek net', av.n ? fmt(av.max) : '–'], ...(hasP ? [['Ortalama puan', fmt(av.puan)]] : [])]) { const d = el('div'); d.append(el('span', l), el('b', String(v))); tiles.append(d); }
   const secs = ex.sections || [];
   const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [scoreLabel(SCORE_TYPES[ex.scoreType].ad).ad] : []), ''];
   const act0 = 5 + (ex.booklet ? 1 : 0); // sayı sütunları numaradan sonraki bilgi sütunlarının ardından başlar
@@ -926,8 +926,8 @@ async function renderResults() {
       try { await DB.del('sonuc', x.id); for (const s of sessionOf(x.id)) s.silindi = true; status(`${x.ad || x.no} sonucu silindi.`); await loadAll(); if (!$('p-sonuc').hidden) await renderResults(); } catch (err) { fail(err); }
     });
     if (x.ev.ok) act.append(k, document.createTextNode(' · '), dk, document.createTextNode(' · ')); act.append(ed, document.createTextNode(' · '), dl);
-    const adCell = x.ad ? el('td', x.ad) : el('td', 'kayıtlı değil', 'kp-flag'); if (x.kontrol > 0) adCell.append(el('span', ` · ${x.kontrol} soru kontrol bekliyor`, 'kp-flag'));
-    const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), adCell, x.sinif, ...(ex.booklet ? [x.booklet || '–'] : [])];
+    const adCell = x.ad ? el('td', x.ad, 'kp-ad') : el('td', 'kayıtlı değil', 'kp-flag'); if (x.kontrol > 0) adCell.append(el('span', ` · ${x.kontrol} soru kontrol bekliyor`, 'kp-flag'));
+    const cells = [tdN(x.sira || '–'), tdN(x.subeSira ? `${x.subeSira}/${x.subeN}` : '–'), tdN(x.no), adCell, el('td', x.sinif || '', 'kp-sinif'), ...(ex.booklet ? [x.booklet || '–'] : [])];
     if (x.ev.ok) cells.push(tdN(x.ev.D), tdN(x.ev.Y), tdN(x.ev.B), tdN(fmt(x.ev.net)), ...x.ev.secs.map((s) => tdN(fmt(s.net))), ...(ex.scoreType ? [tdN(fmt(x.ev.puan))] : []));
     else cells.push(ex.anket ? el('td', 'anket (Analiz sekmesinde)') : el('td', ex.booklet && !x.booklet ? 'kitapçık türü yok' : 'anahtar yok', 'kp-flag'), '', '', '', ...secs.map(() => ''), ...(ex.scoreType ? [''] : []));
     cells.push(act); tb.append(trOf(cells));
@@ -1210,6 +1210,7 @@ async function renderAnalysis() {
   const tur = ++anTur;
   const ex = exams.find((x) => String(x.id) === $('an-exam').value);
   for (const id of ['an-avg-head', 'an-avg-rows', 'an-item-head', 'an-item-rows', 'an-out-rows', 'an-progress', 'an-test-stats']) $(id).textContent = '';
+  $('p-analiz').classList.toggle('kp-sinavsiz', !ex); // sınav yokken boş başlıklar yerine yalnız öğrenciye ait bölümler görünür
   if (!ex) return;
   const all = await examRows(ex), secs = ex.sections || []; if (tur !== anTur) return;
   // şube ortalamaları
@@ -1218,7 +1219,7 @@ async function renderAnalysis() {
   const kurumAv = averages(all);
   for (const g of [...groups, null]) {
     const av = g === null ? kurumAv : averages(all.filter((x) => x.sinif === g));
-    const tr = trOf([g === null ? 'Kurum geneli' : g || '(şubesiz)', tdN(av.n), tdN(fmt(av.net)), ...av.secs.map((v, i) => { const c = tdN(fmt(v)); if (g !== null && v < kurumAv.secs[i]) c.classList.add('kp-low'); return c; }), ...(ex.scoreType ? [tdN(fmt(av.puan))] : [])]);
+    const tr = trOf([g === null ? 'Kurum geneli' : g || '(şubesiz)', tdN(av.n), tdN(av.n ? fmt(av.net) : '–'), ...av.secs.map((v, i) => { const c = tdN(fmt(v)); if (g !== null && v < kurumAv.secs[i]) c.classList.add('kp-low'); return c; }), ...(ex.scoreType ? [tdN(fmt(av.puan))] : [])]);
     if (g === null) tr.style.fontWeight = '600';
     $('an-avg-rows').append(tr);
   }

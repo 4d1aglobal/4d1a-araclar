@@ -31,17 +31,17 @@ async function make() {
   const k = kurum || {};
   for (const r of list) {
     const d = wrongBook(ex, r, rates);
-    w.head = () => { w.text(k.ad || '', w.M, w.y - 10, { size: 8, color: w.C.mute }); w.text(title, w.W - w.M, w.y - 10, { size: 8, color: w.C.mute, align: 'right' }); w.y -= 18; };
+    w.head = () => { w.band(k.ad || '', title); w.y -= 18; };
     w.page();
     w.y -= 12; w.text('Yanlış defteri', w.M, w.y, { size: 15, bold: true, color: w.C.acc });
-    w.text(`${r.ad || 'Kayıtsız öğrenci'} · ${r.no}${r.sinif ? ' · ' + r.sinif : ''}${d.kitapcik ? ' · ' + d.kitapcik + ' kitapçığı' : ''}`, w.W - w.M, w.y, { size: 10, bold: true, align: 'right', max: w.W - 2 * w.M - 125 });
+    w.text(`${r.ad || 'Kayıtsız öğrenci'} · ${r.no}${r.sinif ? ' · ' + r.sinif : ''}${d.kitapcik ? ' · ' + d.kitapcik + ' kitapçığı' : ''}`, w.W - w.M, w.y, { size: 10, min: 8, bold: true, align: 'right', max: w.W - 2 * w.M - 125 });
     w.y -= 14; w.text(`Doğru ${r.ev.D} · Yanlış ${r.ev.Y} · Boş ${r.ev.B} · Net ${f2(r.ev.net)}. Soru numaraları kendi kitapçığınıza göredir.`, w.M, w.y, { size: 9, color: w.C.mute });
     w.y -= 8; w.rule(w.y, w.C.acc, 1);
     if (d.strateji && d.strateji.length) { w.y -= 4; for (const s of d.strateji) { w.y -= 12; w.text(`• ${s}`, w.M + 2, w.y, { size: 9, max: w.W - 2 * w.M - 4 }); } w.y -= 4; }
     if (!d.items.length) { w.y -= 24; w.text('Bu sınavda yanlış ya da boş soru yok. Tebrikler!', w.M, w.y, { size: 11, bold: true }); w.footer(); continue; }
     w.h(`Yanlış ve boş sorular (${d.items.length})`, 10.5);
     const hasK = d.items.some((x) => x.kazanim);
-    w.table([{ t: 'Soru', w: 1, align: 'right' }, { t: 'Ders', w: 2.3 }, ...(hasK ? [{ t: 'Kazanım', w: 5.6, wrap: true }] : []), { t: 'Senin', w: 1.1 }, { t: 'Doğru', w: 1.1 }, { t: 'Kurum', w: 1.25, align: 'right' }, { t: 'Öncelik', w: 1.75 }, { t: 'Neden', w: 1.8 }],
+    w.table([{ t: 'Soru', w: 1, align: 'right' }, { t: 'Ders', w: 2.3, wrap: true }, ...(hasK ? [{ t: 'Kazanım', w: 5.6, wrap: true }] : []), { t: 'Senin', w: 1.1 }, { t: 'Doğru', w: 1.1 }, { t: 'Kurum', w: 1.25, align: 'right' }, { t: 'Öncelik', w: 1.75 }, { t: 'Neden', w: 1.8 }],
       d.items.map((x) => [x.no, x.ders, ...(hasK ? [x.kazanim] : []), x.cevap || 'boş', x.dogru, pc(x.kurum), x.oncelik, '☐B ☐D ☐S']),
       { size: 8.5, rh: 15, color: (ri, ci) => { const x = d.items[ri], c = hasK ? 3 : 2; return ci === c && x.durum !== 'boş' ? w.C.red : ci === c + 3 && x.oncelik ? w.C.red : w.C.ink; }, bold: (ri, ci) => ci === (hasK ? 4 : 3) });
     const outs = byOutcome(d.items).filter((o) => o.sorular.length >= 2);

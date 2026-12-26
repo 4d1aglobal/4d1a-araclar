@@ -41,7 +41,7 @@ async function questionSheet() {
   const w = await pdfWriter(`${ex.ad} anket soruları`); w.foot = 'Cevaplarınızı optik forma işaretleyin. Numara ve ad alanını boş bırakın; anket anonimdir.';
   w.head = null; w.page();
   w.text(kurum.ad || '', w.M, w.y - 10, { size: 8, color: w.C.mute }); w.y -= 30;
-  w.text(ex.ad, w.M, w.y, { size: 15, bold: true, color: w.C.acc }); w.y -= 16;
+  w.text(ex.ad, w.M, w.y, { size: 15, min: 10, bold: true, color: w.C.acc }); w.y -= 16;
   w.note(`Her soru için optik formdaki aynı numaralı satıra bir şık işaretleyin: ${L.map((l, j) => `${LET[j]} ${l}`).join(' · ')}`, 8.5); w.rule(w.y, w.C.acc, 1); w.y -= 6;
   w.table([{ t: 'No', w: 0.8, align: 'right' }, { t: 'Soru', w: 9, wrap: 8 }, ...L.map((_, j) => ({ t: LET[j], w: 0.6 }))], (ex.anketSorular || []).map((q, i) => [i + 1, q, ...L.map(() => '○')]), { rh: 20, size: 9.5 });
   w.footer(); w.footer = () => {};
@@ -54,7 +54,7 @@ async function reportPdf() {
   const w = await pdfWriter(`${ex.ad} anket sonuçları`); w.foot = 'Anket anonimdir; formlar 4D1A Optik Okuma ile bu bilgisayarda okundu.';
   w.head = () => { w.text(kurum.ad || '', w.M, w.y - 10, { size: 8, color: w.C.mute }); w.y -= 18; };
   w.page(); w.y -= 12;
-  w.text(`${ex.ad}: anket sonuçları`, w.M, w.y, { size: 15, bold: true, color: w.C.acc }); w.y -= 14;
+  w.text(`${ex.ad}: anket sonuçları`, w.M, w.y, { size: 15, min: 10, bold: true, color: w.C.acc }); w.y -= 14;
   w.text(`${st.n} form · genel ortalama ${f2(overall(st))} / ${L.length}${ex.tarih ? ' · ' + new Date(ex.tarih).toLocaleDateString('tr-TR') : ''}`, w.M, w.y, { size: 9, color: w.C.mute }); w.y -= 8; w.rule(w.y, w.C.acc, 1);
   w.h('Sorular (en düşük ortalama işaretli)', 10.5);
   w.table([{ t: 'Soru', w: 7, wrap: 4 }, ...L.map((_, j) => ({ t: LET[j], w: 1, align: 'right' })), { t: 'Ort.', w: 1.1, align: 'right' }, { t: 'Olumlu', w: 1.3, align: 'right' }],
