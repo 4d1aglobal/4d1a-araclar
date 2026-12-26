@@ -1,19 +1,15 @@
 name: Masaüstü güncellemesini dağıt
 
-# Taslak masaüstü sürümü elle yayımlanınca dosyaları sabit "masaustu-guncel" adresine koyar.
-# Kurulu programlar güncellemeyi, indirme sayfası da son sürümü bu adresten alır.
-# Geri almak için: Actions'tan bu işi önceki sürümün etiketiyle elle çalıştırın.
+# Bu depodaki taslak masaüstü sürümü elle yayımlanınca kurulum dosyalarını herkese açık 4d1a-indir deposuna koyar:
+# hem kendi sürüm numarasıyla hem de sabit "masaustu-guncel" adresine. Kurulu programlar güncellemeyi oradan alır.
+# Kaynak kod oraya gitmez. Geri almak için: bu işi Actions'tan, önceki sürümün etiketini seçerek elle çalıştırın.
 on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      etiket:
-        description: 'Dağıtılacak sürüm (ör. masaustu-v1.0.0)'
-        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: masaustu-yayimla
@@ -21,34 +17,35 @@ concurrency:
 
 jobs:
   dagit:
-    if: startsWith(inputs.etiket || github.event.release.tag_name, 'masaustu-v')
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'masaustu-v')
     runs-on: ubuntu-latest
+    environment: masaustu-surum
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      ETIKET: ${{ inputs.etiket || github.event.release.tag_name }}
+      KAYNAK: ${{ github.repository }}
+      HEDEF: 4d1aglobal/4d1a-indir
+      ETIKET: ${{ github.ref_name }}
       KANAL: masaustu-guncel
     steps:
       - name: Sürümü denetle ve indir
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          [ "$(gh release view "$ETIKET" --json isDraft --jq .isDraft)" = "false" ] || { echo "::error::$ETIKET henüz yayımlanmamış."; exit 1; }
-          mkdir dosyalar && gh release download "$ETIKET" --dir dosyalar
+          [ "$(gh release view "$ETIKET" -R "$KAYNAK" --json isDraft --jq .isDraft)" = "false" ] || { echo "::error::$ETIKET henüz yayımlanmamış."; exit 1; }
+          mkdir dosyalar && gh release download "$ETIKET" -R "$KAYNAK" --dir dosyalar
           ls -l dosyalar
-          test -f dosyalar/latest.yml && test -f dosyalar/latest-mac.yml
-      - name: Sabit adlı kopyaları hazırla
+          test -f dosyalar/latest.yml && test -f dosyalar/latest-mac.yml && test -f dosyalar/surum.json
+      - name: Açık depoya koy
+        env:
+          # 4d1a-indir deposuna yazabilen, yalnızca o depoya açık erişim anahtarı
+          GH_TOKEN: ${{ secrets.INDIR_TOKEN }}
         run: |
-          # İndirme sayfasındaki bağlantı sürümden sürüme değişmesin.
-          mkdir sabit
-          for f in dosyalar/*.exe; do cp "$f" sabit/4D1A-Optik-Okuma-Kurulum.exe; done
-          for a in arm64 x64 universal; do
-            for f in dosyalar/*"$a"*.dmg; do [ -e "$f" ] && cp "$f" "sabit/4D1A-Optik-Okuma-$a.dmg"; done
-          done
-          ls -l sabit
-      - name: Dağıt
-        run: |
-          gh release view "$KANAL" >/dev/null 2>&1 || gh release create "$KANAL" --latest=false \
-            --title "Optik Okuma masaüstü: güncel sürüm" --notes "Kurulu programların güncelleme adresi. Silmeyin."
+          [ -n "$GH_TOKEN" ] || { echo "::error::INDIR_TOKEN tanımlı değil (docs/MASAUSTU-SURUM.md)."; exit 1; }
+          if ! gh release view "$ETIKET" -R "$HEDEF" >/dev/null 2>&1; then
+            gh release create "$ETIKET" dosyalar/* -R "$HEDEF" --latest --title "4D1A Optik Okuma ${ETIKET#masaustu-v}" \
+              --notes "Windows ve Mac kurulum dosyaları."
+          fi
+          gh release view "$KANAL" -R "$HEDEF" >/dev/null 2>&1 || gh release create "$KANAL" -R "$HEDEF" --latest=false \
+            --title "4D1A Optik Okuma: güncelleme adresi" --notes "Kurulu programlar güncellemeyi buradan alır. Silmeyin."
           # Önce paketler, en son sürüm bilgisi: yarıda kalırsa programlar eksik dosyaya yönlenmez.
-          find dosyalar -type f ! -name 'latest*.yml' -print0 | xargs -0 gh release upload "$KANAL" --clobber
-          gh release upload "$KANAL" sabit/* --clobber
-          gh release upload "$KANAL" dosyalar/latest*.yml --clobber
+          find dosyalar -type f ! -name 'latest*.yml' ! -name surum.json -print0 | xargs -0 gh release upload "$KANAL" -R "$HEDEF" --clobber
+          gh release upload "$KANAL" dosyalar/latest*.yml dosyalar/surum.json -R "$HEDEF" --clobber

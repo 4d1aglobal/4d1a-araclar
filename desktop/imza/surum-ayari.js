@@ -1,6 +1,8 @@
 'use strict';
 // Sürüm hattının paketleme ayarı: ortak ayarın üstüne imza ve güncelleme bilgisini ekler.
 // Kullanım: electron-builder --config imza/surum-ayari.js
+// Güncelleme adresi kurulu programların içinde yazılı kalır: 4d1a-indir açık bir depodur, içinde yalnızca kurulum
+// dosyaları durur; kaynak kod deposu gizli olsa da çalışır. Bu deponun adı ve masaustu-guncel sürümü değiştirilmez.
 // Gizli değer yoksa imzasız paket çıkar; bir kısmı eksikse derleme durur (yarım imzalı sürüm çıkmasın).
 const path = require('path');
 const fs = require('fs');
@@ -24,7 +26,7 @@ function build(base, env = process.env, platform = process.platform) {
     forceCodeSigning: signed,
     publish: {
       provider: 'generic',
-      url: 'https://github.com/4d1aglobal/4d1a-araclar/releases/download/masaustu-guncel',
+      url: 'https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel',
       useMultipleRangeRequest: false,
     },
   };

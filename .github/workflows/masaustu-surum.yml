@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: masaustu-surum-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   derle:
@@ -184,7 +184,7 @@ jobs:
             echo
             cat dosyalar/imza-durumu-*.txt
           } > not.md
-          node desktop/imza/surum-json.js dosyalar "$ETIKET" "$GH_REPO"
+          node desktop/imza/surum-json.js dosyalar "$ETIKET" 4d1aglobal/4d1a-indir
           rm dosyalar/imza-durumu-*.txt
           gh release create "$ETIKET" dosyalar/* --draft --latest=false --verify-tag \
             --title "Optik Okuma masaüstü ${ETIKET#masaustu-v}" --notes-file not.md
