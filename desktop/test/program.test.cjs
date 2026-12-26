@@ -77,9 +77,8 @@ test('program açılır, örnek kâğıtları okur, veriyi saklar ve internete �
 
   await t.test('sayfada hata oluşmaz', () => assert.deepEqual(hatalar, []));
 
-  // engellenen gezinme Playwright'ı bekletir; bu yüzden sayfaya dokunan son adım budur
   await t.test('dış bağlantı sistem tarayıcısına verilir, programda sayfa değişmez', async () => {
-    await app.evaluate(({ shell }) => { global.acilan = []; shell.openExternal = async (u) => { global.acilan.push(u); }; });
+    await app.evaluate(({ shell, dialog }) => { global.acilan = []; global.soru = 0; dialog.showMessageBoxSync = () => { global.soru++; return 1; }; shell.openExternal = async (u) => { global.acilan.push(u); }; });
     await s.evaluate(() => { setTimeout(() => {
       for (const [h, t] of [['https://wa.me/905000000000', '_blank'], ['file:///C:/Windows/win.ini', '_blank'], ['../../net-hesaplama/', '']]) {
         const a = document.createElement('a'); a.href = h; if (t) a.target = t; document.body.append(a); a.click(); a.remove();
@@ -87,11 +86,11 @@ test('program açılır, örnek kâğıtları okur, veriyi saklar ve internete �
     }, 50); });
     await new Promise((r) => setTimeout(r, 1500));
     assert.deepEqual((await app.evaluate(() => global.acilan)).sort(), ['https://araclar.4d1a.com/net-hesaplama/', 'https://wa.me/905000000000']);
+    assert.equal(await app.evaluate(() => global.soru), 0); // okunmuş kâğıtlar varken bile gereksiz soru çıkmaz
     assert.match(s.url(), /^app:\/\/optik\/optik-okuma\/kurum\//);
   });
 
   await t.test('kapatıp açınca öğrenciler durur', async () => {
-    await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; });
     await app.close();
     ({ app, s } = await ac(veri));
     await s.waitForFunction(() => document.querySelectorAll('#st-rows tr').length >= 12);
