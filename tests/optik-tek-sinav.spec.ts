@@ -1,0 +1,100 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/** Sayfanın kendi üreticisiyle yapay taranmış kâğıt (PNG) üretir. */
+async function paper(page: Page, n: number, key: string, no: string, seed: number) {
+  const b64 = await page.evaluate(async ([n, key, no, seed]) => {
+    const F = await import('/optik-okuma/form.js' as string);
+    const { canvas } = F.sample(n, 5, key, seed, { no, name: 'Deneme Öğrenci', rot: 0.4 });
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, [n, key, no, seed] as const);
+  return { name: `k${seed}.png`, mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
+}
+const KEY20 = 'ABCDEABCDEABCDEABCDE';
+
+test.describe('Optik Okuma tek sınav ekranı', () => {
+  test('açılıştan örneklere ve kurum paneline ulaşılır, örnekler temizlenince durum yazısı da silinir', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await expect(page.locator('.oo-start a')).toHaveAttribute('href', 'kurum/');
+    await page.locator('#demo').click();
+    await expect(page.locator('#rows tr')).toHaveCount(3);
+    await expect(page.locator('#results-title')).toBeFocused();
+    await expect(page.locator('#results-title')).toBeInViewport();
+    await page.locator('#demo-clear').click();
+    await expect(page.locator('#results')).toBeHidden();
+    await expect(page.locator('#status')).toHaveText('');
+  });
+
+  test('anahtar kutusu numaralı yazımı çözer, eksik ve hatalı girişte uyarır', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-n').fill('300');
+    await page.locator('#opt-n').blur();
+    await expect(page.locator('#opt-n')).toHaveValue('120');
+    await page.locator('#opt-n').fill('5');
+    const key = page.locator('#opt-key'), info = page.locator('#key-info');
+    await key.fill('1-A 2-B 3- 4-D 5-E');
+    await expect(info).toContainText('5 soru girildi (1 iptal)');
+    await expect(info).not.toHaveClass(/oo-warn/);
+    await key.fill('ABC');
+    await expect(info).toContainText('2 cevap eksik');
+    await expect(info).toHaveClass(/oo-warn/);
+    await key.fill('ABFCD');
+    await expect(info).toContainText('Tanınmayan karakter atlandı: F');
+    await page.locator('#opt-choices').selectOption('4');
+    await key.fill('ABCDE');
+    await expect(info).toContainText('Kâğıt 4 şıklı ama anahtarda E var (soru 5)');
+  });
+
+  test('anahtarsız okuma yönlendirir, aynı numara ve farklı soru sayısı uyarılır, ayrıntıda kâğıtlar arasında gezilir', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const files = [await paper(page, 20, KEY20, '1042', 3), await paper(page, 20, KEY20, '1042', 4)];
+    await page.locator('#drop input[type=file]').setInputFiles(files);
+    await expect(page.locator('#status')).toContainText('2 sayfa okundu', { timeout: 30_000 });
+    await expect(page.locator('#key-miss')).toBeVisible();
+    await expect(page.locator('#queue-warn')).toContainText('Aynı numara birden çok kâğıtta: 1042');
+    await page.locator('#key-go').click();
+    await expect(page.locator('#opt-key')).toBeFocused();
+    await page.locator('#opt-key').fill(KEY20.slice(0, 18));
+    await expect(page.locator('#key-miss')).toBeHidden();
+    await expect(page.locator('#key-info')).toContainText('Kâğıttaki soru sayısı: 20. 2 cevap eksik');
+    await expect(page.locator('#queue-warn')).toContainText('2 kâğıdın soru sayısı');
+    await page.locator('#opt-key').fill(KEY20);
+    await expect(page.locator('#queue-warn')).not.toContainText('soru sayısı cevap anahtarının');
+
+    await page.locator('#rows tr').first().focus();
+    await page.keyboard.press(' ');
+    await expect(page.locator('#detail-title')).toBeFocused();
+    await expect(page.locator('#detail-prev')).toBeDisabled();
+    await expect(page.locator('#detail-marks li')).toHaveCount(20);
+    const wrong = Number(await page.locator('#rows tr').first().locator('td').nth(5).textContent());
+    await expect(page.locator('#detail-marks .is-y')).toHaveCount(wrong);
+    await page.locator('#detail-next').click();
+    await expect(page.locator('#detail-title')).toContainText('k4.png');
+    await expect(page.locator('#detail-next')).toBeDisabled();
+    // numara düzeltilince uyarı kalkar, odak kutuda kalır
+    const no = page.locator('#detail-booklet input');
+    await no.fill('1043');
+    await no.press('Enter');
+    await expect(page.locator('#rows tr').nth(1).locator('td').nth(3)).toHaveText('1043');
+    await expect(page.locator('#queue-warn')).not.toContainText('Aynı numara');
+    await page.locator('#detail-close').click();
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('#rows tr').nth(1)).toBeFocused();
+  });
+
+  test('okunan kâğıtlar tek basışla silinmez, indirilmeden kapatılırken tarayıcı sorar', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-key').fill(KEY20);
+    await page.locator('#drop input[type=file]').setInputFiles([await paper(page, 20, KEY20, '1042', 5)]);
+    await expect(page.locator('#rows tr')).toHaveCount(1, { timeout: 30_000 });
+    const asks = () => page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+    expect(await asks()).toBe(true);
+    await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+    expect(await asks()).toBe(false);
+    await page.locator('#clear').click();
+    await expect(page.locator('#clear')).toContainText('Evet');
+    await expect(page.locator('#rows tr')).toHaveCount(1);
+    await page.locator('#clear').click();
+    await expect(page.locator('#results')).toBeHidden();
+    await expect(page.locator('#clear')).toHaveText('Temizle');
+  });
+});
