@@ -86,6 +86,8 @@
 .kp-cl-bilgi { color: #555b63; }
 .kp-fieldset { border: 1px solid #d6d9de; border-radius: 6px; padding: .25rem .75rem .5rem; margin: .5rem 0; }
 .kp-fieldset legend { padding: 0 .25rem; font-weight: 600; }
+#cl-rows td { white-space: normal; vertical-align: top; min-width: 5.5rem; }
+#cl-rows td:nth-child(n+3) { min-width: 10rem; }
 #yks-ayt { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .kp-muted a { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) { .ba-tool .kp-tablewrap > table { display: table; overflow: visible; } }

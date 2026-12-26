@@ -4,6 +4,8 @@ Her aracın ayrıntılı günlüğü kendi klasöründe (`src/BA.<Ad>/CHANGELOG.
 
 ## Yayınlanmamış
 
+- Optik okuma kurum paneli: kişiye özel çalışma listesi eklendi (Sonuçlar sekmesi). Son denemelerdeki yanlış ve boşları kazanımlara göre öncelik sırasına koyar, öğrenci başına basılabilir PDF verir.
+
 - Optik okuma kurum paneli: kişiye özel formlara karekod eklendi (yalnızca sınav kodu + öğrenci numarası). Okumada numara karekoddan alınır, başka sınavın formu uyarı verir.
 
 - Lisans MIT'ten "tüm hakları saklıdır"a geçti (15 Aralık 2026); site metinlerindeki "açık kaynak" ifadeleri "şeffaf kod" olarak düzeltildi.
