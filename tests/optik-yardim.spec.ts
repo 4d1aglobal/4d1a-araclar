@@ -44,7 +44,7 @@ test.describe('Optik Okuma kurum paneli yardımı', () => {
     await expect(y).toBeVisible();
     await expect(page.locator('#yardim-ara')).toBeFocused();
     await expect(y.getByText('Adım adım: listeden karneye')).toBeVisible();
-    await expect(y.locator('[data-konu=lisans]')).toHaveCount(await page.locator('#ku-lic-form').count() ? 2 : 0);
+    await expect(y.locator('[data-konu=lisans]')).toHaveCount(await page.locator('#ku-lic-form').count() ? 1 : 0);
     await page.locator('#yardim-ara').fill('soluk işaret');
     const ilk = y.locator('.yd-konu').first();
     await expect(ilk).toHaveAttribute('open', '');
