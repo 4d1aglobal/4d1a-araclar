@@ -4,12 +4,11 @@ import { trackExternalRequests } from './helpers';
 const URL = '/optik-okuma/fiyat/';
 
 test.describe('Optik Okuma satış ve fiyat sayfası', () => {
-  test('taslak: noindex, uydurma fiyat yok, görseller yüklenir, dışarı istek yok', async ({ page }) => {
+  test('taslak: noindex, onaylanan fiyatlar yazılı, görseller yüklenir, dışarı istek yok', async ({ page }) => {
     const external = trackExternalRequests(page);
     await page.goto(URL);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
-    await expect(page.locator('#fy-rows td')).toHaveText(['Fiyat belirleniyor', 'Fiyat belirleniyor', 'Fiyat belirleniyor', 'Fiyat belirleniyor', 'Teklif verilir']);
-    expect(await page.locator('main').innerText()).not.toMatch(/\d\s*(₺|TL\b)/);
+    await expect(page.locator('#fy-rows td')).toHaveText(['3.500 TL + KDV', '5.500 TL + KDV', '8.500 TL + KDV', '11.500 TL + KDV', 'Teklif verilir']);
     for (const img of await page.locator('main img').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);

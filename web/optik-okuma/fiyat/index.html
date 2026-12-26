@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dershane ve Kurslar İçin Optik Okuma Programı: Lisans ve Fiyat – 4D1A</title>
   <meta name="description" content="Dershane ve kurslar için optik okuma programı: kâğıtları tarayıcınızla okuyun, net, sıralama ve karneleri alın. İlk 100 kâğıt ücretsiz, sonrası öğrenci sayısına göre yıllık lisans.">
-  <!-- TASLAK: fiyatlar yazılıp yayın onayı gelince bu satır kaldırılır, canonical ve sitemap eklenir. -->
+  <!-- TASLAK: yayın onayı gelince bu satır kaldırılır, canonical ve sitemap eklenir. -->
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/ba.css">
@@ -34,7 +34,7 @@
     .fy-table thead th { font-size: .85rem; color: var(--ba-text-muted); }
     .fy-table tbody th { font-weight: 600; }
     .fy-table td, .fy-table thead th:last-child { text-align: right; }
-    .fy-table td { color: var(--ba-text-muted); }
+    .fy-table td { font-weight: 600; white-space: nowrap; }
     .fy-table tr.is-mine > * { background: var(--ba-primary-soft); color: var(--ba-text); }
     .fy-in h3 { margin-top: 0; }
     .fy-in ul { margin: 0 0 20px; padding-left: 20px; }
@@ -88,14 +88,14 @@
         <div class="fy-price-grid">
           <div>
             <div class="fy-n"><div class="ba-field"><label for="fy-n">Öğrenci sayınız</label><input id="fy-n" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></div><output id="fy-out" for="fy-n"></output></div>
-            <!-- Fiyatlar kullanıcı kararıdır. Yazarken: tutar, KDV'nin dahil olup olmadığı ve tests/optik-fiyat.spec.ts güncellenir. -->
+            <!-- Fiyatlar kullanıcı kararıdır (26.12.2026). Değişirse tests/optik-fiyat.spec.ts da güncellenir. -->
             <table class="fy-table">
               <thead><tr><th scope="col">Kurumunuz</th><th scope="col">Yıllık lisans</th></tr></thead>
               <tbody id="fy-rows">
-            <tr data-max="100"><th scope="row">100 öğrenciye kadar</th><td>Fiyat belirleniyor</td></tr>
-            <tr data-max="250"><th scope="row">101–250 öğrenci</th><td>Fiyat belirleniyor</td></tr>
-            <tr data-max="500"><th scope="row">251–500 öğrenci</th><td>Fiyat belirleniyor</td></tr>
-            <tr data-max="1000"><th scope="row">501–1.000 öğrenci</th><td>Fiyat belirleniyor</td></tr>
+            <tr data-max="100"><th scope="row">100 öğrenciye kadar</th><td>3.500 TL + KDV</td></tr>
+            <tr data-max="250"><th scope="row">101–250 öğrenci</th><td>5.500 TL + KDV</td></tr>
+            <tr data-max="500"><th scope="row">251–500 öğrenci</th><td>8.500 TL + KDV</td></tr>
+            <tr data-max="1000"><th scope="row">501–1.000 öğrenci</th><td>11.500 TL + KDV</td></tr>
             <tr data-max=""><th scope="row">1.000 öğrenciden fazla</th><td>Teklif verilir</td></tr>
               </tbody>
             </table>
