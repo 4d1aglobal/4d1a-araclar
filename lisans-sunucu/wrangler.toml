@@ -6,7 +6,7 @@ workers_dev = false
 routes = [{ pattern = "lisans.4d1a.com", custom_domain = true }]
 
 [vars]
-IZINLI_KAYNAKLAR = "https://araclar.4d1a.com"
+IZINLI_KAYNAKLAR = "https://araclar.4d1a.com,app://optik"
 # Lisans imzalama aracının verdiği açık anahtar(lar); web/optik-okuma/kurum/lisans.js PUBLIC_KEYS ile aynı.
 LISANS_ACIK_ANAHTARLAR = ""
 IPTAL = ""
