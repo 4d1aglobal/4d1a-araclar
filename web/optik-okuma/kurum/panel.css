@@ -255,7 +255,7 @@ html { scroll-padding: 76px 0 16px; } /* klavyeyle gezerken odak yapışkan çub
 .kp-badge { display: inline-block; min-width: 1.5em; margin-left: 7px; padding: 0 6px; border-radius: 999px; background: #b45309; color: #fff; font-size: .78rem; line-height: 1.6; text-align: center; }
 .kp-note { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .kp-note p { margin: 0; flex: 1 1 320px; font-size: .92rem; }
-.kp-stop { margin-top: 10px; }
+.kp-stop { margin: 10px 0; }
 #rd-source-info:not(:empty) { border-left: 4px solid var(--ba-primary); background: var(--ba-surface-2); padding: 10px 14px; border-radius: var(--ba-radius-sm); }
 .kp-rd td img { height: 32px; width: 250px; max-width: none; object-fit: cover; object-position: left center; }
 .kp-rd td:last-child { white-space: normal; min-width: 210px; }
