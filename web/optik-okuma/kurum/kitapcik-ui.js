@@ -85,7 +85,7 @@ function refresh() {
   const ex = exam(), keyA = keyClean($('kt-key').value);
   $('kt-key-info').textContent = ex ? `${keyA.length} / ${ex.n} cevap${keyA.length && keyA.length !== ex.n ? ' — anahtar soru sayısıyla aynı uzunlukta olmalı' : keyA && !keyOk(keyA, ex) ? ` — sınav ${ex.choices} şıklı; anahtarda ${LET[ex.choices - 1]} şıkkından sonraki harf olamaz` : ''}` : '';
   const warn = $('kt-warn'); warn.textContent = '';
-  const add = (t) => { const li = document.createElement('li'); li.textContent = t; warn.append(li); };
+  const add = (t, bilgi) => { const li = document.createElement('li'); li.textContent = t; if (bilgi) li.className = 'is-info'; warn.append(li); };
   const c = current();
   $('kt-make').disabled = !c || c.an.questions.length !== c.n || (c.an.eksik || []).length > 0;
   $('kt-write').disabled = !c || c.an.questions.length !== c.n || !c.keys.A;
@@ -93,7 +93,7 @@ function refresh() {
   if (!src) return;
   const an = src.an;
   an.warnings.forEach(add);
-  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`);
+  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`, !(ex && ex.planKod && ex.planKod !== planKod(c)));
   if (ex && an.questions.length && an.questions.length !== ex.n) add(`PDF'te ${an.questions.length} soru bulundu, sınav ${ex.n} soruluk. Sınavın soru sayısını ya da PDF'i düzeltin.`);
   if (ex && an.questions.length && an.questions[0].no !== 1) add(`İlk soru ${an.questions[0].no}. soru; kitapçıkta numaralar 1'den başlayacak.`);
   const tests = an.tests || [], span = (t) => t.map(([a, b]) => `${a}–${b}`).join(', ');
@@ -357,6 +357,7 @@ const planKod = (c) => { let h = 0x811c9dc5; for (const ch of planIzi(c)) { h ^=
 const siraIzi = (ex, c) => JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, (ex.sira || {})[L] || null])));
 async function makeBooklets() {
   const c = current(); if (!c) return;
+  showError($('kp-error'), null);
   // basım, anahtarları da aynı plandan sınava yazar (tek kaynak). Sınavın okunmuş kâğıtları varsa önce onay istenir.
   if (!c.keys.A) throw new Error('Önce A kitapçığının cevap anahtarını yazın; basım anahtarları sınava kendisi yazar.');
   if (!$('kt-telif').checked) throw new Error('Basmadan önce soru kitapçığını çoğaltma hakkınız olduğunu onaylayın.');

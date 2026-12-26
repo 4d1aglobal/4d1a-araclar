@@ -225,6 +225,8 @@ $('st-search').addEventListener('input', renderStudents);
 $('st-file').addEventListener('change', async () => {
   const f = $('st-file').files[0]; $('st-file').value = ''; if (!f) return;
   try {
+    // önceki bildirim ve hata, bu yüklemenin sonucuyla karışmasın
+    status(''); showError($('kp-error'), null);
     const { list, errors } = studentsFromRows(await rowsOfFile(f));
     const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0;
     const recs = list.map((s) => { const old = byNo.get(s.no); if (old) upd++; else add++; return old ? { ...old, ...s, sinif: s.sinif || old.sinif, veliTel: s.veliTel || old.veliTel } : s; });
