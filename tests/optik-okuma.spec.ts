@@ -270,12 +270,13 @@ test.describe('Optik Okuma', () => {
     await expect(panel).toBeFocused();
     await expect(page.locator('#rv-info')).toContainText('18. soru · çift işaret');
     await expect(page.locator('#rv-canvas')).toBeVisible();
+    await expect(panel).toHaveAttribute('aria-busy', 'false');
     await page.keyboard.press('b');
     await expect(page.locator('#rows tr').nth(0)).toContainText('Temiz');
     await expect(page.locator('#rv-info')).toContainText(`${total - 1} soru kaldı`.replace(/^0 soru kaldı/, 'Kuyruk boş'));
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#rows tr').nth(0)).toContainText('1 soru kontrol');
-    for (let i = 0; i < total; i++) await page.keyboard.press('Enter');
+    for (let i = 0; i < total; i++) { await expect(panel).toHaveAttribute('aria-busy', 'false'); await page.keyboard.press('Enter'); }
     await expect(page.locator('#rv-info')).toContainText(`Kuyruk boş. ${total} soru karara bağlandı.`);
     await expect(page.locator('#queue-warn')).toBeHidden();
     await expect(page.locator('#t-flag')).toHaveText('0');

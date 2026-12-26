@@ -140,4 +140,42 @@ test.describe('Optik Okuma tek sınav ekranı', () => {
     await expect(page.locator('#rows tr')).toHaveCount(1);
     await expect(page.locator('#detail-title')).toContainText('k7.png');
   });
+
+  test('kontrol kuyruğunda görülmeyen soru karara bağlanmaz: basılı tutulan tuş, çift tıklama ve ayrıntıdan düzeltme', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-key').fill(KEY20);
+    const files = await page.evaluate(async (key) => {
+      const F = await import('/optik-okuma/form.js' as string);
+      return [21, 22, 23].map((seed) => F.sample(20, 5, key, seed, { no: String(seed), dbl: 6 }).canvas.toDataURL('image/png').split(',')[1] as string);
+    }, KEY20);
+    await page.locator('#drop input[type=file]').setInputFiles(files.map((b, i) => ({ name: `c${i}.png`, mimeType: 'image/png', buffer: Buffer.from(b, 'base64') })));
+    await expect(page.locator('#status')).toContainText('3 sayfa okundu', { timeout: 30_000 });
+    const panel = page.locator('#review-panel'), info = page.locator('#rv-info');
+    const ready = () => expect(panel).toHaveAttribute('aria-busy', 'false');
+    await page.locator('#review').click();
+    await expect(info).toContainText('3 soru kaldı');
+    await ready();
+    // C basılı tutulur: ilk basıştan sonraki yinelemeler sonraki kâğıtlara geçmez
+    await page.keyboard.down('c');
+    for (let i = 0; i < 8; i++) { await page.waitForTimeout(40); await page.keyboard.down('c'); }
+    await page.keyboard.up('c');
+    await expect(info).toContainText('2 soru kaldı');
+    // satır çizilmeden gelen ikinci karar sayılmaz
+    await ready();
+    await page.evaluate(() => { const p = document.getElementById('review-panel')!; for (let i = 0; i < 2; i++) p.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true })); });
+    await expect(info).toContainText('1 soru kaldı');
+    await ready();
+    await page.keyboard.press('ArrowLeft');
+    await expect(info).toContainText('2 soru kaldı');
+    await ready();
+    // çift tıklama tek karar sayılır
+    await page.waitForTimeout(600);
+    await panel.getByRole('button', { name: 'C', exact: true }).dblclick({ delay: 60 });
+    await page.waitForTimeout(200);
+    await expect(info).toContainText('1 soru kaldı');
+    // kuyruktaki soru kâğıt ayrıntısından düzeltilince panel eskimiş soruyu göstermez
+    await page.locator('#rows tr').nth(2).click();
+    await page.locator('#flags .oo-flag select').first().selectOption('0');
+    await expect(info).toContainText('Kuyruk boş');
+  });
 });
