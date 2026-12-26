@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optik Formda Silik İşaretler: Taramada Neden Kaybolur?</title>
+  <meta name="description" content="Taranan optik formda işaretler çoğunlukla siyah beyaz tarama, arka plan temizleme ya da açık kalem yüzünden silikleşir. Nedeni bulma ve düzeltme adımları.">
+  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/bilgi/optik-formda-silik-isaretler/">
+  <meta name="ob-kume" content="sorun">
+  <meta name="ob-kisa" content="Taramada silik çıkan işaretler">
+</head>
+<body>
+<main>
+<h1>Taranan optik formda işaretler neden silik çıkar ya da kaybolur?</h1>
+<p class="lead">Taranan optik formda işaretlerin silik çıkmasının ya da kaybolmasının üç yaygın nedeni vardır: siyah beyaz tarama, arka planı temizleyen ayarlar ve hafif bastırılmış ya da sert uçlu kurşun kalem. Önce kâğıdın aslına bakın. İşaret kâğıtta görünüyor ama dosyada yoksa sorun taramadadır; gri tonda ve arka plan temizleme kapalıyken yeniden tarayın.</p>
+
+<section class="bb-kisa"><h2>Kısa cevap</h2>
+<ul>
+  <li>Kâğıtta görünen işaret dosyada yoksa neden tarama ayarıdır, öğrenci değildir.</li>
+  <li>Siyah beyaz taramada silinen işaret yazılımla geri getirilemez; kâğıt yeniden taranmalıdır.</li>
+  <li>Hem kâğıtta hem dosyada soluksa neden çoğunlukla sert uç, hafif bastırma ya da yarım doldurmadır.</li>
+  <li>Bütün kâğıtlarda aynı yerde dikey çizgi varsa tarayıcının camı ya da silindirleri kirlidir.</li>
+  <li>Kâğıtları sonuçlar kesinleşene kadar atmayın; yeniden tarama için asıllar gerekir.</li>
+</ul></section>
+
+<h2>Sorunun kaynağı nasıl bulunur?</h2>
+<p>Bir şüpheli kâğıdı elinize alın, taranmış görüntüsünü ekranda yan yana açın ve aşağıdaki tabloyla karşılaştırın.</p>
+<div class="rh-table-wrap"><table class="rh-table">
+<thead><tr><th>Ne görüyorsunuz?</th><th>Olası neden</th><th>Ne yapmalı?</th></tr></thead>
+<tbody>
+<tr><td>Kâğıtta işaret var, dosyada hiç yok</td><td>Siyah beyaz tarama ya da arka plan temizleme</td><td>Gri ton seçin, temizlemeyi kapatın, yeniden tarayın</td></tr>
+<tr><td>İşaretin yalnızca koyu kısmı görünüyor, kenarları tırtıklı</td><td>Siyah beyaz tarama</td><td>Gri tonda yeniden tarayın</td></tr>
+<tr><td>Zemin bembeyaz, basılı yuvarlaklar da soluk</td><td>Arka plan temizleme ya da yüksek parlaklık</td><td>İki ayarı fabrika değerine alın</td></tr>
+<tr><td>İşaret hem kâğıtta hem dosyada soluk</td><td>Sert uç, hafif bastırma</td><td>Kâğıda bakarak elle karar verin, sonraki sınavda kalemi değiştirin</td></tr>
+<tr><td>Bazı kâğıtlar gri, bazıları siyah beyaz</td><td>Otomatik renk algılama</td><td>Gri tonu elle seçin</td></tr>
+<tr><td>Her kâğıtta aynı yerde dikey çizgi</td><td>Kirli tarama camı</td><td>Camı ve silindirleri temizleyin</td></tr>
+<tr><td>Görüntü bulanık ya da kare kare</td><td>Düşük çözünürlük, güçlü sıkıştırma</td><td>200 dpi ve yüksek kalite seçin</td></tr>
+</tbody></table></div>
+
+<h2>Siyah beyaz tarama işareti nasıl siler?</h2>
+<p>Siyah beyaz taramada tarayıcı her noktayı bir eşik değeriyle karşılaştırır; eşikten açık olan her şeyi beyaz yazar. Açık bir kurşun kalem izi bu eşiğin açık tarafında kalabilir.</p>
+<figure class="bb-fig"><svg viewBox="0 0 480 330" role="img" aria-label="Örnek değerlerle eşik: kâğıt 245, açık işaret 185, koyu işaret 90. Eşik 128 iken gri taramada üçü de ayrı ton kalır, siyah beyaz taramada açık işaret kâğıtla aynı beyaz olur.">
+<text x="240" y="30" class="lg b mid">Eşik 128 olunca ne olur?</text>
+<text x="16" y="74" class="lg b">Noktanın tonu</text><text x="255" y="74" class="lg b mid">Gri</text><text x="395" y="74" class="lg b mid">Siyah beyaz</text>
+<text x="16" y="128" class="lg">Kâğıt: 245</text><rect x="215" y="98" width="80" height="48" class="sf st"/><rect x="355" y="98" width="80" height="48" class="sf st"/>
+<text x="16" y="198" class="lg">Açık işaret: 185</text><rect x="215" y="168" width="80" height="48" class="sf st"/><rect x="215" y="168" width="80" height="48" class="mu" opacity=".45"/><rect x="355" y="168" width="80" height="48" class="sf sdg sw"/>
+<text x="16" y="268" class="lg">Koyu işaret: 90</text><rect x="215" y="238" width="80" height="48" class="mu st"/><rect x="355" y="238" width="80" height="48" class="t st"/>
+<text x="395" y="318" class="lg b mid dg">açık işaret yok</text>
+</svg><figcaption>Sayılar anlatım için seçilmiş örneklerdir; 0 siyah, 255 beyazdır. Gri taramada açık işaret kâğıttan ayrı bir ton olarak kalır. Siyah beyazda kâğıtla aynı beyaza döner.</figcaption></figure>
+<p>Eşiği değiştirmek sorunu tam çözmez. Eşik koyulaşma yönünde ayarlanırsa açık işaretler geri gelir, ama silgi izleri, kâğıt lekeleri ve gölgeler de siyaha döner. Gri taramada bu karar tarayıcıya bırakılmaz; bütün tonlar dosyada kalır.</p>
+
+<h2>"Beyazı temizle" ayarı işareti nasıl etkiler?</h2>
+<p>Arka plan temizleme, belirli bir açıklığın üstündeki tonları beyaza çeker. Kâğıdın sarılığı ve arka yüzden geçen gölge kaybolur; hafif işaretler de aynı ton aralığındaysa birlikte gider.</p>
+<p>Bu ayar gri taramada da çalışabildiği için aldatıcıdır: gri ton seçtiğiniz hâlde işaretler yok oluyorsa ilk bakılacak yer burasıdır. Hangi ayarın ne işe yaradığı <a href="../optik-form-tarama-ayarlari/">optik form tarama ayarları</a> yazısında tek tek anlatılıyor.</p>
+
+<h2>Kalem ve doldurma biçimi ne kadar etkiler?</h2>
+<p>Kalem ucu yumuşadıkça iz koyulaşır; HB ve 2B uçlar, 2H gibi sert uçlardan daha koyu işaret bırakır. Sert uçla hafifçe doldurulan yuvarlak kâğıtta bile zor seçilir.</p>
+<p>Kurşun kalemin bir özelliği daha vardır: grafit ışığı bir miktar yansıtır. Bir üniversitenin çoktan seçmeli sınav kılavuzu bu yüzden kurşun kalemle doldurulan yuvarlakların kendi fotokopi makinelerinde kısmen ya da tamamen boş çıkabildiğini yazıyor ve öğrencilerden koyu tükenmez kalem istiyor. Türkiye'deki sınavlarda kurşun kalem alışıldık yoldur. Kurumunuzda hangisini kullanırsanız kullanın, kararı kendi cihazınızdaki denemeye göre verin.</p>
+<p>Öğrencilere sınavdan önce şu üç kuralı hatırlatmak işe yarar:</p>
+<ul>
+  <li>Yuvarlağın içini tamamen doldurun; çarpı, tik ya da nokta koymayın.</li>
+  <li>HB ya da 2B kurşun kalem kullanın ve normal yazıdan biraz daha koyu bastırın.</li>
+  <li>Cevap değiştirirken eski işareti temiz bir silgiyle iyice silin.</li>
+</ul>
+
+<h2>Dikey çizgi ve lekeler neden olur?</h2>
+<p>Besleyiciden geçen her kâğıtta aynı hizada çıkan dikey çizgi, çoğunlukla dar tarama camına yapışmış toz, silgi kırıntısı ya da yapışkan kalıntısından gelir. Kâğıt camın üstünden kaydığı için küçük bir leke sayfa boyunca çizgiye dönüşür.</p>
+<p>Çizgi bir yuvarlak sütununun üstünden geçerse boş yuvarlakları doluymuş gibi gösterebilir. Cihazı kapatın, camı ve silindirleri üreticinin kılavuzunda yazdığı biçimde temizleyin. Cevap kâğıtlarında silgi tozu bol olduğundan desteyi taramadan önce hafifçe silkeleyin.</p>
+
+<h2>Silik çıkan bir sınav nasıl kurtarılır?</h2>
+<p>Kâğıtların aslı duruyorsa sınavı yeniden yapmaya gerek yoktur; ayarı düzeltip yeniden tarayın.</p>
+<ol class="bb-adim" data-ad="Silik taranmış optik formları yeniden tarama">
+  <li><strong>Asılları ayırın.</strong> Kâğıtları sayın ve tarama sırasını bozmadan bir arada tutun.</li>
+  <li><strong>Dosyanın modunu kontrol edin.</strong> Görüntüyü yakınlaştırın; yalnızca siyah ve beyaz noktalar varsa siyah beyaz taranmıştır.</li>
+  <li><strong>Ayarı düzeltin.</strong> Gri ton ve 200 dpi seçin, arka plan temizleme ile otomatik rengi kapatın, parlaklığı fabrika değerine alın.</li>
+  <li><strong>En silik beş kâğıdı tarayın.</strong> İşaretler ekranda seçiliyorsa ayar uygundur. Seçilmiyorsa 300 dpi ve biraz daha koyu parlaklık deneyin.</li>
+  <li><strong>Bütün desteyi yeniden tarayın.</strong> Eski ve yeni taramayı karıştırmayın; öğrenciler iki kez kaydedilmesin.</li>
+  <li><strong>Şüpheli soruları kâğıttan kontrol edin.</strong> Hâlâ belirsiz kalan işaretlerde kâğıdın aslına bakarak karar verin.</li>
+</ol>
+<div class="rh-note">Eski dosyada öğrenci adı ve cevapları bulunur. Yeni tarama tamamlanınca hatalı dosyayı ortak klasörlerde bırakmayın, kurumunuzun saklama ve silme kurallarına göre kaldırın.</div>
+
+<h2>Program silik işareti kendisi düzeltebilir mi?</h2>
+<p>Dosyada işaretin izi varsa program onu fark edebilir; iz yoksa hiçbir program tahmin etmemelidir. Güvenli davranış, belirsiz işareti sessizce boş ya da dolu saymak yerine kullanıcıya göstermektir.</p>
+<p>4D1A Optik Okuma, soluk ya da iyi silinmemiş gördüğü işaretleri "kontrol" diye ayırır ve kâğıttaki satırıyla birlikte gösterir; kararı siz verirsiniz. Bu ayrım siyah beyaz taramada tamamen silinmiş bir işareti yakalayamaz. Programın çalışma biçimi <a href="../../">Optik Okuma programı</a> sayfasında açıklanıyor.</p>
+<p>Cihazınızda gri ton seçeneği bulunmuyorsa ya da arka plan temizleme kapatılamıyorsa <a href="../optik-okuma-icin-tarayici-secimi/">optik okumaya uygun tarayıcının özelliklerine</a> bakın.</p>
+
+<h2>Sık sorulan sorular</h2>
+<div class="ba-faq">
+<details><summary>Optik okuma işaretlediğim soruyu neden boş gösteriyor?</summary><p>İşaret çok açık olabilir, yuvarlağın küçük bir kısmı doldurulmuş olabilir ya da tarama ayarı işareti silmiş olabilir. Kâğıdın aslıyla taranmış görüntüyü karşılaştırın. İşaret yalnızca kâğıtta görünüyorsa gri tonda yeniden tarayın.</p></details>
+<details><summary>Siyah beyaz taranmış dosyayı griye çevirmek işaretleri geri getirir mi?</summary><p>Hayır. Siyah beyaz dosyada ara tonlar hiç kaydedilmemiştir; griye çevirmek yalnızca dosya türünü değiştirir. Silinen işaretleri görmek için kâğıdın aslını gri tonda yeniden taramak gerekir.</p></details>
+<details><summary>Optik formda hangi kurşun kalem kullanılmalı?</summary><p>HB ya da 2B gibi orta ve yumuşak uçlu kurşun kalemler daha koyu iz bırakır. 2H gibi sert uçlar açık iz bıraktığı için uygun değildir. Resmî sınavlarda sınav kılavuzunda ya da kitapçıkta yazan kurala uyun.</p></details>
+<details><summary>Her kâğıtta aynı yerde çizgi çıkıyor, tarayıcı mı bozuk?</summary><p>Çoğunlukla bozuk değildir, camı kirlidir. Besleyicinin altındaki dar tarama camında kalan küçük bir leke, kâğıt kayarken boydan boya çizgi oluşturur. Camı ve silindirleri kılavuza göre temizleyin; çizgi sürerse servise danışın.</p></details>
+<details><summary>Silik işaretli kâğıtta kararı kim vermeli?</summary><p>Kararı kâğıdın aslını gören bir görevli vermelidir. Kurum olarak önceden bir kural belirleyin, örneğin hangi doldurmanın geçerli sayılacağını yazın ve bütün öğrencilere aynı kuralı uygulayın. İtiraz olursa kâğıdın aslını saklamış olmanız işinizi kolaylaştırır.</p></details>
+</div>
+
+<h2>Kaynaklar</h2>
+<ul class="bb-src">
+  <li><a href="https://ij.manual.canon/ij/webmanual/ScanGear/M/SFS/1.0/EN/SG/sg-915.html" rel="noopener">Tarama yazılımı kılavuzu (İngilizce): Siyah beyaz taramada eşik ayarı</a></li>
+  <li><a href="https://oip.manual.canon/USRMA-0395-zz-CS-enUV/contents/1T0001237955.html" rel="noopener">Çok işlevli yazıcı kılavuzu (İngilizce): Arka plan yoğunluğu ve açık alanların silinmesi</a></li>
+  <li><a href="https://cogsci.ucsd.edu/graduates/teaching-assistants/cogsci-remark-user-documentation-v1.0.pdf" rel="noopener">Kaliforniya Üniversitesi San Diego (İngilizce, PDF): Çoktan seçmeli sınav kılavuzu, kalem seçimi</a></li>
+  <li><a href="https://www.pfu.ricoh.com/global/scanners/erg/cleaningadf.html" rel="noopener">Bir tarayıcı üreticisinin kılavuzu (İngilizce): Kirli cam ve dikey çizgiler</a></li>
+</ul>
+</main>
+</body>
+</html>
