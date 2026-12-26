@@ -1,6 +1,7 @@
 // Sonuçlar sekmesi → YKS birleşik sonuç: TYT ve AYT oturumlarını öğrenci numarasıyla birleştirir. Hesap bu bilgisayarda.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { evaluate } from './analiz.js';
 import { combineSessions } from './yks.js';
 
@@ -13,7 +14,7 @@ const AYT = ['mat', 'fizik', 'kimya', 'biyoloji', 'edebiyat', 'tarih1', 'cografy
 const FIELDS = { say: 'SAY', ea: 'EA', soz: 'SÖZ', tyt: 'TYT' };
 let P = null, last = null, lastObp = false;
 
-const isTyt = (e) => e.sablon === 'tyt' || e.scoreType === 'tyt';
+const isTyt = (e) => /^tyt(-ders)?$/.test(e.sablon || '') || e.scoreType === 'tyt';
 const isAyt = (e) => /^ayt-(say|ea|soz)$/.test(e.sablon || '') || /^ayt-/.test(e.scoreType || '');
 
 async function fill() {
@@ -63,7 +64,7 @@ async function xlsx() {
   await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
   const X = window.XLSX, wb = X.utils.book_new(), r2 = (v) => (v == null ? '' : Math.round(v * 100) / 100);
   const o = lastObp, head = ['No', 'Ad Soyad', 'Şube', 'TYT', 'TYT sıra', 'SAY', 'SAY sıra', 'EA', 'EA sıra', 'SÖZ', 'SÖZ sıra', ...(o ? ['OBP', 'OBP katkısı', 'Diploma notu yok'] : [])];
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...last.map((x) => [x.no, x.ad, x.sinif, r2(x.tyt), x.tytSira || '', r2(x.say), x.saySira || '', r2(x.ea), x.eaSira || '', r2(x.soz), x.sozSira || '', ...(o ? [r2(x.obp), r2(x.obpKatki), x.obpVarsayilan ? 'Evet' : ''] : [])])]), o ? 'YKS yerlestirme' : 'YKS birlesik');
+  X.utils.book_append_sheet(wb, sheetOf(X, [head, ...last.map((x) => [x.no, x.ad, x.sinif, r2(x.tyt), x.tytSira || '', r2(x.say), x.saySira || '', r2(x.ea), x.eaSira || '', r2(x.soz), x.sozSira || '', ...(o ? [r2(x.obp), r2(x.obpKatki), x.obpVarsayilan ? 'Evet' : ''] : [])])]), o ? 'YKS yerlestirme' : 'YKS birlesik');
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'yks-birlesik-sonuc.xlsx');
 }
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Optik okuma sonuçlarını Excel’e aktarma: XLSX ve CSV rehberi</title>
+  <meta name="description" content="Optik okuma sonuçları Excel’e XLSX ya da CSV olarak aktarılır. Bozuk Türkçe harf, silinen sıfır ve tarihe dönen net sorunlarının çözümü burada.">
+  <meta name="ob-kume" content="veri">
+  <meta name="ob-kisa" content="Sonuçları Excel ve CSV’ye aktarma">
+</head>
+<body>
+<main>
+<h1>Optik okuma sonuçları Excel’e nasıl aktarılır?</h1>
+<p class="lead">Optik okuma sonuçları Excel’e en az sorunla XLSX dosyası olarak aktarılır; program yalnız CSV veriyorsa dosyayı çift tıklamak yerine Excel’in veri alma ekranından açmak gerekir. Numara sütunu metin olarak alınır, harf kodlaması ve ondalık işareti seçilir. Böylece baştaki sıfırlar, Türkçe harfler ve netler bozulmaz.</p>
+<section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>Sonuçlara Excel’de bakacaksanız XLSX, başka bir yazılıma vereceksiniz ve o istiyorsa CSV seçin.</li>
+<li>Öğrenci numarası sütununu her zaman metin olarak alın.</li>
+<li>Türkçe harfler bozuk çıkıyorsa dosyayı UTF-8 ya da Windows-1254 seçerek yeniden açın.</li>
+<li>Bütün bilgiler tek sütunda duruyorsa ayraç yanlıştır; noktalı virgül ile virgülü deneyin.</li>
+<li>İlk iş olarak öğrenci sayısını ve birkaç öğrencinin netini okuma programıyla karşılaştırın.</li>
+</ul></section>
+<h2>XLSX mi CSV mi seçilmeli?</h2>
+<p>İnsan okuyacaksa XLSX, yazılım okuyacaksa o yazılımın istediği biçim seçilmelidir. XLSX hücrenin metin mi sayı mı olduğunu dosyada saklar. CSV ise düz metindir; hangi sütunun numara, hangisinin sayı olduğunu açan program tahmin eder.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Özellik</th><th>XLSX</th><th>CSV</th><th>TXT / DAT</th></tr></thead><tbody>
+<tr><td>Hücre türünü saklar</td><td>Evet</td><td>Hayır</td><td>Hayır</td></tr>
+<tr><td>Birden çok sayfa</td><td>Olur</td><td>Olmaz</td><td>Olmaz</td></tr>
+<tr><td>Alanlar nasıl ayrılır</td><td>Hücrelerle</td><td>Noktalı virgül ya da virgülle</td><td>Çoğunlukla sütun yeriyle</td></tr>
+<tr><td>Uygun olduğu iş</td><td>Liste, süzme, yazdırma</td><td>Yazılımlar arası tablo aktarımı</td><td>Sabit sütun bekleyen kurum yazılımları</td></tr>
+</tbody></table></div>
+<p>Kurum yazılımınız sabit sütunlu dosya istiyorsa <a href="../optik-okuma-txt-dat-dosyasi/">TXT ve DAT dosyasının satır düzeni</a> yazısına geçin.</p>
+<h2>Dışa aktarılan tabloda hangi sütunlar olmalı?</h2>
+<p>Bir sonuç tablosunda en az öğrenci numarası, ad soyad, şube, kitapçık türü ve her ders için doğru, yanlış, boş ve net bulunmalıdır. Toplam net ve sıra bunlara eklenir. Soru bazında inceleme yapacaksanız verilen cevapları da ayrı bir sayfada ya da dosyada alın.</p>
+<ul>
+<li>Her satırda tek öğrenci olsun; şube adlarını ara başlık olarak değil, ayrı sütun olarak yazın.</li>
+<li>Başlık tek satırda dursun ve birleştirilmiş hücre kullanılmasın; süzgeç ve özet tablo bu düzende çalışır.</li>
+<li>Dosya adına sınavın adını ve tarihini yazın.</li>
+</ul>
+<h2>CSV dosyası Excel’de doğru nasıl açılır?</h2>
+<p>CSV dosyasını doğru açmanın yolu, Excel’e ayracı, kodlamayı ve sütun türlerini sizin söylemenizdir. Menü adları sürüme göre biraz değişebilir.</p>
+<ol class="bb-adim" data-ad="Optik okuma CSV dosyasını Excel’de açma">
+<li><strong>Boş kitap açın.</strong> Dosyayı çift tıklamayın; önce Excel’de boş bir çalışma kitabı açın.</li>
+<li><strong>Dosyayı veri olarak alın.</strong> Veri sekmesinde metin ya da CSV’den alma seçeneğiyle dosyayı seçin.</li>
+<li><strong>Kodlamayı ayarlayın.</strong> Önizlemede ş, ğ ve İ harflerine bakın; bozuksa dosya kaynağını UTF-8 ya da Türkçe (Windows) olarak değiştirin.</li>
+<li><strong>Ayracı seçin.</strong> Bilgiler ayrı sütunlara bölünene kadar noktalı virgül, virgül ya da sekmeyi deneyin.</li>
+<li><strong>Numarayı metin yapın.</strong> Verileri dönüştürme ekranında öğrenci numarası sütununun türünü metin seçin, sonra yükleyin.</li>
+<li><strong>Denetleyin.</strong> Satır sayısını ve birkaç öğrencinin netini okuma programındaki ekranla karşılaştırın.</li>
+</ol>
+<h2>Excel öğrenci numarasındaki sıfırları neden siler?</h2>
+<p>Excel, yalnız rakamdan oluşan değeri sayı sayar ve sayının başındaki sıfırları kaldırır. 00412 numarası bu yüzden 412 olur. Microsoft’un açıklamasına göre sayılarda en çok 15 anlamlı basamak tutulur; daha uzun değerlerin sonraki basamakları sıfıra döner. Çözüm, sütunu içe alırken metin seçmektir. Sonradan “00000” gibi bir biçim vermek görünüşü düzeltir, silinen bilgiyi geri getirmez.</p>
+<p>Bu küçük fark, iki listeyi birleştirirken önem kazanır: bir tabloda metin olan 00412 ile ötekinde sayı olan 412 Excel için aynı değildir ve arama formülleri eşleşme bulamaz. <a href="../ogrenci-listesi-ve-numara-eslestirme/">Öğrenci listesi ve numara eşleştirme</a> yazısı bu konuyu ayrıntılı anlatır.</p>
+<h2>Netler ve şubeler neden tarihe dönüşür?</h2>
+<p>Excel, tarihe benzeyen metni kendiliğinden tarihe çevirebilir. Türkçe bölge ayarında ondalık işareti virgüldür ve nokta tarih ayırıcı olarak kullanılır; “12.5” biçiminde yazılmış bir net 12 Mayıs diye yorumlanabilir. “9/1” biçimindeki şube adı da aynı tehlikeyi taşır.</p>
+<ul>
+<li>Türkçe Excel için neti virgülle yazdırın: 12,50.</li>
+<li>Program yalnız nokta veriyorsa içe alırken sütunun ondalık işaretini ya da yerel ayarını belirtin.</li>
+<li>Şubeyi “9-A” gibi harfli yazın ve sütunu metin olarak alın.</li>
+</ul>
+<div class="rh-note">Tarihe dönmüş bir hücrenin biçimini sayıya çevirmek eski neti geri getirmez; ortaya büyük bir gün sayısı çıkar. Özgün dosyayı yeniden içe alın.</div>
+<h2>Sık görülen aktarım hataları nelerdir?</h2>
+<p>Aktarım hatalarının çoğu dosyanın kendisinden değil, açılırken yapılan yanlış tahminden doğar.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Görülen</th><th>Neden</th><th>Çözüm</th></tr></thead><tbody>
+<tr><td>Åž, ÄŸ gibi işaretler</td><td>UTF-8 dosya başka kodlamayla açılmış</td><td>Dosyayı UTF-8 seçerek yeniden alın</td></tr>
+<tr><td>Her şey A sütununda</td><td>Ayraç bölge ayarıyla uyuşmuyor</td><td>İçe alırken ayracı elle seçin</td></tr>
+<tr><td>1,23E+15 gibi numara</td><td>Uzun numara sayı sanılmış</td><td>Sütunu metin olarak alın</td></tr>
+<tr><td>Satır sayısı öğrenciden fazla</td><td>Aynı kâğıt iki kez okunmuş ya da numara yanlış kodlanmış</td><td>Yinelenen numaraları süzüp kâğıda bakın</td></tr>
+<tr><td>Satır sayısı öğrenciden az</td><td>Sınava girmeyen ya da okunmamış kâğıt var</td><td>Yoklama listesiyle karşılaştırın</td></tr>
+</tbody></table></div>
+<h2>Dosyayı paylaşırken neye dikkat edilmeli?</h2>
+<p>Sonuç dosyası öğrencinin adını ve başarısını birlikte taşıdığı için kişisel veri içerir. Yalnız işi gereği ihtiyacı olanla paylaşın, gereksiz sütunları (telefon, kimlik numarası gibi) çıkarın ve herkesin gördüğü gruplara bütün listenin dosyasını koymayın. Öğretmene kendi şubesinin dosyasını vermek çoğu zaman yeterlidir.</p>
+<h2>4D1A Optik Okuma’dan hangi dosyalar alınır?</h2>
+<p><a href="../../">4D1A Optik Okuma</a> kurum paneli, sonuçları Excel, CSV ve sütun düzeni ayarlanabilen TXT/DAT olarak verir; kâğıtlar ve sonuçlar bilgisayarınızda işlenir.</p>
+<h2>Sık sorulan sorular</h2>
+<details><summary>CSV dosyasında Türkçe karakterler neden bozuk çıkıyor?</summary><p>Excel dosyanın harf kodlamasını yanlış tahmin ettiği için bozuk çıkar. Microsoft’a göre UTF-8 CSV, başında BOM denen işaretle kaydedilmişse düzgün açılır. İşaret yoksa dosyayı Veri sekmesinden alıp kodlamayı UTF-8 seçin.</p></details>
+<details><summary>CSV’yi Excel’de açıp kaydetmek dosyayı bozar mı?</summary><p>Bozabilir. Excel açarken numaradaki sıfırları silmiş ya da neti tarihe çevirmişse, kaydettiğinizde bu yanlış değerler dosyaya yazılır. Kurum yazılımına gidecek CSV’yi Excel’de kaydetmeden aktarın ve düzenleme için ayrı bir kopya kullanın.</p></details>
+<details><summary>Birden çok sınavın sonucu tek Excel dosyasında nasıl toplanır?</summary><p>Her sınavı aynı sütun düzeniyle alt alta ekleyin, başa sınav adı ve tarih sütunları koyun. Öğrenciyi ada göre değil numaraya göre izleyin. Bu düzende özet tabloyla her öğrencinin sınavlara göre neti yan yana getirilebilir.</p></details>
+<details><summary>CSV’de ayraç virgül mü noktalı virgül mü olmalı?</summary><p>Türkçe bölge ayarında ondalık işareti virgül olduğu için noktalı virgül daha güvenlidir; 12,50 gibi bir net ikiye bölünmez. Dosyayı alacak yazılım başka bir ayraç istiyorsa onu kullanın ve virgül içeren değerleri çift tırnağa alın.</p></details>
+<h2>Kaynaklar</h2>
+<ul class="bb-src"><li><a href="https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers" rel="noopener">Microsoft Destek, Baştaki sıfırları ve büyük sayıları tutma</a></li><li><a href="https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032" rel="noopener">Microsoft Destek, UTF-8 CSV dosyalarını Excel'de doğru açma (İngilizce)</a></li><li><a href="https://support.microsoft.com/en-us/excel/text-import-wizard" rel="noopener">Microsoft Destek, Metin İçeri Aktarma Sihirbazı (İngilizce)</a></li></ul>
+</main>
+</body>
+</html>

@@ -17,7 +17,9 @@ test.describe('Optik Okuma cevap dökümü ve yeni şablonlar', () => {
     await page.locator('#ex-n').fill('20');
     await page.locator('#ex-sections').fill('Türkçe 1-10\nMatematik 11-20');
     await page.locator('#ex-keyA').fill(KEY);
+    await page.locator('#ex-more-kazanim summary').click();
     await page.locator('#ex-kazanim').fill('1-10: T.1\n11-20: M.1');
+    await page.locator('#ex-more-iptal summary').click();
     await page.locator('#ex-iptal').fill('3');
     await page.locator('#ex-form button[type=submit]').click();
     await expect(page.locator('#kp-status')).toContainText('kaydedildi');

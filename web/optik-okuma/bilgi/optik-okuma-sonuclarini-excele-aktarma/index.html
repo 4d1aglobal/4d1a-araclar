@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
+  <title>Optik okuma sonuçlarını Excel’e aktarma: XLSX ve CSV rehberi</title>
+  <meta name="description" content="Optik okuma sonuçları Excel’e XLSX ya da CSV olarak aktarılır. Bozuk Türkçe harf, silinen sıfır ve tarihe dönen net sorunlarının çözümü burada.">
+  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-sonuclarini-excele-aktarma/">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/css/ba.css">
+  <link rel="stylesheet" href="../bilgi.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a8a">
+  <!-- optik-seo:basla -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="4D1A">
+  <meta property="og:title" content="Optik okuma sonuçlarını Excel’e aktarma: XLSX ve CSV rehberi">
+  <meta property="og:description" content="Optik okuma sonuçları Excel’e XLSX ya da CSV olarak aktarılır. Bozuk Türkçe harf, silinen sıfır ve tarihe dönen net sorunlarının çözümü burada.">
+  <meta property="og:url" content="https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-sonuclarini-excele-aktarma/">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Optik okuma sonuçları Excel’e nasıl aktarılır?","description":"Optik okuma sonuçları Excel’e XLSX ya da CSV olarak aktarılır. Bozuk Türkçe harf, silinen sıfır ve tarihe dönen net sorunlarının çözümü burada.","inLanguage":"tr","mainEntityOfPage":"https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-sonuclarini-excele-aktarma/","image":"https://araclar.4d1a.com/assets/img/icon-512.png","datePublished":"2026-12-26","dateModified":"2026-12-26","wordCount":1194,"isPartOf":{"@type":"CollectionPage","@id":"https://araclar.4d1a.com/optik-okuma/bilgi/","name":"Optik Okuma Bilgi Bankası"},"author":{"@type":"Organization","name":"4D1A","url":"https://4d1a.com/"},"publisher":{"@type":"Organization","name":"4D1A","url":"https://4d1a.com/","logo":{"@type":"ImageObject","url":"https://araclar.4d1a.com/assets/img/logo.png"}},"citation":["https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers","https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032","https://support.microsoft.com/en-us/excel/text-import-wizard"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Optik Okuma","item":"https://araclar.4d1a.com/optik-okuma/"},{"@type":"ListItem","position":3,"name":"Bilgi Bankası","item":"https://araclar.4d1a.com/optik-okuma/bilgi/"},{"@type":"ListItem","position":4,"name":"Veri ve aktarım","item":"https://araclar.4d1a.com/optik-okuma/bilgi/#veri"},{"@type":"ListItem","position":5,"name":"Optik okuma sonuçları Excel’e nasıl aktarılır?","item":"https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-sonuclarini-excele-aktarma/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CSV dosyasında Türkçe karakterler neden bozuk çıkıyor?","acceptedAnswer":{"@type":"Answer","text":"Excel dosyanın harf kodlamasını yanlış tahmin ettiği için bozuk çıkar. Microsoft’a göre UTF-8 CSV, başında BOM denen işaretle kaydedilmişse düzgün açılır. İşaret yoksa dosyayı Veri sekmesinden alıp kodlamayı UTF-8 seçin."}},{"@type":"Question","name":"CSV’yi Excel’de açıp kaydetmek dosyayı bozar mı?","acceptedAnswer":{"@type":"Answer","text":"Bozabilir. Excel açarken numaradaki sıfırları silmiş ya da neti tarihe çevirmişse, kaydettiğinizde bu yanlış değerler dosyaya yazılır. Kurum yazılımına gidecek CSV’yi Excel’de kaydetmeden aktarın ve düzenleme için ayrı bir kopya kullanın."}},{"@type":"Question","name":"Birden çok sınavın sonucu tek Excel dosyasında nasıl toplanır?","acceptedAnswer":{"@type":"Answer","text":"Her sınavı aynı sütun düzeniyle alt alta ekleyin, başa sınav adı ve tarih sütunları koyun. Öğrenciyi ada göre değil numaraya göre izleyin. Bu düzende özet tabloyla her öğrencinin sınavlara göre neti yan yana getirilebilir."}},{"@type":"Question","name":"CSV’de ayraç virgül mü noktalı virgül mü olmalı?","acceptedAnswer":{"@type":"Answer","text":"Türkçe bölge ayarında ondalık işareti virgül olduğu için noktalı virgül daha güvenlidir; 12,50 gibi bir net ikiye bölünmez. Dosyayı alacak yazılım başka bir ayraç istiyorsa onu kullanın ve virgül içeren değerleri çift tırnağa alın."}}]},{"@type":"HowTo","name":"Optik okuma CSV dosyasını Excel’de açma","inLanguage":"tr","step":[{"@type":"HowToStep","position":1,"name":"Boş kitap açın","text":"Boş kitap açın. Dosyayı çift tıklamayın; önce Excel’de boş bir çalışma kitabı açın."},{"@type":"HowToStep","position":2,"name":"Dosyayı veri olarak alın","text":"Dosyayı veri olarak alın. Veri sekmesinde metin ya da CSV’den alma seçeneğiyle dosyayı seçin."},{"@type":"HowToStep","position":3,"name":"Kodlamayı ayarlayın","text":"Kodlamayı ayarlayın. Önizlemede ş, ğ ve İ harflerine bakın; bozuksa dosya kaynağını UTF-8 ya da Türkçe (Windows) olarak değiştirin."},{"@type":"HowToStep","position":4,"name":"Ayracı seçin","text":"Ayracı seçin. Bilgiler ayrı sütunlara bölünene kadar noktalı virgül, virgül ya da sekmeyi deneyin."},{"@type":"HowToStep","position":5,"name":"Numarayı metin yapın","text":"Numarayı metin yapın. Verileri dönüştürme ekranında öğrenci numarası sütununun türünü metin seçin, sonra yükleyin."},{"@type":"HowToStep","position":6,"name":"Denetleyin","text":"Denetleyin. Satır sayısını ve birkaç öğrencinin netini okuma programındaki ekranla karşılaştırın."}]}]}</script>
+  <!-- optik-seo:bitis -->
+</head>
+<body>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../../">Tüm Araçlar</a><a class="ob-nav" href="../../../optik-okuma/bilgi/">Optik Okuma Bilgi Bankası</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
+  <main>
+    <section class="ba-hero"><div class="ba-container ba-narrow"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../../">Araçlar</a></li><li><a href="../../">Optik Okuma</a></li><li><a href="../">Bilgi Bankası</a></li><li><a href="../#veri">Veri ve aktarım</a></li></ol><h1>Optik okuma sonuçları Excel’e nasıl aktarılır?</h1><p class="lead">Optik okuma sonuçları Excel’e en az sorunla XLSX dosyası olarak aktarılır; program yalnız CSV veriyorsa dosyayı çift tıklamak yerine Excel’in veri alma ekranından açmak gerekir. Numara sütunu metin olarak alınır, harf kodlaması ve ondalık işareti seçilir. Böylece baştaki sıfırlar, Türkçe harfler ve netler bozulmaz.</p><p class="bb-meta">Güncelleme: <time datetime="2026-12-26">26.12.2026</time> · 5 dk okuma</p></div></section>
+    <div class="ba-container ba-narrow">
+    <section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>Sonuçlara Excel’de bakacaksanız XLSX, başka bir yazılıma vereceksiniz ve o istiyorsa CSV seçin.</li>
+<li>Öğrenci numarası sütununu her zaman metin olarak alın.</li>
+<li>Türkçe harfler bozuk çıkıyorsa dosyayı UTF-8 ya da Windows-1254 seçerek yeniden açın.</li>
+<li>Bütün bilgiler tek sütunda duruyorsa ayraç yanlıştır; noktalı virgül ile virgülü deneyin.</li>
+<li>İlk iş olarak öğrenci sayısını ve birkaç öğrencinin netini okuma programıyla karşılaştırın.</li>
+</ul></section>
+    <nav class="bb-toc" aria-labelledby="h-toc"><h2 id="h-toc">Bu sayfada</h2><ol>
+      <li><a href="#b1">XLSX mi CSV mi seçilmeli?</a></li>
+      <li><a href="#b2">Dışa aktarılan tabloda hangi sütunlar olmalı?</a></li>
+      <li><a href="#b3">CSV dosyası Excel’de doğru nasıl açılır?</a></li>
+      <li><a href="#b4">Excel öğrenci numarasındaki sıfırları neden siler?</a></li>
+      <li><a href="#b5">Netler ve şubeler neden tarihe dönüşür?</a></li>
+      <li><a href="#b6">Sık görülen aktarım hataları nelerdir?</a></li>
+      <li><a href="#b7">Dosyayı paylaşırken neye dikkat edilmeli?</a></li>
+      <li><a href="#b8">4D1A Optik Okuma’dan hangi dosyalar alınır?</a></li>
+      <li><a href="#sss">Sık sorulan sorular</a></li>
+      <li><a href="#b9">Kaynaklar</a></li>
+    </ol></nav>
+    <article class="ba-content">
+<h2 id="b1">XLSX mi CSV mi seçilmeli?</h2>
+<p>İnsan okuyacaksa XLSX, yazılım okuyacaksa o yazılımın istediği biçim seçilmelidir. XLSX hücrenin metin mi sayı mı olduğunu dosyada saklar. CSV ise düz metindir; hangi sütunun numara, hangisinin sayı olduğunu açan program tahmin eder.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Özellik</th><th>XLSX</th><th>CSV</th><th>TXT / DAT</th></tr></thead><tbody>
+<tr><td>Hücre türünü saklar</td><td>Evet</td><td>Hayır</td><td>Hayır</td></tr>
+<tr><td>Birden çok sayfa</td><td>Olur</td><td>Olmaz</td><td>Olmaz</td></tr>
+<tr><td>Alanlar nasıl ayrılır</td><td>Hücrelerle</td><td>Noktalı virgül ya da virgülle</td><td>Çoğunlukla sütun yeriyle</td></tr>
+<tr><td>Uygun olduğu iş</td><td>Liste, süzme, yazdırma</td><td>Yazılımlar arası tablo aktarımı</td><td>Sabit sütun bekleyen kurum yazılımları</td></tr>
+</tbody></table></div>
+<p>Kurum yazılımınız sabit sütunlu dosya istiyorsa <a href="../optik-okuma-txt-dat-dosyasi/">TXT ve DAT dosyasının satır düzeni</a> yazısına geçin.</p>
+<h2 id="b2">Dışa aktarılan tabloda hangi sütunlar olmalı?</h2>
+<p>Bir sonuç tablosunda en az öğrenci numarası, ad soyad, şube, kitapçık türü ve her ders için doğru, yanlış, boş ve net bulunmalıdır. Toplam net ve sıra bunlara eklenir. Soru bazında inceleme yapacaksanız verilen cevapları da ayrı bir sayfada ya da dosyada alın.</p>
+<ul>
+<li>Her satırda tek öğrenci olsun; şube adlarını ara başlık olarak değil, ayrı sütun olarak yazın.</li>
+<li>Başlık tek satırda dursun ve birleştirilmiş hücre kullanılmasın; süzgeç ve özet tablo bu düzende çalışır.</li>
+<li>Dosya adına sınavın adını ve tarihini yazın.</li>
+</ul>
+<h2 id="b3">CSV dosyası Excel’de doğru nasıl açılır?</h2>
+<p>CSV dosyasını doğru açmanın yolu, Excel’e ayracı, kodlamayı ve sütun türlerini sizin söylemenizdir. Menü adları sürüme göre biraz değişebilir.</p>
+<ol class="bb-adim" data-ad="Optik okuma CSV dosyasını Excel’de açma">
+<li><strong>Boş kitap açın.</strong> Dosyayı çift tıklamayın; önce Excel’de boş bir çalışma kitabı açın.</li>
+<li><strong>Dosyayı veri olarak alın.</strong> Veri sekmesinde metin ya da CSV’den alma seçeneğiyle dosyayı seçin.</li>
+<li><strong>Kodlamayı ayarlayın.</strong> Önizlemede ş, ğ ve İ harflerine bakın; bozuksa dosya kaynağını UTF-8 ya da Türkçe (Windows) olarak değiştirin.</li>
+<li><strong>Ayracı seçin.</strong> Bilgiler ayrı sütunlara bölünene kadar noktalı virgül, virgül ya da sekmeyi deneyin.</li>
+<li><strong>Numarayı metin yapın.</strong> Verileri dönüştürme ekranında öğrenci numarası sütununun türünü metin seçin, sonra yükleyin.</li>
+<li><strong>Denetleyin.</strong> Satır sayısını ve birkaç öğrencinin netini okuma programındaki ekranla karşılaştırın.</li>
+</ol>
+<h2 id="b4">Excel öğrenci numarasındaki sıfırları neden siler?</h2>
+<p>Excel, yalnız rakamdan oluşan değeri sayı sayar ve sayının başındaki sıfırları kaldırır. 00412 numarası bu yüzden 412 olur. Microsoft’un açıklamasına göre sayılarda en çok 15 anlamlı basamak tutulur; daha uzun değerlerin sonraki basamakları sıfıra döner. Çözüm, sütunu içe alırken metin seçmektir. Sonradan “00000” gibi bir biçim vermek görünüşü düzeltir, silinen bilgiyi geri getirmez.</p>
+<p>Bu küçük fark, iki listeyi birleştirirken önem kazanır: bir tabloda metin olan 00412 ile ötekinde sayı olan 412 Excel için aynı değildir ve arama formülleri eşleşme bulamaz. <a href="../ogrenci-listesi-ve-numara-eslestirme/">Öğrenci listesi ve numara eşleştirme</a> yazısı bu konuyu ayrıntılı anlatır.</p>
+<h2 id="b5">Netler ve şubeler neden tarihe dönüşür?</h2>
+<p>Excel, tarihe benzeyen metni kendiliğinden tarihe çevirebilir. Türkçe bölge ayarında ondalık işareti virgüldür ve nokta tarih ayırıcı olarak kullanılır; “12.5” biçiminde yazılmış bir net 12 Mayıs diye yorumlanabilir. “9/1” biçimindeki şube adı da aynı tehlikeyi taşır.</p>
+<ul>
+<li>Türkçe Excel için neti virgülle yazdırın: 12,50.</li>
+<li>Program yalnız nokta veriyorsa içe alırken sütunun ondalık işaretini ya da yerel ayarını belirtin.</li>
+<li>Şubeyi “9-A” gibi harfli yazın ve sütunu metin olarak alın.</li>
+</ul>
+<div class="rh-note">Tarihe dönmüş bir hücrenin biçimini sayıya çevirmek eski neti geri getirmez; ortaya büyük bir gün sayısı çıkar. Özgün dosyayı yeniden içe alın.</div>
+<h2 id="b6">Sık görülen aktarım hataları nelerdir?</h2>
+<p>Aktarım hatalarının çoğu dosyanın kendisinden değil, açılırken yapılan yanlış tahminden doğar.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Görülen</th><th>Neden</th><th>Çözüm</th></tr></thead><tbody>
+<tr><td>Åž, ÄŸ gibi işaretler</td><td>UTF-8 dosya başka kodlamayla açılmış</td><td>Dosyayı UTF-8 seçerek yeniden alın</td></tr>
+<tr><td>Her şey A sütununda</td><td>Ayraç bölge ayarıyla uyuşmuyor</td><td>İçe alırken ayracı elle seçin</td></tr>
+<tr><td>1,23E+15 gibi numara</td><td>Uzun numara sayı sanılmış</td><td>Sütunu metin olarak alın</td></tr>
+<tr><td>Satır sayısı öğrenciden fazla</td><td>Aynı kâğıt iki kez okunmuş ya da numara yanlış kodlanmış</td><td>Yinelenen numaraları süzüp kâğıda bakın</td></tr>
+<tr><td>Satır sayısı öğrenciden az</td><td>Sınava girmeyen ya da okunmamış kâğıt var</td><td>Yoklama listesiyle karşılaştırın</td></tr>
+</tbody></table></div>
+<h2 id="b7">Dosyayı paylaşırken neye dikkat edilmeli?</h2>
+<p>Sonuç dosyası öğrencinin adını ve başarısını birlikte taşıdığı için kişisel veri içerir. Yalnız işi gereği ihtiyacı olanla paylaşın, gereksiz sütunları (telefon, kimlik numarası gibi) çıkarın ve herkesin gördüğü gruplara bütün listenin dosyasını koymayın. Öğretmene kendi şubesinin dosyasını vermek çoğu zaman yeterlidir.</p>
+<h2 id="b8">4D1A Optik Okuma’dan hangi dosyalar alınır?</h2>
+<p><a href="../../">4D1A Optik Okuma</a> kurum paneli, sonuçları Excel, CSV ve sütun düzeni ayarlanabilen TXT/DAT olarak verir; kâğıtlar ve sonuçlar bilgisayarınızda işlenir.</p>
+<h2 id="sss">Sık sorulan sorular</h2>
+<div class="ba-faq">
+<details><summary>CSV dosyasında Türkçe karakterler neden bozuk çıkıyor?</summary><p>Excel dosyanın harf kodlamasını yanlış tahmin ettiği için bozuk çıkar. Microsoft’a göre UTF-8 CSV, başında BOM denen işaretle kaydedilmişse düzgün açılır. İşaret yoksa dosyayı Veri sekmesinden alıp kodlamayı UTF-8 seçin.</p></details>
+<details><summary>CSV’yi Excel’de açıp kaydetmek dosyayı bozar mı?</summary><p>Bozabilir. Excel açarken numaradaki sıfırları silmiş ya da neti tarihe çevirmişse, kaydettiğinizde bu yanlış değerler dosyaya yazılır. Kurum yazılımına gidecek CSV’yi Excel’de kaydetmeden aktarın ve düzenleme için ayrı bir kopya kullanın.</p></details>
+<details><summary>Birden çok sınavın sonucu tek Excel dosyasında nasıl toplanır?</summary><p>Her sınavı aynı sütun düzeniyle alt alta ekleyin, başa sınav adı ve tarih sütunları koyun. Öğrenciyi ada göre değil numaraya göre izleyin. Bu düzende özet tabloyla her öğrencinin sınavlara göre neti yan yana getirilebilir.</p></details>
+<details><summary>CSV’de ayraç virgül mü noktalı virgül mü olmalı?</summary><p>Türkçe bölge ayarında ondalık işareti virgül olduğu için noktalı virgül daha güvenlidir; 12,50 gibi bir net ikiye bölünmez. Dosyayı alacak yazılım başka bir ayraç istiyorsa onu kullanın ve virgül içeren değerleri çift tırnağa alın.</p></details>
+</div>
+<h2 id="b9">Kaynaklar</h2>
+<ul class="bb-src"><li><a href="https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers" rel="noopener">Microsoft Destek, Baştaki sıfırları ve büyük sayıları tutma</a></li><li><a href="https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032" rel="noopener">Microsoft Destek, UTF-8 CSV dosyalarını Excel'de doğru açma (İngilizce)</a></li><li><a href="https://support.microsoft.com/en-us/excel/text-import-wizard" rel="noopener">Microsoft Destek, Metin İçeri Aktarma Sihirbazı (İngilizce)</a></li></ul>
+    </article>
+    <aside class="ob-program" aria-label="Program">
+      <strong>4D1A Optik Okuma programı</strong>
+      <p>Dershane, kurs ve okullar için hazırlanan program cevap kâğıtlarını kendi bilgisayarınızda okur; kâğıt görüntüleri dışarı gönderilmez. Güncel durumu ve kullanımı program sayfasında bulabilirsiniz.</p>
+      <a class="ob-dugme" href="../../">Program sayfasına git</a>
+    </aside>
+    <section aria-labelledby="h-ilgili">
+      <h2 id="h-ilgili">İlgili yazılar</h2>
+      <ul class="bb-cards">
+        <li><a href="../ogrenci-listesi-ve-numara-eslestirme/"><strong>Öğrenci listesi ve numara eşleştirme</strong><span>Optik okumada kâğıt, öğrenci numarasıyla listedeki kişiye bağlanır. Excel listesi nasıl hazırlanır, eşleşmeyen numara nasıl bulunup düzeltilir?</span></a></li>
+        <li><a href="../optik-okuma-txt-dat-dosyasi/"><strong>TXT ve DAT dosyası, sabit genişlikli düzen</strong><span>Optik okuma TXT ve DAT dosyasında her satır bir öğrencidir; numara, ad, kitapçık ve cevaplar hep aynı sütunda durur. Örnek düzen ve sık hatalar.</span></a></li>
+        <li><a href="../veliye-deneme-sonucu-nasil-anlatilir/"><strong>Veliye sonuç nasıl anlatılır?</strong><span>Veliye önce öğrencinin iyi yaptığı ders, sonra tek bir öncelikli konu ve iki haftalık plan anlatılır. Görüşme adımları, örnek cümleler ve veli mesajı.</span></a></li>
+        <li><a href="../ogrenci-verisi-kvkk-saklama-bulut/"><strong>Öğrenci verisinde saklama süresi ve bulut</strong><span>Cevap kâğıdı ve sınav sonucu ne kadar saklanır, bulutta mı bilgisayarda mı işlenmeli? Dershane ve kurslar için KVKK yükümlülükleri ve kontrol listesi.</span></a></li>
+        <li><a href="../sube-karsilastirmasi-nasil-yapilir/"><strong>Şube karşılaştırması</strong><span>Şubeler aynı sınavda ortalama net, medyan ve standart sapmayla karşılaştırılır. Küçük fark çoğu zaman rastlantıdır; anlamlı farkı örnekle görün.</span></a></li>
+        <li><a href="../sinav-sonucu-panoya-asilir-mi/"><strong>Sonuç listesi panoya asılır mı?</strong><span>Öğrenci adı ve neti herkese açık listede paylaşılabilir mi? KVKK ve Kurul kararları ışığında pano, mesaj grubu ve web sitesi için daha güvenli yollar.</span></a></li>
+      </ul>
+      <p><a href="../">Bilgi bankasının tamamı</a></p>
+    </section>
+    </div>
+  </main>
+
+  <footer class="ba-footer">
+    <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ba-container ba-footer-grid">
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın projesi; kodu GitHub'da incelenebilir.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../../pdf-bol/">PDF Böl</a></li><li><a href="../../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../../../resim-kucult/">Resim Küçült</a></li><li><a href="../../../">Tüm araçlar</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../../hakkimizda/">Hakkımızda</a></li><li><a href="../../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
+  </footer>
+  <script type="module" src="../../../assets/js/pwa.js"></script>
+  <script type="module" src="../../../assets/js/motion.js"></script>
+</body>
+</html>

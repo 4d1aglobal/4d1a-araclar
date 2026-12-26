@@ -49,7 +49,7 @@ test.describe('Hoparlör ve Kulaklık Testi', () => {
     await page.goto(URL);
     await expect(page.locator('h1')).toContainText('Hoparlör ve Kulaklık Testi');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
-    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
+    await expect(page.locator('.ba-logo img[alt^="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     for (const s of ['a', 'b', 'c']) expect(await page.locator(`.ba-ad[data-slot="hoparlor-test-${s}"]`).count()).toBe(1);
     expect(await page.locator('.ba-ad').count()).toBe(3);
@@ -66,7 +66,7 @@ test.describe('Hoparlör ve Kulaklık Testi', () => {
     await expect(page.locator('#h-sweep')).toContainText('Frekans taraması');
     await expect(page.locator('.ba-tool')).toContainText('donanım testidir, işitme testi değildir');
 
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)));
+    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(ld.map((x) => x['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
     expect(ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length).toBeGreaterThanOrEqual(7);
 

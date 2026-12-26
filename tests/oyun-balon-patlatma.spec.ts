@@ -55,7 +55,7 @@ test.describe('Balon Patlatma', () => {
     expect(adA.y).toBeGreaterThanOrEqual(gameBox.y + gameBox.height + 32);
 
     // JSON-LD geçerli, SSS sayısı ≥ 6
-    const ld = await page.locator('script[type="application/ld+json"]').textContent();
+    const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
     const graph = JSON.parse(ld!)['@graph'];
     expect(graph.find((n: any) => n['@type'] === 'FAQPage').mainEntity.length).toBeGreaterThanOrEqual(6);
     expect(graph.find((n: any) => n['@type'] === 'VideoGame').applicationCategory).toBe('Game');

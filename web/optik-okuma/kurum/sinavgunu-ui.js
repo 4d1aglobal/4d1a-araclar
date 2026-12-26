@@ -70,10 +70,10 @@ async function tutanak() {
   w.foot = 'Tutanak 4D1A Optik Okuma ile bu bilgisayarda hazırlandı. Girmeyen öğrencinin satırına "girmedi" yazın.';
   plan.salonlar.forEach((h, hi) => {
     const list = seats.filter(([, a]) => a[0] === hi).map(([no, a]) => ({ no, sira: a[1], L: a[2], st: byNo.get(String(no)) || { ad: '', sinif: '' } })).sort((a, b) => a.sira - b.sira || coll.compare(a.no, b.no));
-    w.head = () => { w.text(kurum.ad || '', w.M, w.y - 10, { size: 8, color: w.C.mute }); w.text(`${h.ad} · ${title}`, w.W - w.M, w.y - 10, { size: 8, color: w.C.mute, align: 'right' }); w.y -= 18; };
+    w.head = () => { w.band(kurum.ad || '', `${h.ad} · ${title}`); w.y -= 18; };
     w.page();
-    w.y -= 12; w.text(`${h.ad} yoklama tutanağı`, w.M, w.y, { size: 14, bold: true, color: w.C.acc });
-    w.y -= 14; w.text(`${title} · ${list.length} öğrenci${kit ? ' · kitapçıklar sıra numarasına göre dağıtılır' : ''}`, w.M, w.y, { size: 9, color: w.C.mute }); w.y -= 8; w.rule(w.y, w.C.acc, 1); w.y -= 6;
+    w.y -= 12; w.text(`${h.ad} yoklama tutanağı`, w.M, w.y, { size: 14, min: 10, bold: true, color: w.C.acc });
+    w.y -= 14; w.text(`${list.length} öğrenci · ${title}${kit ? ' · kitapçıklar sıra numarasına göre dağıtılır' : ''}`, w.M, w.y, { size: 9, color: w.C.mute }); w.y -= 8; w.rule(w.y, w.C.acc, 1); w.y -= 6;
     w.table([{ t: 'Sıra', w: 1, align: 'right' }, { t: 'No', w: 1.6 }, { t: 'Ad soyad', w: 5 }, { t: 'Şube', w: 1.5 }, ...(kit ? [{ t: 'Kitapçık', w: 1.4 }] : []), { t: 'İmza', w: 3.5 }],
       list.map((x) => [x.sira, x.no, x.st.ad || '', x.st.sinif || '', ...(kit ? [x.L || ''] : []), '']), { rh: 21, size: 9 });
     w.need(150);

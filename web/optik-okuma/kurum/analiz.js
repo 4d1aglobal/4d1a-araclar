@@ -133,10 +133,16 @@ export function evaluate(exam, r, P) {
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
   // MEB ve ÖSYM uygulaması (rule 'olcekle'): iptal edilen soru değerlendirme dışı kalır, testin kalan sorularının değeri
   // yeniden hesaplanır. Puana giren net, testin soru sayısı / geçerli soru sayısı oranıyla ölçeklenir.
-  const nets = {};
+  // Aynı kodlu dersler tek testtir (ders ders TYT'de Tarih, Coğrafya, Felsefe ve Din, Sosyal Bilimler testidir): oran testin bütününden bulunur.
+  const nets = {}, test = {};
   secs.forEach((x, i) => {
     if (!x.code) return;
-    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = sec.to - sec.from + 1, gec = ks.split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
+    const sec = exam.sections[i], T = test[x.code] || (test[x.code] = { tot: 0, gec: 0 });
+    T.tot += sec.to - sec.from + 1; T.gec += key.slice(sec.from - 1, sec.to).split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
+  });
+  secs.forEach((x) => {
+    if (!x.code) return;
+    const { tot, gec } = test[x.code];
     const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
     x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
   });
@@ -358,7 +364,7 @@ export function progressOf(no, examRows) {
 
 const ascii = (s) => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c])).replace(/[^a-z0-9]+/g, ' ').trim();
 /** Öğrenci listesi başlığındaki sütunların yerleri (-1: yok). */
-function studentColumns(row) {
+export function studentColumns(row) {
   const H = Array.from(row || [], ascii), find = (re, not) => H.findIndex((h) => re.test(h) && !(not && not.test(h)));
   const baska = /veli|okul|anne|baba|adres|ogretmen/;
   const tel = /(^| )(tel|telefon|telefonu|gsm|cep)( |$)/, veliTel = H.findIndex((h) => /veli/.test(h) && tel.test(h));
@@ -474,6 +480,17 @@ export const SAME_SHEET = 0.9;
 /** Şube süzgeci. Şube seçilmediyse yıl devrinde mezun olanlar dışarıda kalır; "Mezun 2026" gibi bir şube seçilirse gelirler. */
 export const inClass = (students, sinif) => students.filter((s) => (sinif ? s.sinif === sinif : !s.mezun));
 
+/** Şubenin sınıf düzeyi: "8-A" → "8", "12 SAY A" → "12"; sayıyla başlamayan şubede ''. */
+export const gradeOf = (sinif) => (/^\s*(\d{1,2})(?!\d)/.exec(sinif || '') || ['', ''])[1];
+/**
+ * Sınava hiçbir öğrencisi girmemiş sınıf düzeyleri (8. sınıfın LGS'sinde 12'ler "girmedi" sayılmaz). Şube seçiliyse ya da
+ * girenlerin düzeyi belli değilse boş döner. rows: sonuçlar (sinif alanıyla).
+ */
+export function otherLevels(students, rows, sinif = '') {
+  const giren = new Set(rows.map((r) => gradeOf(r.sinif)).filter(Boolean));
+  return sinif || !giren.size ? new Set() : new Set(inClass(students, '').map((s) => gradeOf(s.sinif)).filter((g) => g && !giren.has(g)));
+}
+
 /** Sınava girmeyen öğrenciler: listede olup sonucu bulunmayanlar (şube süzgeciyle; mezunlar sayılmaz). */
 export function absentees(students, rows, sinif = '') {
   const has = new Set(rows.map((r) => r.no));
@@ -558,4 +575,24 @@ export function ayniEslesmemis(kayitNo, kayitCevap, yeniNo, yeniCevap) {
   for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false;
   if (String(yeniCevap || '').replace(/ /g, '').length < 10) return false;
   return sameSheet(kayitCevap, yeniCevap) >= 0.98;
+}
+
+/**
+ * Elle yazılan ya da yapıştırılan cevap anahtarını okur. "ABCD…", "1-A 2-B", "1) A" ve alt alta yazılmış anahtarlar olur.
+ * Tanınmayan harf ve işaretler (F, X, *) sessizce atılmaz: atılsa sonraki bütün cevaplar bir soru kayardı; yerine boş (-) konur.
+ * Döner: { key, atlanan: [boş bırakılan işaretler] }
+ */
+export function parseKey(text) {
+  const t = String(text || '').toUpperCase().replace(/[–—_]/g, '-'), atlanan = [];
+  const cev = (c) => { if (/[A-E-]/.test(c)) return c; atlanan.push(c); return '-'; };
+  // numaralı yazım: her numaranın yanında en çok bir harf
+  const num = Array.from(t.matchAll(/(\d{1,3})\s*[-.):=]*\s*(\p{L}|\*)?/gu)), harf = (t.match(/\p{L}|\*/gu) || []).length;
+  const dolu = num.filter((m) => m[2]).length;
+  if (dolu && dolu === harf && num.every((m) => +m[1] >= 1 && +m[1] <= 200)) {
+    const key = []; for (const m of num) key[+m[1] - 1] = m[2] ? cev(m[2]) : '-';
+    return { key: Array.from(key, (c) => c || '-').join(''), atlanan };
+  }
+  // düz yazım: satır başındaki "Türkçe:" gibi etiketler, numaralar ve ayraçlar atılır
+  const duz = t.split(/\r?\n/).map((l) => l.replace(/^[^:]*[F-Z\u0080-\uFFFF][^:]*:/, '')).join('').replace(/[\d\s.,;:/|()=]/g, '');
+  return { key: Array.from(duz, cev).join(''), atlanan };
 }

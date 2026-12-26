@@ -336,7 +336,7 @@ test.describe('SQL Biçimlendirici', () => {
     await expect(page.locator('.ba-ad')).toHaveCount(3);
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     await expect(page.locator('.ba-tool + .ba-ad[data-slot="sql-bicimlendir-a"]')).toHaveCount(1);
-    const lds = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((s) => JSON.parse(s));
+    const lds = (await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"')).map((s) => JSON.parse(s));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBe(await page.locator('.ba-faq details').count());
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/sql-bicimlendir/');

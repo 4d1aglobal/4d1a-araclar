@@ -246,8 +246,10 @@ function homography(src, dst) {
 function project(H, x, y) { var d = H[6] * x + H[7] * y + 1; return [(H[0] * x + H[1] * y + H[2]) / d, (H[3] * x + H[4] * y + H[5]) / d]; }
 
 function Sampler(g, w, h, H) {
+  // project() ile aynı hesap; milyonlarca kez çağrıldığı için dizi oluşturmadan yazılmıştır
+  var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], u = H[6], v = H[7];
   function px(x, y) {
-    var p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]);
+    var z = u * x + v * y + 1, ix = Math.round((a * x + b * y + c) / z), iy = Math.round((d * x + e * y + f) / z);
     return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 255 : g[iy * w + ix];
   }
   return {
@@ -443,15 +445,18 @@ function alignMarks(at, rows, pitch, r, seed, known) {
     for (j = 0; j < v.length; j++) { c += v[j][1]; if (c >= t / 2) return v[j][0]; }
     return 0;
   }
+  // pencere içindeki örnek noktaları her yuvarlakta aynıdır
+  var ox = [], oy = [], dx, dy;
+  for (dy = -win; dy <= win + 1e-9; dy += st) for (dx = -win; dx <= win + 1e-9; dx += st) if (dx * dx + dy * dy <= win * win) { ox.push(dx); oy.push(dy); }
+  var m = ox.length, val = new Float64Array(m), sorted = new Float64Array(m);
   for (it = 0; it < 4; it++) {
     var obs = rows.map(function (row, ri) {
       return row.map(function (c) {
-        var s = 0, sx = 0, sy = 0, m = 0, v = [];
-        for (var dy = -win; dy <= win + 1e-9; dy += st) for (var dx = -win; dx <= win + 1e-9; dx += st) {
-          if (dx * dx + dy * dy <= win * win) v.push([dx, dy, at(c[0] + off[ri][0] + dx, c[1] + off[ri][1] + dy)]);
-        }
-        var bg = v.map(function (p) { return p[2]; }).sort(function (a, b) { return a - b; })[Math.floor(v.length * 0.2)] + 0.05; // yuvarlağın dışındaki kâğıt
-        v.forEach(function (p) { var d = p[2] - bg; m++; if (d > 0) { s += d; sx += d * p[0]; sy += d * p[1]; } });
+        var s = 0, sx = 0, sy = 0, j, d, x = c[0] + off[ri][0], y = c[1] + off[ri][1];
+        for (j = 0; j < m; j++) val[j] = at(x + ox[j], y + oy[j]);
+        sorted.set(val); sorted.sort();
+        var bg = sorted[Math.floor(m * 0.2)] + 0.05; // yuvarlağın dışındaki kâğıt
+        for (j = 0; j < m; j++) { d = val[j] - bg; if (d > 0) { s += d; sx += d * ox[j]; sy += d * oy[j]; } }
         return s / m > 0.04 ? [sx / s, sy / s, s / m] : null;
       });
     });
