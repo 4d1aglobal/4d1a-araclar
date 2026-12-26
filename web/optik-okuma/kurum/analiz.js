@@ -133,10 +133,16 @@ export function evaluate(exam, r, P) {
   const secs = (exam.sections || []).length ? exam.sections.map((sec) => scoreRule(ans.slice(sec.from - 1, sec.to), key.slice(sec.from - 1, sec.to), exam.penalty, rule)).map((x, i) => ({ ...x, name: exam.sections[i].name, code: exam.sections[i].code || '' })) : [];
   // MEB ve ÖSYM uygulaması (rule 'olcekle'): iptal edilen soru değerlendirme dışı kalır, testin kalan sorularının değeri
   // yeniden hesaplanır. Puana giren net, testin soru sayısı / geçerli soru sayısı oranıyla ölçeklenir.
-  const nets = {};
+  // Aynı kodlu dersler tek testtir (ders ders TYT'de Tarih, Coğrafya, Felsefe ve Din, Sosyal Bilimler testidir): oran testin bütününden bulunur.
+  const nets = {}, test = {};
   secs.forEach((x, i) => {
     if (!x.code) return;
-    const sec = exam.sections[i], ks = key.slice(sec.from - 1, sec.to), tot = sec.to - sec.from + 1, gec = ks.split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
+    const sec = exam.sections[i], T = test[x.code] || (test[x.code] = { tot: 0, gec: 0 });
+    T.tot += sec.to - sec.from + 1; T.gec += key.slice(sec.from - 1, sec.to).split('').filter((c) => LET.includes(c)).length; // anahtarı boş ya da eksik soru da iptal gibi ölçeklenir
+  });
+  secs.forEach((x) => {
+    if (!x.code) return;
+    const { tot, gec } = test[x.code];
     const f = rule === 'olcekle' && gec > 0 && gec < tot ? tot / gec : 1;
     x.netPuan = x.net * f; nets[x.code] = (nets[x.code] || 0) + x.net * f;
   });

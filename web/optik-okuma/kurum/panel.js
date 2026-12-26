@@ -16,6 +16,7 @@ import { reportData, parentLink, reportsPdf } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { toggleBreakdown, shrinkImage, sheetGeo } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
+import { fillTemplates, showTemplateNote } from './sablon-ui.js';
 import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { parseQuestions, nextAnonNo } from './anket.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
@@ -234,7 +235,7 @@ $('st-export').addEventListener('click', () => {
 });
 
 /* ---------- sınavlar ---------- */
-for (const t of TEMPLATES) $('ex-tpl').add(new Option(t.ad, t.id));
+fillTemplates($('ex-tpl'));
 for (const [id, t] of Object.entries(SCORE_TYPES)) $('ex-score').add(new Option(t.ad, id));
 let editingExam = null, resultCounts = new Map();
 const examLabel = (x) => `${x.ad}${x.tarih ? ' · ' + new Date(x.tarih).toLocaleDateString('tr-TR') : ''}`;
@@ -294,6 +295,7 @@ function yaziliInfo() {
 }
 $('ex-yazili').addEventListener('input', yaziliInfo); $('ex-testmax').addEventListener('input', yaziliInfo);
 function examFormInfo() {
+  showTemplateNote($('ex-tpl'));
   yaziliInfo();
   const an = $('ex-anket').checked; $('ex-anket-field').hidden = $('ex-olcek-field').hidden = !an;
   if (an) { const qs = parseQuestions($('ex-anket-sorular').value); if (qs.length >= 5) $('ex-n').value = String(qs.length); $('ex-anket-info').textContent = qs.length ? `${qs.length} soru.${qs.length < 5 ? ' Optik form en az 5 soruluk; eksik sorular boş kalır.' : ''} Öğrenciler kişiye özel olmayan boş formu kullanır; numara alanı boş bırakılır.` : 'Soruları yazın.'; }
