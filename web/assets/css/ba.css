@@ -41,6 +41,10 @@
   --ba-success-soft: #e3f5ee;
   --ba-danger: #be123c;
   --ba-danger-soft: #fde8ee;
+  --ba-on-primary: #ffffff; /* birincil renk zemininin üstündeki yazı */
+  --ba-warn: #8a4b00;
+  --ba-warn-soft: #fff6e0;
+  --ba-warn-border: #d08a00;
   --ba-cmyk-c: #2563eb;
   --ba-cmyk-m: #e11d48;
   --ba-cmyk-y: #f59e0b;
@@ -109,6 +113,10 @@
     --ba-success-soft: #17301f;
     --ba-danger: #ff8a80;
     --ba-danger-soft: #3a1a18;
+    --ba-on-primary: #0b1330;
+    --ba-warn: #f0b35a;
+    --ba-warn-soft: #33260a;
+    --ba-warn-border: #a87a2a;
     --ba-shadow-card: 0 1px 2px rgba(0, 0, 0, .4);
     --ba-shadow-hover: 0 10px 26px rgba(0, 0, 0, .45);
     --ba-shadow-pop: 0 18px 44px rgba(0, 0, 0, .5);
@@ -132,6 +140,10 @@
   --ba-success-soft: #17301f;
   --ba-danger: #ff8a80;
   --ba-danger-soft: #3a1a18;
+  --ba-on-primary: #0b1330;
+  --ba-warn: #f0b35a;
+  --ba-warn-soft: #33260a;
+  --ba-warn-border: #a87a2a;
   --ba-shadow-card: 0 1px 2px rgba(0, 0, 0, .4);
   --ba-shadow-hover: 0 10px 26px rgba(0, 0, 0, .45);
   --ba-shadow-pop: 0 18px 44px rgba(0, 0, 0, .5);
@@ -779,3 +791,8 @@ main section[data-category]:nth-of-type(6n) { --cat: var(--ba-tint-6); }
 /* Koyu başlık bandının dışında, açık zeminde duran konum satırı (ör. doğruluk kiti) — kontrast AA */
 .ba-tool > .ba-crumb a { color: var(--ba-primary); }
 .ba-tool > .ba-crumb a:hover { color: var(--ba-primary-strong); }
+/* Koyu görünümde tarayıcının varsayılan yer tutucu grisi okunmuyordu — kontrast AA */
+.ba-field ::placeholder { color: var(--ba-text-muted); opacity: 1; }
+/* Dosya düğmeleri: gizli dosya girişi klavyeyle odaklanınca halka görünen düğmede çıkar */
+.ba-btn:has(+ input[type="file"]:focus-visible) { outline: 2px solid var(--ba-primary); outline-offset: 3px; }
+.ba-note:empty { display: none; }

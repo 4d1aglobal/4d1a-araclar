@@ -9,7 +9,13 @@ const PRIOR = 0.1; // bir yuvarlak aralığı kaymanın satır başına bedeli
 const POOL = 2; // kıvrımda aynı satırın yuvarlakları da birbirine göre kayar: her yuvarlağa ± 2 h pay
 const VISIBLE = 0.01; // bunun altında çember taramada görünmüyor sayılır
 
-const rank = (v, q) => Array.from(v).sort((p, t) => p - t)[Math.floor((v.length - 1) * q)];
+const rank = (v, q) => Float64Array.from(v).sort()[Math.floor((v.length - 1) * q)];
+/** rank(cells.map(f), q) değeri top'tan büyükse onu, değilse top'u döner; geçemeyeceği anlaşılınca kalanı hesaplamaz. */
+const rankOver = (cells, q, f, top) => {
+  const n = cells.length, k = Math.floor((n - 1) * q), v = new Float64Array(n); let low = 0;
+  for (let i = 0; i < n; i++) { v[i] = f(cells[i]); if (!(v[i] > top) && ++low > k) return top; }
+  return v.sort()[k];
+};
 
 /**
  * at(x, y): koyuluk 0–1; rows: satır × yuvarlak merkezleri; pitch: en yakın iki yuvarlağın aralığı; r: çember yarıçapı
@@ -38,7 +44,11 @@ export function trackRings(at, rows, pitch, r, seed, guess, known) {
     }
   };
   const contrast = (im, p) => {
-    for (let y = 0; y < 8; y++) { let e = 0; for (let z = 0; z < 8; z++) e += im[p + ring[y * 8 + z]]; for (let z = 0; z < 4; z++) e -= 2 * im[p + out[y * 4 + z]]; sec[y] = e; }
+    for (let y = 0; y < 8; y++) {
+      const a = y * 8, b = y * 4;
+      sec[y] = im[p + ring[a]] + im[p + ring[a + 1]] + im[p + ring[a + 2]] + im[p + ring[a + 3]] + im[p + ring[a + 4]] + im[p + ring[a + 5]] + im[p + ring[a + 6]] + im[p + ring[a + 7]]
+        - 2 * im[p + out[b]] - 2 * im[p + out[b + 1]] - 2 * im[p + out[b + 2]] - 2 * im[p + out[b + 3]];
+    }
     let t = 0;
     for (let z = 0; z < 4; z++) { let lo = z; for (let y = z + 1; y < 8; y++) if (sec[y] < sec[lo]) lo = y; const e = sec[lo]; sec[lo] = sec[z]; sec[z] = e; t += e; }
     return t / 32;
@@ -81,7 +91,7 @@ export function trackRings(at, rows, pitch, r, seed, guess, known) {
   const soft = new Float32Array(W * H);
   for (let b = 1; b < H - 1; b++) for (let a = 1; a < W - 1; a++) { const q = b * W + a; soft[q] = (sharp[q - W - 1] + sharp[q - W] + sharp[q - W + 1] + sharp[q - 1] + sharp[q] + sharp[q + 1] + sharp[q + W - 1] + sharp[q + W] + sharp[q + W + 1]) / 9; }
   const parts = [0, 0.25, 0.5, 0.75, 1].map((z) => { const s = Math.floor((n - 3) * z); return pos.slice(s, s + 3).flat(); });
-  const common = (cells) => { let top = 0; for (let b = -RANGE; b <= RANGE; b++) for (let a = -RANGE; a <= RANGE; a++) top = Math.max(top, rank(cells.map((p) => contrast(soft, p + b * STEP * W + a * STEP)), 0.4)); return top; };
+  const common = (cells) => { let top = 0; for (let b = -RANGE; b <= RANGE; b++) for (let a = -RANGE; a <= RANGE; a++) { const e = b * STEP * W + a * STEP; top = rankOver(cells, 0.4, (p) => contrast(soft, p + e), top); } return top; };
   let R = r, best = 0;
   for (const rr of radii) { circle(rr); const t = parts.reduce((s, c) => s + common(c), 0); if (t > best) { best = t; R = rr; } }
   circle(R); // hiç bulunamadıysa verilen yarıçapla denenir
@@ -89,10 +99,10 @@ export function trackRings(at, rows, pitch, r, seed, guess, known) {
   // bütün alanın çember resmi ve onun ± POOL h içindeki en iyi değerleri
   const raw = new Float32Array(W * H), g = Math.ceil((R + pitch * 0.12) / h) + 1;
   for (let b = g; b < H - g; b++) for (let a = g; a < W - g; a++) raw[b * W + a] = contrast(sharp, b * W + a);
-  const widen = (src, step) => { const t = new Float32Array(W * H); for (let z = POOL * step; z < src.length - POOL * step; z++) { let u = src[z]; for (let k = 1; k <= POOL; k++) u = Math.max(u, src[z - k * step], src[z + k * step]); t[z] = u; } return t; };
+  const widen = (src, step) => { const t = new Float32Array(W * H); for (let z = POOL * step; z < src.length - POOL * step; z++) { let u = src[z]; for (let k = step; k <= POOL * step; k += step) { if (src[z - k] > u) u = src[z - k]; if (src[z + k] > u) u = src[z + k]; } t[z] = u; } return t; };
   const map = widen(widen(raw, 1), W);
   // çemberin düzeyi: satırların en iyi yerindeki ortanca yuvarlak
-  const levelOf = (row) => { let top = 0; for (let b = -RANGE; b <= RANGE; b++) for (let a = -RANGE; a <= RANGE; a++) top = Math.max(top, rank(row.map((p) => map[p + b * STEP * W + a * STEP]), 0.4)); return top; };
+  const levelOf = (row) => { let top = 0; for (let b = -RANGE; b <= RANGE; b++) for (let a = -RANGE; a <= RANGE; a++) { const e = b * STEP * W + a * STEP; top = rankOver(row, 0.4, (p) => map[p + e], top); } return top; };
   const ref = 0.8 * rank(pos.filter((_, i) => i % Math.max(1, Math.floor(n / 10)) === 0).map(levelOf), 0.5);
   if (ref < 0.8 * VISIBLE) return null;
   for (let q = 0; q < map.length; q++) { map[q] = Math.max(-ref, Math.min(ref * 1.5, map[q])); raw[q] = Math.max(-ref, Math.min(ref * 3, raw[q])); }

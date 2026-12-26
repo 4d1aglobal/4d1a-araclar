@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Optik okuma nasıl çalışır? Formdan sonuca 6 adım</title>
+  <meta name="description" content="Optik okuma, taranan formda köşeleri bulur, sayfayı düzeltir, her yuvarlağın koyuluğunu ölçer ve dolu olanı cevap anahtarıyla karşılaştırır. Adım adım anlatım.">
+  <meta name="ob-kume" content="temel">
+  <meta name="ob-kisa" content="Optik okuma nasıl çalışır?">
+</head>
+<body>
+<main>
+<h1>Optik okuma nasıl çalışır?</h1>
+<p class="lead">Optik okuma, formdaki her yuvarlağın koyuluğunu ölçüp boş yuvarlaklarla karşılaştırarak çalışır. Tarama görüntüsünde önce kâğıdın yeri ve eğimi bulunur, sonra her yuvarlağın olması gereken noktaya bakılır. Belirgin biçimde koyu olan yuvarlak dolu sayılır, okunan cevap anahtarla karşılaştırılır ve doğru, yanlış, boş ve net sayıları çıkar.</p>
+<section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>Form, kâğıdın yerini belli eden hizalama işaretleriyle basılır.</li>
+<li>Kâğıt taranınca yazılım bu işaretleri bulur ve eğik duran sayfayı düzeltir.</li>
+<li>Her yuvarlağın içi ölçülür; kâğıdın boş yerlerinden belirgin koyu olan dolu kabul edilir.</li>
+<li>Kararsız kalınan silik ve çift işaretler elle kontrole ayrılır.</li>
+<li>Okunan cevaplar anahtarla karşılaştırılır, sonuç liste ya da dosya olarak alınır.</li>
+</ul></section>
+<h2>Optik okuma hangi adımlardan geçer?</h2>
+<p>Tarayıcıyla yapılan bir optik okuma, formun hazırlanmasından sonucun alınmasına kadar altı adımdan geçer.</p>
+<ol class="bb-adim" data-ad="Optik formu okuyup sonuca çevirmek">
+<li><strong>Formu hazırlayın.</strong> Soru ve şık sayısına uygun, hizalama işaretleri olan form basılır ve çoğaltılır.</li>
+<li><strong>Formu doldurtun.</strong> Öğrenci numarasını, kitapçık türünü ve cevaplarını yuvarlakların içini karalayarak işaretler.</li>
+<li><strong>Kâğıtları tarayın.</strong> Kâğıtlar optik okuyucudan geçirilir ya da belge tarayıcısında görüntüye çevrilir.</li>
+<li><strong>İşaretleri okutun.</strong> Yazılım sayfayı hizalar, her yuvarlağı ölçer, dolu ve boş olanları ayırır.</li>
+<li><strong>Şüphelileri kontrol edin.</strong> Silik, çift ya da kötü silinmiş işaretlere bir insan bakar ve karar verir.</li>
+<li><strong>Sonucu alın.</strong> Cevaplar anahtarla karşılaştırılır; doğru, yanlış, boş ve net hesaplanıp dışa aktarılır.</li>
+</ol>
+<figure class="bb-fig"><svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eğik taranmış sayfa köşe işaretlerinden bulunur, düzeltilir, yuvarlaklar ölçülür ve B şıkkı dolu bulunur.">
+<g class="b mid"><text x="110" y="28">1. Köşeleri bul</text><text x="355" y="28">2. Sayfayı düzelt</text><text x="605" y="28">3. Koyuluğu ölç</text></g>
+<g transform="rotate(8 110 150)"><rect x="45" y="60" width="130" height="180" class="sf st"></rect><rect x="53" y="68" width="16" height="16" class="p"></rect><rect x="151" y="68" width="16" height="16" class="p"></rect><rect x="53" y="216" width="16" height="16" class="p"></rect><rect x="151" y="216" width="16" height="16" class="p"></rect><circle cx="85" cy="130" r="8" class="sf st"></circle><circle cx="110" cy="130" r="8" class="t"></circle><circle cx="135" cy="130" r="8" class="sf st"></circle><circle cx="85" cy="165" r="8" class="t"></circle><circle cx="110" cy="165" r="8" class="sf st"></circle><circle cx="135" cy="165" r="8" class="sf st"></circle></g>
+<text x="230" y="158" class="xl p mid">→</text>
+<rect x="290" y="60" width="130" height="180" class="sf st"></rect><rect x="298" y="68" width="16" height="16" class="p"></rect><rect x="396" y="68" width="16" height="16" class="p"></rect><rect x="298" y="216" width="16" height="16" class="p"></rect><rect x="396" y="216" width="16" height="16" class="p"></rect><circle cx="330" cy="130" r="8" class="sf st"></circle><circle cx="355" cy="130" r="8" class="t"></circle><circle cx="380" cy="130" r="8" class="sf st"></circle><circle cx="330" cy="165" r="8" class="t"></circle><circle cx="355" cy="165" r="8" class="sf st"></circle><circle cx="380" cy="165" r="8" class="sf st"></circle>
+<text x="475" y="158" class="xl p mid">→</text>
+<text x="520" y="83" class="b">A</text><rect x="545" y="68" width="8" height="20" class="t2"></rect><text x="655" y="83">boş</text>
+<text x="520" y="123" class="b">B</text><rect x="545" y="108" width="100" height="20" class="p"></rect><text x="655" y="123" class="b">dolu</text>
+<text x="520" y="163" class="b">C</text><rect x="545" y="148" width="10" height="20" class="t2"></rect><text x="655" y="163">boş</text>
+<text x="520" y="203" class="b">D</text><rect x="545" y="188" width="7" height="20" class="t2"></rect><text x="655" y="203">boş</text>
+<line x1="590" y1="55" x2="590" y2="222" class="sdg dash" fill="none"></line><text x="590" y="243" class="dg mid">sınır</text>
+</svg><figcaption>Temsilî çizim. Köşe işaretleri sayfanın yerini verir; düzeltilen sayfada her yuvarlağın koyuluğu bir sınırla karşılaştırılır.</figcaption></figure>
+<h2>Yazılım kâğıdın yerini ve eğikliğini nasıl bulur?</h2>
+<p>Yazılım kâğıdın yerini, formun köşelerine ya da kenarlarına basılmış hizalama işaretlerinden bulur. Besleyiciden geçen kâğıt tarayıcıya çoğu zaman biraz eğik girer. Köşelerdeki siyah kareler bulununca sayfanın ne kadar döndüğü, kaydığı ve hangi yönde olduğu hesaplanır.</p>
+<p>Bu bilgiyle sayfa düzeltilir ve formun çizimindeki her nokta görüntüdeki karşılığına bağlanır. Yazılım yuvarlakları sayfada aramaz. "12. sorunun C şıkkı sol kenardan şu kadar, üstten bu kadar uzakta" bilgisini kullanıp doğrudan oraya bakar. Köşesi kesilmiş, katlanmış ya da zımbalanmış bir kâğıdın okunamaması bu yüzdendir.</p>
+<h2>Bir yuvarlağın dolu olduğuna nasıl karar verilir?</h2>
+<p>Yuvarlağın içindeki noktaların ortalama koyuluğu ölçülür ve bir sınır değerin üstündeyse yuvarlak dolu sayılır. Bu sınıra eşik denir. Eşik bütün kâğıtlar için aynı tutulursa koyu zeminli bir fotokopide boş yuvarlaklar da dolu görünebilir. Bunun için birçok yazılım eşiği sayfanın kendi boş alanlarına göre ayarlar.</p>
+<p>Aşağıdaki tabloda sayılar yalnızca anlatım içindir; 0 kâğıdın boş yerini, 100 tam siyahı gösterir.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Durum</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Karar</th></tr></thead><tbody>
+<tr><td>Net işaret</td><td>3</td><td>72</td><td>4</td><td>2</td><td>B</td></tr>
+<tr><td>İşaret yok</td><td>3</td><td>2</td><td>4</td><td>3</td><td>Boş</td></tr>
+<tr><td>Çift işaret</td><td>68</td><td>3</td><td>2</td><td>70</td><td>Birden fazla işaret</td></tr>
+<tr><td>Kötü silinmiş</td><td>3</td><td>71</td><td>24</td><td>2</td><td>B, kontrol edilmeli</td></tr>
+<tr><td>Silik işaret</td><td>2</td><td>3</td><td>19</td><td>3</td><td>Kararsız, kontrol edilmeli</td></tr>
+</tbody></table></div>
+<p>Son iki satır optik okumanın en çok dikkat isteyen yeridir. Makine öğrencinin niyetini bilemez, yalnızca koyuluğu ölçer. ÖSYM'nin sınav kılavuzları da aynı noktaya dikkat çeker: optik okuyucu iyi silinmemiş işareti okuyabilir, bir soruda birden fazla seçenek işaretlenmişse cevap yanlış sayılır.</p>
+<h2>Tarama çözünürlüğü okumayı nasıl etkiler?</h2>
+<p>Çözünürlük arttıkça her yuvarlağa daha çok görüntü noktası düşer ve koyuluk daha sağlam ölçülür. Dpi, bir inçe (2,54 cm) düşen nokta sayısıdır. Çapı 4 mm olan bir yuvarlak için hesap şöyledir:</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Çözünürlük</th><th>Yuvarlağın genişliği</th><th>A4 sayfanın görüntüsü</th></tr></thead><tbody>
+<tr><td>100 dpi</td><td>yaklaşık 16 nokta</td><td>827 × 1169</td></tr>
+<tr><td>150 dpi</td><td>yaklaşık 24 nokta</td><td>1240 × 1754</td></tr>
+<tr><td>200 dpi</td><td>yaklaşık 31 nokta</td><td>1654 × 2339</td></tr>
+<tr><td>300 dpi</td><td>yaklaşık 47 nokta</td><td>2480 × 3508</td></tr>
+</tbody></table></div>
+<p>Renk ayarı da önemlidir. Gri tonlamalı taramada silik bir iz açık gri olarak kalır ve ölçülebilir. Yalnızca siyah ve beyaz kaydeden modda ise aynı iz tamamen kaybolabilir. 4D1A Optik Okuma'nın formları için önerimiz 150–300 dpi ve gri ya da renkli taramadır.</p>
+<h2>Optik okuyucu cihaz ile yazılım aynı şekilde mi çalışır?</h2>
+<p>İkisi de aynı ilkeyi kullanır, ancak ölçümü farklı yerde yapar. Optik okuyucu cihaz, formu içinden geçirirken üzerine ışık tutar ve işaret alanlarından yansıyan ışığı algılayıcılarla ölçer. Koyu yer az, boş yer çok ışık yansıtır. Bu cihazlar çoğunlukla belirli ölçülerde basılmış form ister.</p>
+<p>Yazılımla okumada ise tarayıcı önce sayfanın tam görüntüsünü çıkarır, ölçüm bu görüntü üzerinde yapılır. Görüntü elde kaldığı için şüpheli bir soruya sonradan ekranda bakılabilir ve kâğıt yığınında o öğrencinin formunu aramak gerekmez.</p>
+<h2>Okunan cevaplar sonuca nasıl dönüşür?</h2>
+<p>Okunan her cevap, öğrencinin kitapçık türüne ait anahtarla karşılaştırılır ve doğru, yanlış ya da boş olarak sayılır. Net, sınavın kuralına göre hesaplanır.</p>
+<p>Örneğin 40 soruluk, dört yanlışın bir doğruyu götürdüğü bir denemede 30 doğru, 8 yanlış ve 2 boşu olan öğrencinin neti 30 − (8 ÷ 4) = 28 olur. Yanlışların doğruyu götürmediği bir sınavda aynı öğrencinin neti 30'dur. Okuma aynı kalır, yalnızca kural değişir.</p>
+<p>Kitapçık türünün yanlış okunması bütün soruları birden etkiler. Bir öğrencinin sonucu beklenmedik biçimde düşükse önce kitapçık işaretine bakmak yerinde olur.</p>
+<h2>Tarayıcıda çalışan optik okuma ne demektir?</h2>
+<p>Tarayıcıda çalışan optik okuma, hizalama ve ölçme işlerinin bir sunucuda değil kullanıcının kendi bilgisayarında, internet tarayıcısının içinde yapılmasıdır. <a href="../../">4D1A Optik Okuma</a> bu yaklaşımla tasarlandı: tarama dosyası bilgisayarda açılır ve orada okunur. Cevap kâğıtlarında ad ve numara gibi kişisel bilgiler bulunduğundan, okumanın nerede yapıldığını kullanacağınız her programda sormanız iyi olur.</p>
+<h2>Sık sorulan sorular</h2>
+<details><summary>Optik okuyucu silinen işareti görür mü?</summary><p>Görebilir. Optik okuma koyuluğu ölçtüğü için iyi silinmemiş bir iz ikinci bir işaret gibi algılanabilir. Cevap değiştirilecekse eski işaret yumuşak ve temiz bir silgiyle, iz kalmayacak biçimde silinmelidir.</p></details>
+<details><summary>Bir soruda iki şık işaretlenirse ne olur?</summary><p>Sistem o soruyu çift işaretli olarak ayırır. ÖSYM sınavlarında birden fazla seçenek işaretlenen soru yanlış sayılır. Okul ve kurs denemelerinde ise kuralı kurumun önceden belirleyip öğrencilere duyurması gerekir.</p></details>
+<details><summary>Kâğıt eğik taranırsa okunur mu?</summary><p>Hizalama işaretleri görünüyorsa küçük eğiklikler yazılımla düzeltilebilir. Köşesi kesilen, katlanan ya da tarama alanının dışında kalan kâğıtta sayfanın yeri bulunamaz ve kâğıdın yeniden taranması gerekir.</p></details>
+<details><summary>Neden kurşun kalem istenir?</summary><p>Kurşun kalem hem koyu iz bırakır hem de silinebilir, böylece öğrenci cevabını değiştirebilir. Tükenmez kalem izi silinemediği için cevap değişikliği çift işarete yol açar.</p></details>
+<details><summary>Yuvarlağın içini tamamen doldurmak gerekir mi?</summary><p>Evet, tamamen doldurmak en güvenli yoldur. Sistem yuvarlağın içindeki ortalama koyuluğu ölçer; nokta, çarpı ya da ince çizgi alanın az bir kısmını kapladığı için silik işaret gibi görünebilir.</p></details>
+<details><summary>Telefonla çekilen fotoğraf optik okumada kullanılabilir mi?</summary><p>Yazılım destekliyorsa kullanılabilir. Ancak gölge, bulanıklık ve eğik açı ölçümü zorlaştırır. Çok sayıda kâğıt için besleyicili bir belge tarayıcısı hem daha düzgün görüntü verir hem daha pratiktir.</p></details>
+<h2>Kaynaklar</h2>
+<ul class="bb-src">
+<li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2024/HMGS-IYOS/kilavuz_hid13082024.pdf" rel="noopener">ÖSYM: 2024 HMGS-İYÖS Kılavuzu, cevap kâğıdı kuralları</a></li>
+<li><a href="https://fenbildergi.aku.edu.tr/1402/025101(1-10).pdf" rel="noopener">Afyon Kocatepe Üniversitesi Fen ve Mühendislik Bilimleri Dergisi: Web kameradan optik form okuma (2014)</a></li>
+</ul>
+<p>İlgili yazılar: <a href="../optik-okuma-nedir/">Optik okuma nedir?</a> · <a href="../optik-okumayi-kimler-kullanir/">Optik okumayı kimler kullanır?</a></p>
+</main>
+</body>
+</html>

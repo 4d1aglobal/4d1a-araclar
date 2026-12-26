@@ -15,7 +15,7 @@ async function contentChecks(page) {
   expect(await page.locator('.ba-ad').count()).toBe(3);
   for (const s of ['a', 'b', 'c']) await expect(page.locator(`.ba-ad[data-slot="en-shoe-size-converter-${s}"]`)).toHaveCount(1);
   expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
-  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"'));
   const parsed = ld.map((t) => JSON.parse(t));
   expect(parsed.map((p) => p['@type'])).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage']));
   for (const p of parsed) expect(p.inLanguage).toBe('en');

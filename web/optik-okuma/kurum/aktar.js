@@ -6,13 +6,17 @@ import { parseLayout } from '../logic.js';
 // büyük harfli FMT adları (KITAPCIK, OGRENCI) için ı/i farkı yok sayılır
 const low = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
 /** Alan adını türe çevirir. */
-function kindOf(name) {
+function kindOf(name, len) {
   const n = low(name);
-  if (/kitap|booklet|tür|tur$/.test(n)) return 'kitapcik';
+  // T.C. kimlik no "no" ile, "okul adı" da "ad" ile karışmasın: önce atlanacak alanlar
+  if (/(^|[^a-zçğöşü])t\.? ?c\.?($|[^a-zçğöşü])|kimlik/.test(n)) return 'atla';
+  if (/kitap|booklet|(^|\s)t[üu]r[üu]?$/.test(n)) return 'kitapcik'; // "tür" sonda: "Türkçe" bir derstir
   if (/(^|\s)(no|numara|okul ?no|(öğr|ogr)(enci)? ?no)|number|numarasi/.test(n)) return 'no';
-  if (/ad|isim|soyad|name/.test(n)) return 'ad';
+  if (/(okul|kurum|ders|sinav|dershane) ?(ad|isim)/.test(n)) return 'atla';
+  if (/(^|[^a-zçğıöşü])(ad|isim|soyad|soyisim|name)|adsoyad/.test(n)) return 'ad';
   if (/sinif|şube|sube|class/.test(n)) return 'sinif';
-  if (/bos|boş|bosluk|filler|tc|kimlik|tarih|okul kodu|kod/.test(n)) return 'atla';
+  if (/(sinav|doğum|dogum|okuma|islem|işlem) ?tarih/.test(n) || (/^tarih$/.test(n) && (len === 6 || len === 8))) return 'atla'; // "Tarih" aynı zamanda ders adıdır
+  if (/bos|boş|bosluk|filler|okul kodu|(^|\s)kod/.test(n)) return 'atla';
   return 'cevap'; // ders adları (Türkçe, Matematik…) ve "cevap" alanları
 }
 
@@ -36,13 +40,13 @@ export function fieldsFromDef(text) {
     if (!m || !m[1].trim()) { if (/\d/.test(line)) errors.push(`${i + 1}. satır anlaşılamadı: "${line}".`); return; }
     const start = +m[2], len = +m[3];
     if (start < 1 || len < 1 || len > 500) { errors.push(`${i + 1}. satırda başlangıç ya da uzunluk geçersiz.`); return; }
-    out.push({ kind: kindOf(m[1]), name: m[1].trim(), start, len });
+    out.push({ kind: kindOf(m[1], len), name: m[1].trim(), start, len });
   });
   return { fields: out, errors };
 }
 
-/** Dosyadaki satırlardan alanları tahmin eder: baştaki rakam bloğu numara, en uzun A–E/boşluk bloğu cevaplar. */
-export function guessFields(lines) {
+/** Dosyadaki satırlardan alanları tahmin eder: baştaki rakam bloğu numara, en uzun A–E/boşluk bloğu cevaplar. n: sınavın soru sayısı (biliniyorsa). */
+export function guessFields(lines, n = 0) {
   lines = lines.filter((l) => l.trim()); if (!lines.length) return [];
   const W = Math.max(...lines.map((l) => l.length)), cls = [];
   for (let c = 0; c < W; c++) {
@@ -64,6 +68,8 @@ export function guessFields(lines) {
     if (!best || e - s > best.e - best.s) best = { s, e };
   }
   if (best) {
+    // kitapçık harfi cevaplara bitişikse blok sınavdan bir uzun çıkar; ayrılmazsa bütün cevaplar bir soru kayardı
+    if (n && best.e - best.s === n + 1 && lines.every((l) => /[A-D]/.test(l[best.s] || ''))) { out.push({ kind: 'kitapcik', name: 'Kitapçık', start: best.s + 1, len: 1 }); best.s++; }
     // tek sütunluk A/B bloğu cevap bloğunun hemen önündeyse kitapçık türüdür
     const pre = runs.find((r) => r.t === 'a' && r.e - r.s === 1 && r.e <= best.s && best.s - r.e <= 3 && r.s !== best.s);
     if (pre && best.e - best.s > 3) out.push({ kind: 'kitapcik', name: 'Kitapçık', start: pre.s + 1, len: 1 });
@@ -82,7 +88,7 @@ export function parseLine(line, fields, n) {
       // ortadaki boş ya da okunamamış hane atılıp numara kısaltılmaz: "1 05" 105 numaralı öğrenciye yazılmasın
       const t = v.trim(); if (/^\d+$/.test(t)) r.no = t.replace(/^0+(?=\d)/, ''); else r.noHata = t;
     }
-    else if (f.kind === 'ad') r.ad = v.trim();
+    else if (f.kind === 'ad') r.ad = `${r.ad} ${v.trim()}`.trim(); // ad ve soyad ayrı alanlardaysa birleşir
     else if (f.kind === 'sinif') r.sinif = v.trim();
     else if (f.kind === 'kitapcik') { const b = v.trim().toUpperCase(); r.booklet = /^[A-D]$/.test(b) ? b : ''; }
     else if (f.kind === 'cevap') r.answers += v.padEnd(f.len, ' ').toUpperCase().replace(/[^A-E* ]/g, '*');
@@ -109,6 +115,7 @@ export const EXPORT_PRESETS = [
   { id: 'basit', ad: 'Numara, kitapçık, cevaplar', duzen: 'no:10\nkitapcik:1\ncevaplar' },
   { id: 'tam', ad: 'Sıfırlı numara, ad, şube, kitapçık, cevaplar', duzen: 'no0:6\nad:20\nsinif:4\nkitapcik:1\ncevaplar' },
   { id: 'sirali', ad: 'Sıra, numara, ad, cevaplar', duzen: 'sira:4\nno:10\nad:25\ncevaplar' },
+  { id: 'net', ad: 'Numara, ad, şube, toplam doğru, yanlış, boş, net', duzen: 'no:10\nad:25\nsinif:5\ndogru:4\nyanlis:4\nbos:4\nnet:7' },
 ];
 // Windows-1254 (Türkçe) karşılıkları: eski otomasyon programlarının çoğu bu kodlamayı bekler.
 const CP1254 = { 'Ç': 0xC7, 'ç': 0xE7, 'Ğ': 0xD0, 'ğ': 0xF0, 'İ': 0xDD, 'ı': 0xFD, 'Ö': 0xD6, 'ö': 0xF6, 'Ş': 0xDE, 'ş': 0xFE, 'Ü': 0xDC, 'ü': 0xFC, 'Â': 0xC2, 'â': 0xE2, 'Î': 0xCE, 'î': 0xEE, 'Û': 0xDB, 'û': 0xFB };

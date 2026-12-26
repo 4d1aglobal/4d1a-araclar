@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Optik okumada öğrenci listesi ve numara eşleştirme</title>
+  <meta name="description" content="Optik okumada kâğıt, öğrenci numarasıyla listedeki kişiye bağlanır. Excel listesi nasıl hazırlanır, eşleşmeyen numara nasıl bulunup düzeltilir?">
+  <meta name="ob-kume" content="veri">
+  <meta name="ob-kisa" content="Öğrenci listesi ve numara eşleştirme">
+</head>
+<body>
+<main>
+<h1>Optik okumada öğrenci listesi nasıl içe alınır, numaralar nasıl eşleştirilir?</h1>
+<p class="lead">Optik okumada kâğıt, üzerindeki öğrenci numarası listedeki numarayla karşılaştırılarak doğru kişiye bağlanır. Bunun için sınavdan önce numara, ad soyad ve şube sütunlarını içeren bir Excel ya da CSV listesi programa alınır. Her numara tek öğrenciye ait olmalı ve formdaki hane sayısına sığmalıdır.</p>
+<section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>Listede en az üç sütun olsun: öğrenci no, ad soyad, şube.</li>
+<li>Eşleştirme ada göre değil numaraya göre yapılır; aynı adı taşıyan öğrenciler karışmaz.</li>
+<li>Numaranın hane sayısı optik formdaki numara alanını aşmamalıdır.</li>
+<li>Eşleşmeyen kâğıt silinmez; kâğıttaki ada bakılarak elle doğru öğrenciye bağlanır.</li>
+<li>T.C. kimlik numarası yerine kurumun verdiği kısa öğrenci numarasını kullanın.</li>
+</ul></section>
+<h2>Öğrenci listesi hangi düzende olmalı?</h2>
+<p>En sorunsuz liste, ilk satırında başlıklar, altında her satırda tek öğrenci bulunan düz bir tablodur. Aşağıdaki kişiler örnektir.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>No</th><th>Ad Soyad</th><th>Sınıf</th></tr></thead><tbody>
+<tr><td>412</td><td>Elif Kaya</td><td>10-A</td></tr>
+<tr><td>57</td><td>Mehmet Arda Yıldız</td><td>10-A</td></tr>
+<tr><td>1038</td><td>Şule Çınar</td><td>9-C</td></tr>
+</tbody></table></div>
+<ul>
+<li>Şubeyi her satırda aynı biçimde yazın; 10-A, 10/A ve “10 A” karışırsa tek şube üç ayrı şube gibi görünebilir.</li>
+<li>Birleştirilmiş hücreleri, sayfa başlıklarını ve en alttaki toplam satırını kaldırın.</li>
+<li>Numara sütununda yalnız rakam bırakın; boşluk, nokta ya da “No:” yazısı olmasın.</li>
+<li>Sıra numarası sütunu varsa onu öğrenci numarasıyla karıştırmayın.</li>
+</ul>
+<h2>Liste sınavdan önce nasıl hazırlanır?</h2>
+<p>Liste, form basılmadan önce hazırlanıp denetlenmelidir; numara hatasını sınavdan önce düzeltmek kâğıtları tek tek aramaktan kolaydır.</p>
+<ol class="bb-adim" data-ad="Optik okuma için öğrenci listesi hazırlama ve içe alma">
+<li><strong>Listeyi alın.</strong> Kurumun kayıt yazılımından güncel öğrenci listesini Excel ya da CSV olarak indirin.</li>
+<li><strong>Sütunları sadeleştirin.</strong> Numara, ad soyad ve şubeyi bırakın; sınav için gerekmeyen kişisel bilgileri silin.</li>
+<li><strong>Yinelenenleri bulun.</strong> Excel’de numara sütununa yinelenen değerleri vurgulama kuralı uygulayın ve her numarayı tekleştirin.</li>
+<li><strong>Hane sayısını denetleyin.</strong> En uzun numaranın formdaki numara alanına sığdığından emin olun.</li>
+<li><strong>İçe alın.</strong> Dosyayı programa seçtirin ve hangi sütunun ne olduğunu önizlemede doğrulayın.</li>
+<li><strong>Sayıyı karşılaştırın.</strong> Alınan öğrenci sayısı ile kurumdaki öğrenci sayısı aynı mı bakın.</li>
+</ol>
+<h2>Baştaki sıfırlar eşleşmeyi bozar mı?</h2>
+<p>Programın numarayı nasıl karşılaştırdığına bağlıdır. Öğrenci 6 haneli alana 412 numarasını 000412 diye kodlar, listede ise 412 yazar. Numarayı sayı gibi karşılaştıran program ikisini aynı sayar; metin gibi karşılaştıran saymaz. Kurumda tek kural belirleyin: ya bütün numaraları sıfırsız tutun ya da hepsini aynı haneye tamamlayın. Hem 0412 hem 412 numarasını iki ayrı öğrenciye vermeyin.</p>
+<p>Excel yalnız rakamdan oluşan hücrelerde baştaki sıfırları kendiliğinden kaldırır. Sıfırlar sizin için anlamlıysa sütunu metin olarak alın; bunun yolu <a href="../optik-okuma-sonuclarini-excele-aktarma/">sonuçları Excel’e aktarma</a> yazısında var.</p>
+<h2>Numara formdaki alandan uzunsa ne yapılır?</h2>
+<p>Numara formdaki hane sayısından uzunsa en temiz çözüm, öğrencilere sınavlar için kısa bir numara vermektir. Uzun numaranın yalnız son hanelerini kullanmak da mümkündür, ancak iki öğrencinin son haneleri aynı çıkabilir; kullanmadan önce listede yinelenen kalmadığını denetleyin. Kurum yazılımı uzun numarayı istiyorsa kısa numarayla uzun numaranın karşılığını ayrı bir sütunda saklayın ve dışa aktarırken uzun olanı yazın.</p>
+<div class="rh-note">T.C. kimlik numarasını öğrenci numarası olarak kullanmayın. On bir hanenin kodlanması zordur ve sınav kâğıdında gereksiz kişisel veri dolaştırır. Kurum içi numara aynı işi görür.</div>
+<h2>Eşleşmeyen kâğıtlar nasıl bulunur?</h2>
+<p>Eşleşmeyen kâğıtlar, okunan numaralarla listedeki numaraların iki yönlü karşılaştırılmasıyla bulunur: listede olmayan numaralar ve kâğıdı görünmeyen öğrenciler. İki listeyi yan yana koyduğunuzda çoğu hata kendini belli eder; tek hanesi farklı bir numara ile sınava girmemiş görünen öğrenci genellikle aynı kişidir.</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Durum</th><th>Olası neden</th><th>Yapılacak iş</th></tr></thead><tbody>
+<tr><td>Numara listede yok</td><td>Öğrenci bir haneyi yanlış kodlamış ya da listeye eklenmemiş</td><td>Kâğıttaki ada bakıp doğru öğrenciye bağlayın</td></tr>
+<tr><td>Numara eksik haneli</td><td>Bir sütun boş bırakılmış ya da silik işaretlenmiş</td><td>Kâğıda bakın; kalan rakamları birleştirip numara türetmeyin</td></tr>
+<tr><td>Aynı numara iki kâğıtta</td><td>Bir öğrenci başkasının numarasını kodlamış ya da kâğıt iki kez taranmış</td><td>İki kâğıdın adını ve cevaplarını karşılaştırın</td></tr>
+<tr><td>Öğrenci listede var, kâğıdı yok</td><td>Sınava girmemiş ya da kâğıdı yanlış numaraya yazılmış</td><td>Yoklamayla karşılaştırın</td></tr>
+</tbody></table></div>
+<p>Asıl dikkat isteyen durum, yanlış kodlanan numaranın listede başka birine ait olmasıdır. Bu kâğıt hatasız eşleşmiş görünür. Bunu yakalamak için sınava girmediği hâlde sonucu olan öğrencileri yoklamadan denetleyin. Numarası ve adı önceden basılmış kişiye özel formlar elle kodlama adımını ortadan kaldırır.</p>
+<h2>İki yazılım arasında numaralar nasıl aynı tutulur?</h2>
+<p>İki yazılımın aynı öğrenciyi tanıması için tek bir ana liste seçilmeli, numara yalnız orada değiştirilmelidir. Yeni kayıt ya da şube değişikliği olduğunda ana listeyi güncelleyip okuma programına yeniden alın. Öğrenciler ayrılsa bile numaralarını aynı dönem içinde başkasına vermeyin; eski sınavlar yeni öğrencinin geçmişi gibi görünür. Sonuçları geri verirken kullanılan sütun düzeni için <a href="../optik-okuma-txt-dat-dosyasi/">optik okuma TXT ve DAT dosyası</a> yazısına bakın.</p>
+<h2>4D1A Optik Okuma’da liste ve eşleştirme</h2>
+<p><a href="../../">4D1A Optik Okuma</a> kurum paneli, öğrenci listesini Excel ya da CSV’den alır, listede bulunmayan numaraları kontrol için ayırır ve kişiye özel cevap kâğıdı basar. Liste bilgisayarınızda kalır.</p>
+<h2>Sık sorulan sorular</h2>
+<details><summary>Öğrenci listesi olmadan optik okuma yapılabilir mi?</summary><p>Cevaplar listesiz de okunabilir, ancak sonuçlar yalnız kâğıtta kodlanan numarayla görünür. Ad, şube sıralaması ve sınava girmeyenler listesi için öğrenci listesi gerekir. Liste sonradan alınırsa sonuçlar numara üzerinden kişilere bağlanabilir.</p></details>
+<details><summary>Öğrenci numarasını yanlış kodlarsa sonuç kaybolur mu?</summary><p>Hayır, kâğıttaki cevaplar durur; yalnızca kime ait olduğu belirsiz kalır. Görevli, kâğıttaki ad soyada bakarak sonucu doğru öğrenciye bağlar. Yanlış numara başka bir öğrenciye aitse durum kendiliğinden görünmez, yoklama listesiyle karşılaştırmak gerekir.</p></details>
+<details><summary>Eşleştirme neden ad soyada göre yapılmaz?</summary><p>Aynı adı taşıyan öğrenciler olabilir, adlar kâğıda kısaltılmış ya da farklı harflerle yazılabilir. Numara ise her öğrenci için tektir ve kabarcıklarla kodlanır. Ad soyad, numara eşleşmediğinde insanın bakacağı ikinci bilgi olarak işe yarar.</p></details>
+<details><summary>Listede aynı numara iki kez varsa ne olur?</summary><p>Program hangi öğrencinin kastedildiğini bilemez; kayıtlardan biri atlanabilir ya da ötekinin üzerine yazılabilir. İçe almadan önce Excel’de yinelenen değerleri işaretleyin, hangi kaydın güncel olduğunu belirleyin ve öğrencilerden birine yeni numara verin.</p></details>
+<details><summary>Şube değişince eski sınav sonuçları bozulur mu?</summary><p>Numara değişmediği sürece öğrencinin sonuçları kendisine bağlı kalır. Eski sınavın şube sıralamasının nasıl gösterileceği programa göre değişir. Geçmiş sıralamalar önemliyse şube değişikliğini işlemeden önce sonuç tablosunun bir kopyasını dışa aktarın.</p></details>
+<h2>Kaynaklar</h2>
+<ul class="bb-src"><li><a href="https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers" rel="noopener">Microsoft Destek, Baştaki sıfırları ve büyük sayıları tutma</a></li></ul>
+</main>
+</body>
+</html>

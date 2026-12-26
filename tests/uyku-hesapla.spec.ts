@@ -152,7 +152,7 @@ test.describe('Uyku Saati Hesaplama', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     // Yaş tablosu ve başlıkta sağlık notu
     await expect(page.locator('.ba-content table tbody tr')).toHaveCount(8);
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')));
+    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(ld.map((x) => x['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

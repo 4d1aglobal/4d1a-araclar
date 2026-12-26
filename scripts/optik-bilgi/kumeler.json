@@ -1,0 +1,11 @@
+{
+  "temel": { "ad": "Optik okumanın temelleri", "alt": "Nasıl çalışır, neye ihtiyaç vardır, hangi yöntem kime uyar" },
+  "form": { "ad": "Optik form ve kodlama", "alt": "Form hazırlama, baskı, doğru işaretleme, kitapçık türü" },
+  "tarama": { "ad": "Tarayıcı ve tarama", "alt": "Cihaz seçimi, çözünürlük, besleyici ayarları, telefonla okuma" },
+  "sinav": { "ad": "Sınavı düzenleme", "alt": "Deneme sınavı planı, salon, dağıtım, cevap anahtarı" },
+  "puan": { "ad": "Net ve puan", "alt": "Yanlışın doğruyu götürmesi, sınavlara göre net hesabı" },
+  "analiz": { "ad": "Sonuç ve analiz", "alt": "Karne, madde analizi, konu eksiği, veliye bilgi" },
+  "veri": { "ad": "Veri ve aktarım", "alt": "Dosya biçimleri, öğrenci listesi, kurum yazılımına aktarma" },
+  "kvkk": { "ad": "Gizlilik ve KVKK", "alt": "Öğrenci verisi, saklama süresi, aydınlatma" },
+  "sorun": { "ad": "Sorun giderme", "alt": "Okunmayan kâğıt, soluk işaret, eğik tarama" }
+}

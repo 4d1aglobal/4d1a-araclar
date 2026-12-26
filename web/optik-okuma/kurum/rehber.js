@@ -8,7 +8,7 @@ import { tplById } from './sablon.js';
 const $ = (id) => document.getElementById(id);
 const fail = (err) => { console.error(err); showError($('kp-error'), err && err.message && /[çğıöşüÇĞİÖŞÜ]/.test(err.message) ? err.message : friendlyError(err)); };
 const status = (m) => { $('kp-status').textContent = m || ''; };
-const HIDE = 'optik-rehber-gizle';
+const HIDE = 'optik-rehber-gizle', SEEN = 'optik-rehber-sonuc';
 
 export const SAMPLE_KEY = 'ABCDEDCBAEBCADEACBDEABCDEDCBAEBCADEACBDE'; // 40 soru
 const NAMES = [['Ada Yılmaz', '11-A'], ['Burak Demir', '11-A'], ['Ceren Kaya', '11-A'], ['Deniz Şahin', '11-A'], ['Emre Çelik', '11-A'], ['Fatma Arslan', '11-A'],
@@ -68,20 +68,51 @@ export async function sampleScanPdf() {
 async function refresh() {
   const [st, ex, res] = await Promise.all([DB.all('ogrenci'), DB.all('sinav'), DB.all('sonuc')]);
   const box = $('kp-guide'), hasSample = st.some((s) => s.ornek) || ex.some((e) => e.ornek);
-  const state = { ogrenci: st.length > 0, sinav: ex.length > 0, okuma: res.length > 0, sonuc: res.length > 0 };
-  for (const li of box.querySelectorAll('[data-step]')) li.classList.toggle('is-done', !!state[li.dataset.step]);
-  $('kg-clear').hidden = !hasSample; $('kg-load').hidden = hasSample;
-  const allDone = st.length && ex.length && res.length && !hasSample;
-  box.hidden = localStorage.getItem(HIDE) === '1' || !!allDone;
+  // adımlar yalnızca kurumun kendi kayıtlarıyla tamamlanır; örnek sınava okunan kâğıtlar da örnektir
+  const sampleExams = new Set(ex.filter((e) => e.ornek).map((e) => e.id)), own = res.filter((r) => !r.ornek && !sampleExams.has(r.sinavId)).length > 0;
+  const state = { ogrenci: st.some((s) => !s.ornek), sinav: ex.some((e) => !e.ornek), okuma: own, sonuc: own && localStorage.getItem(SEEN) === '1' };
+  let next = true;
+  for (const li of box.querySelectorAll('[data-step]')) {
+    const done = !!state[li.dataset.step], isNext = !done && next;
+    if (isNext) next = false;
+    li.classList.toggle('is-done', done); li.classList.toggle('is-next', isNext);
+    li.querySelector('i').textContent = done ? '✓' : String([...li.parentNode.children].indexOf(li) + 1);
+    li.querySelector('em').textContent = done ? ' (tamamlandı)' : isNext ? ' (sıradaki adım)' : '';
+  }
+  for (const id of ['kg-clear', 'kg-results', 'kg-read', 'kg-active']) $(id).hidden = !hasSample;
+  for (const id of ['kg-load', 'kg-intro']) $(id).hidden = hasSample;
+  const allDone = Object.values(state).every(Boolean) && !hasSample;
+  box.hidden = localStorage.getItem(HIDE) === '1' || allDone;
+  return { own };
 }
 
-for (const b of document.querySelectorAll('#kp-guide [data-go]')) b.addEventListener('click', () => { const t = $(b.dataset.go); t.click(); t.focus(); });
+for (const b of document.querySelectorAll('#kp-guide [data-go]')) b.addEventListener('click', async () => {
+  const t = $(b.dataset.go);
+  if (b.id === 'kg-results') { const ex = await sampleExam(); if (ex) $('rs-exam').value = String(ex.id); }
+  t.click(); t.focus({ preventScroll: true }); t.parentNode.scrollIntoView({ block: 'start' });
+});
+const sampleExam = async () => (await DB.all('sinav')).find((e) => e.ornek);
+// örnek kâğıtları indirip yeniden seçtirmeden, okuma alanına bırakılmış gibi verir
+$('kg-read').addEventListener('click', async () => {
+  const b = $('kg-read'); b.disabled = true;
+  try {
+    const ex = await sampleExam(); if (!ex) throw new Error('Örnek sınav bulunamadı; örnek verileri silip yeniden yükleyin.');
+    status('Örnek kâğıtlar hazırlanıyor…');
+    const dt = new DataTransfer(); dt.items.add(new File([await sampleScanPdf()], 'ornek-taranmis-kagitlar.pdf', { type: 'application/pdf' }));
+    $('tab-okuma').click();
+    $('rd-exam').value = String(ex.id); $('rd-exam').dispatchEvent(new Event('change'));
+    const input = $('rd-drop').querySelector('input[type=file]');
+    input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+    $('rd-drop').scrollIntoView({ block: 'start' });
+  } catch (e) { fail(e); }
+  b.disabled = false;
+});
 $('kg-load').addEventListener('click', async () => {
   try {
     const r = await loadSample();
     window.dispatchEvent(new CustomEvent('kp-reload'));
     await refresh();
-    status(`Örnek veriler yüklendi: ${r.students} öğrenci, "${r.exam.ad}" ve ${r.results} sonuç. Sonuçlar ve Analiz sekmelerine bakabilir, örnek taranmış kâğıtlarla okumayı deneyebilirsiniz.`);
+    status(`Örnek veriler yüklendi: ${r.students} öğrenci, "${r.exam.ad}" ve ${r.results} sonuç. Sonuçlar ve Analiz sekmelerine bakabilir, örnek kâğıtları okutabilirsiniz.`);
   } catch (e) { fail(e); }
 });
 $('kg-clear').addEventListener('click', async () => {
@@ -104,5 +135,10 @@ $('kg-hide').addEventListener('click', () => { localStorage.setItem(HIDE, '1'); 
 window.addEventListener('kp-reload', () => refresh().catch(() => {}));
 document.addEventListener('click', (e) => { if (e.target && e.target.id === 'ku-guide') { localStorage.removeItem(HIDE); refresh().then(() => { $('kp-guide').hidden = false; $('kp-guide').scrollIntoView({ block: 'start' }); }).catch(fail); } });
 // panelin kendi işlemleri (öğrenci ekleme, okuma) sonrası adımlar güncellensin
-for (const id of ['tab-ogrenci', 'tab-sinav', 'tab-okuma', 'tab-sonuc']) $(id).addEventListener('click', () => refresh().catch(() => {}));
+for (const id of ['tab-ogrenci', 'tab-sinav', 'tab-okuma', 'tab-sonuc']) $(id).addEventListener('click', async () => {
+  try {
+    if (id === 'tab-sonuc' && (await refresh()).own) localStorage.setItem(SEEN, '1');
+    await refresh();
+  } catch { /* rehber yardımcıdır; panelin işini durdurmaz */ }
+});
 refresh().catch(() => {});

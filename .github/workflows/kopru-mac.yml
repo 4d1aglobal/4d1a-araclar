@@ -1,0 +1,63 @@
+name: Tarama köprüsü (Mac)
+
+on:
+  push:
+    branches: [main, claude/project-thread-v99z1p] # Mac makinesi kıt: başka dala birleşince yeniden koşmasın
+    paths: ['kopru-mac/**', 'web/optik-okuma/kopru.js', '.github/workflows/kopru-mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: # köprü iki işlemcide de gerçekten çalıştırılır
+        makine: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Derle
+        run: ./kopru-mac/derle.sh
+      - name: Paketi denetle
+        run: |
+          app="kopru-mac/build/4D1A Tarama.app"
+          lipo -info "$app/Contents/MacOS/4D1A-Tarama" > mimari.txt; cat mimari.txt; grep -q x86_64 mimari.txt; grep -q arm64 mimari.txt
+          # sahte tarayıcı dağıtılan programa girmemeli; pakette başka ikili olmamalı
+          if grep -a -q -e SahteArka -e KOPRU_SINAMA "$app/Contents/MacOS/4D1A-Tarama"; then exit 1; fi
+          test "$(find "$app" -type f | wc -l | tr -d ' ')" = 3
+      - name: Sahte tarayıcıyla protokol sınaması
+        run: |
+          ./kopru-mac/derle.sh --sinama
+          ikili="kopru-mac/build-sinama/4D1A Tarama.app/Contents/MacOS/4D1A-Tarama"
+          KOPRU_SINAMA_ESLESME=hayir "$ikili" & p=$!
+          node kopru-mac/sinama/protokol.mjs red; kill $p; wait $p || true
+          # kurulu programdaki gibi: anahtar stdin'den verilir, stdin kapanınca köprü kapanır
+          export OTURUM_ANAHTARI=$(openssl rand -hex 32)
+          mkfifo boru; "$ikili" --uygulama < boru & p=$!
+          exec 3> boru; echo "$OTURUM_ANAHTARI" >&3
+          node kopru-mac/sinama/protokol.mjs
+          kod=0; echo "$OTURUM_ANAHTARI" | "$ikili" --uygulama || kod=$?; test $kod = 4 # ikinci kopya sessizce çekilir
+          exec 3>&-; sleep 2
+          if kill -0 $p 2>/dev/null; then echo "Köprü programla birlikte kapanmadı"; exit 1; fi
+          kod=0; echo kisa | "$ikili" --uygulama || kod=$?; test $kod = 2
+      - name: Dağıtılan program açılıyor ve yalnızca yerelde dinliyor
+        run: |
+          "kopru-mac/build/4D1A Tarama.app/Contents/MacOS/4D1A-Tarama" & p=$!
+          sleep 4; kill -0 $p
+          curl -sf -H 'Origin: https://araclar.4d1a.com' http://127.0.0.1:47115/durum > durum.txt; cat durum.txt; grep -q '"eslesik":false' durum.txt
+          lsof -nP -a -p $p -iTCP -sTCP:LISTEN | tee dinlenen.txt
+          test "$(tail -n +2 dinlenen.txt | wc -l | tr -d ' ')" = 1; grep -q '127.0.0.1:47115' dinlenen.txt
+          kill $p
+      - name: Arşivle
+        run: ditto -c -k --keepParent "kopru-mac/build/4D1A Tarama.app" 4D1A-Tarama-Mac.zip
+      - if: matrix.makine == 'macos-26'
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Tarama-Mac
+          path: 4D1A-Tarama-Mac.zip

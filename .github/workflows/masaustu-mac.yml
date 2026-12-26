@@ -1,0 +1,72 @@
+name: Mac programı
+
+on:
+  pull_request:
+    paths: ['desktop/**', 'scripts/kurulum-denemesi/**', 'kopru-mac/**', 'web/optik-okuma/**', '.github/workflows/masaustu-mac.yml']
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  OPTIK_GUNCELLEME: kapali   # ilk açılıştaki güncelleme sorusu denemeyi bölmesin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-paketi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Her makine iki işlemcinin paketini de üretir. GitHub Mac makinesi bulmakta zorlanıyor: hangisi önce gelirse paket ondan alınır.
+  derle:
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-26, macos-15-intel]
+    name: Derle ve dene (${{ matrix.makine }})
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tarama yardımcısını derle
+        run: bash kopru-mac/derle.sh
+      - name: Masaüstü bağımlılıkları
+        working-directory: desktop
+        run: npm ci
+      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa paketleme durabilir); --publish never hiçbir şey yüklemez.
+      # PR derlemesi Apple sertifikası kullanmaz: yerel (ad-hoc) imza. İmzalı sürüm masaustu-surum.yml'de.
+      - name: Kurulum dosyalarını üret
+        working-directory: desktop
+        run: npm run web && npx electron-builder --mac dmg --arm64 --x64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # electron-builder PR koşusunda imzayı atlar; Apple işlemcili Mac imzasız programı açmaz. Bu işte sır ya da sertifika yok.
+          CSC_FOR_PULL_REQUEST: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-arm64-${{ matrix.makine }}
+          path: desktop/dist/*-arm64.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-x64-${{ matrix.makine }}
+          path: desktop/dist/*-x64.dmg
+          if-no-files-found: error
+      - run: npm ci --ignore-scripts
+      # Intel makinede Apple paketi açılamaz; betik orada yalnız imzayı ve içeriği denetler
+      - name: Apple işlemcili paketi kur ve dene
+        run: bash desktop/mac/kur-dene.sh arm64
+      - name: Intel paketini kur ve dene (Apple makinesinde Rosetta ile)
+        if: always()
+        run: bash desktop/mac/kur-dene.sh x64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-deneme-${{ matrix.makine }}
+          path: |
+            deneme-ciktisi/
+            deneme-cikti/
+          if-no-files-found: ignore
