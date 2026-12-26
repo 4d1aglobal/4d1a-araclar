@@ -1,0 +1,59 @@
+name: Masaüstü (Windows)
+
+# Kurulum dosyasını derler ve paketli programı gerçek Windows'ta dener. İmzalı sürümler masaustu-surum.yml'den çıkar.
+on:
+  pull_request:
+    paths: ['desktop/**', 'kopru/**', 'web/optik-okuma/**', '.github/workflows/masaustu-windows.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Tarama köprüsünü derle
+        run: |
+          dotnet build kopru/Kopru.csproj -c Release -o kopru-ara
+          New-Item -ItemType Directory desktop/kopru-cikti | Out-Null
+          Copy-Item kopru-ara/4D1A-Tarama-Kopru.exe, kopru-ara/4D1A-Tarama-Kopru.exe.config, kopru-ara/NTwain.dll, kopru/UCUNCU_TARAF.txt desktop/kopru-cikti/
+      - run: npm ci
+        working-directory: desktop
+      - name: Kurulum dosyasını üret
+        run: npm run paket:win
+        working-directory: desktop
+      - name: Paketli programı dene
+        run: npm test
+        working-directory: desktop
+        env:
+          PROGRAM: ${{ github.workspace }}\desktop\dist\win-unpacked\4D1A Optik Okuma.exe
+          KOPRU_BEKLE: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: masaustu-windows-goruntu
+          path: desktop/dist/goruntu/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-Windows
+          path: desktop/dist/4D1A-Optik-Okuma-Kurulum-*.exe
+          if-no-files-found: error
+  dene:
+    needs: derle
+    uses: ./.github/workflows/kurulum-denemesi.yml
+    with:
+      makine: windows-latest
+      yapit: 4D1A-Optik-Okuma-Windows
+      desen: '*.exe'

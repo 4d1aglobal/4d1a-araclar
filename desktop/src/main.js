@@ -3,7 +3,7 @@
 const { app, BrowserWindow, dialog, protocol, screen, session, shell } = require('electron');
 const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
-const { SEMA, ADRES, KOPRU, dosyaYolu, sun, siteAdresi } = require('./protokol');
+const { SEMA, ADRES, KOPRU, IZINLI_SUNUCULAR, dosyaYolu, sun, siteAdresi } = require('./protokol');
 const kopru = require('./kopru');
 const menu = require('./menu');
 
@@ -33,10 +33,17 @@ function oturumuKur() {
   s.protocol.handle(SEMA, sun);
   s.setPermissionRequestHandler((_wc, izin, cevap, ayrinti) => cevap(IZINLER.has(izin) && bizden(ayrinti.requestingUrl)));
   s.setPermissionCheckHandler((_wc, izin, kaynak) => IZINLER.has(izin) && bizden(kaynak));
+  // Chromium bu klasörlerin kendisini izletmez; tarayıcı yazılımları ise çoğunlukla tam buraya kaydeder
+  s.on('file-system-access-restricted', (_e, d, cevap) => {
+    const serbest = ['documents', 'downloads', 'desktop', 'pictures'].map((x) => path.resolve(app.getPath(x)));
+    if (bizden(d.origin) && d.isDirectory && serbest.includes(path.resolve(d.path))) { cevap('allow'); return; }
+    dialog.showMessageBoxSync(pencere, { type: 'warning', title: '4D1A Optik Okuma', message: 'Bu klasör izlenemez.', detail: 'Sistem klasörü yerine tarayıcınızın kaydettiği klasörü ya da Belgeler içinde bir klasör seçin.', buttons: ['Tamam'] });
+    cevap('tryAgain');
+  });
   // CSP'ye ek ikinci engel: sayfadan internete hiçbir istek çıkmaz
   s.webRequest.onBeforeRequest((d, cevap) => {
     const u = d.url;
-    cevap({ cancel: !(bizden(u) || /^(blob|data|devtools|chrome-extension|chrome|about):/.test(u) || u.startsWith(`${KOPRU}/`)) });
+    cevap({ cancel: !(bizden(u) || /^(blob|data|devtools|chrome-extension|chrome|about):/.test(u) || [KOPRU, ...IZINLI_SUNUCULAR].some((x) => u.startsWith(`${x}/`))) });
   });
   s.webRequest.onBeforeSendHeaders({ urls: [`${KOPRU}/*`] }, (d, cevap) => {
     const k = kopru.anahtar(); const h = d.requestHeaders;
