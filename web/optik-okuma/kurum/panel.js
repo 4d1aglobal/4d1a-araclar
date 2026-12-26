@@ -651,7 +651,14 @@ async function saveSheetNow(s, force) {
   if ($('rd-keep').checked && s.img) { try { rec.gorsel = await shrinkImage(s.img); rec.gorselGeo = sheetGeo(s); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (!mine) { delete rec.gorsel; delete rec.gorselGeo; }
   s.resultId = await DB.put('sonuc', rec);
   s.kayit = { no: noKayit, sNo: s.no || '', booklet: rec.booklet, sBk: s.booklet || '' };
+  resultsSoon();
   return true;
+}
+/** Kayıt sürerken Sonuçlar sekmesi açılırsa liste eski kalmasın; açık döküm, düzeltme ya da bağlantı kutusu kapatılmaz. */
+let resTimer = 0;
+function resultsSoon() {
+  clearTimeout(resTimer);
+  resTimer = setTimeout(() => { if (!$('p-sonuc').hidden && $('rs-links-box').hidden && !document.querySelector('#rs-rows .kp-pin')) renderResults().catch(fail); }, 80);
 }
 /** Sayfayı okur ve kaydeder. examId: okumanın başladığı sınav (verilmezse seçili sınav), tur: aynı yığının sayfalarını birbirine bağlayan sıra. */
 async function addCanvas(c, label, examId, tur = null) {
@@ -1176,7 +1183,7 @@ async function renderResults() {
   const secs = ex.sections || [];
   const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [scoreLabel(SCORE_TYPES[ex.scoreType].ad).ad] : []), ''];
   const act0 = 5 + (ex.booklet ? 1 : 0); // sayı sütunları numaradan sonraki bilgi sütunlarının ardından başlar
-  cols.forEach((c, i) => { const th = el('th', c, i < 3 || (i >= act0 && c) ? 'n' : ''); if (!c) { th.className = 'kp-act'; th.append(el('span', 'İşlem', 'visually-hidden')); } if (ex.scoreType && i === cols.length - 2) th.title = SCORE_TYPES[ex.scoreType].ad; head.append(th); });
+  cols.forEach((c, i) => { const th = el('th', c, i < 3 || (i >= act0 && c) ? 'n' : ''); if (!c) { th.className = 'kp-act'; th.append(el('span', 'İşlem', 'visually-hidden')); } if (c === 'Ad soyad') th.classList.add('kp-ad'); if (ex.scoreType && i === cols.length - 2) th.title = SCORE_TYPES[ex.scoreType].ad; head.append(th); });
   for (const x of rows) {
     const act = el('td', null, 'kp-act'), k = el('button', 'Karne', 'kp-link'), dk = el('button', 'Döküm', 'kp-link'), ed = el('button', 'Düzelt', 'kp-link'), dl = el('button', 'Sil', 'kp-link');
     k.type = dk.type = ed.type = dl.type = 'button'; dk.setAttribute('aria-label', `Döküm: ${x.ad || x.no}`);
@@ -1522,17 +1529,20 @@ async function renderAnalysis() {
   if (sel.value) renderProgress(sel.value);
 }
 /** Net gelişimi çizgi grafiği (SVG). */
-function progressChart(pr) {
-  const W = 720, H = 200, pad = 36, side = 70, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * side) / (pr.length - 1) : 0;
-  const cap = Math.max(8, Math.floor((step || W / 2) / 6.2)); // etiketin sütuna sığan harf sayısı
+/** genislik: kutunun piksel genişliği; dar ekranda grafik küçültülmez, yazılar okunur boyda kalır. */
+function progressChart(pr, genislik = 720) {
+  const W = Math.min(720, Math.max(280, Math.round(genislik) || 720)), H = 200, pad = 36, side = W < 500 ? 38 : 70, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * side) / (pr.length - 1) : 0;
+  const cap = Math.max(8, Math.floor((step ? Math.min(step, 2 * side + 14) : W / 2) / 6.2)); // etiketin sütuna sığan harf sayısı
+  const dar = W < 500 && pr.length > 1, at = Math.max(1, Math.ceil(44 / (step || 44))); // dar ekranda ad yerine gün.ay; sığmıyorsa aralıklı
+  const etiket = (p) => (dar && p.tarih ? new Date(p.tarih).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }).replace('/', '.') : p.ad.length > cap ? `${p.ad.slice(0, cap - 1).trimEnd()}…` : p.ad);
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kp-chart'); svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `Net gelişimi: ${pr.map((p) => `${p.ad} ${fmt(p.net)}`).join(', ')}`);
   const pt = (i) => [pr.length > 1 ? side + i * step : W / 2, H - pad - (Math.max(0, pr[i].net) / max) * (H - 2 * pad)];
   const path = document.createElementNS(ns, 'polyline'); path.setAttribute('points', pr.map((_, i) => pt(i).join(',')).join(' ')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--ba-primary)'); path.setAttribute('stroke-width', '3'); svg.append(path);
   pr.forEach((p, i) => {
     const [x, y] = pt(i), c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5); c.setAttribute('fill', 'var(--ba-primary)'); svg.append(c);
-    const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = fmt(p.net); svg.append(t);
-    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = p.ad.length > cap ? `${p.ad.slice(0, cap - 1).trimEnd()}…` : p.ad; svg.append(l);
+    const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = fmt(p.net); if ((pr.length - 1 - i) % at) return; svg.append(t);
+    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = etiket(p); svg.append(l);
   });
   return svg;
 }
@@ -1544,7 +1554,7 @@ async function renderProgress(no) {
   if (!pr.length) { box.append(el('p', 'Bu öğrencinin puanlanmış sonucu yok.', 'kp-muted')); return; }
   // basit çizgi grafik (SVG). Netler yalnızca aynı tür sınavda karşılaştırılır: TYT ile AYT aynı çizgide birleşmez.
   const sinav = exams.find((x) => String(x.id) === $('an-exam').value), tip = sinav && pr.some((p) => p.examId === sinav.id) ? examType(sinav) : pr[pr.length - 1].tip;
-  box.append(progressChart(pr.filter((p) => p.tip === tip)));
+  box.append(progressChart(pr.filter((p) => p.tip === tip), box.clientWidth));
   if (pr.some((p) => p.tip !== tip)) box.append(el('p', 'Grafikte yalnızca seçili sınavla aynı türdeki denemeler var; öteki türler tabloda.', 'kp-muted'));
   const t = el('table', null, 'kp-table'), hr = t.createTHead().insertRow();
   for (const c of ['Sınav', 'Tarih', 'Net', 'Fark', 'Puan', 'Kurum sırası']) hr.append(el('th', c, c === 'Sınav' || c === 'Tarih' ? '' : 'n'));

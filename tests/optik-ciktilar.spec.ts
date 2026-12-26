@@ -114,4 +114,21 @@ test.describe('Optik Okuma sonuç ekranları ve çıktılar', () => {
     await expect(page.locator('#an-b-sube')).toBeHidden(); await expect(page.locator('#an-b-ogrenci')).toBeVisible();
     await expect(page.locator('#an-student')).toContainText('sınav gerekir');
   });
+
+  test('360 pikselde öğrenci adı tabloda sabit kalır, sayfa yana taşmaz', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await seed(page);
+    await page.locator('#tab-sonuc').click(); await pick(page, '#rs-exam', 'Deneme');
+    const ad = page.locator('#rs-rows tr').first().locator('.kp-ad');
+    const x = await ad.evaluate((td) => { // dar ekranda kaydıran öğe tablonun kendisi ya da kutusudur
+      const t = td.closest('table')!; for (const e of [t, t.parentElement!]) e.scrollLeft = 9999;
+      return td.getBoundingClientRect().left - t.parentElement!.getBoundingClientRect().left;
+    });
+    expect(Math.abs(x)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    // gelişim grafiği küçültülmez: çizim genişliği kutununkiyle aynıdır
+    await page.locator('#tab-analiz').click(); await pick(page, '#an-exam', 'Deneme'); await page.locator('#an-student').selectOption('101');
+    const g = await page.locator('.kp-chart').evaluate((s: SVGSVGElement) => [s.viewBox.baseVal.width, s.getBoundingClientRect().width]);
+    expect(Math.abs(g[0] - g[1])).toBeLessThan(3);
+  });
 });
