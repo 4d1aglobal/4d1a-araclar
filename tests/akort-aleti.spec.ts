@@ -65,7 +65,7 @@ test.describe('Akort Aleti', () => {
     await expect(page.locator('h1')).toContainText('Akort Aleti');
     await expect(page.locator('.ba-badges')).toContainText('Dosya yüklenmez');
     await expect(page.locator('main')).toContainText('Ses cihazınızdan çıkmaz');
-    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
+    await expect(page.locator('.ba-logo img[alt^="4D1A"]')).toBeVisible();
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     for (const s of ['a', 'b', 'c']) expect(await page.locator(`.ba-ad[data-slot="akort-aleti-${s}"]`).count()).toBe(1);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);

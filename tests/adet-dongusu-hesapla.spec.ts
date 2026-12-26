@@ -383,7 +383,7 @@ test.describe('Adet Döngüsü Hesaplama', () => {
     expect(words).toBeGreaterThanOrEqual(900);
     const faqCount = await page.locator('.ba-faq details').count();
     expect(faqCount).toBeGreaterThanOrEqual(7);
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')));
+    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(ld.map((o: any) => o['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
     const faq: any = ld.find((o: any) => o['@type'] === 'FAQPage');
     expect(faq.mainEntity.length).toBe(faqCount);

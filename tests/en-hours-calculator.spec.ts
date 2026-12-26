@@ -87,7 +87,7 @@ test.describe('Hours Calculator (EN)', () => {
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', /saat-hesapla/);
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/en\/hours-calculator\//);
-    expect(await page.locator('script[type="application/ld+json"]').count()).toBe(2);
+    expect((await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"')).length).toBe(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     await page.locator('#d0-start').focus();
     await page.keyboard.press('Tab');

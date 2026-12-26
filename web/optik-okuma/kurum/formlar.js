@@ -18,7 +18,7 @@ const MAXW = 1400; // şablon resminin en büyük genişliği (piksel)
  * Döner: { render(forms) } sekme listesini çizer.
  */
 export function initForms(ctx) {
-  let cur = null, img = null, gray = null, zoom = 1, fit = 1, mode = 'isaret', pts = [], cross = null, view = null, forms = [];
+  let cur = null, img = null, gray = null, zoom = 1, fit = 1, mode = 'isaret', pts = [], cross = null, view = null, forms = [], dirty = false;
 
   /* ---------- liste ---------- */
   function render(list) {
@@ -33,6 +33,7 @@ export function initForms(ctx) {
       del.addEventListener('click', async () => {
         const used = (await DB.all('sinav')).filter((x) => x.formId === f.id);
         if (used.length) { ctx.fail(new Error(`"${f.ad}" formu ${used.map((x) => `"${x.ad}"`).join(', ')} sınavında kullanılıyor; önce sınavın formunu değiştirin.`)); return; }
+        if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Silinsin mi? Evet'; del.classList.add('kp-danger'); setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Sil'; del.classList.remove('kp-danger'); } }, 5000); return; }
         await DB.del('form', f.id); ctx.status(`"${f.ad}" formu silindi.`); if (cur && cur.id === f.id) close(); await ctx.onChange();
       });
       td.append(ed, del); tr.append(td); tb.append(tr);
@@ -64,7 +65,7 @@ export function initForms(ctx) {
     view = null; $('fm-back').hidden = true; $('fm-test-info').textContent = '';
     fit = Math.min(1, ($('fm-wrap').clientWidth || 800) / img.width); zoom = fit;
     setMode((cur.isaretler.length >= 3 || cur.izli) && !cur.alanlar.length ? 'cevap' : mode);
-    $('fm-ad').focus();
+    dirty = !cur.id; $('fm-ad').focus({ preventScroll: true }); $('fm-editor').scrollIntoView({ block: 'start' }); list();
   }
   const izliMetni = (z) => `${z.izler.length} zamanlama izi bulundu (${z.kenar === 'sol' ? 'sol' : 'sağ'} kenar). Hizalama işareti gerekmez; şimdi alanları tanımlayın. Okurken her yuvarlak kendi satırının izinden bulunur.`;
   function izleriAra() {
@@ -131,7 +132,7 @@ export function initForms(ctx) {
     if (f.tur !== 'cevap') cur.alanlar = cur.alanlar.filter((a) => a.tur !== f.tur);
     cur.alanlar.push(f); pts = []; changed();
   }
-  function changed() { list(); prompt(); draw(); }
+  function changed() { dirty = true; list(); prompt(); draw(); }
   function list() {
     const ul = $('fm-list'); ul.textContent = '';
     const item = (color, text, onDel) => {
@@ -145,6 +146,8 @@ export function initForms(ctx) {
       const t = f.tur === 'cevap' ? `Cevap alanı: ${f.bas}–${f.bas + f.adet - 1}. sorular, ${f.sik} şık` : f.tur === 'numara' ? `Öğrenci numarası: ${f.hane} hane` : f.tur === 'kitapcik' ? `Kitapçık türü: ${f.secenek.split('').join(', ')}` : KIND.ad;
       item(COLORS[f.tur], t, () => { cur.alanlar = cur.alanlar.filter((a) => a !== f); changed(); });
     });
+    // tanımlanan öğelerin düğmesinde onay işareti görünür; neyin eksik kaldığı bir bakışta belli olsun
+    for (const b of $('fm-modes').querySelectorAll('[role=radio]')) b.classList.toggle('is-done', b.dataset.mode === 'isaret' ? cur.isaretler.length >= 3 || !!cur.izli : cur.alanlar.some((a) => a.tur === b.dataset.mode));
     const pr = templateProblems(cur);
     $('fm-problems').textContent = pr.length ? pr.join(' ') : `Şablon hazır: ${templateInfo(cur).n} soru. "Doldurulmuş bir kâğıtla dene" ile denetleyip kaydedin.`;
   }
@@ -187,7 +190,7 @@ export function initForms(ctx) {
   /* ---------- olaylar ---------- */
   $('fm-file').addEventListener('change', async () => {
     const f = $('fm-file').files[0]; $('fm-file').value = ''; if (!f) return;
-    try { const src = await fromFile(f); await open({ ad: f.name.replace(/\.[^.]+$/, '').slice(0, 40), img: src, kanal: '', isaretler: [], alanlar: [] }); ctx.status('Boş form yüklendi. Önce hizalama işaretlerini tıklayın.'); } catch (err) { ctx.fail(err); }
+    try { const src = await fromFile(f); await open({ ad: f.name.replace(/\.[^.]+$/, '').slice(0, 40), img: src, kanal: '', isaretler: [], alanlar: [] }); ctx.status(''); } catch (err) { ctx.fail(err); }
   });
   $('fm-izli').addEventListener('change', () => {
     if (!cur) return;
@@ -218,7 +221,9 @@ export function initForms(ctx) {
     if (pts.length) pts.pop(); else if (mode === 'isaret') cur.isaretler.pop(); else { const i = cur.alanlar.map((a) => a.tur).lastIndexOf(mode); if (i >= 0) cur.alanlar.splice(i, 1); }
     changed();
   });
-  $('fm-cancel').addEventListener('click', close);
+  $('fm-cancel').addEventListener('click', () => { if (!dirty || window.confirm('Form şablonundaki değişiklikler kaydedilmedi. Kaydetmeden kapatılsın mı?')) close(); });
+  for (const id of ['fm-ad', 'fm-kirmizi']) $(id).addEventListener('change', () => { dirty = true; });
+  window.addEventListener('beforeunload', (e) => { if (cur && dirty) { e.preventDefault(); e.returnValue = ''; } });
   $('fm-back').addEventListener('click', () => { view = null; $('fm-back').hidden = true; draw(); });
   function current() {
     cur.ad = $('fm-ad').value.trim() || 'Adsız form'; cur.kanal = $('fm-kirmizi').checked ? 'kirmizi' : '';
@@ -244,7 +249,7 @@ export function initForms(ctx) {
     if (!cur) return;
     const pr = templateProblems(cur); if (pr.length) { ctx.fail(new Error(pr[0])); return; }
     try {
-      const rec = current(); const id = await DB.put('form', rec); cur.id = id;
+      const rec = current(); const id = await DB.put('form', rec); cur.id = id; dirty = false;
       $('fm-title').textContent = `Formu düzenle: ${rec.ad}`; ctx.status(`"${rec.ad}" form şablonu kaydedildi. Sınav ayarlarında "Cevap kâğıdı formu" olarak seçebilirsiniz.`);
       await ctx.onChange();
     } catch (err) { ctx.fail(err); }

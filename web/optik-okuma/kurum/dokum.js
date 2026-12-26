@@ -20,6 +20,13 @@ export function breakdown(ex, x) {
   return out;
 }
 
+/** Sonuç tablosu yatay kaydırılsa da satırın altında açılan kutu görünen alanda kalır. */
+export function pinDetail(td, tr) {
+  const box = el('div', null, 'kp-pin'), view = tr.closest('.kp-tablewrap');
+  box.append(...td.childNodes); td.append(box);
+  if (view) { const fit = () => { if (!box.isConnected && box.dataset.on) { window.removeEventListener('resize', fit); return; } box.style.width = `${view.clientWidth - 18}px`; }; fit(); window.addEventListener('resize', fit); requestAnimationFrame(() => { box.dataset.on = '1'; }); }
+}
+
 /** Sonuç satırının altına dökümü açar/kapatır. opts: { onDeleteImage } */
 export function toggleBreakdown(ex, x, tr, span, opts = {}) {
   const next = tr.nextElementSibling;
@@ -28,7 +35,7 @@ export function toggleBreakdown(ex, x, tr, span, opts = {}) {
   const rows = breakdown(ex, x), cnt = (s) => rows.filter((r) => r.sonuc === s).length;
   const title = `${x.ad || 'Öğrenci'} (${x.no})${x.booklet ? ` · ${x.booklet} kitapçığı` : ''}`;
   td.append(el('p', `${title}: ${cnt('Doğru')} doğru, ${cnt('Yanlış')} yanlış, ${cnt('Boş')} boş${cnt('Geçersiz') ? `, ${cnt('Geçersiz')} geçersiz (çift işaret)` : ''}${cnt('İptal') ? `, ${cnt('İptal')} iptal` : ''}.`, 'kp-muted'));
-  const wrap = el('div', null, 'kp-dokum-wrap');
+  const wrap = el('div', null, `kp-dokum-wrap${x.gorsel instanceof Blob ? '' : ' kp-dokum-tek'}`);
   const tw = el('div', null, 'kp-tablewrap'), t = el('table', null, 'kp-table kp-dokum-table'), th = el('thead'), hr = el('tr');
   const hasK = rows.some((r) => r.kazanim), hasD = rows.some((r) => r.ders);
   for (const c of ['Soru', ...(hasD ? ['Ders'] : []), ...(hasK ? ['Kazanım'] : []), 'İşaret', 'Anahtar', 'Sonuç']) hr.append(el('th', c));
@@ -37,6 +44,7 @@ export function toggleBreakdown(ex, x, tr, span, opts = {}) {
   for (const r of rows) {
     const tr2 = el('tr');
     for (const v of [r.q, ...(hasD ? [r.ders] : []), ...(hasK ? [r.kazanim] : []), r.isaret, r.anahtar]) tr2.append(el('td', String(v)));
+    if (hasK) tr2.cells[hasD ? 2 : 1].className = 'kp-kaz';
     tr2.append(el('td', r.sonuc, r.sonuc === 'Yanlış' || r.sonuc === 'Geçersiz' ? 'kp-flag' : ''));
     tb.append(tr2);
   }
@@ -69,7 +77,7 @@ export function toggleBreakdown(ex, x, tr, span, opts = {}) {
     del.addEventListener('click', async () => { await opts.onDeleteImage(); row.remove(); });
     acts.append(del);
   }
-  td.append(acts); row.append(td); tr.after(row);
+  td.append(acts); pinDetail(td, tr); row.append(td); tr.after(row);
 }
 
 /** Dökümü gizli bir çerçevede yazdırır (yeni pencere açılmaz, ağa gidilmez). */

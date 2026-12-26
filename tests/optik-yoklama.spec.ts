@@ -33,7 +33,7 @@ test.describe('Optik Okuma yoklama formu', () => {
     const external = trackExternalRequests(page);
     await page.goto('/optik-okuma/kurum/');
     await page.locator('#kg-hide').click();
-    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from('No;Ad Soyad;Sınıf;Veli Telefonu\n101;Ali Kaya;9-A;0532 111 22 33\n102;Zeynep Ak;9-A;\n103;Burak Er;9-A;\n104;Deniz Su;9-B;\n') });
+    await page.locator('#st-file').setInputFiles({ name: 'l.csv', mimeType: 'text/csv', buffer: Buffer.from('No;Ad Soyad;Sınıf;Veli Telefonu\n101;Ali Kaya;9-A;0532 111 22 33\n102;Zeynep Ak;9-A;\n103;Burak Kılıçdaroğlu Şahinbaşoğlu;9-A;\n104;Deniz Su;9-B;\n') });
     await expect(page.locator('#st-rows tr')).toHaveCount(4);
     const box = page.locator('#yk-box');
     await box.locator('summary').click();
