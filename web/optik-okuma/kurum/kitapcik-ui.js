@@ -320,9 +320,10 @@ async function logs() { return (await DB.all('ayar')).filter((x) => String(x.id)
 const code = (L, n) => `${L}-${String(n).padStart(3, '0')}`;
 async function sha(bytes) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return Array.from(h.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join(''); }
 
+let logTur = 0;
 async function renderLog() {
-  const tb = $('kt-log'); tb.textContent = '';
-  const list = await logs();
+  const tur = ++logTur, tb = $('kt-log'), list = await logs(); if (tur !== logTur) return; // eşzamanlı iki çizimden yalnızca sonuncusu yazar
+  tb.textContent = '';
   if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.className = 'kp-muted'; td.textContent = 'Henüz basım yok.'; tr.append(td); tb.append(tr); return; }
   for (const r of list) {
     const tr = document.createElement('tr');
