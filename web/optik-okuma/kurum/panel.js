@@ -578,7 +578,15 @@ function eslesenNo(no) {
   // bir öğrencinin numarasına dönüştürülmez (1005'in "1  5" okunması 15'e yazılmasın)
   return matchNo(String(no || '').trim().replace(/\s/g, '?'), students);
 }
-async function saveSheet(s, force = false) {
+// Kayıtlar sırayla yazılır: kontrol kuyruğunda art arda hızlı verilen iki karardan öncekinin (görüntü küçültmeyi
+// beklerken geciken) kaydı sonrakinin üzerine yazıp kararı geri almasın.
+let kayitSirasi = Promise.resolve();
+function saveSheet(s, force = false) {
+  const is = kayitSirasi.then(() => saveSheetNow(s, force));
+  kayitSirasi = is.catch(() => {}); // hata çağırana gider, sıradaki kaydı durdurmaz
+  return is;
+}
+async function saveSheetNow(s, force) {
   const ex = examOf(s); if (s.ok && s.no) s.no = eslesenNo(s.no);
   if (!ex || !s.ok) return true;
   const list = await DB.byExam(ex.id), ans = ansToStr(s.answers);
@@ -989,6 +997,7 @@ let resTur = 0, anTur = 0, prTur = 0;
 async function renderResults() {
   const tur = ++resTur, ex = curResExam(), head = $('rs-head'), tb = $('rs-rows'), tiles = $('rs-tiles'); head.textContent = ''; tb.textContent = ''; tiles.textContent = ''; $('rs-links-box').hidden = true;
   if (!ex) { $('rs-info').textContent = 'Sınav yok.'; lastRows = []; return; }
+  await kayitSirasi; // yazılmakta olan karar da sonuçlara girsin
   const all = await examRows(ex); if (tur !== resTur) return;
   const sinif = $('rs-sinif').value, sort = $('rs-sort').value;
   renderKeyChange(ex);
