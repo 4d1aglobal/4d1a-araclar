@@ -217,7 +217,7 @@ test.describe('Şehirler Arası Mesafe Hesaplama', () => {
     expect(adAfterTool).toBe(true);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     expect(await page.locator('.ba-content table tbody tr').count()).toBe(20);
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')));
+    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '')).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(ld.map((x) => x['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
 
     // Tablodaki Diyarbakır-Şanlıurfa satırı araçla aynı değeri verir

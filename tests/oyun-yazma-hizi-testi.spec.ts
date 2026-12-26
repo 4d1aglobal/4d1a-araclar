@@ -34,7 +34,7 @@ test.describe('Yazma Hızı Testi', () => {
       return !game.contains(ad) && !!(game.compareDocumentPosition(ad) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(adAfterGame).toBe(true);
-    expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain('"VideoGame"');
+    expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('"VideoGame"');
 
     expect(external).toEqual([]);
     expect(errors).toEqual([]);

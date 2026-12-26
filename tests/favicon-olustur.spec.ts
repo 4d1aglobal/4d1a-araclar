@@ -103,11 +103,11 @@ test.describe('Favicon Oluşturucu', () => {
     // 512 PNG'nin ortası arka plan rengi değil (harf çizilmiş), köşesi arka plan rengi (#1e3a8a)
     const png = PNG.sync.read(files['android-chrome-512x512.png']);
     const px = (x: number, y: number) => { const i = (y * png.width + x) * 4; return [png.data[i], png.data[i + 1], png.data[i + 2], png.data[i + 3]]; };
-    expect(px(40, 256)).toEqual([0x7b, 0x23, 0x31, 255]);
+    expect(px(40, 256)).toEqual([0x1e, 0x3a, 0x8a, 255]);
     // Orta satırda harf pikseli var (B ile A arasındaki boşluk tam merkeze denk gelebilir, satırı tara)
     const row = Array.from({ length: 512 }, (_, x) => px(x, 256));
     expect(row.every((p) => p[3] === 255)).toBe(true);
-    expect(row.some((p) => p[0] !== 0x7b || p[1] !== 0x23 || p[2] !== 0x31)).toBe(true);
+    expect(row.some((p) => p[0] !== 0x1e || p[1] !== 0x3a || p[2] !== 0x8a)).toBe(true);
     expect(external).toEqual([]);
     noErrors();
   });

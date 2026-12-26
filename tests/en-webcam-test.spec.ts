@@ -289,7 +289,7 @@ test.describe('Webcam Test (EN)', () => {
     await page.goto(URL_);
     await expect(page).toHaveTitle('Webcam Test – Check Your Camera Online (Resolution, FPS, Mic)');
     await expect(page.locator('.ba-badges')).toContainText('Video never leaves your device');
-    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
+    await expect(page.locator('.ba-logo img[alt^="4D1A"]')).toBeVisible();
     await expect(page.locator('.ba-footer-line')).toContainText('100% free');
     const words = await page.locator('.ba-content').evaluate((el) => el.textContent!.trim().split(/\s+/).length);
     expect(words).toBeGreaterThanOrEqual(900);
