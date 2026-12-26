@@ -77,6 +77,9 @@ test.describe('Optik Okuma kurum paneli: sınav, öğrenci ve salon ekranları',
     page.once('dialog', (d) => { expect(d.message()).toContain('kayıtlı yerleşimi değişecek'); d.dismiss(); });
     await page.locator('#sl-place').click();
     await expect(page.locator('#sl-info')).toHaveText(once!);
+    // sekmeye art arda basılınca salon satırı iki kez çizilmez
+    await page.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('tab-salon')!.click(); });
+    await page.waitForTimeout(300); await expect(page.locator('#sl-rows tr')).toHaveCount(1);
     await page.locator('#tab-kurum').click(); await page.locator('#ku-wipe').click();
     await expect(page.locator('#ku-wipe-no')).toBeFocused();
     await page.locator('#ku-wipe-no').click(); await expect(page.locator('#ku-wipe-yes')).toBeHidden();

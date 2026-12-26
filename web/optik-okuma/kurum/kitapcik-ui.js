@@ -321,8 +321,8 @@ const code = (L, n) => `${L}-${String(n).padStart(3, '0')}`;
 async function sha(bytes) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return Array.from(h.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join(''); }
 
 async function renderLog() {
-  const tb = $('kt-log'); tb.textContent = '';
-  const list = await logs();
+  // önce veri, sonra temizleme: iç içe iki çağrıda satırlar iki kez yazılmaz
+  const list = await logs(), tb = $('kt-log'); tb.textContent = '';
   if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.className = 'kp-muted'; td.textContent = 'Henüz basım yok.'; tr.append(td); tb.append(tr); return; }
   for (const r of list) {
     const tr = document.createElement('tr');
