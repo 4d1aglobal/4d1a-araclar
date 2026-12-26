@@ -33,13 +33,15 @@ jobs:
       - name: Masaüstü bağımlılıkları
         working-directory: desktop
         run: npm ci
-      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa zip adımı durur); --publish never hiçbir şey yüklemez.
+      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa paketleme durabilir); --publish never hiçbir şey yüklemez.
       # PR derlemesi Apple sertifikası kullanmaz: yerel (ad-hoc) imza. İmzalı sürüm masaustu-surum.yml'de.
       - name: Kurulum dosyalarını üret
         working-directory: desktop
-        run: npm run web && npx electron-builder --mac dmg zip --arm64 --x64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
+        run: npm run web && npx electron-builder --mac dmg --arm64 --x64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # electron-builder PR koşusunda imzayı atlar; Apple işlemcili Mac imzasız programı açmaz. Bu işte sır ya da sertifika yok.
+          CSC_FOR_PULL_REQUEST: 'true'
       - uses: actions/upload-artifact@v4
         with:
           name: 4D1A-Optik-Okuma-mac-arm64-${{ matrix.makine }}
@@ -51,9 +53,8 @@ jobs:
           path: desktop/dist/*-x64.dmg
           if-no-files-found: error
       - run: npm ci --ignore-scripts
-      # Apple işlemcili paket Intel makinede açılamaz
+      # Intel makinede Apple paketi açılamaz; betik orada yalnız imzayı ve içeriği denetler
       - name: Apple işlemcili paketi kur ve dene
-        if: runner.arch == 'ARM64'
         run: bash desktop/mac/kur-dene.sh arm64
       - name: Intel paketini kur ve dene (Apple makinesinde Rosetta ile)
         if: always()
