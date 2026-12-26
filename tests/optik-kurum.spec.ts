@@ -271,6 +271,17 @@ test.describe('Optik Okuma karekodlu kişiye özel form', () => {
     await expect(r2).toContainText('Zeynep Arslan');
     await expect(r2).toContainText('başka bir sınav için basılmış');
     await expect(page.locator('#rd-summary')).toContainText('0 kâğıt öğrenciyle eşleşmedi');
+    // form basıldıktan sonra sınavın adı değişirse basılı kâğıt yine bu sınavındır
+    await page.locator('#tab-sinav').click(); await page.locator('#ex-rows button').first().click();
+    await page.locator('#ex-ad').fill('Deneme Bir'); await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('"Deneme Bir" kaydedildi');
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-drop input[type=file]').setInputFiles([
+      { name: 'q3.png', mimeType: 'image/png', buffer: await mk({ exam: 'Deneme 1', qrNo: '101', scribble: '', name: 'Elif Kaya', key: KEY, seed: 73, rot: 0.4 }) }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3, { timeout: 30_000 });
+    const r3 = page.locator('#rd-rows tr').nth(2);
+    await expect(r3).toContainText('Elif Kaya');
+    await expect(r3).not.toContainText('başka bir sınav için basılmış');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   });
