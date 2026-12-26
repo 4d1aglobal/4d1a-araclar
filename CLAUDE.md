@@ -6,9 +6,10 @@
    (tamamı istemci tarafı JS). Statik site; GitHub Pages → `araclar.4d1a.com`.
 2. **Masaüstü kullanım** iki yolla: (a) **PWA** — `web/manifest.webmanifest` + `web/sw.js`;
    tarayıcıdan "Uygulama olarak yükle", çevrimdışı çalışır, AdSense **gösterilebilir** (hâlâ
-   bizim alan adımızdaki web sayfasıdır). (b) Tauri 2 paketleri (`desktop/`, Faz 2) — Windows ve
+   bizim alan adımızdaki web sayfasıdır). (b) Optik Okuma kurulum paketleri (`desktop/`, Electron) — Windows ve
    macOS; içinde AdSense **asla yok** (politika ihlali, hesap kapatır), yalnızca kendi
-   tanıtımımız. Ağ erişimi masaüstünde yalnızca kullanıcı bağlantıya tıklayınca.
+   tanıtımımız. Sayfadan internete istek çıkmaz; dış bağlantılar
+   sistem tarayıcısında açılır. Kurallar: `desktop/README.md`.
 
 ## Teknoloji
 
