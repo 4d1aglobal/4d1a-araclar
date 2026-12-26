@@ -9,6 +9,7 @@ import { HTML, CSS, JS } from './yonetim.js';
 export const SURUM = '2.0.0';
 const BELGE_GUN = 45;               // internetsiz çalışma süresi; program internet varken haftada bir yeniler
 const OTURUM_SAAT = 12;
+const DENEME_SINIRI = 30, DENEME_MS = 15 * 6e4;
 const HARFLER = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';   // I, L, O, U yok: elle yazarken karışmaz
 const enc = new TextEncoder();
 
@@ -91,8 +92,11 @@ const yonetim = {
     return { cerez: await oturumAc(env, now) };
   },
   async giris(env, g, now) {
-    const y = await ayar(env, 'yonetici');
-    if (!y || !esit(y.ozet, await sha(turetilmis(g)))) throw new Hata(403, 'Parola yanlış.');
+    // yanlış denemeler IP'den bağımsız sayılır: adres değiştirerek parola denemek işe yaramaz
+    const p = turetilmis(g), y = await ayar(env, 'yonetici'), d = await ayar(env, 'deneme'), n = d && now.getTime() - d.ilk < DENEME_MS ? d : { n: 0, ilk: now.getTime() };
+    if (n.n >= DENEME_SINIRI) throw new Hata(429, 'Çok fazla yanlış parola denendi. 15 dakika sonra tekrar deneyin.');
+    if (!y || !esit(y.ozet, await sha(p))) { await ayarYaz(env, 'deneme', { n: n.n + 1, ilk: n.ilk }).run(); throw new Hata(403, 'Parola yanlış.'); }
+    if (d) await env.DB.prepare("DELETE FROM ayar WHERE ad = 'deneme'").run();
     return { cerez: await oturumAc(env, now) };
   },
   async cikis() { return { cerez: '__Host-oturum=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0' }; },
