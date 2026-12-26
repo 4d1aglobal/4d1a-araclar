@@ -214,8 +214,13 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
     pageNo = 0;
     const newPage = () => {
       pg = doc.addPage([W, H]); pageNo++; col = 0; y = TOP; pageTop = TOP;
-      pg.drawText(title, { x: colsX[0][0], y: H - 34, size: 10.5, font: bold, color: ink });
-      const bw = 74; pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
+      const bw = 74;
+      // uzun sınav adı kitapçık kutusuna binmesin: önce küçülür, yine sığmazsa kısalır
+      const room = W - 2 * colsX[0][0] - bw - 10; let ts = 10.5, tt = title;
+      while (ts > 8 && bold.widthOfTextAtSize(tt, ts) > room) ts -= 0.5;
+      while (tt.length > 1 && bold.widthOfTextAtSize(tt, ts) > room) tt = `${tt.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
+      pg.drawText(tt, { x: colsX[0][0], y: H - 34, size: ts, font: bold, color: ink });
+      pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
       pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
       pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
       const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
@@ -243,7 +248,7 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
         const bx = tx0 + (box.x0 - sx0) * s, by = ty + (bottom - box.bottom) * s;
         pg.drawRectangle({ x: bx, y: by, width: (box.x1 - box.x0) * s, height: (box.bottom - box.top) * s, color: white });
         // yeni etiket maskenin sağ kenarına yaslanır (uzun numara sola, kenar boşluğuna taşar); yine sığmazsa küçülür
-        const mw = (box.x1 - box.x0) * s, room = mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
+        const mw = (box.x1 - box.x0) * s, room = left ? mw - 1 : mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
         let size = box.size * s * 0.92; const w0 = bold.widthOfTextAtSize(label, size); if (w0 > room) size *= room / w0;
         const lw = bold.widthOfTextAtSize(label, size);
         pg.drawText(label, { x: lw > mw && !left ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
