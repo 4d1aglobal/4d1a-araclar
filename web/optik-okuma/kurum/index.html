@@ -443,8 +443,9 @@
         <div class="kp-sep"></div>
         <h2 class="kp-h" id="lisans">Lisans</h2>
         <p id="ku-lic" class="kp-muted" role="status">Lisans denetleniyor…</p>
-        <p class="kp-muted">Lisans dosyası bu bilgisayarda doğrulanır; öğrenci bilgisi ve kâğıtlar hiçbir yere gönderilmez. Lisans yedek dosyasına girmez, her bilgisayara ayrıca yüklenir.</p>
-        <div class="ba-actions"><label class="ba-btn" for="ku-lic-file">Lisans dosyası yükle</label><input id="ku-lic-file" type="file" accept=".lisans,.txt,text/plain" class="visually-hidden"><button id="ku-lic-del" class="ba-btn" type="button" hidden>Bu bilgisayarda lisansı bırak</button></div>
+        <p class="kp-muted">Lisansı açarken internet gerekir. Lisans sunucusuna yalnız lisans kodu ve rastgele bir bilgisayar numarası gider; öğrenci bilgisi ve kâğıtlar hiçbir yere gönderilmez. Açıldıktan sonra program 45 güne kadar internetsiz çalışır. Kod yedek dosyasına girmez, her bilgisayara ayrıca yazılır.</p>
+        <form id="ku-lic-form"><label for="ku-lic-code">Lisans kodu</label>
+          <div class="ba-actions"><input id="ku-lic-code" type="text" required autocomplete="off" spellcheck="false" placeholder="4D1A-XXXX-XXXX-XXXX-XXXX" maxlength="40"><button id="ku-lic-open" class="ba-btn" type="submit">Lisansı aç</button><button id="ku-lic-del" class="ba-btn" type="button" hidden>Bu bilgisayarda lisansı bırak</button></div></form>
         <div class="kp-sep"></div>
         <h2 class="kp-h">Yıl devri</h2>
         <p class="kp-muted">Yeni eğitim yılında şubeleri bir üst sınıfa taşıyın: "9-A" 10-A olur, son sınıftakiler mezun olarak işaretlenir ve listede kalır. Sonra geçen yılın sınavlarını bir arşiv dosyasına indirip panelden kaldırabilirsiniz.</p>
