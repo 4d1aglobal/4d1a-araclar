@@ -17,9 +17,12 @@ test.describe('Optik Okuma kurum paneli ilk kullanım', () => {
     await page.locator('#kg-load').click();
     await expect(page.locator('#kp-status')).toContainText('Örnek veriler yüklendi: 12 öğrenci, "Örnek Deneme" ve 12 sonuç');
     await expect(page.locator('#st-rows tr')).toHaveCount(13);
-    await expect(box.locator('li.is-done')).toHaveCount(4);
+    // adımlar örneklerle değil, yalnızca kurumun kendi verisiyle tamamlanır
+    await expect(box.locator('li.is-done')).toHaveCount(1);
+    await expect(box.locator('li.is-next')).toContainText('Sınavı oluşturun');
     await expect(page.locator('#kg-clear')).toBeVisible();
-    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#kg-load')).toBeHidden();
+    await page.locator('#kg-results').click();
     await expect(page.locator('#rs-rows tr')).toHaveCount(12);
     await page.locator('#tab-analiz').click();
     await expect(page.locator('#an-out-rows tr')).toHaveCount(6);
@@ -50,5 +53,17 @@ test.describe('Optik Okuma kurum paneli ilk kullanım', () => {
     await expect(box).toBeVisible();
     expect(external).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test('örnek kâğıtlar indirmeden tek düğmeyle okunur, kendi adımlarını tamamlamış saymaz', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await page.locator('#kg-load').click();
+    await expect(page.locator('#kg-read')).toBeVisible();
+    await page.locator('#kg-read').click();
+    await expect(page.locator('#tab-okuma')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#rd-rows tr')).toHaveCount(4, { timeout: 40_000 });
+    await expect(page.locator('#rd-rows tr').first()).toContainText('Ada Yılmaz');
+    await page.locator('#tab-sonuc').click();
+    await expect(page.locator('#kp-guide li.is-done')).toHaveCount(0);
   });
 });

@@ -207,6 +207,7 @@ test.describe('Puanlama ve analiz: birden çok doğru, güvenirlik, nokta çift 
     await page.locator('#ex-new').click();
     await page.locator('#ex-ad').fill('Deneme'); await page.locator('#ex-n').fill('10');
     await page.locator('#ex-keyA').fill('ABCDEABCDE');
+    await page.locator('#ex-more-iptal summary').click();
     await page.locator('#ex-alt').fill('3=AC');
     await expect(page.locator('#ex-alt-info')).toContainText('3. soru A ya da C');
     await page.locator('#ex-form button[type=submit]').click();

@@ -474,6 +474,17 @@ export const SAME_SHEET = 0.9;
 /** Şube süzgeci. Şube seçilmediyse yıl devrinde mezun olanlar dışarıda kalır; "Mezun 2026" gibi bir şube seçilirse gelirler. */
 export const inClass = (students, sinif) => students.filter((s) => (sinif ? s.sinif === sinif : !s.mezun));
 
+/** Şubenin sınıf düzeyi: "8-A" → "8", "12 SAY A" → "12"; sayıyla başlamayan şubede ''. */
+export const gradeOf = (sinif) => (/^\s*(\d{1,2})(?!\d)/.exec(sinif || '') || ['', ''])[1];
+/**
+ * Sınava hiçbir öğrencisi girmemiş sınıf düzeyleri (8. sınıfın LGS'sinde 12'ler "girmedi" sayılmaz). Şube seçiliyse ya da
+ * girenlerin düzeyi belli değilse boş döner. rows: sonuçlar (sinif alanıyla).
+ */
+export function otherLevels(students, rows, sinif = '') {
+  const giren = new Set(rows.map((r) => gradeOf(r.sinif)).filter(Boolean));
+  return sinif || !giren.size ? new Set() : new Set(inClass(students, '').map((s) => gradeOf(s.sinif)).filter((g) => g && !giren.has(g)));
+}
+
 /** Sınava girmeyen öğrenciler: listede olup sonucu bulunmayanlar (şube süzgeciyle; mezunlar sayılmaz). */
 export function absentees(students, rows, sinif = '') {
   const has = new Set(rows.map((r) => r.no));
@@ -558,4 +569,24 @@ export function ayniEslesmemis(kayitNo, kayitCevap, yeniNo, yeniCevap) {
   for (let i = 0; i < a.length; i++) if (a[i] !== '?' && b[i] !== '?' && a[i] !== b[i]) return false;
   if (String(yeniCevap || '').replace(/ /g, '').length < 10) return false;
   return sameSheet(kayitCevap, yeniCevap) >= 0.98;
+}
+
+/**
+ * Elle yazılan ya da yapıştırılan cevap anahtarını okur. "ABCD…", "1-A 2-B", "1) A" ve alt alta yazılmış anahtarlar olur.
+ * Tanınmayan harf ve işaretler (F, X, *) sessizce atılmaz: atılsa sonraki bütün cevaplar bir soru kayardı; yerine boş (-) konur.
+ * Döner: { key, atlanan: [boş bırakılan işaretler] }
+ */
+export function parseKey(text) {
+  const t = String(text || '').toUpperCase().replace(/[–—_]/g, '-'), atlanan = [];
+  const cev = (c) => { if (/[A-E-]/.test(c)) return c; atlanan.push(c); return '-'; };
+  // numaralı yazım: her numaranın yanında en çok bir harf
+  const num = Array.from(t.matchAll(/(\d{1,3})\s*[-.):=]*\s*(\p{L}|\*)?/gu)), harf = (t.match(/\p{L}|\*/gu) || []).length;
+  const dolu = num.filter((m) => m[2]).length;
+  if (dolu && dolu === harf && num.every((m) => +m[1] >= 1 && +m[1] <= 200)) {
+    const key = []; for (const m of num) key[+m[1] - 1] = m[2] ? cev(m[2]) : '-';
+    return { key: Array.from(key, (c) => c || '-').join(''), atlanan };
+  }
+  // düz yazım: satır başındaki "Türkçe:" gibi etiketler, numaralar ve ayraçlar atılır
+  const duz = t.split(/\r?\n/).map((l) => l.replace(/^[^:]*[F-Z\u0080-\uFFFF][^:]*:/, '')).join('').replace(/[\d\s.,;:/|()=]/g, '');
+  return { key: Array.from(duz, cev).join(''), atlanan };
 }

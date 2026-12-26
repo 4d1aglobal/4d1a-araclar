@@ -25,6 +25,27 @@
     .kr-ans small { display: block; color: var(--ba-text-muted); font-size: .65rem; }
     .kr-ans .ok { color: var(--ba-success); } .kr-ans .no { color: var(--ba-danger); }
     .kr-wrap { overflow-x: auto; }
+    .kr .kr-wrap table { display: table; overflow: visible; }
+    .kr tfoot td { font-weight: 600; border-bottom: 0; }
+    .kr h2 { margin: 18px 0 4px; } .kr h3 { margin: 24px 0 8px; } .kr h4 { margin: 12px 0 6px; font-size: .92rem; }
+    .kr-muted { color: var(--ba-text-muted); font-size: .88rem; margin: 4px 0; }
+    .kr-trend { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
+    .kr-trend li { display: grid; grid-template-columns: minmax(0, 14rem) 1fr 4.2rem; gap: 10px; align-items: center; margin: 0; }
+    .kr-trend small { display: block; color: var(--ba-text-muted); font-size: .78rem; }
+    .kr-trend i { height: 14px; border-radius: 4px; background: linear-gradient(var(--ba-primary), var(--ba-primary)) no-repeat 0 / var(--w) 100% var(--ba-surface-2); }
+    .kr-trend b { font: 600 .95rem var(--ba-mono); text-align: right; }
+    @media (max-width: 480px) {
+      .kr table { font-size: .84rem; } .kr th, .kr td { padding: 6px 4px; }
+      .kr-trend li { grid-template-columns: minmax(0, 1fr) 5rem 3.6rem; }
+    }
+    /* yazdırınca yalnızca karne: site başlığı ve altlığı çıkmaz */
+    @page { margin: 12mm; }
+    @media print {
+      .ba-topbar, .ba-header, .ba-footer { display: none !important; }
+      body, main, .ba-container, .kr { background: #fff !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; max-width: none !important; }
+      .kr, .kr * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .kr-tiles, .kr-trend li, .kr tr, .kr-ans span, .kr h3, .kr h4 { break-inside: avoid; } .kr h3, .kr h4 { break-after: avoid; }
+    }
   </style>
 </head>
 <body>

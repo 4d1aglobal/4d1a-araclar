@@ -14,13 +14,28 @@
   <style>
     /* Sayfaya özel düzen; tema token'ları ba.css'ten gelir. */
     .oo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; align-items: start; }
-    @media (max-width: 800px) { .oo-grid { grid-template-columns: minmax(0, 1fr); } .oo-preview { max-width: 320px; } }
+    .oo-preview { position: sticky; top: 16px; }
+    @media (max-width: 800px) { .oo-grid { grid-template-columns: minmax(0, 1fr); } .oo-preview { position: static; max-width: 240px; } }
+    .oo-start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+    @media (max-width: 700px) { .oo-start { grid-template-columns: minmax(0, 1fr); } }
+    .oo-start > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius); }
+    .oo-start p { margin: 0 0 6px; color: var(--ba-text-muted); font-size: .92rem; }
+    .oo-start .ba-btn { margin-top: auto; }
+    #error { white-space: pre-line; }
+    #results { margin-top: 26px; padding-top: 8px; border-top: 1px solid var(--ba-border); }
+    #results, #detail, #review-panel { scroll-margin-top: 12px; }
+    #detail-title:focus, #results-title:focus { outline: none; }
+    .oo-keymiss { align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .oo-keymiss[hidden] { display: none; }
+    .ba-field .hint.oo-warn { color: #a85d00; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ba-field .hint.oo-warn { color: #f0b35a; } }
     .oo-step { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font-size: 1.05rem; }
-    .oo-step span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ba-primary); color: #fff; font-size: .9rem; flex: none; }
+    .oo-step span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ba-primary); color: var(--ba-surface); font-size: .9rem; flex: none; }
     .oo-grid .ba-options { margin: 0; grid-template-columns: minmax(0, 1fr); }
     .oo-row { display: flex; flex-wrap: wrap; gap: 12px; }
     .oo-row .ba-field { flex: 0 1 130px; min-width: 0; }
     .oo-row .oo-wide { flex: 1 1 200px; }
+    @media (max-width: 480px) { .oo-row .ba-field { flex: 1 1 100px; } .oo-row .oo-wide { flex-basis: 100%; } }
     .ba-field textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: 1rem/1.6 var(--ba-mono); letter-spacing: .12em; text-transform: uppercase; resize: vertical; }
     .ba-field textarea:focus { border-color: var(--ba-primary); outline-offset: 0; }
     .oo-check { font-weight: 400 !important; }
@@ -48,16 +63,20 @@
     .oo-table .n { text-align: right; }
     .oo-table td.n { font-family: var(--ba-mono); font-variant-numeric: tabular-nums; }
     .oo-table tbody tr { cursor: pointer; }
+    .oo-table tbody tr:focus-visible { outline: 3px solid var(--ba-primary); outline-offset: -3px; }
     .oo-table tbody tr:hover, .oo-table tbody tr.is-sel { background: var(--ba-primary-soft); }
-    .oo-table td img { height: 26px; display: block; background: #fff; border-radius: 3px; }
+    .oo-table td img { height: 26px; width: auto; max-width: none; display: block; background: #fff; border-radius: 3px; }
+    /* telefonda el yazısı ezilmesin, puan ve durum sütunlarına daha az kaydırmayla ulaşılsın */
+    @media (max-width: 640px) { .oo-table td img { width: 130px; object-fit: cover; object-position: left center; } .oo-table th:nth-child(2), .oo-table td:nth-child(2) { display: none; } }
+    @media (hover: none) and (pointer: coarse) { .oo-keys { display: none; } }
     .oo-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; }
     .oo-pill.is-ok { color: var(--ba-success); } .oo-pill.is-warn { color: #a85d00; } .oo-pill.is-bad { color: var(--ba-danger); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oo-pill.is-warn { color: #f0b35a; } }
     .oo-watch { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
     .oo-review { border: 2px solid var(--ba-primary); border-radius: var(--ba-radius); padding: 14px; margin: 14px 0; background: var(--ba-surface-2); }
-    .oo-review:focus { outline: 3px solid var(--ba-primary-soft); }
+    .oo-review:focus { outline: 3px solid var(--ba-primary); outline-offset: 2px; }
     #rv-canvas { width: 100%; max-width: 640px; height: auto; display: block; background: #fff; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); margin: 8px 0; }
-    .oo-review .ba-actions { margin-top: 8px; }
+    .oo-review .ba-actions { margin: 8px 0 12px; }
     .oo-review kbd { font: .8rem var(--ba-mono); border: 1px solid var(--ba-border); border-radius: 4px; padding: 0 5px; }
     .oo-export { margin: 14px 0; }
     .oo-export textarea { font-family: var(--ba-mono); text-transform: none; letter-spacing: 0; }
@@ -72,6 +91,14 @@
     .oo-flag select, .oo-flag input { padding: 6px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: inherit; }
     .oo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ba-text-muted); margin-top: 8px; }
     .oo-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
+    #detail .oo-bar { margin-bottom: 10px; }
+    #detail-info { margin: 12px 0 8px; }
+    .oo-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; list-style: none; margin: 6px 0 14px; padding: 0; font: .82rem/1.3 var(--ba-mono); }
+    .oo-marks li { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 4px 7px; border: 1px solid var(--ba-border); border-left: 3px solid var(--ba-border-hover); border-radius: 4px; }
+    .oo-marks li span { color: var(--ba-text-muted); }
+    .oo-marks .is-d { border-left-color: var(--ba-success); }
+    .oo-marks .is-y { border-left-color: var(--ba-danger); background: var(--ba-danger-soft); }
+    .oo-marks[hidden] { display: none; }
     .oo-answers { font: .85rem/1.9 var(--ba-mono); word-break: break-all; margin: 4px 0 0; }
   </style>
   <script type="application/ld+json">
@@ -108,6 +135,10 @@
       <h2 id="h-tool" class="visually-hidden">Araç</h2>
       <div id="trial" class="ba-note" role="note" hidden></div>
 
+      <div class="oo-start">
+        <div><strong>İlk kez mi kullanıyorsunuz?</strong><p>Dosya hazırlamadan deneyin: üç örnek kâğıt okunur, kontrol ekranını ve sonuç tablosunu görürsünüz.</p><button id="demo" class="ba-btn" type="button">Örnek kâğıtlarla dene</button></div>
+        <div><strong>Dershane ya da kurs musunuz?</strong><p>Öğrenci listesi, sıralama, karne, veli bağlantısı ve kalıcı kayıt Kurum Paneli'nde. Bu sayfa tek sınav içindir; kapatınca sonuçlar silinir.</p><a class="ba-btn" href="kurum/">Kurum Paneli'ni aç</a></div>
+      </div>
       <div class="oo-grid">
         <div>
           <h3 class="oo-step"><span>1</span>Cevap kâğıdını hazırlayın</h3>
@@ -127,7 +158,7 @@
             <div class="ba-field"><label for="opt-key" id="key-a-label">Cevaplar sırayla (iptal edilen soru için - yazın)</label><textarea id="opt-key" rows="2" spellcheck="false" autocomplete="off" placeholder="ABCDEABCDE…"></textarea><div class="hint" id="key-info"></div></div>
             <div class="ba-field" id="key-b-field" hidden><label for="opt-key-b">B kitapçığı cevapları sırayla</label><textarea id="opt-key-b" rows="2" spellcheck="false" autocomplete="off" placeholder="EDCBAEDCBA…"></textarea><div class="hint" id="key-b-info"></div></div>
             <div class="ba-field"><label for="opt-sections">Dersler (isteğe bağlı, her satıra bir ders ve soru aralığı)</label><textarea id="opt-sections" class="oo-plain" rows="3" spellcheck="false" autocomplete="off" placeholder="Türkçe 1-20&#10;Matematik 21-40"></textarea><div class="hint" id="sections-info"></div></div>
-            <div class="ba-field"><label for="opt-penalty">Yanlışlar</label><select id="opt-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğruyu götürür (LGS)</option><option value="4" selected>4 yanlış 1 doğruyu götürür (TYT, AYT, KPSS)</option></select></div>
+            <div class="ba-field"><label for="opt-penalty">Yanlışlar doğruyu götürür mü?</label><select id="opt-penalty"><option value="0">Götürmez</option><option value="3">3 yanlış 1 doğru (LGS)</option><option value="4" selected>4 yanlış 1 doğru (YKS, KPSS)</option></select></div>
             <div class="ba-field"><label for="opt-firstkey" class="oo-check"><input id="opt-firstkey" type="checkbox">Anahtarı elle girmeyeceğim; yüklediğim ilk sayfa doldurulmuş cevap anahtarı</label></div>
           </div>
         </div>
@@ -140,21 +171,22 @@
       <h3 class="oo-step"><span>3</span>Taranan kâğıtları yükleyin</h3>
       <div id="drop"><span class="ba-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG okunur · 150–300 dpi</small><span class="ba-btn">Dosya seç</span></div>
       <div id="watch-box" class="oo-watch" hidden><button id="watch" class="ba-btn" type="button">Tarama klasörünü izle</button><span id="watch-status" class="oo-status" role="status">Tarayıcınızın kaydettiği klasörü seçin; klasöre düşen her yeni kâğıt kendiliğinden okunur.</span></div>
-      <div class="ba-actions"><button id="demo" class="ba-btn" type="button">Örnek kâğıtlarla dene</button><span id="status" class="oo-status" role="status"></span></div>
+      <p id="status" class="oo-status" role="status"></p>
       <div id="progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
       <div id="error" class="ba-error" role="alert"></div>
 
       <div id="results" hidden>
-        <div class="oo-bar"><h3 class="oo-step">Sonuçlar</h3>
-          <div class="ba-actions"><button id="review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri geç</button><button id="csv" class="ba-btn ba-btn-success" type="button">Excel için indir (CSV)</button><button id="copy" class="ba-btn" type="button">Tabloyu kopyala</button><button id="clear" class="ba-btn" type="button">Temizle</button></div></div>
+        <div class="oo-bar"><h3 class="oo-step" id="results-title" tabindex="-1"><span>4</span>Sonuçlar</h3>
+          <div class="ba-actions"><button id="review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri kontrol et</button><button id="csv" class="ba-btn ba-btn-success" type="button">Excel için indir (CSV)</button><button id="copy" class="ba-btn" type="button">Tabloyu kopyala</button><button id="clear" class="ba-btn" type="button">Temizle</button></div></div>
         <div id="demo-note" class="ba-note" role="note" hidden><span><strong>Örnek veri.</strong> Bu üç kâğıt, aracın nasıl çalıştığını göstermek için tarayıcınızda üretildi. Kendi dosyanızı yüklediğinizde silinir.</span><button id="demo-clear" class="ba-btn" type="button">Örnekleri temizle</button></div>
+        <div id="key-miss" class="ba-note oo-keymiss" role="note" hidden><span id="key-miss-text"></span><button id="key-go" class="ba-btn" type="button">Anahtarı yaz</button></div>
         <p id="queue-warn" class="oo-warn" hidden></p>
         <div id="review-panel" class="oo-review" tabindex="-1" hidden>
           <h3 class="oo-step" id="rv-title">Kontrol kuyruğu</h3>
           <p id="rv-info" class="oo-muted" aria-live="polite"></p>
           <canvas id="rv-canvas" role="img" aria-label="Kontrol edilen sorunun kâğıttaki satırı"></canvas>
           <div id="rv-buttons" class="ba-actions"></div>
-          <p class="oo-muted">Klavye: şık için <kbd>A</kbd>–<kbd>E</kbd>, boş için <kbd>0</kbd> ya da <kbd>Boşluk</kbd>, geçersiz için <kbd>X</kbd>, okunduğu gibi bırakmak için <kbd>Enter</kbd>, geri almak için <kbd>←</kbd>, kapatmak için <kbd>Esc</kbd>.</p>
+          <p class="oo-muted oo-keys">Klavye: şık için <kbd>A</kbd>–<kbd>E</kbd>, boş için <kbd>0</kbd> ya da <kbd>Boşluk</kbd>, geçersiz için <kbd>X</kbd>, okunduğu gibi bırakmak için <kbd>Enter</kbd>, geri almak için <kbd>←</kbd>, kapatmak için <kbd>Esc</kbd>.</p>
         </div>
         <div class="oo-tiles">
           <div><span>Okunan kâğıt</span><b id="t-count">0</b></div>
@@ -177,11 +209,12 @@ cevaplar</textarea><div class="hint" id="layout-info"></div></div>
           <div class="ba-actions"><button id="fixed-txt" class="ba-btn ba-btn-success" type="button">TXT indir</button><button id="fixed-dat" class="ba-btn" type="button">DAT indir</button></div>
         </details>
         <div id="detail" hidden>
-          <h3 class="oo-step" id="detail-title">Kâğıt ayrıntısı</h3>
+          <div class="oo-bar"><h3 class="oo-step" id="detail-title" tabindex="-1">Kâğıt ayrıntısı</h3>
+            <div class="ba-actions"><button id="detail-prev" class="ba-btn" type="button" aria-label="Önceki kâğıt">Önceki</button><button id="detail-next" class="ba-btn" type="button" aria-label="Sonraki kâğıt">Sonraki</button><button id="detail-close" class="ba-btn" type="button">Kapat</button></div></div>
           <div class="oo-detail">
             <div><canvas id="detail-canvas" role="img" aria-label="Taranan kâğıt ve okunan işaretler"></canvas>
               <div class="oo-legend"><span><i style="color:#1f9d55"></i>Okunan işaret</span><span><i style="color:#e08a00"></i>Şüpheli</span><span><i style="color:#d93025"></i>Çift işaret</span></div></div>
-            <div><div id="detail-booklet"></div><div id="detail-sections"></div><p id="detail-info" class="oo-muted"></p><div id="flags" class="oo-flags"></div><p class="oo-muted">Okunan cevaplar</p><p id="detail-answers" class="oo-answers"></p></div>
+            <div><div id="detail-booklet"></div><div id="detail-sections"></div><p id="detail-info" class="oo-muted"></p><div id="flags" class="oo-flags"></div><p class="oo-muted" id="marks-info">Okunan cevaplar</p><ol id="detail-marks" class="oo-marks" hidden></ol><p id="detail-answers" class="oo-answers"></p></div>
           </div>
         </div>
       </div>
@@ -197,7 +230,7 @@ cevaplar</textarea><div class="hint" id="layout-info"></div></div>
         <li>Cevap anahtarını kutuya sırayla yazın (örneğin ABCDE…). İptal edilen soru için o sıraya tire (-) koyun. Elle yazmak istemezseniz bir kâğıda doğru cevapları işaretleyin, kutucuğu seçin ve o kâğıdı ilk sayfa olarak tarayın. A/B kitapçık kullanıyorsanız iki anahtarı ayrı kutulara girin ya da iki anahtar kâğıdını ilk iki sayfa olarak tarayın.</li>
         <li>Deneme birden fazla dersten oluşuyorsa "Dersler" kutusuna her satıra bir ders yazın: "Türkçe 1-20", alt satıra "Matematik 21-40" gibi. Tabloda her dersin neti, altında doğru, yanlış ve boş sayısı ayrıca görünür; CSV dosyasına da her ders için dört sütun eklenir.</li>
         <li>Kâğıtları fotokopi makinesinde ya da tarayıcıda "PDF'e tara" ile tek dosya hâlinde tarayın (150–300 dpi, gri ya da renkli) ve dosyayı yükleme alanına bırakın. JPG ve PNG resimler de okunur.</li>
-        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Şüphelileri geç" düğmesiyle kontrol kuyruğunu açın; her şüpheli soru kâğıttaki satırıyla gösterilir, klavyeden tek tuşla karara bağlanır. Bitince tabloyu Excel için CSV olarak, kurum otomasyonunuz için de sabit sütunlu TXT ya da DAT olarak indirin.</li>
+        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Şüphelileri kontrol et" düğmesiyle kontrol kuyruğunu açın; her şüpheli soru kâğıttaki satırıyla gösterilir, klavyeden tek tuşla karara bağlanır. Bitince tabloyu Excel için CSV olarak, kurum otomasyonunuz için de sabit sütunlu TXT ya da DAT olarak indirin.</li>
       </ol>
 
       <h2>Optik okuma, cihaz olmadan nasıl yapılır?</h2>
@@ -227,7 +260,7 @@ cevaplar</textarea><div class="hint" id="layout-info"></div></div>
       <p>Bu yöntem, cihazın kendi tarama programıyla birlikte çalışır. Çoğu fotokopi makinesi ve belge tarayıcısı "Klasöre tara" ya da "Ağ klasörüne tara" seçeneği sunar; besleyiciye konan kâğıtlar tek tuşla bir klasöre PDF olarak kaydedilir. Klasörü bir kez seçtikten sonra iş akışı yalnızca "kâğıtları besleyiciye koy, Tara'ya bas" hâline gelir.</p>
 
       <h2>Kontrol kuyruğu: şüpheli işaretleri hızlıca geçmek</h2>
-      <p>Yüz kâğıtlık bir okumada şüpheli işaretleri tek tek kâğıt açarak bulmak zaman alır. "Şüphelileri geç" düğmesi bütün kâğıtlardaki çift işaretli ve soluk soruları tek bir kuyrukta toplar. Kuyrukta her seferinde bir soru gösterilir: kâğıdın o sorusunun satırı düzeltilmiş olarak büyütülür, okunan ve şüpheli yuvarlaklar renkli halkayla işaretlenir. Klavyeden A–E tuşlarıyla doğru şıkkı, 0 ya da boşluk tuşuyla "boş" kararını, X ile "geçersiz" kararını verirsiniz; Enter okunanı onaylar. Yanlış tuşa bastıysanız sol ok tuşu son kararı geri alır. Her karardan sonra puan hemen güncellenir ve sıradaki soru açılır. Kuyrukta soru kaldıkça sonuç tablosunun üstünde bir uyarı görünür; dışa aktarılan dosyada bu sorular okunduğu gibi yer alır.</p>
+      <p>Yüz kâğıtlık bir okumada şüpheli işaretleri tek tek kâğıt açarak bulmak zaman alır. "Şüphelileri kontrol et" düğmesi bütün kâğıtlardaki çift işaretli ve soluk soruları tek bir kuyrukta toplar. Kuyrukta her seferinde bir soru gösterilir: kâğıdın o sorusunun satırı düzeltilmiş olarak büyütülür, okunan ve şüpheli yuvarlaklar renkli halkayla işaretlenir. Klavyeden A–E tuşlarıyla doğru şıkkı, 0 ya da boşluk tuşuyla "boş" kararını, X ile "geçersiz" kararını verirsiniz; Enter okunanı onaylar. Yanlış tuşa bastıysanız sol ok tuşu son kararı geri alır. Her karardan sonra puan hemen güncellenir ve sıradaki soru açılır. Kuyrukta soru kaldıkça sonuç tablosunun üstünde bir uyarı görünür; dışa aktarılan dosyada bu sorular okunduğu gibi yer alır.</p>
 
       <h2>Kurum otomasyonuna aktarma: TXT ve DAT</h2>
       <p>Dershane ve kurs otomasyonlarının çoğu, optik okuyucunun ürettiği sabit sütunlu metin dosyasını içeri alır. Bu dosyada her öğrenci bir satırdır ve her bilgi belli bir sütunda başlar: örneğin ilk on karakter öğrenci numarası, on birinci karakter kitapçık türü, ardından sırayla cevaplar. "Otomasyon programı için TXT / DAT çıktısı" bölümünde bu düzeni kendiniz yazarsınız; her satıra bir alan ve genişliği girilir. Öğrenci numarası sola dayalı ya da sıfırla doldurulmuş olabilir, araya boşluk ya da sabit bir metin eklenebilir. Düzeni yazarken ilk kâğıdın satırı hemen altta gösterilir; boşluklar nokta olarak görünür, satırın kaç karakter tuttuğu yazılır. Otomasyon programınızın optik dosya tanımına bakarak aynı düzeni kurduğunuzda indirdiğiniz dosya o programa olduğu gibi aktarılır. Okunamayan sayfalar dosyaya yazılmaz, sonuç tablosunda ayrıca gösterilir.</p>
