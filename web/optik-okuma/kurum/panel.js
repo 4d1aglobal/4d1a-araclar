@@ -18,6 +18,7 @@ import { keyFor } from './kitapcik.js';
 import { initKeyGrid } from './sinav-ui.js';
 import { toggleBreakdown, pinDetail, shrinkImage, sheetGeo } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
+import { studentCharts, showClassTrend } from './gelisim-ui.js';
 import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { parseQuestions, nextAnonNo } from './anket.js';
 import { ranges } from './ogretmen.js';
@@ -1332,6 +1333,8 @@ async function renderAnalysis() {
     if (g === null) tr.style.fontWeight = '600';
     $('an-avg-rows').append(tr);
   }
+  // şubelerin gelişimi: seçili sınavla aynı türdeki sınavlar
+  showClassTrend(examType(ex), exams.filter((x) => examType(x) === examType(ex)), examRows).catch(fail);
   // soru analizi
   const items = itemAnalysis(ex, all);
   const azKagit = items.length && (items[0].n || 0) < 30;
@@ -1367,31 +1370,16 @@ async function renderAnalysis() {
   sel.value = [...sel.options].some((o) => o.value === cur) ? cur : '';
   if (sel.value) renderProgress(sel.value);
 }
-/** Net gelişimi çizgi grafiği (SVG). */
-function progressChart(pr) {
-  const W = 720, H = 200, pad = 36, side = 70, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * side) / (pr.length - 1) : 0;
-  const cap = Math.max(8, Math.floor((step || W / 2) / 6.2)); // etiketin sütuna sığan harf sayısı
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kp-chart'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Net gelişimi: ${pr.map((p) => `${p.ad} ${fmt(p.net)}`).join(', ')}`);
-  const pt = (i) => [pr.length > 1 ? side + i * step : W / 2, H - pad - (Math.max(0, pr[i].net) / max) * (H - 2 * pad)];
-  const path = document.createElementNS(ns, 'polyline'); path.setAttribute('points', pr.map((_, i) => pt(i).join(',')).join(' ')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--ba-primary)'); path.setAttribute('stroke-width', '3'); svg.append(path);
-  pr.forEach((p, i) => {
-    const [x, y] = pt(i), c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5); c.setAttribute('fill', 'var(--ba-primary)'); svg.append(c);
-    const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = fmt(p.net); svg.append(t);
-    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = p.ad.length > cap ? `${p.ad.slice(0, cap - 1).trimEnd()}…` : p.ad; svg.append(l);
-  });
-  return svg;
-}
 async function renderProgress(no) {
   const box = $('an-progress'); box.textContent = ''; if (!no) return;
   const tur = ++prTur, er = []; for (const e2 of exams) er.push({ exam: e2, rows: await examRows(e2) });
   if (tur !== prTur) return;
   const pr = progressOf(no, er);
   if (!pr.length) { box.append(el('p', 'Bu öğrencinin puanlanmış sonucu yok.', 'kp-muted')); return; }
-  // basit çizgi grafik (SVG). Netler yalnızca aynı tür sınavda karşılaştırılır: TYT ile AYT aynı çizgide birleşmez.
+  // grafik yalnızca bir tür sınavı gösterir (TYT ile AYT aynı çizgide birleşmez): seçili sınavın türü, öğrenci ona girmediyse son girdiği tür
   const sinav = exams.find((x) => String(x.id) === $('an-exam').value), tip = sinav && pr.some((p) => p.examId === sinav.id) ? examType(sinav) : pr[pr.length - 1].tip;
-  box.append(progressChart(pr.filter((p) => p.tip === tip)));
-  if (pr.some((p) => p.tip !== tip)) box.append(el('p', 'Grafikte yalnızca seçili sınavla aynı türdeki denemeler var; öteki türler tabloda.', 'kp-muted'));
+  box.append(studentCharts(students.find((s) => s.no === no) || { no }, er, tip));
+  if (pr.some((p) => p.tip !== tip)) box.append(el('p', 'Grafiklerde yalnızca aynı türdeki sınavlar var; öteki türler aşağıdaki tabloda.', 'kp-muted'));
   const t = el('table', null, 'kp-table'), hr = t.createTHead().insertRow();
   for (const c of ['Sınav', 'Tarih', 'Net', 'Fark', 'Puan', 'Kurum sırası']) hr.append(el('th', c, c === 'Sınav' || c === 'Tarih' ? '' : 'n'));
   const tb = t.createTBody();
