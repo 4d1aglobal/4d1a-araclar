@@ -50,7 +50,7 @@ const SAYFALAR = {
       <h2>5. Garanti ve sorumluluk</h2>
       <p>Hizmet "olduğu gibi" sunulur. Araçların kesintisiz veya hatasız çalışacağı garanti edilmez. Sitenin kullanımından doğabilecek veri kaybı, hatalı sonuç veya dolaylı zararlardan, yasaların izin verdiği ölçüde 4D1A sorumlu tutulamaz.</p>
       <h2>6. Fikri haklar</h2>
-      <p>Sitenin kaynak kodu MIT lisansıyla <a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a>'da yayınlanır; üçüncü taraf bileşenler kendi lisanslarına tabidir. "4D1A" adı ve logosu izinsiz kullanılamaz. Rehber ve makale metinleri kaynak gösterilmeden kopyalanamaz.</p>
+      <p>Sitenin kaynak kodu 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti.'ye aittir ve tüm hakları saklıdır. Kod yazılı izin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz ve başka bir yerde yayınlanamaz. Üçüncü taraf bileşenler kendi lisanslarına tabidir. "4D1A" adı ve logosu izinsiz kullanılamaz. Rehber ve makale metinleri kaynak gösterilmeden kopyalanamaz.</p>
       <h2>7. Reklamlar ve dış bağlantılar</h2>
       <p>Sitede Google AdSense reklamları gösterilir. Reklamların ve dış bağlantıların götürdüğü sitelerin içeriğinden o sitelerin sahipleri sorumludur. Ayrıntılar: <a href="../gizlilik/">Gizlilik Politikası</a> ve <a href="../cerez-politikasi/">Çerez Politikası</a>.</p>
       <h2>8. Değişiklikler ve iletişim</h2>
@@ -65,7 +65,6 @@ const SAYFALAR = {
         <li><strong>Telefon:</strong> <a href="tel:+904126060669">0412 606 06 69</a></li>
         <li><strong>WhatsApp:</strong> <a href="https://wa.me/905354105721" rel="noopener">0535 410 57 21</a></li>
         <li><strong>İletişim formu:</strong> <a href="https://4d1a.com/#iletisim">4d1a.com/#iletisim</a></li>
-        <li><strong>Hata ve öneri kaydı:</strong> <a href="https://github.com/4d1aglobal/4d1a-araclar/issues" rel="noopener">GitHub üzerinde kayıt açın</a></li>
       </ul>
       <h2>Hata bildirirken</h2>
       <p>Sorunu hızlı çözebilmemiz için hangi aracı kullandığınızı, ne yapmak istediğinizi, ekranda ne gördüğünüzü ve kullandığınız cihaz ile tarayıcıyı yazmanız yeterlidir. Dosyalarınız bize ulaşmadığı için sorunlu dosyayı göremeyiz; gizli bilgi içermeyen bir örnek dosya paylaşırsanız inceleyebiliriz.</p>

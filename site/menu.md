@@ -28,8 +28,7 @@ Daha iddialı alternatifler: "Araç Kutusu", "Bedava Araçlar", "Online Araçlar
 Alan adı WordPress.com'da yönetiliyorsa: **Yükseltmeler → Alan Adları → 4d1a.com →
 DNS kayıtları** → yeni kayıt:
 
-- Tür: `CNAME` · Ad: `araclar` · Değer: `4d1aglobal.github.io` · TTL: varsayılan
+- Tür: `CNAME` · Ad: `araclar` · Değer: `4d1a-araclar.pages.dev` · TTL: varsayılan
 
-Kayıt eklendikten sonra `docs/CNAME.bekliyor` dosyası `web/CNAME` olarak geri taşınır ve
-GitHub → Settings → Pages → Custom domain alanına `araclar.4d1a.com` yazılır
-(bunu ben yaparım; DNS kaydını eklediğinizi söylemeniz yeter).
+Kayıttan önce Cloudflare → Workers & Pages → `4d1a-araclar` → Custom domains bölümüne `araclar.4d1a.com` eklenir;
+yalnız DNS kaydı açılırsa site 522 hatası verir.

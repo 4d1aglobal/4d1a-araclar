@@ -3,7 +3,7 @@
 4d1a.com'un "Ücretsiz Programlar" menüsü altında sunulan araçlar. İki katman, tek kod:
 
 1. **Online araçlar** (`web/`): tarayıcıda çalışır, **dosya hiçbir zaman sunucuya gitmez**
-   (tamamı istemci tarafı JS). Statik site; GitHub Pages → `araclar.4d1a.com`.
+   (tamamı istemci tarafı JS). Statik site; Cloudflare Pages → `araclar.4d1a.com`.
 2. **Masaüstü kullanım** iki yolla: (a) **PWA** — `web/manifest.webmanifest` + `web/sw.js`;
    tarayıcıdan "Uygulama olarak yükle", çevrimdışı çalışır, AdSense **gösterilebilir** (hâlâ
    bizim alan adımızdaki web sayfasıdır). (b) Optik Okuma kurulum paketleri (`desktop/`, Electron) — Windows ve
@@ -19,7 +19,7 @@
   mammoth (BSD-2), qrcode (MIT). Yeni paket → lisans MIT/BSD/Apache olmalı,
   `THIRD_PARTY_NOTICES.md`'ye yaz. AGPL ve gelir eşikli lisanslar yasak.
 - Test: Playwright (`tests/`), her aracın mutlu yolu + bozuk dosya senaryosu.
-- CI: `.github/workflows/` — PR'da test, `main`'e push'ta GitHub Pages'e yayın.
+- CI: `.github/workflows/` — PR'da test. Yayını Cloudflare Pages yapar: `main`'e giren `web/` kendiliğinden canlıya çıkar.
 
 ## Klasör yapısı
 
@@ -33,7 +33,7 @@ web/
 ├─ assets/js/ads.js           # AdSense yükleyici (yalnızca web; desktop derlemesinde hariç)
 ├─ assets/img/                # logo, ikonlar, ekran görüntüleri
 ├─ vendor/                    # sabitlenmiş kütüphaneler
-└─ CNAME                      # araclar.4d1a.com
+└─ _headers                   # Cloudflare başlık kuralları
 docs/PLAN.md                  # ürün, menü, reklam ve trafik planı
 site/                         # WordPress'e yapıştırılacak menü/sayfa metinleri
 ```
@@ -61,8 +61,8 @@ site/                         # WordPress'e yapıştırılacak menü/sayfa metin
    ya da yalnızca doğrulama/koruma amaçlı biçimiyle yapılır. Ayrıntı: `docs/ARASTIRMA.md` §3.4.
 9. **Lisans:** kendi kodumuz "tüm hakları saklıdır" (`LICENSE`, sahibi 4D1A Global Teknoloji
    Sanayi ve Ticaret Ltd. Şti.). Sayfalarda kendi kodumuz için "açık kaynak / open source" veya
-   "katkı verin" yazılmaz; "Şeffaf kod · kodu GitHub'da incelenebilir" denir. Üçüncü parti
-   kütüphaneler kendi lisanslarıyla anılabilir.
+   "katkı verin" yazılmaz; depo herkese kapalı olduğu için "kodu GitHub'da" denmez, depoya bağlantı verilmez
+   (`node scripts/kod-ifadeleri.mjs` kalanları temizler). Üçüncü parti kütüphaneler kendi lisanslarıyla anılabilir.
 
 ## Komutlar
 

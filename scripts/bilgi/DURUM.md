@@ -36,7 +36,7 @@ node scripts/check-tokens.mjs
 PW_PORT=3230 npx playwright test tests/bilgi-bankasi.spec.ts tests/hub.spec.ts --project=chromium
 git add -A scripts/bilgi web tests && git commit -m "Bilgi Bankası'na N. partiyi ekle: 40 makale" && git push origin main
 ```
-`main`'e push, `Deploy (GitHub Pages)` iş akışını tetikler; canlı kontrol: `/bilgi-bankasi/` kart sayısı.
+`main`'e push, Cloudflare Pages yayınını tetikler; canlı kontrol: `/bilgi-bankasi/` kart sayısı.
 
 ## Yazar ajan görevi (kalıp)
 "scripts/bilgi/YAZAR.md'yi ve örnek makaleyi oku; konular-N.json'daki şu 20 slug'ı yaz; her birinden sonra dogrula.mjs;

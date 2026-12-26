@@ -18,7 +18,7 @@ Tarih: 2026-11-03. Sahip: 4D1A (4d1a.com).
 - **Dosya sunucuya gitmez.** Hem gizlilik hem maliyet: sunucu yok, bant genişliği yok, KVKK derdi yok.
   Bu aynı zamanda ana pazarlama mesajı: *"Dosyanız bilgisayarınızdan çıkmaz."*
 - **AdSense siteyi değil, alt alan adını kullanır.** Araçlar `araclar.4d1a.com` üzerinde
-  GitHub Pages'te barınır (ücretsiz, sınırsız trafik). WordPress.com'daki ana site yalnızca
+  Cloudflare Pages'te barınır (ücretsiz, sınırsız trafik). WordPress.com'daki ana site yalnızca
   "Ücretsiz Programlar" menüsüyle bu alt alana bağlanır. Böylece AdSense için WordPress.com
   Business planı **gerekmez**; AdSense alt alan adına doğrudan verilir.
 
@@ -77,7 +77,7 @@ gizlilik vaadi, araç kartları (alt alana bağlantı), ajans hizmetleri CTA'sı
 - **Hub sayfası:** üstte logo + "4D1A Ücretsiz Araçlar", bir cümle vaat, arama kutusu,
   kategori sekmeleri (PDF / Dönüştür / Resim / Dosya / Metin), araç kartları (ikon, ad, tek satır
   açıklama, "Çevrimdışı sürüm" rozeti). Altta "Nasıl çalışır?" (3 adım), gizlilik bloğu, SSS,
-  ajans CTA'sı, altbilgi (Gizlilik, İletişim, Hakkımızda, GitHub).
+  ajans CTA'sı, altbilgi (Gizlilik, İletişim, Hakkımızda).
 - **Araç sayfası düzeni (yukarıdan aşağı):**
   1. Başlık + rozet satırı: `%100 ücretsiz · kayıt yok · dosya yüklenmez`
   2. Araç kutusu (dropzone → seçenekler → tek büyük "Dönüştür" → sonuç + "İndir")
@@ -121,8 +121,7 @@ EN sayfalar (Faz 3) RPM 5–15 $. Asıl kaldıraç: EN sürüm + uzun kuyruk reh
 4. **EN sürüm (`/en/`):** aynı araçlar, hreflang etiketleri. Gelirin büyük kısmı buradan.
 5. **Masaüstü sürümleri = backlink makinesi:** Tamindir, Gezginler, Softpedia, Uptodown,
    AlternativeTo, winget, Homebrew cask. Her liste bir backlink.
-6. **GitHub'da şeffaf kod:** "kodu görebilirsiniz" güven veriyor. 15 Aralık 2026'dan beri
-   lisans "tüm hakları saklıdır"; "açık kaynak" denmez. Repo README'si TR+EN.
+6. **Kod kapalı:** depo herkese açık değil, lisans "tüm hakları saklıdır"; sayfalarda depoya bağlantı verilmez.
 7. **Paylaşım kancası:** sonuç ekranında "Bu araç işinize yaradı mı? Paylaşın" (WhatsApp/X
    bağlantıları, izleme yok).
 8. **Ajans müşterilerine e-posta/duyuru:** mevcut müşteri tabanı ilk trafik ve geri bildirim.
@@ -139,6 +138,6 @@ EN sayfalar (Faz 3) RPM 5–15 $. Asıl kaldıraç: EN sürüm + uzun kuyruk reh
 ## 9. Sizin yapmanız gerekenler
 
 - `gh auth login` adımını terminalde tamamlamak (Enter → tarayıcıda kod).
-- DNS: `araclar` CNAME → `<github-kullanıcı>.github.io` (Pages ayarı yapılınca ben söylerim).
+- DNS: `araclar` CNAME → `4d1a-araclar.pages.dev`.
 - Logo (SVG/PNG) ve marka renk kodlarını `web/assets/img/` için paylaşmak.
 - AdSense hesabı (varsa publisher ID: `ca-pub-…`) — `web/assets/js/ads.js` içine yazılır.

@@ -1,7 +1,7 @@
 name: Paket uygula
 
 # Bulut oturumunun hazırladığı değişiklik paketini (paketler/*.b64 = base64 tar.gz) açar,
-# paketteki testleri koşar, geçerse dosyaları main'e işler ve siteyi yayınlar.
+# paketteki testleri koşar, geçerse dosyaları main'e işler; yayını Cloudflare Pages yapar.
 # Paket içinde PAKET-MESAJ.txt (commit mesajı) ve PAKET-TESTLER.txt (koşulacak spec yolları) bulunur.
 
 on:
@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: paket-uygula
@@ -59,7 +58,3 @@ jobs:
           git add -A
           git commit -F /tmp/mesaj.txt
           git push
-      - name: Siteyi yayınla
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref main

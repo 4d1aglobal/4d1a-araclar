@@ -1,9 +1,7 @@
 name: Deploy (GitHub Pages)
 
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", "scripts/yayin/**", ".github/workflows/deploy.yml"]
+  # Yayını Cloudflare Pages yapıyor. Bu iş yalnız geri dönüş yolu: adres GitHub'a geri çevrilirse elle çalıştırılır.
   workflow_dispatch:
 
 permissions:
