@@ -28,6 +28,7 @@ async function createExam(page: Page, name = 'Deneme 1', date = '2026-12-01') {
   await page.locator('#ex-penalty').selectOption('4');
   await page.locator('#ex-sections').fill('Türkçe 1-20\nMatematik 21-40');
   await page.locator('#ex-keyA').fill(KEY);
+  await page.locator('#ex-more-kazanim summary').click();
   await page.locator('#ex-kazanim').fill('1-10: T.1 Paragraf\n11-20: T.2 Dil bilgisi\n21-40: M.1 Problemler');
   await expect(page.locator('#ex-kazanim-info')).toContainText('40 soruya kazanım atandı');
   await page.locator('#ex-form button[type=submit]').click();
@@ -60,6 +61,7 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     // kayıtsız numaralı kâğıdı elle öğrenciye bağlama yerine yok sayıyoruz; kuyruk: çift işaret geçersiz kalsın
     await page.locator('#rd-review').click();
     await expect(page.locator('#rd-rv-info')).toContainText('6. soru · çift işaret');
+    await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
     await page.keyboard.press('x');
     // kayıtsız numaralı kâğıt da kuyruğa girer; kayıtsız numarayla bırakılır
     await expect(page.locator('#rd-rv-info')).toContainText('öğrenci belirsiz: 999 numarası öğrenci listesinde yok');
@@ -270,6 +272,17 @@ test.describe('Optik Okuma karekodlu kişiye özel form', () => {
     await expect(r2).toContainText('Zeynep Arslan');
     await expect(r2).toContainText('başka bir sınav için basılmış');
     await expect(page.locator('#rd-summary')).toContainText('0 kâğıt öğrenciyle eşleşmedi');
+    // form basıldıktan sonra sınavın adı değişirse basılı kâğıt yine bu sınavındır
+    await page.locator('#tab-sinav').click(); await page.locator('#ex-rows button').first().click();
+    await page.locator('#ex-ad').fill('Deneme Bir'); await page.locator('#ex-form button[type=submit]').click();
+    await expect(page.locator('#kp-status')).toContainText('"Deneme Bir" kaydedildi');
+    await page.locator('#tab-okuma').click();
+    await page.locator('#rd-drop input[type=file]').setInputFiles([
+      { name: 'q3.png', mimeType: 'image/png', buffer: await mk({ exam: 'Deneme 1', qrNo: '101', scribble: '', name: 'Elif Kaya', key: KEY, seed: 73, rot: 0.4 }) }]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3, { timeout: 30_000 });
+    const r3 = page.locator('#rd-rows tr').nth(2);
+    await expect(r3).toContainText('Elif Kaya');
+    await expect(r3).not.toContainText('başka bir sınav için basılmış');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   });
@@ -356,6 +369,7 @@ test.describe('Optik Okuma soru iptali', () => {
     const cancelled = [0, 1, 2, 3], lost = cancelled.filter(ok).length;
     await page.locator('#tab-sinav').click();
     await page.locator('#ex-rows tr').first().getByRole('button', { name: /Düzenle/ }).click();
+    await page.locator('#ex-more-iptal summary').click();
     await page.locator('#ex-iptal').fill('1-4');
     await expect(page.locator('#ex-iptal-info')).toContainText('İptal: 1, 2, 3, 4');
     await page.locator('#ex-form button[type=submit]').click();
@@ -405,7 +419,7 @@ test.describe('Optik Okuma veri bütünlüğü', () => {
     await expect(page.locator('#rs-absent-list')).toContainText('203 · Zeynep Arslan');
     // düzelt: Mert'in sonucu aslında Zeynep'in
     const mert = page.locator('#rs-rows tr', { hasText: 'Mert Yıldız' });
-    await mert.getByRole('button', { name: 'Mert Yıldız sonucunu düzelt' }).click();
+    await mert.getByRole('button', { name: 'Düzelt: Mert Yıldız' }).click();
     await page.locator('#rs-rows tr.kp-edit select').selectOption('101');
     await page.locator('#rs-rows tr.kp-edit').getByRole('button', { name: 'Kaydet' }).click();
     await expect(page.locator('#kp-error')).toContainText('101 numaralı öğrencinin bu sınavda zaten bir sonucu var');
@@ -419,7 +433,7 @@ test.describe('Optik Okuma veri bütünlüğü', () => {
     const names = await page.evaluate(async (b64) => { const X = (window as any).XLSX; return X.read(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { type: 'array' }).SheetNames; }, readFileSync((await xl.path())!).toString('base64'));
     expect(names).toEqual(['Deneme 1', 'Girmeyenler']);
     // sil: iki adımlı
-    const del = page.getByRole('button', { name: 'Zeynep Arslan sonucunu sil' });
+    const del = page.getByRole('button', { name: 'Sil: Zeynep Arslan' });
     await del.click();
     await expect(del).toHaveText('Silinsin mi? Evet');
     await expect(page.locator('#rs-rows tr')).toHaveCount(2);
@@ -485,6 +499,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
     // kalan sorular okunduğu gibi
     for (let i = 0; i < 4; i++) {
+      await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
       if (await page.locator('#rd-rv-info').textContent().then((t) => t!.includes('Kuyruk boş'))) break;
       await page.locator('#rd-review-panel').focus(); await page.keyboard.press('Enter');
     }

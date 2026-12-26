@@ -5,6 +5,7 @@ import * as O from '../logic.js';
 import { inClass } from './analiz.js';
 import { studentFormsPdf } from '../form.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { parseHalls, place, hallSummary, distributionCheck } from './salon.js';
 import { reconcile } from './takip.js';
 
@@ -20,8 +21,10 @@ const booksOf = (ex) => (ex && ex.booklet ? (ex.books === 4 ? 'ABCD' : 'AB') : '
 let exams = [], students = [];
 const exam = () => exams.find((e) => String(e.id) === $('sl-exam').value);
 
+let yukTur = 0, cizTur = 0; // eşzamanlı iki yüklemeden ya da çizimden yalnızca sonuncusu yazar
 async function load() {
-  [exams, students] = await Promise.all([DB.all('sinav'), DB.all('ogrenci')]);
+  const tur = ++yukTur, son = await Promise.all([DB.all('sinav'), DB.all('ogrenci')]); if (tur !== yukTur) return;
+  [exams, students] = son;
   exams.sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
   const sel = $('sl-exam'), keep = sel.value; sel.textContent = '';
   if (!exams.length) sel.append(new Option('Önce "Sınavlar" sekmesinde sınav oluşturun', ''));
@@ -50,16 +53,18 @@ function hallsInfo() {
 }
 
 async function render() {
-  const ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
+  const tur = ++cizTur, ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
   const plan = ex && ex.salon;
   $('sl-xlsx').disabled = $('sl-forms').disabled = !plan;
-  if (!plan) return;
-  const sum = hallSummary(plan), rows = await DB.byExam(ex.id), byNo = new Map(students.map((s) => [String(s.no), s]));
+  $('sl-tablewrap').hidden = $('sl-seats').hidden = !plan; $('sl-place').textContent = plan ? 'Yeniden yerleştir' : 'Yerleştir ve kaydet';
+  if (!plan) { $('sl-info').textContent = !ex ? '' : !students.length ? 'Önce Öğrenciler sekmesinden öğrenci listesini alın.' : 'Bu sınav için henüz yerleşim yok. Salonları yazıp yerleştirin; listeler ve salon sıralı formlar o zaman açılır.'; return; }
+  renderSeats(ex);
+  const sum = hallSummary(plan), rows = await DB.byExam(ex.id), byNo = new Map(students.map((s) => [String(s.no), s])); if (tur !== cizTur) return;
   const chk = rows.length ? distributionCheck(plan, rows, byNo) : null;
   const teslim = plan.teslim || [], rec = reconcile(plan.salonlar, teslim, chk ? chk.salonlar.map((x) => x.okunan) : []);
   sum.forEach((h, i) => {
     const c = chk && chk.salonlar[i], tr = document.createElement('tr'), r = rec[i];
-    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).map(([L, n]) => `${L}: ${n}`).join(', ') || '–', null,
+    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).sort(([a], [b]) => a.localeCompare(b)).map(([L, n]) => `${L}: ${n}`).join(', ') || '–', null,
       c ? `${c.okunan} / ${c.beklenen}` : '–',
       c ? (c.eksik.length ? c.eksik.map((x) => `${x.sira}. ${x.ad || x.no}`).join(', ') : 'yok') : '–',
       c ? (c.farkli.length ? c.farkli.map((x) => `${x.sira}. ${x.ad || x.no} (${x.atanan} yerine ${x.kagit})`).join(', ') : 'yok') : '–'];
@@ -98,6 +103,7 @@ async function doPlace() {
   if (errors.length) throw new Error(errors[0]);
   if (!halls.length) throw new Error('En az bir salon yazın, örneğin "Salon 1: 30".');
   const list = chosen(); if (!list.length) throw new Error('Yerleştirilecek öğrenci yok. Önce Öğrenciler sekmesinden liste ekleyin.');
+  if (ex.salon && !window.confirm('Bu sınavın kayıtlı yerleşimi değişecek: herkesin salonu, sırası ve kitapçığı yeniden dağıtılır. Salon sıralı formları bastıysanız eski formlar geçersiz olur. Devam edilsin mi?')) return;
   const books = booksOf(ex), r = place(list, halls, { mode: $('sl-mode').value, books, seed: `${ex.id}|${Date.now()}` });
   const fresh = { ...(await DB.get('sinav', ex.id)), salon: { salonlar: halls, atama: r.atama, kalan: r.kalan, duzen: $('sl-mode').value, sinif: $('sl-sinif').value, tarih: new Date().toISOString() } };
   await DB.put('sinav', fresh);
@@ -113,8 +119,18 @@ async function saveTeslim(i, v) {
   fresh.salon = { ...fresh.salon, teslim: t };
   await DB.put('sinav', fresh);
   window.dispatchEvent(new CustomEvent('kp-reload'));
-  const k = exams.findIndex((e) => e.id === ex.id); if (k >= 0) exams[k] = fresh;
-  await render();
+  await load(); // sürmekte olan eski yükleme bu kaydı ezmesin
+}
+
+/** Yerleşimin ekrandaki listesi: Excel indirmeden kimin nerede oturduğu görülür. */
+function renderSeats(ex) {
+  const box = $('sl-seats-body'), all = seated(ex), kit = !!booksOf(ex); box.textContent = '';
+  ex.salon.salonlar.forEach((h, hi) => {
+    const t = document.createElement('h4'), ol = document.createElement('ol'), rows = all.filter((x) => x.h === hi); if (!rows.length) return;
+    t.className = 'kp-h3'; t.textContent = `${h.ad} (${rows.length} öğrenci)`; ol.className = 'kp-cols';
+    for (const x of rows) { const li = document.createElement('li'); li.value = x.sira; li.textContent = `${x.st.ad || x.st.no}${x.st.sinif ? ` · ${x.st.sinif}` : ''}${kit && x.L ? ` · ${x.L}` : ''}`; ol.append(li); }
+    box.append(t, ol);
+  });
 }
 
 /** Yerleşimdeki öğrenciler salon ve sıra sırasıyla. */
@@ -131,12 +147,12 @@ async function xlsx() {
   const all = seated(ex), kit = !!booksOf(ex), used = new Set();
   // kapı listesi: ada göre, öğrenci salonunu ve sırasını bulsun
   const door = [['Ad soyad', 'No', 'Şube', 'Salon', 'Sıra', ...(kit ? ['Kitapçık'] : [])], ...all.slice().sort((a, b) => coll.compare(a.st.ad || '', b.st.ad || '')).map((x) => [x.st.ad, x.st.no, x.st.sinif || '', x.salon, x.sira, ...(kit ? [x.L] : [])])];
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(door), 'Kapı listesi'); used.add('kapı listesi');
+  X.utils.book_append_sheet(wb, sheetOf(X, door), 'Kapı listesi'); used.add('kapı listesi');
   ex.salon.salonlar.forEach((h, hi) => {
     const rows = all.filter((x) => x.h === hi);
     const aoa = [[`${ex.ad} · ${h.ad}`], [], ['Sıra', 'No', 'Ad soyad', 'Şube', ...(kit ? ['Kitapçık'] : []), 'İmza'], ...rows.map((x) => [x.sira, x.st.no, x.st.ad, x.st.sinif || '', ...(kit ? [x.L] : []), ''])];
     let nm = safe(h.ad); while (used.has(nm.toLocaleLowerCase('tr-TR'))) nm = safe(`${nm.slice(0, 28)} ${hi + 1}`); used.add(nm.toLocaleLowerCase('tr-TR'));
-    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), nm);
+    X.utils.book_append_sheet(wb, sheetOf(X, aoa, 2), nm);
   });
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `salon-listeleri-${fileSafe(ex.ad)}.xlsx`);
   status(`Salon listeleri indirildi (${ex.salon.salonlar.length} salon + kapı listesi).`);

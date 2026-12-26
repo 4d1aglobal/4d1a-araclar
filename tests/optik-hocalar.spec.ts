@@ -120,20 +120,21 @@ test.describe('Optik Okuma hoca incelemesi: kurum paneli', () => {
     await panel(page, { ogrenci: [ELIF, MERT], sinav: [exam(1, 'Birinci')] });
     await oku(page, [png('a.png', await sheet(page, { seed: 71, no: '101', dbl: 5 }))], 1);
     await page.locator('#tab-sonuc').click();
-    await page.getByRole('button', { name: 'Elif Kaya sonucunu düzelt' }).click();
+    await page.getByRole('button', { name: 'Düzelt: Elif Kaya' }).click();
     await page.locator('#rs-rows select').first().selectOption('102');
     await page.locator('#rs-rows').getByRole('button', { name: 'Kaydet' }).click();
     await expect(page.locator('#kp-status')).toContainText('Sonuç düzeltildi');
     await page.locator('#tab-okuma').click();
     await expect(page.locator('#rd-rows tr').first()).toContainText('Mert Yıldız');
     await page.locator('#rd-review').click();
+    await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
     await page.keyboard.press('b');
     await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
     let rs = await all(page, 'sonuc');
     expect(rs.map((r) => [r.no, r.answers[5]])).toEqual([['102', 'B']]);
     // sil, sonra okuma ekranındaki kararı geri al: silinen sonuç dirilmez
     await page.locator('#tab-sonuc').click();
-    const del = page.getByRole('button', { name: 'Mert Yıldız sonucunu sil' });
+    const del = page.getByRole('button', { name: 'Sil: Mert Yıldız' });
     await del.click(); await del.click();
     await expect(page.locator('#kp-status')).toContainText('sonucu silindi');
     await page.locator('#tab-okuma').click();
@@ -160,7 +161,7 @@ test.describe('Optik Okuma hoca incelemesi: kurum paneli', () => {
     await panel(page, { ogrenci: [ELIF, MERT], sinav: [exam(1, 'Birinci')], sonuc: [{ sinavId: 1, no: '101', answers: KEY, kontrol: 0, sinavUyari: 'baska' }, { sinavId: 1, no: '102', answers: KEY, kontrol: 0 }] });
     await page.locator('#tab-sonuc').click();
     await expect(page.locator('#rs-warn-text')).toContainText('1 kâğıt bu sınava ait olmayabilir: 101 (başka sınavın formu)');
-    const karne = page.getByRole('button', { name: 'Elif Kaya karnesi' });
+    const karne = page.getByRole('button', { name: 'Karne: Elif Kaya' });
     await karne.click();
     await expect(karne).toContainText('Kâğıt bu sınava ait olmayabilir');
     await page.locator('#rs-csv').click();
@@ -172,7 +173,7 @@ test.describe('Optik Okuma hoca incelemesi: kurum paneli', () => {
     await expect(page.locator('#rs-rows tr')).toHaveCount(3);
     await page.locator('#rs-csv').click();
     await expect(page.locator('#kp-error')).toContainText('1 sonuç kayıtsız numarada');
-    await page.getByRole('button', { name: 'Elif Kaya sonucunu düzelt' }).click();
+    await page.getByRole('button', { name: 'Düzelt: Elif Kaya' }).click();
     await page.getByLabel('Kâğıda baktım, bu sınava ait').check();
     await page.locator('#rs-rows').getByRole('button', { name: 'Kaydet' }).click();
     await expect(page.locator('#rs-warn-text')).not.toContainText('bu sınava ait olmayabilir');

@@ -52,8 +52,8 @@ export function yoklamaPrims(rec, names, page, qrm) {
     const c = Math.floor(i / PER_COL), r = i % PER_COL, x0 = ROW.x[c], y = ROW.y0 + ROW.dy * r;
     if (r % 2 === 0) p.push({ t: 'rect', x: x0, y: y - ROW.dy / 2, w: 84, h: ROW.dy, fill: '#f1f1f1' });
     p.push({ t: 'text', x: x0 + ROW.num, y: y + 1, s: String(page * PER_PAGE + i + 1), size: 2.4, weight: 400, color: '#555', anchor: 'end' });
-    const ad = String(names.get(String(no)) || '').slice(0, 28);
-    p.push({ t: 'text', x: x0 + ROW.name, y: y + 1.1, s: `${ad}${ad ? '  ' : ''}(${no})`, size: 2.9, weight: 400, color: '#000' });
+    const ad = String(names.get(String(no)) || '').slice(0, 60);
+    p.push({ t: 'text', x: x0 + ROW.name, y: y + 1.1, s: `${ad}${ad ? '  ' : ''}(${no})`, size: 2.9, weight: 400, color: '#000', max: ROW.b[0] - ROW.r - ROW.name - 1.5 }); // uzun ad kesilmez, sıkışarak sığar
     STATUS.forEach((s, k) => {
       const [bx, by] = rowBubble(i, k);
       p.push({ t: 'circle', cx: bx, cy: by, r: ROW.r, stroke: '#000', sw: 0.22, fill: '#fff' });

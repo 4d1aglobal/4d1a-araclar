@@ -30,7 +30,7 @@ test('sayfa içeriği: >=800 kelime, 3 reklam, JSON-LD, SSS, dış istek ve hata
   await expect(page.locator('.ba-ad')).toHaveCount(3);
   expect(await page.locator('.game-box .ba-ad').count()).toBe(0);
   expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
-  const ld = await page.locator('script[type="application/ld+json"]').textContent();
+  const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
   expect(ld).toContain('VideoGame');
   expect(ld).toContain('FAQPage');
   expect(external).toEqual([]);
