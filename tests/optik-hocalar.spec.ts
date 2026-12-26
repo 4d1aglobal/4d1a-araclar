@@ -127,6 +127,7 @@ test.describe('Optik Okuma hoca incelemesi: kurum paneli', () => {
     await page.locator('#tab-okuma').click();
     await expect(page.locator('#rd-rows tr').first()).toContainText('Mert Yıldız');
     await page.locator('#rd-review').click();
+    await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
     await page.keyboard.press('b');
     await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
     let rs = await all(page, 'sonuc');

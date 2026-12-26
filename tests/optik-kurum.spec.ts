@@ -499,6 +499,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
     // kalan sorular okunduğu gibi
     for (let i = 0; i < 4; i++) {
+      await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
       if (await page.locator('#rd-rv-info').textContent().then((t) => t!.includes('Kuyruk boş'))) break;
       await page.locator('#rd-review-panel').focus(); await page.keyboard.press('Enter');
     }
