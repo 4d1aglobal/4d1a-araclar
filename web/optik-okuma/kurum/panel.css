@@ -30,6 +30,7 @@
 .kp-table button.kp-link { font: inherit; background: none; border: 0; color: var(--ba-primary); cursor: pointer; padding: 2px 6px; text-decoration: underline; }
 .kp-table select { max-width: 220px; }
 .kp-danger { border-color: var(--ba-danger) !important; color: var(--ba-danger) !important; }
+#oy-liste, #oy-liste + p { margin-top: 12px; }
 #ku-logo-img { max-height: 60px; margin-top: 8px; background: #fff; padding: 4px; border-radius: 6px; }
 #rd-drop { border: 2px dashed var(--ba-border); border-radius: var(--ba-radius); padding: 22px; text-align: center; display: grid; gap: 6px; justify-items: center; cursor: pointer; }
 #rd-drop.is-over { border-color: var(--ba-primary); background: var(--ba-primary-soft); }

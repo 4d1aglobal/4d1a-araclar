@@ -58,6 +58,10 @@
         <button role="tab" id="tab-aktar" aria-controls="p-aktar" aria-selected="false" tabindex="-1">İçe aktar</button>
         <button role="tab" id="tab-kurum" aria-controls="p-kurum" aria-selected="false" tabindex="-1">Kurum ve yedek</button>
       </div>
+      <div id="oy-uyari" class="kp-card kp-warn" role="status" hidden>
+        <p id="oy-uyari-metin"></p>
+        <div class="ba-actions"><button id="oy-uyari-is" class="ba-btn" type="button"></button><button id="oy-uyari-sonra" class="ba-btn" type="button" hidden>Bir hafta sonra hatırlat</button></div>
+      </div>
       <div id="kp-error" class="ba-error" role="alert"></div>
       <p id="kp-status" class="kp-status" role="status"></p>
 
@@ -436,6 +440,15 @@
         <img id="ku-logo-img" alt="Kurum logosu" hidden>
         <div class="kp-sep"></div>
         <h2 class="kp-h">Yedek</h2>
+        <div class="kp-card">
+          <h3 id="oy-baslik" class="kp-h3">Otomatik yedek</h3>
+          <p class="kp-muted">Bir klasör seçin; öğrenciler, sınavlar ve sonuçlar değiştikçe panel açıkken yedeği oraya kendiliğinden yazılsın. Bilgisayar bozulursa da kaybolmaması için USB bellek ya da kurumdaki başka bir bilgisayarın paylaşılan klasörü en güvenlisidir. Yedekler hiçbir sunucuya gönderilmez; ancak bulutla eşitlenen bir klasör seçerseniz dosyaları o hizmet internete yükler.</p>
+          <p id="oy-durum" class="kp-muted" role="status"></p>
+          <div id="oy-dugmeler" class="ba-actions"><button id="oy-ac" class="ba-btn ba-btn-primary" type="button">Yedek klasörünü seç</button><button id="oy-simdi" class="ba-btn" type="button" hidden>Şimdi yedekle</button><button id="oy-geri" class="ba-btn" type="button">Klasörden geri yükle</button><button id="oy-parola" class="ba-btn" type="button" hidden>Parolayı değiştir</button><button id="oy-kapat" class="ba-btn" type="button" hidden>Otomatik yedeği kapat</button></div>
+          <div id="oy-liste" hidden><div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Tarih</th><th>Tür</th><th>Şifreli</th><th>Boyut</th><th>İşlem</th></tr></thead><tbody id="oy-satirlar"></tbody></table></div></div>
+          <p class="kp-muted">Kâğıt görüntüleri yedeğe girmez. En yeni 10 yedek ile son 30 günün her gününden bir yedek kalır, daha eskileri kendiliğinden silinir; panelden sildiğiniz bir öğrenci bu dosyalarda bir süre daha bulunur. Başka bilgisayarın yazdığı dosyalara dokunulmaz. "Bütün verileri sil" klasördeki yedekleri silmez, onları klasörden siz silin.</p>
+        </div>
+        <h3 class="kp-h3">Elle yedek</h3>
         <p class="kp-muted">Veriler bu bilgisayarın tarayıcısında saklanır. Tarayıcı verisini temizlemek ya da bilgisayar değiştirmek verileri siler; her hafta yedek alın.</p>
         <div class="ba-actions"><button id="ku-backup" class="ba-btn ba-btn-success" type="button">Yedeği indir</button><label class="ba-btn" for="ku-restore">Yedekten geri yükle</label><input id="ku-restore" type="file" accept=".json,application/json" class="visually-hidden"><button id="ku-persist" class="ba-btn" type="button">Kalıcı depolama iste</button></div>
         <p id="ku-storage" class="kp-muted"></p>
@@ -545,7 +558,7 @@
       <p>Kaydetmeden önce doldurulmuş bir kâğıtla deneyin: okunan işaretler taramanın üstünde yeşil, çift işaretler kırmızı, şüpheliler turuncu halkayla gösterilir. Yuvarlakları pembe ya da kırmızı basılmış formlarda "baskı rengini yok say" seçeneğini açın; okuma kırmızı kanalda yapılır, basılı halkalar ve harfler kaybolur, kurşun kalem izi kalır. Şablonu sınav ayarlarında "Cevap kâğıdı formu" olarak seçtiğinizde o sınavın bütün taramaları bu şablonla okunur; kâğıt ters taranmışsa da düzeltilir, başka bir formun kâğıdı gelirse okunmadan uyarı verilir. Satırları arasında fazladan boşluk olan bloklarda, her aralıksız parçayı ayrı cevap alanı olarak tanımlayın.</p>
 
       <h2>Veriler nerede durur?</h2>
-      <p>Öğrenci listesi, sınavlar ve sonuçlar bu bilgisayardaki tarayıcının kendi deposunda tutulur; hiçbir sunucuya gönderilmez. Taranan kâğıdın görüntüsü, "Kâğıt görüntüsünü itiraz için sakla" açıksa (varsayılan açık) küçültülmüş olarak bu bilgisayarda saklanır ve 180 gün sonra kendiliğinden silinir; kapalıysa görüntü yalnızca okuma sırasında bellekte bulunur. Bunun bir sonucu var: tarayıcının verisini temizlerseniz ya da başka bir bilgisayara geçerseniz kayıtlar gelmez. Bu yüzden "Kurum ve yedek" sekmesinden düzenli olarak yedek dosyası indirin ve güvenli bir yerde saklayın; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz. "Kalıcı depolama iste" düğmesi, tarayıcının yer darlığında verileri kendiliğinden silmemesini ister.</p>
+      <p>Öğrenci listesi, sınavlar ve sonuçlar bu bilgisayardaki tarayıcının kendi deposunda tutulur; hiçbir sunucuya gönderilmez. Taranan kâğıdın görüntüsü, "Kâğıt görüntüsünü itiraz için sakla" açıksa (varsayılan açık) küçültülmüş olarak bu bilgisayarda saklanır ve 180 gün sonra kendiliğinden silinir; kapalıysa görüntü yalnızca okuma sırasında bellekte bulunur. Bunun bir sonucu var: tarayıcının verisini temizlerseniz ya da başka bir bilgisayara geçerseniz kayıtlar gelmez. Bu yüzden "Kurum ve yedek" sekmesinde otomatik yedek için bir klasör seçin (Chrome ve Edge) ya da düzenli olarak yedek dosyası indirip güvenli bir yerde saklayın; yedeği başka bilgisayarda aynı sekmeden geri yükleyebilirsiniz. "Kalıcı depolama iste" düğmesi, tarayıcının yer darlığında verileri kendiliğinden silmemesini ister.</p>
       <p>Öğrencilerin çoğu reşit değildir ve sınav sonuçları kişisel veridir. Veli bağlantısı bu yüzden sonucu sunucuya koymaz: sonuç bağlantının kendisinde, adresin # işaretinden sonraki kısmında taşınır ve tarayıcılar bu kısmı sunucuya göndermez. Bağlantıyı kime iletirseniz o kişi sonucu görebilir; bağlantıları yalnızca ilgili veliye gönderin, sınıf gruplarında paylaşmayın. Toplu SMS ile göndermek isterseniz Veli bağlantıları bölümünden her veliye ayrı mesaj ve bağlantı içeren bir Excel ya da CSV listesi indirip SMS firmanızın paneline yükleyebilirsiniz; liste bu bilgisayarda hazırlanır, panel hiçbir yere göndermez. Ancak listeyi yüklediğiniz SMS firması mesajları ve içindeki bağlantıyı görür; bağlantı sonucu taşıdığı için bu, sonucu SMS firmasıyla paylaşmak demektir. Kurumunuz SMS firmasıyla bu konuda sözleşme yapmadıysa SMS'te yalnızca "sonuç açıklandı" bilgisini verin, bağlantıyı WhatsApp ya da yüz yüze iletin. Kurum Paneli sayfasında reklam yoktur.</p>
       <p>Kişisel verilerin korunması: Öğrenci ve veli verisinin veri sorumlusu kurumunuzdur; 4D1A bu verileri görmez, işlemez, saklamaz. Kurumunuzun velilere aydınlatma yapması, sonuçları ne kadar süre tutacağını belirlemesi ve süresi dolanları silmesi gerekir ("Kurum ve yedek" sekmesindeki "Eski sınavları arşivle" ve "Bütün verileri sil" bunun için kullanılabilir). Yedek dosyası öğrenci bilgisi içerir. Yedek alırken parola yazarsanız dosya şifrelenir (AES-GCM; parola unutulursa yedek açılamaz); parolasız yedeği şifreli bir klasörde saklayın. Hukuki metinleri kurumunuzun avukatına okutun.</p>
 
@@ -619,6 +632,7 @@
   <script type="module" src="defter-ui.js"></script>
   <script type="module" src="yazili-ui.js"></script>
   <script type="module" src="yildevri-ui.js"></script>
+  <script type="module" src="otoyedek-ui.js"></script>
   <script type="module" src="anket-ui.js"></script>
   <script type="module" src="yks-ui.js"></script>
   <script type="module" src="yoklama-ui.js"></script>
