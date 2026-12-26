@@ -1,0 +1,20 @@
+name: Geçici tip denetimi (Linux)
+on:
+  push:
+    paths: ['tip-denetimi/**', '.github/workflows/tip-denetimi.yml']
+jobs:
+  tip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          swiftc --version
+          swiftc -frontend -parse kopru-mac/Kaynak/*.swift kopru-mac/sinama/*.swift && echo "SOZDIZIMI TAMAM"
+          mkdir t; cd t
+          swiftc -emit-module -module-name ImageCaptureCore ../tip-denetimi/stub/ICC.swift
+          cp ../kopru-mac/Kaynak/{Kaynaklar,Eslesme,Tarayici,IccArka,Sunucu,Sayfa}.swift ../kopru-mac/sinama/SahteArka.swift ../tip-denetimi/stub/Ek.swift .
+          sed -i '/^import \(CryptoKit\|Security\|CoreGraphics\|ImageIO\|UniformTypeIdentifiers\)/d' *.swift
+          sed -i '/^enum Goruntu {/,$d' Sayfa.swift
+          sed -i 's/import Darwin/import Glibc/' Sunucu.swift
+          echo 'let surum = "0"' > main.swift
+          swiftc -swift-version 5 -typecheck -I . *.swift 2>&1 | grep -E "error|warning" | sort -u
