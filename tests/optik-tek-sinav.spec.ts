@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 /** Sayfanın kendi üreticisiyle yapay taranmış kâğıt (PNG) üretir. */
 async function paper(page: Page, n: number, key: string, no: string, seed: number) {
@@ -96,5 +97,47 @@ test.describe('Optik Okuma tek sınav ekranı', () => {
     await page.locator('#clear').click();
     await expect(page.locator('#results')).toBeHidden();
     await expect(page.locator('#clear')).toHaveText('Temizle');
+  });
+
+  test('tablo nete ve numaraya göre sıralanır, yalnızca kontrol gerekenler gösterilir; CSV aynı sırayla iner', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#demo').click();
+    await expect(page.locator('#rows tr')).toHaveCount(3);
+    const nos = () => page.locator('#rows tr td:nth-child(4)').allTextContents();
+    expect(await nos()).toEqual(['1042', '1057', '1063']);
+    await page.locator('#view-sort').selectOption('net');
+    expect(await nos()).toEqual(['1042', '1063', '1057']);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+    const csv = readFileSync((await dl.path())!, 'utf8').split('\r\n').slice(1).map((l) => l.split(';')[2]);
+    expect(csv).toEqual(['1042', '1063', '1057']);
+    await page.locator('#view-flag').check();
+    expect(await nos()).toEqual(['1042', '1057']);
+    // özet kutuları süzmeden etkilenmez
+    await expect(page.locator('#t-count')).toHaveText('3');
+    // gezinme görünen sırayı izler
+    await page.locator('#rows tr').first().click();
+    await page.locator('#detail-next').click();
+    await expect(page.locator('#detail-title')).toContainText('Örnek kâğıt 2');
+    await expect(page.locator('#detail-next')).toBeDisabled();
+  });
+
+  test('okunamayan sayfalar topluca, okunan kâğıt onayla listeden çıkarılır', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-key').fill(KEY20);
+    const blank = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 850; const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 850); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+    await page.locator('#drop input[type=file]').setInputFiles([await paper(page, 20, KEY20, '1', 6), { name: 'arka.png', mimeType: 'image/png', buffer: blank }, await paper(page, 20, KEY20, '2', 7)]);
+    await expect(page.locator('#status')).toContainText('3 sayfa okundu', { timeout: 30_000 });
+    await page.locator('#rows tr').nth(1).click();
+    await expect(page.locator('#detail-info')).toContainText('Boş arka yüz');
+    await page.locator('#drop-bad').click();
+    await expect(page.locator('#rows tr')).toHaveCount(2);
+    await expect(page.locator('#drop-bad')).toBeHidden();
+    await expect(page.locator('#detail')).toBeHidden();
+    await page.locator('#rows tr').first().click();
+    await page.locator('#detail-remove').click();
+    await expect(page.locator('#rows tr')).toHaveCount(2);
+    await page.locator('#detail-remove').click();
+    await expect(page.locator('#rows tr')).toHaveCount(1);
+    await expect(page.locator('#detail-title')).toContainText('k7.png');
   });
 });
