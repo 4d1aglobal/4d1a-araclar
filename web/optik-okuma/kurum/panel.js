@@ -374,7 +374,7 @@ function applyTemplate(t) {
   examFormInfo();
 }
 function openExam(x) {
-  editingExam = x || null; const f = $('ex-form'); f.hidden = false; f.reset();
+  editingExam = x || null; basilanKod.clear(); const f = $('ex-form'); f.hidden = false; f.reset();
   $('ex-form-title').textContent = x ? `Sınavı düzenle: ${x.ad}` : 'Yeni sınav';
   if (x) {
     $('ex-tpl').value = x.sablon || 'serbest'; $('ex-ad').value = x.ad; $('ex-tarih').value = x.tarih || ''; $('ex-n').value = x.n;
@@ -402,6 +402,11 @@ const examDirty = () => !$('ex-form').hidden && examState() !== examSaved;
 const leaveExam = () => !examDirty() || window.confirm('Açık sınav formundaki değişiklikler kaydedilmedi. Kaydetmeden devam edilsin mi?');
 window.addEventListener('beforeunload', (e) => { if (examDirty()) { e.preventDefault(); e.returnValue = ''; } });
 /** Aynı ayarlarla yeni sınav: anahtar, iptal, kazanım, salon ve sonuç taşınmaz; addaki son sayı bir artar. */
+/* Formun karekodundaki sınav kodu ad ve tarihten üretilir. Form basıldıktan sonra ad ya da tarih değişirse eski kod
+ * sınavda (`eskiKod`) saklanır ve geçerli sayılır; o kod artık başka bir sınavın kendi koduysa sayılmaz. */
+const kodOf = (x) => O.examCode(x.ad, x.tarih);
+const kodUyar = (ex, kod) => kod === kodOf(ex) || ((ex.eskiKod || []).includes(kod) && !exams.some((y) => y.id !== ex.id && kodOf(y) === kod));
+const basilanKod = new Set(); // açık formdan kaydedilmeden basılan formların kodları
 function copyExam(x) {
   const ad = /\d+(?=\D*$)/.test(x.ad) ? x.ad.replace(/\d+(?=\D*$)/, (d) => String(+d + 1)) : `${x.ad} (yeni)`.slice(0, 40);
   openExam({ ...x, keyA: '', keyB: '', keyC: '', keyD: '', iptalText: '', altText: '', kazanimText: '', tarih: today(), ad });
@@ -509,6 +514,8 @@ $('ex-form').addEventListener('submit', async (e) => {
     }
   }
   const keyNote = x.anket ? '' : Array.from(x.booklet ? (x.books === 4 ? 'ABCD' : 'AB') : 'A').map((L) => [L, x[`key${L}`] ? keyProblem(x[`key${L}`], x.n, x.choices) : 'henüz girilmedi.']).filter(([, p]) => p).map(([L, p]) => ` ${x.booklet ? `${L} kitapçığı anahtarı` : 'Cevap anahtarı'}: ${p}`).join('');
+  const kodlar = [...new Set([...(x.eskiKod || []), ...(editingExam ? [kodOf(editingExam)] : []), ...basilanKod])].filter((k) => k !== kodOf(x));
+  if (kodlar.length) x.eskiKod = kodlar; else delete x.eskiKod;
   try { const id = await DB.put('sinav', x), nRes = ipChanged ? (await DB.byExam(id)).length : 0; status(`"${x.ad}" kaydedildi.${nRes ? ` İptal değişikliğine göre ${nRes} sonuç yeniden hesaplandı.` : ''}${changeNote}${keyNote}`); editingExam = { ...x, id }; examSaved = examState(); await loadAll(); $('ex-form-title').textContent = `Sınavı düzenle: ${x.ad}`; } catch (err) { fail(err); }
 });
 $('ex-form-pdf').addEventListener('click', async () => {
@@ -522,7 +529,7 @@ $('ex-student-pdf').addEventListener('click', async () => {
   if (!list.length) { showError($('kp-error'), 'Öğrenci listesi boş. Önce Öğrenciler sekmesinden öğrenci ekleyin.'); return; }
   b.disabled = true;
   try {
-    const code = O.examCode(x.ad, x.tarih);
+    const code = kodOf(x); basilanKod.add(code);
     const pdf = await studentFormsPdf(x.n, x.choices, x.ad, list.map((s) => ({ name: s.ad, no: s.no, cls: s.sinif, qr: O.qrText({ exam: code, no: s.no }) })), { booklet: bookletOpt(x) }, (i, n) => status(`Formlar hazırlanıyor: ${i} / ${n}`));
     downloadBlob(pdf, `kisiye-ozel-formlar-${fileSafe(x.ad)}${sinif ? '-' + fileSafe(sinif) : ''}.pdf`); status(`${list.length} öğrenciye özel form hazırlandı.`);
   } catch (err) { fail(err); }
@@ -627,7 +634,7 @@ async function addCanvas(c, label, examId, tur = null) {
   if (s.ok && s.qr) {
     if (s.qr.no && s.qr.no !== s.no) { s.noRead = s.no; s.no = s.qr.no; s.qrFix = true; }
     if (s.qr.booklet && !s.booklet) s.booklet = s.qr.booklet;
-    if (ex && s.qr.exam && s.qr.exam !== O.examCode(ex.ad, ex.tarih)) { s.sinavUyari = 'baska'; s.warn = ['Bu form başka bir sınav için basılmış; sınav seçimini kontrol edin.', s.warn].filter(Boolean).join(' '); }
+    if (ex && s.qr.exam && !kodUyar(ex, s.qr.exam)) { s.sinavUyari = 'baska'; s.warn = ['Bu form başka bir sınav için basılmış; sınav seçimini kontrol edin.', s.warn].filter(Boolean).join(' '); }
   }
   if (s.ok && s.no) s.no = matchNo(s.no, students);
   // anket: kâğıt anonimdir, numara okunmaz; sırayla K0001, K0002… verilir
