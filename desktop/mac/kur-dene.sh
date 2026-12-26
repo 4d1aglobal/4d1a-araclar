@@ -18,6 +18,10 @@ if [[ $mimari == arm64 && $(uname -m) == x86_64 ]]; then
   rm -rf "$app"; echo "✓ imza ve içerik doğru (Intel makinede açılamaz, çalıştırılmadı)"; exit 0
 fi
 if [[ $mimari == x64 && $(uname -m) == arm64 ]]; then /usr/bin/pgrep -q oahd || softwareupdate --install-rosetta --agree-to-license; fi
+if [[ $mimari == x64 && $(uname -m) == arm64 ]]; then
+  # Rosetta ilk açılışta programın tamamını çevirir, dakikalar sürebilir. Kur-kaldır denemesi gerçek Intel makinede yapılır.
+  ACILIS_SURESI=300000 node desktop/test/mac-dene.mjs "$exe" "$mimari"; rm -rf "$app"; exit 0
+fi
 node desktop/test/mac-dene.mjs "$exe" "$mimari"
 rm -rf "$app"
 node scripts/kurulum-denemesi/deneme.mjs --kurulum "$dmg"
