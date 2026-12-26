@@ -8,6 +8,9 @@
   width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text);
   background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm);
 }
+/* aynı satırdaki kutu, liste ve tarih alanı aynı yükseklikte olsun ki etiketler hizalansın */
+.kp :is(.kp-bar, .kp-grid) .ba-field :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) { height: 46px; }
+.kp #ex-score { min-width: 230px; }
 .kp .ba-field textarea { display: block; line-height: 1.5; resize: vertical; }
 .kp .ba-field textarea.kp-mono { font-family: var(--ba-mono); letter-spacing: .06em; }
 .kp .ba-field input::placeholder, .kp .ba-field textarea::placeholder { color: var(--ba-text-muted); opacity: 1; font-style: italic; }
