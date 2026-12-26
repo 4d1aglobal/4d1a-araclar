@@ -1,0 +1,48 @@
+name: Kurulum denemesi
+
+# Derlenen kurulum dosyasını temiz bir Windows ve Mac makinesinde dener: kur, aç, sentetik kâğıt oku, kapat-aç, kaldır.
+# Derleme iş akışından çağrılır:
+#   dene:
+#     needs: derle
+#     uses: ./.github/workflows/kurulum-denemesi.yml
+#     with: { makine: windows-latest, yapit: <artifact adı>, desen: '*.exe' }
+on:
+  workflow_call:
+    inputs:
+      makine: { type: string, required: true, description: 'windows-latest, macos-latest (Apple çipli) ya da macos-15-intel' }
+      yapit: { type: string, required: true, description: 'Kurulum dosyasını taşıyan artifact adı' }
+      desen: { type: string, required: true, description: 'Kurulum dosyasının adı ya da deseni' }
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    name: Dene (${{ inputs.makine }})
+    runs-on: ${{ inputs.makine }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.yapit }}
+          path: kurulum
+      - name: Kur, aç, oku, kaldır
+        shell: bash
+        env:
+          DESEN: ${{ inputs.desen }}
+        run: |
+          sayi=$(find kurulum -type f -name "$DESEN" | wc -l)
+          if [ "$sayi" -ne 1 ]; then echo "Tam bir kurulum dosyası bekleniyordu ($DESEN):"; find kurulum -type f; exit 1; fi
+          node scripts/kurulum-denemesi/deneme.mjs --kurulum "$(find kurulum -type f -name "$DESEN")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kurulum-denemesi-${{ inputs.makine }}
+          path: deneme-cikti/
+          if-no-files-found: ignore
