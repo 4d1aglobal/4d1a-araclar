@@ -22,7 +22,6 @@ import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { parseQuestions, nextAnonNo } from './anket.js';
 import { ranges } from './ogretmen.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
-import { verifyLicense, parseLicense, release, clearToken, TOKEN_KEYS } from './lisans.js';
 import * as E from '../erisim.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1444,7 +1443,7 @@ $('im-run').addEventListener('click', async () => {
     const degis = list.filter((r) => old.has(r.no) && (old.get(r.no).answers.trimEnd() !== r.answers.trimEnd() || (old.get(r.no).booklet || '') !== (r.booklet || '')));
     if (degis.length && !window.confirm(`${degis.length} öğrencinin bu sınavda kayıtlı sonucu dosyadakinden farklı: ${degis.slice(0, 8).map((r) => r.no).join(', ')}${degis.length > 8 ? ' …' : ''}.\n\nTamam: kayıtlı sonuçların yerine dosyadakiler yazılır.\nİptal: hiçbir şey aktarılmaz.`)) { status('Aktarılmadı; kayıtlı sonuçlar değişmedi.'); return; }
     const yeni = list.filter((r) => !old.has(r.no)).length;
-    if (yeni > E.remaining()) { showError($('kp-error'), E.remaining() ? `Dosyada ${yeni} yeni sonuç var, deneme hakkınız ${E.remaining()} kâğıt. Hiçbir şey aktarılmadı; tamamını aktarmak için kurum lisansı yükleyin.` : E.limitMessage()); return; }
+    if (yeni > E.remaining()) { showError($('kp-error'), E.remaining() ? `Dosyada ${yeni} yeni sonuç var, deneme hakkınız ${E.remaining()} kâğıt. Hiçbir şey aktarılmadı; tamamını aktarmak için kurum lisansı gerekir.` : E.limitMessage()); return; }
     const known = new Set(students.map((s) => s.no));
     await DB.putMany('sonuc', list.map((r) => {
       // yeniden aktarılan sonuçta eski kâğıdın görüntüsü, kontrol durumu ve onayları kalmaz
@@ -1474,40 +1473,30 @@ function renderKurum() {
 }
 /* lisans: imza bu bilgisayarda doğrulanır; sınırların tamamı erisim.js'te. Var olan veri hiçbir zaman kilitlenmez. */
 function renderLicense() {
-  const v = E.license(), box = $('ku-lic'); $('ku-lic-del').hidden = !E.licenseText();
+  const v = E.license(), box = $('ku-lic'); $('ku-lic-del').hidden = !E.licenseCode();
   const free = !E.limitActive() ? 'Beta süresince kullanım sınırı uygulanmıyor.' : E.remaining() ? `Ücretsiz deneme: ${E.TRIAL_SHEETS} kâğıttan ${E.remaining()} kâğıt hakkınız kaldı.` : `${E.TRIAL_SHEETS} kâğıtlık ücretsiz deneme bitti.`;
-  if (!v) { box.textContent = `Lisans yüklenmedi. ${free}`; return; }
+  if (!v) { box.textContent = `Lisans yok. ${free}`; return; }
   if (!v.ok) { box.textContent = `${v.mesaj} ${free}`; return; }
-  const n = E.activeStudents(students); let t = `Lisanslı: ${v.mesaj}.${v.etkin ? ' Bu bilgisayarda etkin.' : ''}`;
+  const n = E.activeStudents(students); let t = `Lisanslı: ${v.mesaj}.`;
   if (v.kalanGun <= 30) t += ` Süre bitimine ${v.kalanGun} gün kaldı; yenilemek için 4D1A ile iletişime geçin.`;
   if (v.data.ogrenci && n > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${n}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor; yeni öğrenci eklenemez.`;
   box.textContent = t;
 }
 window.addEventListener('optik-erisim', renderLicense);
-$('ku-lic-file').addEventListener('change', async () => {
-  const f = $('ku-lic-file').files[0]; $('ku-lic-file').value = ''; if (!f) return;
-  showError($('kp-error'), null);
-  try {
-    if (f.size > 16384) throw new Error('Bu dosya lisans dosyası olamayacak kadar büyük.');
-    const p = parseLicense(await f.text());
-    if (!p) throw new Error('Bu dosya 4D1A optik okuma lisansı değil ya da bozulmuş.');
-    // geçersiz ya da süresi dolmuş dosya, yüklü geçerli lisansın yerine yazılmaz
-    const v = await verifyLicense(p.raw); if (!v.ok) throw new Error(v.mesaj);
-    clearToken();
-    const lic = await E.saveLicense(p.raw);
-    status(lic.ok ? `Lisans yüklendi${lic.etkin ? ' ve bu bilgisayarda etkinleştirildi' : ''}.` : `Lisans kaydedildi ama henüz kullanılamıyor: ${lic.mesaj}`);
-  } catch (err) { fail(err); }
+$('ku-lic-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); showError($('kp-error'), null); $('ku-lic-open').disabled = true;
+  try { const v = await E.openLicense($('ku-lic-code').value.trim()); $('ku-lic-code').value = ''; status(`Lisans açıldı: ${v.data.kurum}.`); } catch (err) { fail(err); }
+  $('ku-lic-open').disabled = false;
 });
 $('ku-lic-del').addEventListener('click', async () => {
-  const text = E.licenseText(), lic = E.license(); if (!text || !armed($('ku-lic-del'), 'Lisans bırakılsın mı? Evet')) return;
-  if (TOKEN_KEYS.length && lic && lic.etkin) {
-    // bilgisayar hakkını sunucuda boşalt; internet yoksa lisans yerinde kalır
-    try { await release(text); } catch (err) { fail(new Error(`Lisans bırakılamadı: ${err.message}`)); return; }
-  }
-  clearToken(); E.dropLicense(); status('Lisans bu bilgisayardan kaldırıldı; başka bir bilgisayarda kullanılabilir.');
+  if (!armed($('ku-lic-del'), 'Lisans bırakılsın mı? Evet')) return;
+  try { await E.dropLicense(); status('Lisans bu bilgisayardan kaldırıldı; başka bir bilgisayarda kullanılabilir.'); } catch (err) { fail(new Error(`Lisans bırakılamadı: ${err.message}`)); }
 });
-E.mountTrialBox($('kp-trial'), () => { selectTab($('tab-kurum')); $('ku-lic').scrollIntoView({ block: 'center' }); $('ku-lic-file').focus(); });
-if (location.hash === '#lisans') selectTab($('tab-kurum')); // tek sınav sayfasındaki "Lisans dosyam var" bağlantısı
+function showLicense() { selectTab($('tab-kurum')); $('ku-lic').scrollIntoView({ block: 'center' }); $('ku-lic-code').focus(); }
+E.mountTrialBox($('kp-trial'), showLicense);
+// "#lisans" (tek sınav sayfasındaki bağlantı) ya da kuruma gönderilen "#lisans=KOD": kod alana yazılır, düğmeye kurum basar
+const licHash = /^#lisans(?:=([\w-]+))?$/.exec(location.hash);
+if (licHash) { showLicense(); window.addEventListener('load', showLicense, { once: true }); if (licHash[1]) { $('ku-lic-code').value = licHash[1]; history.replaceState(null, '', '#lisans'); } }
 E.loadLicense().catch(fail);
 async function logoData(file) {
   const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
