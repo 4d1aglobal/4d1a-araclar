@@ -236,3 +236,4 @@ html { scroll-padding: 76px 0 16px; } /* klavyeyle gezerken odak yapışkan çub
   .kp .ba-actions > .ba-btn { flex: 1 1 auto; padding-inline: 14px; }
   .kp-card, .kp .oo-review { padding: 12px; }
 }
+.kp [id$="-drop"] { margin: 10px 0 14px; }
