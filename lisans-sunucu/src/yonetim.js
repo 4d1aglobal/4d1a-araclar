@@ -11,6 +11,7 @@ export const HTML = `<!doctype html>
 <div id="panel" hidden>
 <form id="form" class="kutu"><h1 id="form-baslik">Yeni lisans</h1><input type="hidden" id="kod">
 <div class="alanlar"><label class="genis">Kurum adı<input id="kurum" required maxlength="120" autocomplete="off"></label>
+<label>Paket (yıllık, KDV hariç)<select id="paket"><option value="">Seçin</option><option value="100">100 öğrenci: 3.500 TL</option><option value="250">250 öğrenci: 5.500 TL</option><option value="500">500 öğrenci: 8.500 TL</option><option value="1000">1.000 öğrenci: 11.500 TL</option></select></label>
 <label>Öğrenci sayısı<input id="ogrenci" type="number" min="1" max="100000" required></label>
 <label>Bilgisayar sayısı<input id="cihaz" type="number" min="1" max="500" value="2" required></label>
 <label>Bitiş tarihi<input id="bitis" type="date" required></label>
@@ -24,7 +25,7 @@ export const CSS = `*{box-sizing:border-box}[hidden]{display:none!important}body
 header{background:#0a1645;color:#fff;padding:14px 20px;display:flex;gap:10px;align-items:center}header button{margin-left:auto}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}h1,h2{font-size:1.2rem;margin:0 0 12px}h2 span{color:#4a5672;font-weight:400}
 .kutu{background:#fff;border:1px solid #d8dfec;border-radius:12px;padding:20px;margin:0 0 18px}.dar{max-width:420px;margin:40px auto}.yeni{border-color:#047857}
-label{display:block;font-weight:600;font-size:.9rem;margin:0 0 12px}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #7d89a3;border-radius:8px}
+label{display:block;font-weight:600;font-size:.9rem;margin:0 0 12px}input,textarea,select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #7d89a3;border-radius:8px}
 .alanlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}.genis{grid-column:1/-1}
 button{font:inherit;padding:9px 14px;border:1px solid #7d89a3;border-radius:8px;background:#fff;color:#1e3a8a;cursor:pointer}button.ana{background:#1e3a8a;border-color:#1e3a8a;color:#fff}button:disabled{opacity:.6}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -77,6 +78,7 @@ $('cikis').addEventListener('click', () => dene($('cikis'), async () => { await 
 
 async function panelAc() { liste = (await istek('liste')).lisanslar; $('giris').hidden = true; $('panel').hidden = $('cikis').hidden = false; formBosalt(); ciz(); }
 function formBosalt() { $('form').reset(); $('kod').value = ''; $('bitis').value = birYil(); $('form-baslik').textContent = 'Yeni lisans'; $('kaydet').textContent = 'Lisans kodu oluştur'; $('vazgec').hidden = true; }
+$('paket').addEventListener('change', () => { if ($('paket').value) $('ogrenci').value = $('paket').value; });
 $('vazgec').addEventListener('click', formBosalt);
 const metin = (l) => 'Merhaba,\\n' + l.kurum + ' için Optik Okuma lisans kodunuz:\\n' + l.kod + '\\n\\nProgramı açın, Kurum sekmesindeki "Lisans" bölümüne kodu yazıp "Lisansı aç" düğmesine basın:\\nhttps://araclar.4d1a.com/optik-okuma/kurum/#lisans=' + l.kod + '\\n\\nLisans ' + l.ogrenci + ' öğrenci ve ' + l.cihaz + ' bilgisayar içindir, ' + tarih(l.bitis) + ' tarihine kadar geçerlidir.';
 async function kopyala(b, t) { try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Kopyalandı'; setTimeout(() => { b.textContent = o; }, 1500); } catch { mesaj('Kopyalanamadı; metni seçip elle kopyalayın.', true); } }

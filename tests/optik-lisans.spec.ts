@@ -276,7 +276,7 @@ test.describe('Optik okuma kurum lisansı', () => {
     await page.locator('#parola').fill(pass); await page.locator('#tekrar').fill(pass); await page.locator('#giris button').click();
     await expect(page.locator('#panel')).toBeVisible();
     expect(JSON.stringify(s.sent)).not.toContain(pass);
-    await page.locator('#kurum').fill('<b>Örnek</b> Kurs Merkezi'); await page.locator('#ogrenci').fill('300'); await page.locator('#kaydet').click();
+    await page.locator('#kurum').fill('<b>Örnek</b> Kurs Merkezi'); await page.locator('#paket').selectOption('250'); await expect(page.locator('#ogrenci')).toHaveValue('250'); await page.locator('#kaydet').click();
     await expect(page.locator('#sonuc-kod')).toHaveText(/^4D1A-/);
     const code = await page.locator('#sonuc-kod').innerText();
     expect(await page.locator('#sonuc-mesaj').inputValue()).toContain('#lisans=' + code);
