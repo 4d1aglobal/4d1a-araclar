@@ -83,6 +83,18 @@ try {
   adim(`klasöre düşen kâğıt, pencere gizliyken ${((Date.now() - t) / 1000).toFixed(1)} sn'de okundu`);
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].show());
   await page.screenshot({ path: path.join(cikti, `okuma-${arch}.png`) });
+
+  // Deneme sınırı: iki kâğıt haktan düşmüş olmalı; hak bitince yeni kâğıt durur, okunmuş kâğıt yeniden okunur
+  const metin = (sec, t) => page.waitForFunction(([s, x]) => document.querySelector(s).textContent.includes(x), [sec, t], { timeout: 60_000 });
+  await metin('#kp-trial', '98 kâğıt hakkınız kaldı');
+  await page.evaluate(() => localStorage.setItem('optik-deneme', '100'));
+  const k3 = await kagit(page, { n: 40, key: KEY, seed: 53, student: { name: 'Yeni', no: '909', cls: '' } });
+  await page.locator('#rd-drop input[type=file]').setInputFiles({ name: 'k3.png', mimeType: 'image/png', buffer: k3 });
+  await metin('#kp-error', 'ücretsiz deneme bitti');
+  assert.equal(await page.locator('#rd-rows tr').count(), 2);
+  await page.locator('#rd-drop input[type=file]').setInputFiles({ name: 'k1.png', mimeType: 'image/png', buffer: k1 });
+  await bekle(page, '#rd-rows tr', 3);
+  adim('deneme sınırı 100 kâğıtta durdurdu, okunmuş kâğıt yeniden okundu');
   assert.deepEqual(hatalar, []); assert.deepEqual(dis, []);
   adim('sayfa hatası yok, internete istek yok');
 

@@ -153,6 +153,36 @@ test.describe('Optik okuma kurum lisansı', () => {
     await expect(page.locator('#ku-lic')).toContainText('ücretsiz deneme bitti');
   });
 
+  test('panel: hak bitince okunmuş kâğıt yeniden okunur, ilk yeni kâğıtta durulur', async ({ page }) => {
+    await server(page.context()); await used(page, 98);
+    await page.goto('/optik-okuma/kurum/'); await exam(page);
+    const a = await sheet(page, '1001', 3), b = await sheet(page, '1002', 4), c = await sheet(page, '1003', 5), d = await sheet(page, '1004', 6);
+    const input = page.locator('#rd-drop input[type=file]'), used2 = () => page.evaluate(() => localStorage.getItem('optik-deneme'));
+    await input.setInputFiles([a, b]); await expect(page.locator('#rd-rows tr')).toHaveCount(2); await expect.poll(used2).toBe('100');
+    await input.setInputFiles(a); await expect(page.locator('#rd-rows tr')).toHaveCount(3);
+    await expect(page.locator('#kp-error')).toBeHidden();
+    // iz kaydı olmayan (güncellemeden önce okunmuş) kâğıt sınavdaki kaydından tanınır
+    await page.evaluate(() => localStorage.removeItem('optik-deneme-iz')); await page.reload(); await page.locator('#tab-okuma').click();
+    await input.setInputFiles([a, c, b, d]);
+    await expect(page.locator('#kp-error')).toContainText('ücretsiz deneme bitti');
+    await expect(page.locator('#kp-error')).toContainText('1003.png');
+    await expect(page.locator('#rd-rows tr')).toHaveCount(2); // 1001, 1002; dosyalar ada göre sıralanır
+    expect(await used2()).toBe('100');
+    await page.locator('#tab-sonuc').click(); await expect(page.locator('#rs-rows tr')).toHaveCount(2);
+  });
+
+  test('tek sınav sayfası: hak bitince aynı dosya yeniden okunur, yeni kâğıt okunmaz', async ({ page }) => {
+    await server(page.context()); await used(page, 99);
+    await page.goto('/optik-okuma/');
+    const a = await sheet(page, '1001', 3), b = await sheet(page, '1002', 4), input = page.locator('#drop input[type=file]');
+    await input.setInputFiles(a); await expect(page.locator('#status')).toContainText('1 sayfa okundu.');
+    await expect(page.locator('#trial')).toContainText('ücretsiz deneme bitti');
+    await page.reload(); await input.setInputFiles(a); await expect(page.locator('#t-count')).toHaveText('1');
+    await expect(page.locator('#error')).toBeHidden();
+    await input.setInputFiles(b); await expect(page.locator('#error')).toContainText('ücretsiz deneme bitti');
+    await expect(page.locator('#t-count')).toHaveText('1');
+  });
+
   test('lisans kodu: açılır, kalıcı olur, bilgisayar sınırı uygulanır, bırakılınca başka bilgisayar kullanır, çevrimdışı çalışır', async ({ browser }) => {
     const srv = await makeServer(), code = await srv.give({ kurum: 'Tek PC Kursu', ogrenci: 100, cihaz: 1 });
     expect(code).toMatch(/^4D1A(-[0-9A-HJKMNP-TV-Z]{4}){4}$/);

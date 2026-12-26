@@ -29,8 +29,14 @@ function open() {
   return dbp;
 }
 const done = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
-/** Otomatik yedek bu olayı dinler (otoyedek.js). 'silindi': bütün veri silindi. */
-const yazildi = (ne) => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('kp-db-yazildi', { detail: ne })); };
+/**
+ * Her yazmadan sonra çağrılır. Otomatik yedek 'kp-db-yazildi' olayını dinler (otoyedek.js); açık öteki sekmeler
+ * 'kp-baska-sekme' olayını alıp listelerini yeniler (panel.js). ne: 'silindi' bütün veri silindi, 'yuklendi' yedek geri yüklendi.
+ */
+const yazildi = (ne) => {
+  if (kanal) kanal.postMessage(ne || 'yazildi');
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('kp-db-yazildi', { detail: ne }));
+};
 async function tx(store, mode, fn) {
   const db = await open(), t = db.transaction(store, mode), out = fn(t.objectStore(store));
   const val = out instanceof IDBRequest ? await done(out) : await out;
@@ -50,14 +56,13 @@ export const byExam = (sinavId) => tx('sonuc', 'readonly', (s) => s.index('sinav
 let ozet = null, ozetSurum = 0;
 const kanal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('optik-kurum-sonuc');
 const ozetAt = () => { ozet = null; ozetSurum++; };
-if (kanal) kanal.onmessage = ozetAt;
+if (kanal) kanal.onmessage = (e) => { ozetAt(); if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('kp-baska-sekme', { detail: e.data })); };
 const hafif = (v, id) => { const { gorsel, gorselGeo, ...r } = v; return { ...r, id }; };
 function ozetYaz(id, v) {
-  ozetSurum++; if (kanal) kanal.postMessage(1);
+  ozetSurum++;
   if (!ozet) return;
   if (v && v.sinavId === ozet.sinavId) ozet.kayit.set(id, hafif(v, id)); else ozet.kayit.delete(id);
 }
-const topluDegisti = () => { ozetAt(); if (kanal) kanal.postMessage(1); };
 /** byExam ile aynı kayıtlar, kâğıt görüntüsü olmadan. Değiştirip yazmak için kaydın tamamını get ile alın. */
 export async function byExamLight(sinavId) {
   if (!ozet || ozet.sinavId !== sinavId) {
@@ -70,20 +75,20 @@ export async function byExamLight(sinavId) {
 /** Sonuçların kâğıt görüntüsünü siler. Kayıt işlem içinde yeniden okunur: bu arada silinen ya da değişen sonuç eski hâline dönmez. */
 export async function dropImages(ids) {
   await tx('sonuc', 'readwrite', (s) => Promise.all(ids.map((id) => done(s.get(id)).then((r) => { if (!r) return null; const { gorsel, gorselGeo, ...rest } = r; return done(s.put(rest)); }))));
-  topluDegisti();
+  ozetAt();
 }
 
 /** Birden çok kaydı tek işlemde yazar. Döner: yazılan anahtarlar. */
 export async function putMany(store, list) {
   const ids = await tx(store, 'readwrite', (s) => Promise.all(list.map((v) => done(s.put(v)))));
-  if (store === 'sonuc') topluDegisti();
+  if (store === 'sonuc') ozetAt();
   return ids;
 }
 /** Sınavı ve ona ait bütün sonuçları siler. */
 export async function deleteExam(id) {
   const rs = await byExam(id);
   await tx('sonuc', 'readwrite', (s) => Promise.all(rs.map((r) => done(s.delete(r.id)))));
-  topluDegisti();
+  ozetAt();
   await del('sinav', id);
 }
 
@@ -151,14 +156,14 @@ export async function restore(data) {
     }
   } catch (err) { console.error(err); t.abort(); throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.'); }
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Yedek yüklenemedi; dosyadaki kayıtlar çakışıyor olabilir.')); });
-  topluDegisti();
-  yazildi();
+  ozetAt();
+  yazildi('yuklendi');
 }
 /** Bütün kurum verisini siler. */
 export async function wipe() {
   const db = await open(), t = db.transaction(STORES, 'readwrite');
   for (const s of STORES) t.objectStore(s).clear();
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
-  topluDegisti();
+  ozetAt();
   yazildi('silindi');
 }

@@ -75,8 +75,8 @@ export async function readPixels(g, w, h, fallback) {
   const r = O.readPage(g, w, h, fallback || null);
   const s = { ok: r.ok, error: r.error, w, h };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk, kalite: r.kalite });
-    s.qr = await readQr(g, w, h, r.H);
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, noUzun: r.noUzun, booklet: r.booklet, H: r.H, cfgOk: r.cfgOk, kalite: r.kalite });
+    if (!fallback || fallback.karekod !== false) s.qr = await readQr(g, w, h, r.H); // tek sınav sayfasının formunda karekod yoktur
     s.name = await nameImage(O.crop(g, w, h, r.H, { x: O.NAME.x + 0.6, y: O.NAME.y + 3.6, w: O.NAME.w - 1.2, h: O.NAME.h - 4.2 }, 4));
   }
   return s;
@@ -91,7 +91,7 @@ export async function readTemplatePixels(d, w, h, tpl) {
   const r = tpl.izli ? izliOku(g, w, h, izliSablon(tpl, fieldCenters, fieldRadius)) : readWithTemplate(g, w, h, tpl);
   const s = { ok: r.ok, error: r.error, w: w, h: h };
   if (r.ok) {
-    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, kalite: r.kalite, formId: tpl.id });
+    Object.assign(s, { n: r.n, choices: r.choices, answers: r.answers, no: r.no, noUzun: r.noUzun, booklet: r.booklet, H: r.H, cfgOk: true, geo: r.geo, marks: r.marks, warn: r.warn || undefined, kalite: r.kalite, formId: tpl.id });
     const ad = tpl.izli ? null : templateInfo(tpl).ad; // izli formda şablon pikseli görüntü pikseli değil; ad kutusu kesilmez
     if (ad) {
       const box = { x: Math.min(ad.p1[0], ad.p2[0]), y: Math.min(ad.p1[1], ad.p2[1]), w: Math.abs(ad.p2[0] - ad.p1[0]), h: Math.abs(ad.p2[1] - ad.p1[1]) };

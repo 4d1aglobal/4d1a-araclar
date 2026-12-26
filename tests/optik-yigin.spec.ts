@@ -56,6 +56,67 @@ test.describe('Optik Okuma: büyük yığın', () => {
     expect(s.every((r: any) => r.gorsel && r.geo)).toBe(true);
   });
 
+  test('tek sınav sayfası: sayfalar aynı anda okunur, sıra ve hata iletileri korunur, kısa numara söylenir', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    const nos = ['2001', '2002', '2003', '2004', '2005', '2006', '200'], pdf = await yiginPdf(page, nos), k = await kagit(page, '2008', 90);
+    const isciler: string[] = []; page.on('worker', (w) => isciler.push(w.url()));
+    await page.locator('#drop input[type=file]').setInputFiles([pdf, { name: 'bozuk.png', mimeType: 'image/png', buffer: Buffer.from('resim değil') }, k]);
+    await expect(page.locator('#status')).toContainText('8 sayfa okundu.', { timeout: 40_000 });
+    await expect(page.locator('#error')).toContainText('"bozuk.png" açılamadı');
+    for (const [i, no] of [...nos, '2008'].entries()) await expect(page.locator('#rows tr').nth(i).locator('td').nth(3)).toHaveText(no);
+    await expect(page.locator('#queue-warn')).toContainText('1 kâğıtta numara ötekilerden kısa: 200.');
+    await expect(page.locator('#rows tr').first().locator('img')).toBeVisible();
+    expect(isciler.some((u) => u.includes('okuma-iscisi.js'))).toBe(true);
+  });
+
+  test('iki sekme: birinde yapılan değişiklik ötekinde kendiliğinden görünür; okuma ve yazı sürerken beklenir', async ({ page, context }) => {
+    await hazirla(page, ['801', '802']);
+    const b = await context.newPage(); await b.goto(`${U}#sonuc`);
+    await expect(b.locator('#rs-exam')).not.toHaveValue(''); await expect(b.locator('#rs-rows')).not.toContainText('Öğrenci 801');
+    await b.evaluate(() => { (window as any).yenile = 0; window.addEventListener('kp-reload', () => { (window as any).yenile++; }); });
+    await page.evaluate(() => { (window as any).yenile = 0; window.addEventListener('kp-reload', () => { (window as any).yenile++; }); });
+    await page.locator('#rd-drop input[type=file]').setInputFiles([await kagit(page, '801', 71), await kagit(page, '802', 72)]);
+    await expect(b.locator('#rs-rows')).toContainText('Öğrenci 801'); await expect(b.locator('#rs-rows')).toContainText('Öğrenci 802');
+    // öğrenci ekleme de yansır; yenileme kendisi yazma yapmaz, sekmeler birbirini durmadan yenilemez
+    await page.evaluate(async () => { const D = await import('/optik-okuma/kurum/db.js' as any); await D.put('ogrenci', { no: '803', ad: 'Yeni Öğrenci', sinif: '12-A' }); });
+    await expect(b.locator('#st-rows')).toContainText('Yeni Öğrenci');
+    await b.waitForTimeout(3000);
+    expect(await b.evaluate(() => (window as any).yenile)).toBeLessThanOrEqual(3);
+    expect(await page.evaluate(() => (window as any).yenile)).toBe(0);
+    // yazılmakta olan sınav formu silinmez
+    await b.locator('#tab-sinav').click(); await b.locator('#ex-new').click(); await b.locator('#ex-ad').fill('Yarım form');
+    await page.evaluate(async () => { const D = await import('/optik-okuma/kurum/db.js' as any); await D.put('ogrenci', { no: '804', ad: 'Sonraki Öğrenci', sinif: '12-A' }); });
+    await expect(b.locator('#st-rows')).toContainText('Sonraki Öğrenci', { timeout: 15_000 });
+    await expect(b.locator('#ex-ad')).toHaveValue('Yarım form');
+    // bütün veriler silinince öteki sekmede okunmuş kâğıtlar da düşer, yeniden kaydedilmez
+    await b.evaluate(async () => { const D = await import('/optik-okuma/kurum/db.js' as any); await D.wipe(); });
+    await expect(page.locator('#rd-rows tr')).toHaveCount(0); await expect(page.locator('#kp-status')).toContainText('başka bir sekmede silindi');
+    await expect(page.locator('#st-rows')).not.toContainText('Öğrenci 801');
+  });
+
+  test('çok soluk son hane: kısa hâli başka öğrencinin numarasıysa kâğıt kontrole düşer', async ({ page }) => {
+    const oku = async (no: string, soluk: number) => {
+      const b64 = await page.evaluate(async ([k, n, a]: any) => {
+        const F = await import('/optik-okuma/form.js' as any), O = await import('/optik-okuma/logic.js' as any);
+        const c = F.sample(40, 5, k, 44, { student: { name: 'Öğrenci', no: n.slice(0, -1), cls: '' }, rot: 0 }).canvas, x = c.getContext('2d');
+        // son hane: zor seçilen çok açık gri işaret
+        const s = O.readPage((() => { const d = x.getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height); for (let i = 0; i < g.length; i++) g[i] = d[i * 4]; return g; })(), c.width, c.height, { n: 40, choices: 5 });
+        const b = O.digitBubble(n.length - 1, +n.slice(-1)), p = O.project(s.H, b[0], b[1]), q = O.project(s.H, b[0] + O.NO.r, b[1]);
+        x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = `rgba(60,60,60,${a})`; x.beginPath(); x.arc(p[0], p[1], Math.hypot(q[0] - p[0], q[1] - p[1]), 0, 7); x.fill();
+        return c.toDataURL('image/png').split(',')[1];
+      }, [KEY, no, soluk] as any);
+      return { name: `s-${no}.png`, mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
+    };
+    await hazirla(page, ['105', '1057']);
+    await page.locator('#rd-drop input[type=file]').setInputFiles(await oku('1057', 0.06));
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1);
+    expect((await sonuclar(page)).map((r: any) => r.no.split('#')[0])).toEqual(['?105?']);
+    await expect(page.locator('#rd-rows')).toContainText('105?');
+    // iz yoksa kısa numara olduğu gibi kaydedilir
+    await page.locator('#rd-drop input[type=file]').setInputFiles({ ...(await kagit(page, '105', 45)) });
+    await expect.poll(async () => (await sonuclar(page)).some((r: any) => r.no === '105')).toBe(true);
+  });
+
   test('çok sayfalı PDF: sayfa sırası korunur', async ({ page }) => {
     const nos = ['301', '302', '303', '304', '305', '306', '307'];
     await hazirla(page, nos);

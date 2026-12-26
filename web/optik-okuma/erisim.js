@@ -1,15 +1,15 @@
 // Deneme sınırı ve lisans: tek sınav sayfası ile kurum paneli aynı hakkı paylaşır.
 // Deneme TRIAL_SHEETS kâğıttır ve bütün özellikler açıktır. Hak bitince yalnızca yeni kâğıt okuma ve cihaz dosyası
-// aktarma durur; kayıtlı öğrenciler, sonuçlar, karneler ve yedek her zaman açılır ve indirilir.
+// aktarma durur; kayıtlı öğrenciler, sonuçlar, karneler ve yedek her zaman açılır ve indirilir, okunmuş kâğıt yeniden okutulabilir.
 // Sayaç yalnızca bu tarayıcıda durur, hiçbir yere gönderilmez.
 import { activate, licenseStatus, release, storedCode, CODE_STORAGE_KEY, PUBLIC_KEYS } from './kurum/lisans.js';
 
 /** Lisanssız okunabilecek kâğıt sayısı (kullanıcı kararı, 26.12.2026). */
 export const TRIAL_SHEETS = 100;
-const USED_KEY = 'optik-deneme', EVENT = 'optik-erisim';
+const USED_KEY = 'optik-deneme', SEEN_KEY = 'optik-deneme-iz', EVENT = 'optik-erisim';
 const WHATSAPP = 'https://wa.me/905354105721?text=' + encodeURIComponent('Merhaba, optik okuma programı için lisans almak istiyorum.');
 
-let lic = null, memUsed = 0, pending = null;
+let lic = null, memUsed = 0, memSeen = [], pending = null;
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const changed = () => window.dispatchEvent(new Event(EVENT));
 
@@ -31,16 +31,24 @@ export async function dropLicense() { await release(); apply(null); }
 export const usedSheets = () => Math.max(memUsed, parseInt(read(USED_KEY), 10) || 0);
 /** Okunabilecek kâğıt sayısı: lisanslıysa ya da sınır kapalıysa sonsuz. */
 export const remaining = () => (!limitActive() || licensed() ? Infinity : Math.max(0, TRIAL_SHEETS - usedSheets()));
-/** Okunan kâğıtları deneme hakkından düşer; lisanslı kullanımda sayılmaz. */
-export function countSheets(n = 1) {
-  if (n < 1 || remaining() === Infinity) return;
+/* Hakka sayılan sayfaların parmak izi: aynı dosya yeniden okutulunca hak düşmez, hak bitmişse de okunur. Yalnızca özet
+   değerlerdir (görüntü ya da kişisel veri içermez) ve bu tarayıcıda durur. */
+const seenList = () => { try { const l = JSON.parse(read(SEEN_KEY)); return Array.isArray(l) ? l : memSeen; } catch { return memSeen; } };
+export const sheetSeen = (iz) => !!iz && seenList().includes(iz);
+export const anySeen = () => seenList().length > 0;
+/** "Bütün verileri sil" ile birlikte izler de silinir; kullanılan hak geri gelmez. */
+export function forgetSheets() { memSeen = []; try { localStorage.removeItem(SEEN_KEY); } catch { /* depolama kapalı */ } }
+/** Okunan kâğıtları deneme hakkından düşer; lisanslı kullanımda ve daha önce sayılan sayfada (iz) sayılmaz. */
+export function countSheets(n = 1, iz = '') {
+  if (n < 1 || remaining() === Infinity || sheetSeen(iz)) return;
+  if (iz) { memSeen = [...seenList(), iz].slice(-TRIAL_SHEETS); try { localStorage.setItem(SEEN_KEY, JSON.stringify(memSeen)); } catch { /* bu sayfa boyunca bellekte durur */ } }
   memUsed = usedSheets() + n;
   try { localStorage.setItem(USED_KEY, String(memUsed)); } catch { /* depolama kapalı: bu sayfa boyunca bellekte sayılır */ }
   changed();
 }
 export function limitMessage() {
   const why = lic && !lic.ok ? `${lic.mesaj} ` : '';
-  return `${why}${TRIAL_SHEETS} kâğıtlık ücretsiz deneme bitti. Okumaya devam etmek için kurum lisansı gerekir (WhatsApp 0535 410 57 21). Kayıtlı sonuçlarınız silinmez; görmeye ve indirmeye devam edebilirsiniz.`;
+  return `${why}${TRIAL_SHEETS} kâğıtlık ücretsiz deneme bitti. Okumaya devam etmek için kurum lisansı gerekir (WhatsApp 0535 410 57 21). Kayıtlı sonuçlarınız silinmez; görmeye, indirmeye ve daha önce okuttuğunuz kâğıtları yeniden okutmaya devam edebilirsiniz.`;
 }
 
 /** Lisanslı öğrenci sınırı (denemede öğrenci sınırı yoktur). Mezunlar sayılmaz. */
