@@ -2,7 +2,7 @@
 // Şablon, boş formun bir taramasından kurum panelinde elle tanımlanır: hizalama işaretleri (siyah kareler)
 // ve alanlar (cevaplar, öğrenci numarası, kitapçık türü, ad soyad kutusu). Koordinatlar şablon resminin pikselleridir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { FILL, MAYBE, sureDigit, isBilevel, project, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
+import { FILL, MAYBE, edgeTraces, sureDigit, isBilevel, project, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /* ---------- şablon geometrisi ---------- */
 const lerp = (p, a, b, s, t) => [p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t];
@@ -275,9 +275,9 @@ export function readWithTemplate(g, w, h, tpl) {
   const at = (x, y) => { const p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]); return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 0 : dk(g[iy * w + ix]); };
   // cevaplar: yuvarlak yerleri kâğıdın kıvrımına göre bölge bölge düzeltilir, koyuluk satırın kendi beyazına göre ölçülür
   // (gölge); eşik kâğıttaki kaleme uyar. Basılı harflerin koyuluğu şıktan şıka değiştiği için taban şık başınadır.
-  const answers = new Array(info.n), geo = new Array(info.n), groups = new Map(); let shift = 0;
+  const answers = new Array(info.n), geo = new Array(info.n), groups = new Map(); let shift = 0, cemberR = 0; // cemberR: ölçülen çember yarıçapı / yuvarlak aralığı
   for (const f of info.cevap) {
-    const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62, pitch = fieldPitch(f), off = alignMarks(at, C, pitch, r);
+    const C = fieldCenters(f), r = fieldRadius(f), sr = r * 0.62, pitch = fieldPitch(f), off = alignMarks(at, C, pitch, cemberR ? cemberR * pitch : r, null, !!cemberR); if (off.r) cemberR = off.r / pitch;
     const G = groups.get(f.sik) || { vals: [], genis: [], kuskulu: [], q: [] }; groups.set(f.sik, G);
     C.forEach((row, i) => {
       const [dx, dy] = off[i], moved = row.map((c) => [c[0] + dx, c[1] + dy]); shift = Math.max(shift, Math.hypot(dx, dy) / pitch);
@@ -302,9 +302,11 @@ export function readWithTemplate(g, w, h, tpl) {
     const all = C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], sr) * wk[d])));
     // basılı rakamların koyuluğu farklıdır (8, 1'den koyu): soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır
     const print = all[0].map((_, d) => all.map((dv) => dv[d]).sort((p, q) => p - q)[Math.floor((all.length - 1) / 4)]);
+    const kenarda = edgeTraces(C.map((col) => col.map((c, d) => dk(discMean(g, w, h, H, c[0], c[1], Math.min(sr / 0.62 * 1.15, pitch * 0.48)) * wk[d]))));
     for (let ci = 0; ci < C.length; ci++) {
       const col = C[ci], dv = all[ci], bs = dv.slice().sort((p, q) => p - q)[4];
       noCols.push(sureDigit(digitOf(dv.map((v) => (v - bs) * gain), dv.map((v, d) => (v - (all.length >= 3 ? Math.max(bs, Math.min(print[d], bs + 0.15)) : bs)) * soft)), off.map((o) => o[2])));
+      if (kenarda[ci] && noCols[ci] === ' ') noCols[ci] = '?';
       dv.forEach((v, d) => { if ((v - bs) * gain >= FILL) marks.push({ c: col[d], r: sr / 0.62 }); });
     }
   }

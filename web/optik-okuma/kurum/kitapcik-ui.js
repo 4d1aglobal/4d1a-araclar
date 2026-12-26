@@ -4,6 +4,7 @@ import { createDropzone, setProgress, downloadBlob, showError, friendlyError, lo
 import { zipSync, strToU8 } from '../../vendor/fflate@0.8.3/fflate.browser.mjs';
 import * as DB from './db.js';
 import { loadFonts } from './karne.js';
+import { parseKey } from './analiz.js';
 import { analyze, inkBounds, makePlan, keyFor } from './kitapcik.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +14,7 @@ const fail = (err) => { console.error(err); showError($('kp-error'), err && err.
 const status = (m) => { $('kp-status').textContent = m || ''; };
 const ascii = (s) => String(s || '').replace(/[çÇ]/g, (c) => (c === 'ç' ? 'c' : 'C')).replace(/[ğĞ]/g, (c) => (c === 'ğ' ? 'g' : 'G')).replace(/ı/g, 'i').replace(/İ/g, 'I')
   .replace(/[öÖ]/g, (c) => (c === 'ö' ? 'o' : 'O')).replace(/[şŞ]/g, (c) => (c === 'ş' ? 's' : 'S')).replace(/[üÜ]/g, (c) => (c === 'ü' ? 'u' : 'U')).replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'sinav';
-const keyClean = (s) => String(s || '').toUpperCase().replace(/[^A-E-]/g, '');
+const keyClean = (s) => parseKey(s).key;
 
 let exams = [], src = null; // src: { bytes, name, an, grays, file, choices }
 let shown = ''; // ekrandaki sınavın kimliği ve anahtarı: aynıysa yazılmakta olan anahtar ve filigran silinmez
@@ -84,7 +85,7 @@ function refresh() {
   const ex = exam(), keyA = keyClean($('kt-key').value);
   $('kt-key-info').textContent = ex ? `${keyA.length} / ${ex.n} cevap${keyA.length && keyA.length !== ex.n ? ' — anahtar soru sayısıyla aynı uzunlukta olmalı' : keyA && !keyOk(keyA, ex) ? ` — sınav ${ex.choices} şıklı; anahtarda ${LET[ex.choices - 1]} şıkkından sonraki harf olamaz` : ''}` : '';
   const warn = $('kt-warn'); warn.textContent = '';
-  const add = (t) => { const li = document.createElement('li'); li.textContent = t; warn.append(li); };
+  const add = (t, bilgi) => { const li = document.createElement('li'); li.textContent = t; if (bilgi) li.className = 'is-info'; warn.append(li); };
   const c = current();
   $('kt-make').disabled = !c || c.an.questions.length !== c.n || (c.an.eksik || []).length > 0;
   $('kt-write').disabled = !c || c.an.questions.length !== c.n || !c.keys.A;
@@ -92,7 +93,7 @@ function refresh() {
   if (!src) return;
   const an = src.an;
   an.warnings.forEach(add);
-  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`);
+  if (c) add(`Bu ayarların plan kodu: ${planKod(c)}.${ex && ex.planKod ? ` Sınavdaki anahtarlar ${ex.planKod} koduyla yazıldı${ex.planKod !== planKod(c) ? ' (farklı: ekrandaki ayarlar sınavdaki anahtarlarla aynı değil)' : ''}.` : ''} Basılmış kitapçığın sayfa altındaki "Plan" kodu sınavdakiyle aynı olmalı.`, !(ex && ex.planKod && ex.planKod !== planKod(c)));
   if (ex && an.questions.length && an.questions.length !== ex.n) add(`PDF'te ${an.questions.length} soru bulundu, sınav ${ex.n} soruluk. Sınavın soru sayısını ya da PDF'i düzeltin.`);
   if (ex && an.questions.length && an.questions[0].no !== 1) add(`İlk soru ${an.questions[0].no}. soru; kitapçıkta numaralar 1'den başlayacak.`);
   const tests = an.tests || [], span = (t) => t.map(([a, b]) => `${a}–${b}`).join(', ');
@@ -213,8 +214,13 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
     pageNo = 0;
     const newPage = () => {
       pg = doc.addPage([W, H]); pageNo++; col = 0; y = TOP; pageTop = TOP;
-      pg.drawText(title, { x: colsX[0][0], y: H - 34, size: 10.5, font: bold, color: ink });
-      const bw = 74; pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
+      const bw = 74;
+      // uzun sınav adı kitapçık kutusuna binmesin: önce küçülür, yine sığmazsa kısalır
+      const room = W - 2 * colsX[0][0] - bw - 10; let ts = 10.5, tt = title;
+      while (ts > 8 && bold.widthOfTextAtSize(tt, ts) > room) ts -= 0.5;
+      while (tt.length > 1 && bold.widthOfTextAtSize(tt, ts) > room) tt = `${tt.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
+      pg.drawText(tt, { x: colsX[0][0], y: H - 34, size: ts, font: bold, color: ink });
+      pg.drawRectangle({ x: W - colsX[0][0] - bw, y: H - 44, width: bw, height: 26, borderColor: ink, borderWidth: 1.2 });
       pg.drawText(`${L} KİTAPÇIĞI`, { x: W - colsX[0][0] - bw + (bw - bold.widthOfTextAtSize(`${L} KİTAPÇIĞI`, 10)) / 2, y: H - 35, size: 10, font: bold, color: ink });
       pg.drawRectangle({ x: colsX[0][0], y: H - 50, width: W - 2 * colsX[0][0], height: 0.8, color: ink });
       const t = String(pageNo); pg.drawText(t, { x: (W - reg.widthOfTextAtSize(t, 9)) / 2, y: 18, size: 9, font: reg, color: ink });
@@ -242,7 +248,7 @@ async function bookletPdf(PDFLib, srcDoc, fonts, c, L, title, cover, opt = {}) {
         const bx = tx0 + (box.x0 - sx0) * s, by = ty + (bottom - box.bottom) * s;
         pg.drawRectangle({ x: bx, y: by, width: (box.x1 - box.x0) * s, height: (box.bottom - box.top) * s, color: white });
         // yeni etiket maskenin sağ kenarına yaslanır (uzun numara sola, kenar boşluğuna taşar); yine sığmazsa küçülür
-        const mw = (box.x1 - box.x0) * s, room = mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
+        const mw = (box.x1 - box.x0) * s, room = left ? mw - 1 : mw + box.size * s * 0.9, base = ty + (bottom - (box.bottom - 0.5 - box.size * 0.28)) * s;
         let size = box.size * s * 0.92; const w0 = bold.widthOfTextAtSize(label, size); if (w0 > room) size *= room / w0;
         const lw = bold.widthOfTextAtSize(label, size);
         pg.drawText(label, { x: lw > mw && !left ? bx + mw - lw - 0.3 : bx + 0.3, y: base, size, font: bold, color: ink });
@@ -320,8 +326,8 @@ const code = (L, n) => `${L}-${String(n).padStart(3, '0')}`;
 async function sha(bytes) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return Array.from(h.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join(''); }
 
 async function renderLog() {
-  const tb = $('kt-log'); tb.textContent = '';
-  const list = await logs();
+  // önce veri, sonra temizleme: iç içe iki çağrıda satırlar iki kez yazılmaz
+  const list = await logs(), tb = $('kt-log'); tb.textContent = '';
   if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.className = 'kp-muted'; td.textContent = 'Henüz basım yok.'; tr.append(td); tb.append(tr); return; }
   for (const r of list) {
     const tr = document.createElement('tr');
@@ -356,6 +362,7 @@ const planKod = (c) => { let h = 0x811c9dc5; for (const ch of planIzi(c)) { h ^=
 const siraIzi = (ex, c) => JSON.stringify(Object.fromEntries(Object.keys(c.plan).filter((L) => L !== 'A').map((L) => [L, (ex.sira || {})[L] || null])));
 async function makeBooklets() {
   const c = current(); if (!c) return;
+  showError($('kp-error'), null);
   // basım, anahtarları da aynı plandan sınava yazar (tek kaynak). Sınavın okunmuş kâğıtları varsa önce onay istenir.
   if (!c.keys.A) throw new Error('Önce A kitapçığının cevap anahtarını yazın; basım anahtarları sınava kendisi yazar.');
   if (!$('kt-telif').checked) throw new Error('Basmadan önce soru kitapçığını çoğaltma hakkınız olduğunu onaylayın.');

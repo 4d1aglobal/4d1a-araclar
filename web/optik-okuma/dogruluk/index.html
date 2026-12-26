@@ -25,6 +25,8 @@
     #dt-drop { border: 2px dashed var(--ba-border); border-radius: var(--ba-radius); padding: 22px; text-align: center; display: grid; gap: 6px; justify-items: center; cursor: pointer; margin: 10px 0; }
     #dt-drop.is-over { border-color: var(--ba-primary); background: var(--ba-primary-soft); }
     .dt-verdict { font-weight: 600; }
+    .dt-row .ba-field input { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text); background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
+    @media (max-width: 640px) { .dt-row .ba-field { flex: 1 1 130px; } .dt-row .ba-field:has(> select) { flex-basis: 100%; } .ba-tool .dt-wrap > table { display: table; overflow: visible; } }
   </style>
 </head>
 <body>

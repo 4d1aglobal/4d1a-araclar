@@ -1,7 +1,7 @@
 // Bütün okuyucuların (kendi formumuz, yayınevi, izli form, yoklama) benzetimle ölçümü. Tarayıcı gerekmez.
 //   node formlar-hepsi.mjs plan <klasör> <kâğıt sayısı> <tohum>   formların çizimini ve doldurma planını yazar
 //   python3 hepsi.py <klasör> <tohum>                              kâğıtları doldurur ve "tarar"
-//   node formlar-hepsi.mjs oku <klasör> [-e] [form...]             okur, form türüne ve koşula göre özetler
+//   node formlar-hepsi.mjs oku <klasör> [-e] [-n] [form...]           okur, form türüne ve koşula göre özetler
 // Benzetimdir; gerçek kalem ve tarayıcı doğrulaması değildir. Formlar uydurmadır, hiçbir yayınevinin formu değildir.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -75,7 +75,7 @@ async function okuBir(kls, ad, i, F) {
   return { ok: true, no: '', booklet: '', answers: m.map((x) => ({ pick: x.st === '?' ? -1 : 'YGI'.indexOf(x.st), st: x.supheli ? 'supheli' : x.st === 'V' ? 'bos' : 'ok', sc: x.sc })) };
 }
 async function oku(kls, arg) {
-  const H = await al('dogruluk/hesap.js'), ayrinti = arg.includes('-e'), sec = arg.filter((x) => x[0] !== '-');
+  const H = await al('dogruluk/hesap.js'), ayrinti = arg.includes('-e'), neden = arg.includes('-n'), NE = {}, sec = arg.filter((x) => x[0] !== '-');
   const kosul = JSON.parse(readFileSync(join(kls, 'kosullar.json'))), isler = [], N = 4;
   const adlar = Object.keys(FORMLAR).filter((a) => (!sec.length || sec.includes(a)) && existsSync(join(kls, a + '.json')));
   for (const a of adlar) for (let i = 1; kosul[`${a}-${i}`]; i++) isler.push([a, i]);
@@ -87,6 +87,7 @@ async function oku(kls, arg) {
     else {
       p.items.forEach((it, q) => {
         const x = r.answers[q], s = F.tur === 'yoklama' && it.kind === 'cift' && x.st === 'supheli' ? 'dogru' : H.judge(it, x); e.n++; e[s]++; if (it.kind === 'bos') { e.bosN++; if (s === 'kuyruk') e.bosK++; }
+        if (neden && s !== 'dogru') { const k = `${s} | ${it.kind} | ${x.st} ${x.why || ''}`; NE[k] = NE[k] || {}; NE[k][a] = (NE[k][a] || 0) + 1; }
         if (ayrinti && s === 'hata') console.log(a, i, c.kalem, '|', c.tarayici, c.fotokopi ? '| foto' : '', '| s', q + 1, it.kind, 'beklenen', it.pick, it.alt, 'okunan', x.pick, x.st, x.sc.join(' '));
       });
       if (p.noPos.length && r.no !== p.no) { if (/\?/.test(r.no) || !r.no) e.noK++; else { e.noHata++; if (ayrinti) console.log(a, i, c.kalem, '|', c.tarayici, 'NO', p.no, r.no); } }
@@ -94,6 +95,7 @@ async function oku(kls, arg) {
     }
     ek('0 ' + a, e); ek('1 ' + c.kalem, e); ek('2 ' + c.tarayici, e);
   }
+  if (neden) for (const k of Object.keys(NE).sort()) console.log(k.padEnd(40), Object.values(NE[k]).reduce((p, q) => p + q, 0), JSON.stringify(NE[k]));
   const y = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '-');
   console.log('koşul'.padEnd(26), 'kâğıt  red  doğru  kontrol  boş→kontrol  sessiz hata   no hata/kontrol  kitapçık hata');
   for (const k of Object.keys(T).sort()) { const t = T[k]; console.log(k.slice(2).padEnd(26), String(t.kagit).padEnd(6), String(t.red).padEnd(3), y(t.dogru, t.n).padStart(6), y(t.kuyruk, t.n).padStart(7), y(t.bosK, t.bosN).padStart(10), `${t.hata} (${y(t.hata, t.n)})`.padStart(14), `${t.noHata}/${t.noK}`.padStart(12), String(t.bkHata).padStart(10)); }
