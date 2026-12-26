@@ -490,6 +490,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
     // sonra b.png'nin soruları; geri al ile öğrenci kararına dönülür
     await expect(page.locator('#rd-rv-info')).toContainText('b.png');
+    await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // "b.png açılıyor…" yazarken tuş alınmaz
     await page.locator('#rd-review-panel').focus();
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#rd-rv-info')).toContainText('a.png · öğrenci belirsiz');
