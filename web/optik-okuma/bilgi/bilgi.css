@@ -53,3 +53,4 @@ main { overflow-wrap: break-word; } .bb-kisa li, .rh-note, .bb-toc li { overflow
 .ba-content img { max-width: 100%; height: auto; }
 .bb-terim { scroll-margin-top: 80px; }
 .rh-table th, .rh-table td { overflow-wrap: break-word; }
+.ba-content pre { overflow-x: auto; max-width: 100%; background: var(--ba-surface-2); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: 12px 14px; font-size: .9rem; line-height: 1.5; }
