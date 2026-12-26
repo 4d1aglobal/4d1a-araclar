@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('ba-js');if(document.visibilityState!=='hidden')document.documentElement.classList.add('ba-in')</script>
+  <title>Optik okuma TXT ve DAT dosyası: sabit genişlikli satır düzeni</title>
+  <meta name="description" content="Optik okuma TXT ve DAT dosyasında her satır bir öğrencidir; numara, ad, kitapçık ve cevaplar hep aynı sütunda durur. Örnek düzen ve sık hatalar.">
+  <link rel="canonical" href="https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-txt-dat-dosyasi/">
+  <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/css/ba.css">
+  <link rel="stylesheet" href="../bilgi.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a8a">
+  <!-- optik-seo:basla -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="4D1A">
+  <meta property="og:title" content="Optik okuma TXT ve DAT dosyası: sabit genişlikli satır düzeni">
+  <meta property="og:description" content="Optik okuma TXT ve DAT dosyasında her satır bir öğrencidir; numara, ad, kitapçık ve cevaplar hep aynı sütunda durur. Örnek düzen ve sık hatalar.">
+  <meta property="og:url" content="https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-txt-dat-dosyasi/">
+  <meta property="og:image" content="https://araclar.4d1a.com/assets/img/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Optik okuma TXT ve DAT dosyası nedir, satır düzeni nasıl kurulur?","description":"Optik okuma TXT ve DAT dosyasında her satır bir öğrencidir; numara, ad, kitapçık ve cevaplar hep aynı sütunda durur. Örnek düzen ve sık hatalar.","inLanguage":"tr","mainEntityOfPage":"https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-txt-dat-dosyasi/","image":"https://araclar.4d1a.com/assets/img/icon-512.png","datePublished":"2026-12-26","dateModified":"2026-12-26","wordCount":1282,"isPartOf":{"@type":"CollectionPage","@id":"https://araclar.4d1a.com/optik-okuma/bilgi/","name":"Optik Okuma Bilgi Bankası"},"author":{"@type":"Organization","name":"4D1A","url":"https://4d1a.com/"},"publisher":{"@type":"Organization","name":"4D1A","url":"https://4d1a.com/","logo":{"@type":"ImageObject","url":"https://araclar.4d1a.com/assets/img/logo.png"}},"citation":["https://support.microsoft.com/en-us/excel/text-import-wizard","https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Araçlar","item":"https://araclar.4d1a.com/"},{"@type":"ListItem","position":2,"name":"Optik Okuma","item":"https://araclar.4d1a.com/optik-okuma/"},{"@type":"ListItem","position":3,"name":"Bilgi Bankası","item":"https://araclar.4d1a.com/optik-okuma/bilgi/"},{"@type":"ListItem","position":4,"name":"Veri ve aktarım","item":"https://araclar.4d1a.com/optik-okuma/bilgi/#veri"},{"@type":"ListItem","position":5,"name":"Optik okuma TXT ve DAT dosyası nedir, satır düzeni nasıl kurulur?","item":"https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-txt-dat-dosyasi/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"DAT dosyası nasıl açılır?","acceptedAnswer":{"@type":"Answer","text":"Optik okumadan gelen DAT dosyası düz metinse Not Defteri gibi bir metin düzenleyiciyle açılır. Sütunların alt alta görünmesi için eşit aralıklı bir yazı tipi seçin. Dosyada anlamsız işaretler çıkıyorsa içerik düz metin değildir ve onu üreten programla açılması gerekir."}},{"@type":"Question","name":"TXT dosyasının uzantısını DAT yapmak yeterli mi?","acceptedAnswer":{"@type":"Answer","text":"Alıcı yazılım aynı satır düzenini bekliyor, yalnızca uzantıya bakıyorsa yeterlidir. Sütun yerleri, doldurma karakteri ya da harf kodlaması farklıysa uzantıyı değiştirmek işe yaramaz; dosyanın istenen düzende yeniden üretilmesi gerekir."}},{"@type":"Question","name":"Boş bırakılan soru dosyaya nasıl yazılır?","acceptedAnswer":{"@type":"Answer","text":"Boş soru için o sorunun sütununa boşluk ya da alıcı yazılımın istediği bir işaret yazılır. Sütun hiçbir zaman atlanmaz, çünkü sonraki bütün cevaplar bir soru öne kayar. Hangi işaretin beklendiğini yazılımın alan tanımından öğrenin."}},{"@type":"Question","name":"A ve B kitapçığının cevapları dosyada nasıl durur?","acceptedAnswer":{"@type":"Answer","text":"Genellikle cevaplar öğrencinin kâğıttaki soru sırasıyla yazılır ve yanına kitapçık harfi eklenir; dönüşümü alıcı yazılım yapar. Bazı düzenlerde ise cevaplar önceden A kitapçığı sırasına çevrilmiş istenir. İki yöntemi karıştırmak netleri bozar, bu yüzden aktarımdan önce sorun."}},{"@type":"Question","name":"Türkçe karakterler neden bozuk görünüyor?","acceptedAnswer":{"@type":"Answer","text":"Dosya bir harf kodlamasıyla yazılıp başka bir kodlamayla okunduğu için bozulur. Türkçe Windows yazılımlarında Windows-1254, yeni sistemlerde UTF-8 yaygındır. Dosyayı alıcı yazılımın beklediği kodlamayla yeniden kaydetmek sorunu çözer."}}]},{"@type":"HowTo","name":"Kurum yazılımı için sabit genişlikli optik okuma dosyası hazırlama","inLanguage":"tr","step":[{"@type":"HowToStep","position":1,"name":"Düzeni isteyin","text":"Düzeni isteyin. Yazılımın destek biriminden alan tanımını ya da daha önce sorunsuz aktarılmış bir örnek dosyayı alın."},{"@type":"HowToStep","position":2,"name":"Sütunları çıkarın","text":"Sütunları çıkarın. Her alanın başlangıcını, uzunluğunu ve boş yerin neyle doldurulduğunu yazın."},{"@type":"HowToStep","position":3,"name":"İşaretleri netleştirin","text":"İşaretleri netleştirin. Boş soru, çoklu işaret ve kitapçık türü için hangi karakterin beklendiğini öğrenin."},{"@type":"HowToStep","position":4,"name":"Kodlamayı seçin","text":"Kodlamayı seçin. Türkçe harfler için Windows-1254 mü UTF-8 mi istendiğini sorun."},{"@type":"HowToStep","position":5,"name":"Birkaç satırla deneyin","text":"Birkaç satırla deneyin. Beş öğrencilik bir dosyayı deneme sınavına aktarın; numara, ad ve ilk ile son sorunun cevabını kâğıtla karşılaştırın."},{"@type":"HowToStep","position":6,"name":"Düzeni kaydedin","text":"Düzeni kaydedin. Doğru çalışan tanımı adıyla saklayın, sonraki sınavda yeniden kurmayın."}]}]}</script>
+  <!-- optik-seo:bitis -->
+</head>
+<body>
+  <div class="ba-topbar"><div class="ba-container"><div class="l"><a href="tel:+904126060669"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>0412 606 06 69</a><a class="wa" href="https://wa.me/905354105721" rel="noopener" title="WhatsApp ile yazın"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>0535 410 57 21</a><a class="hide-m" href="mailto:bilgi@4d1a.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/></svg>bilgi@4d1a.com</a></div><div class="r"><span>%100 ücretsiz</span><i aria-hidden="true"></i><span>kayıt yok</span><i aria-hidden="true"></i><span>dosya yüklenmez</span></div></div></div>
+  <header class="ba-header"><div class="ba-container"><a class="ba-logo" href="../../../" aria-label="4D1A Ücretsiz Araçlar ana sayfa"><span class="ba-logo-img"><img src="../../../assets/img/logo.svg" alt="4D1A Global Teknoloji" width="122" height="40"></span><span>Ücretsiz<br>Araçlar</span></a><nav class="ba-nav" aria-label="Site"><a href="../../../">Tüm Araçlar</a><a class="ob-nav" href="../../../optik-okuma/bilgi/">Optik Okuma Bilgi Bankası</a><a class="ba-nav-site" href="https://4d1a.com/">4d1a.com</a></nav></div></header>
+  <main>
+    <section class="ba-hero"><div class="ba-container ba-narrow"><ol class="ba-crumb" aria-label="Konum"><li><a href="../../../">Araçlar</a></li><li><a href="../../">Optik Okuma</a></li><li><a href="../">Bilgi Bankası</a></li><li><a href="../#veri">Veri ve aktarım</a></li></ol><h1>Optik okuma TXT ve DAT dosyası nedir, satır düzeni nasıl kurulur?</h1><p class="lead">Optik okuma TXT ya da DAT dosyası, her satırında bir öğrencinin numarası, adı, kitapçık türü ve cevapları bulunan düz metin dosyasıdır. Alanlar çoğunlukla ayraçla değil, satırdaki yeriyle tanınır: numara hep aynı sütunda başlar, cevaplar hep aynı sütundan okunur. Bu yüzden tek karakterlik kayma bile bütün satırı bozar.</p><p class="bb-meta">Güncelleme: <time datetime="2026-12-26">26.12.2026</time> · 5 dk okuma</p></div></section>
+    <div class="ba-container ba-narrow">
+    <section class="bb-kisa"><h2>Kısa cevap</h2><ul>
+<li>TXT ve DAT uzantıları tek başına bir düzen belirtmez; ikisi de aynı düz metni taşıyabilir.</li>
+<li>Sabit genişlikli düzende her alanın bir başlangıç sütunu ve bir uzunluğu vardır.</li>
+<li>Kısa kalan bilgi boşlukla, numara ise istenirse baştan sıfırla doldurulur.</li>
+<li>Boş bırakılan sorunun yerine boşluk ya da kararlaştırılmış bir işaret yazılır; o sütun silinmez.</li>
+<li>Doğru düzen, dosyayı alacak yazılımın alan tanımından ya da örnek dosyasından öğrenilir.</li>
+</ul></section>
+    <nav class="bb-toc" aria-labelledby="h-toc"><h2 id="h-toc">Bu sayfada</h2><ol>
+      <li><a href="#b1">Sabit genişlikli satır düzeni nedir?</a></li>
+      <li><a href="#b2">TXT ile DAT arasında fark var mı?</a></li>
+      <li><a href="#b3">FMT ya da alan tanımı dosyası ne işe yarar?</a></li>
+      <li><a href="#b4">Kurum yazılımının istediği dosya nasıl hazırlanır?</a></li>
+      <li><a href="#b5">Cevaplar neden bir sütun kayar?</a></li>
+      <li><a href="#b6">Sabit genişlikli dosya Excel’de açılır mı?</a></li>
+      <li><a href="#b7">4D1A Optik Okuma bu dosyalarla nasıl çalışır?</a></li>
+      <li><a href="#sss">Sık sorulan sorular</a></li>
+      <li><a href="#b8">Kaynaklar</a></li>
+    </ol></nav>
+    <article class="ba-content">
+<h2 id="b1">Sabit genişlikli satır düzeni nedir?</h2>
+<p>Sabit genişlikli düzen, her bilgiye satırda değişmeyen bir yer ayrılan metin biçimidir. CSV dosyasında alanları noktalı virgül ya da virgül ayırır; burada ise ayraç yoktur. Okuyan yazılım “1. karakterden başla, 6 karakter al, bu numaradır” gibi bir tanımla çalışır.</p>
+<p>Aşağıda 20 soruluk bir sınav için uydurulmuş üç satır var. Kişiler gerçek değildir. En üstteki cetvel sütunları saymayı kolaylaştırır ve dosyada bulunmaz; rakamlar 10., 20., 30., 40. ve 50. sütunları gösterir.</p>
+<pre>·········1·········2·········3·········4·········5·
+000412ELİF KAYA           10-ABABDCE ACBDDEACB*DBCA
+000057MEHMET ARDA YILDIZ  10-AACDABEACDB BECADDCBAE
+001038ŞULE ÇINAR          9-C BABDCEBACBDDEACBADB  </pre>
+<p>Bu satırların alan tanımı şöyledir:</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Alan</th><th>Başlangıç</th><th>Uzunluk</th><th>Kural</th></tr></thead><tbody>
+<tr><td>Öğrenci no</td><td>1</td><td>6</td><td>Başı sıfırla doldurulur: 412 yerine 000412</td></tr>
+<tr><td>Ad soyad</td><td>7</td><td>20</td><td>Sağı boşlukla doldurulur</td></tr>
+<tr><td>Şube</td><td>27</td><td>4</td><td>Sağı boşlukla doldurulur</td></tr>
+<tr><td>Kitapçık</td><td>31</td><td>1</td><td>A, B, C ya da D</td></tr>
+<tr><td>Cevaplar</td><td>32</td><td>20</td><td>Her soruya bir karakter</td></tr>
+</tbody></table></div>
+<p>Birinci satırda 6. soru boştur, 16. soruda ise birden çok işaret vardır; bu örnekte boş için boşluk, çoklu işaret için yıldız kullanıldı. Üçüncü satırdaki öğrenci son iki soruyu boş bırakmıştır. O iki karakter de satırda yer tutar ve bütün satırlar 51 karakter olur.</p>
+<h2 id="b2">TXT ile DAT arasında fark var mı?</h2>
+<p>İçerik bakımından zorunlu bir fark yoktur; uzantı yalnızca dosyanın adıdır. Aynı satırlar <code>sinav.txt</code> ya da <code>sinav.dat</code> olarak kaydedilebilir. Bazı yazılımlar dosya seçme penceresinde yalnız kendi beklediği uzantıyı gösterir. Dosya düz metinse uzantıyı değiştirmek bu durumda yeterlidir. Uzantıyı değiştirmek yanlış sütun düzenini düzeltmez.</p>
+<p>DAT adı başka programlarda metin olmayan dosyalar için de kullanılır. Dosyayı Not Defteri ile açtığınızda okunur satırlar yerine anlamsız işaretler görüyorsanız elinizdeki düz metin değildir.</p>
+<h2 id="b3">FMT ya da alan tanımı dosyası ne işe yarar?</h2>
+<p>Alan tanımı, hangi bilginin kaçıncı sütunda başladığını ve kaç karakter sürdüğünü yazar. Optik okuyucularla gelen yazılımlarda bu tanım ayrı bir dosyada tutulabilir ve sıklıkla FMT diye anılır. Herkesin uyduğu ortak bir FMT standardı olduğunu varsaymayın; iki kurumun aynı uzantılı dosyası farklı yazılmış olabilir. İhtiyacınız olan bilgi her durumda aynıdır: alanın adı, başlangıcı ve uzunluğu.</p>
+<h2 id="b4">Kurum yazılımının istediği dosya nasıl hazırlanır?</h2>
+<p>En güvenli yol, düzeni tahmin etmek yerine alıcı yazılımın kabul ettiği bir örnekle başlamaktır.</p>
+<ol class="bb-adim" data-ad="Kurum yazılımı için sabit genişlikli optik okuma dosyası hazırlama">
+<li><strong>Düzeni isteyin.</strong> Yazılımın destek biriminden alan tanımını ya da daha önce sorunsuz aktarılmış bir örnek dosyayı alın.</li>
+<li><strong>Sütunları çıkarın.</strong> Her alanın başlangıcını, uzunluğunu ve boş yerin neyle doldurulduğunu yazın.</li>
+<li><strong>İşaretleri netleştirin.</strong> Boş soru, çoklu işaret ve kitapçık türü için hangi karakterin beklendiğini öğrenin.</li>
+<li><strong>Kodlamayı seçin.</strong> Türkçe harfler için Windows-1254 mü UTF-8 mi istendiğini sorun.</li>
+<li><strong>Birkaç satırla deneyin.</strong> Beş öğrencilik bir dosyayı deneme sınavına aktarın; numara, ad ve ilk ile son sorunun cevabını kâğıtla karşılaştırın.</li>
+<li><strong>Düzeni kaydedin.</strong> Doğru çalışan tanımı adıyla saklayın, sonraki sınavda yeniden kurmayın.</li>
+</ol>
+<h2 id="b5">Cevaplar neden bir sütun kayar?</h2>
+<p>Cevapların kayması çoğunlukla cevaplardan önceki bir alanın beklenenden uzun ya da kısa yazılmasından kaynaklanır. En sık görülen nedenler şunlardır:</p>
+<div class="rh-table-wrap"><table class="rh-table"><thead><tr><th>Belirti</th><th>Olası neden</th><th>Yapılacak iş</th></tr></thead><tbody>
+<tr><td>Bütün öğrencilerde aynı miktarda kayma</td><td>Başlangıç sütunu yanlış ya da kitapçık harfi cevaplara katılmış</td><td>Alan tanımını örnek dosyayla karşılaştırın</td></tr>
+<tr><td>Yalnız adında ç, ğ, ı, ö, ş, ü olanlarda kayma</td><td>Dosya UTF-8, okuyan yazılım ise baytları sayıyor; bu harfler UTF-8’de iki bayt tutar</td><td>Windows-1254 ile kaydedin ya da adları Türkçe harfsiz yazın</td></tr>
+<tr><td>Yalnız uzun adlarda kayma</td><td>Ad alanı genişliğinde kesilmemiş</td><td>Adı alan genişliğinde kesin</td></tr>
+<tr><td>Son sorular eksik</td><td>Satır sonundaki boşluklar silinmiş</td><td>Satırları tam uzunluğa boşlukla doldurun</td></tr>
+<tr><td>Sütunlar düzensiz</td><td>Boşluk yerine sekme karakteri kullanılmış</td><td>Sekmeleri kaldırıp gerçek boşluk kullanın</td></tr>
+</tbody></table></div>
+<div class="rh-note">Öğrenci numarası ayrılan yere sığmıyorsa kesmeyin. 10425 numarasının “1042” olarak yazılması, sonucu başka bir öğrenciye bağlayabilir. Alanı genişletin ya da numarayı düzeltin.</div>
+<h2 id="b6">Sabit genişlikli dosya Excel’de açılır mı?</h2>
+<p>Evet, Excel’in Metin İçeri Aktarma Sihirbazı’nda “Sabit genişlikli” seçeneği vardır. Önizlemede sütun sınırlarını tıklayarak koyar, numara sütununun biçimini “Metin” seçersiniz. Böylece baştaki sıfırlar korunur. Açıp bakmak için uygundur; dosyayı Excel’den yeniden kaydederseniz sütun düzeni değişebilir, bu yüzden özgün dosyanın bir kopyasını saklayın. Sonuçları tabloda işlemek istiyorsanız <a href="../optik-okuma-sonuclarini-excele-aktarma/">optik okuma sonuçlarını Excel’e aktarma</a> yazısındaki CSV ve Excel yolu daha rahattır.</p>
+<h2 id="b7">4D1A Optik Okuma bu dosyalarla nasıl çalışır?</h2>
+<p><a href="../../">4D1A Optik Okuma</a>, kurum paneli için sütun düzenini alan alan tanımlayan TXT ve DAT çıktısı üzerine kurulmuştur; başka bir okuyucunun sabit sütunlu dosyasını sınava almak da bu tasarımın parçasıdır. Programın yeni sürümü hazırlanmaktadır. Belirli bir kurum yazılımıyla uyum, ancak o yazılımda yapılan küçük bir denemeyle anlaşılır.</p>
+<p>Numaraların iki tarafta aynı olması dosya düzeni kadar önemlidir. Bunun için <a href="../ogrenci-listesi-ve-numara-eslestirme/">öğrenci listesi ve numara eşleştirme</a> yazısına bakın.</p>
+<h2 id="sss">Sık sorulan sorular</h2>
+<div class="ba-faq">
+<details><summary>DAT dosyası nasıl açılır?</summary><p>Optik okumadan gelen DAT dosyası düz metinse Not Defteri gibi bir metin düzenleyiciyle açılır. Sütunların alt alta görünmesi için eşit aralıklı bir yazı tipi seçin. Dosyada anlamsız işaretler çıkıyorsa içerik düz metin değildir ve onu üreten programla açılması gerekir.</p></details>
+<details><summary>TXT dosyasının uzantısını DAT yapmak yeterli mi?</summary><p>Alıcı yazılım aynı satır düzenini bekliyor, yalnızca uzantıya bakıyorsa yeterlidir. Sütun yerleri, doldurma karakteri ya da harf kodlaması farklıysa uzantıyı değiştirmek işe yaramaz; dosyanın istenen düzende yeniden üretilmesi gerekir.</p></details>
+<details><summary>Boş bırakılan soru dosyaya nasıl yazılır?</summary><p>Boş soru için o sorunun sütununa boşluk ya da alıcı yazılımın istediği bir işaret yazılır. Sütun hiçbir zaman atlanmaz, çünkü sonraki bütün cevaplar bir soru öne kayar. Hangi işaretin beklendiğini yazılımın alan tanımından öğrenin.</p></details>
+<details><summary>A ve B kitapçığının cevapları dosyada nasıl durur?</summary><p>Genellikle cevaplar öğrencinin kâğıttaki soru sırasıyla yazılır ve yanına kitapçık harfi eklenir; dönüşümü alıcı yazılım yapar. Bazı düzenlerde ise cevaplar önceden A kitapçığı sırasına çevrilmiş istenir. İki yöntemi karıştırmak netleri bozar, bu yüzden aktarımdan önce sorun.</p></details>
+<details><summary>Türkçe karakterler neden bozuk görünüyor?</summary><p>Dosya bir harf kodlamasıyla yazılıp başka bir kodlamayla okunduğu için bozulur. Türkçe Windows yazılımlarında Windows-1254, yeni sistemlerde UTF-8 yaygındır. Dosyayı alıcı yazılımın beklediği kodlamayla yeniden kaydetmek sorunu çözer.</p></details>
+</div>
+<h2 id="b8">Kaynaklar</h2>
+<ul class="bb-src"><li><a href="https://support.microsoft.com/en-us/excel/text-import-wizard" rel="noopener">Microsoft Destek, Metin İçeri Aktarma Sihirbazı (İngilizce)</a></li><li><a href="https://support.microsoft.com/tr-TR/Excel/keeping-leading-zeros-and-large-numbers" rel="noopener">Microsoft Destek, Baştaki sıfırları ve büyük sayıları tutma</a></li></ul>
+    </article>
+    <aside class="ob-program" aria-label="Program">
+      <strong>4D1A Optik Okuma programı</strong>
+      <p>Dershane, kurs ve okullar için hazırlanan program cevap kâğıtlarını kendi bilgisayarınızda okur; kâğıt görüntüleri dışarı gönderilmez. Güncel durumu ve kullanımı program sayfasında bulabilirsiniz.</p>
+      <a class="ob-dugme" href="../../">Program sayfasına git</a>
+    </aside>
+    <section aria-labelledby="h-ilgili">
+      <h2 id="h-ilgili">İlgili yazılar</h2>
+      <ul class="bb-cards">
+        <li><a href="../optik-okuma-sonuclarini-excele-aktarma/"><strong>Sonuçları Excel ve CSV’ye aktarma</strong><span>Optik okuma sonuçları Excel’e XLSX ya da CSV olarak aktarılır. Bozuk Türkçe harf, silinen sıfır ve tarihe dönen net sorunlarının çözümü burada.</span></a></li>
+        <li><a href="../ogrenci-listesi-ve-numara-eslestirme/"><strong>Öğrenci listesi ve numara eşleştirme</strong><span>Optik okumada kâğıt, öğrenci numarasıyla listedeki kişiye bağlanır. Excel listesi nasıl hazırlanır, eşleşmeyen numara nasıl bulunup düzeltilir?</span></a></li>
+        <li><a href="../cift-isaret-silgi-izi-soluk-isaret/"><strong>Çift işaret, silgi izi ve soluk işaret</strong><span>Optik formda iki şık işaretlenirse soru LGS ve KPSS'de yanlış sayılır. Silgi izi ve soluk işaret nasıl okunur, kurum denemesinde nasıl karara bağlanır?</span></a></li>
+        <li><a href="../kitapcik-turu-isaretlenmezse/"><strong>Kitapçık türü ya da numara yanlış kodlanırsa</strong><span>Kitapçık türü işaretlenmezse kâğıdın hangi anahtarla puanlanacağı bilinemez. Resmî sınavdaki kural, kurumda çözüm ve yanlış kodlanan numara için adımlar.</span></a></li>
+        <li><a href="../sube-karsilastirmasi-nasil-yapilir/"><strong>Şube karşılaştırması</strong><span>Şubeler aynı sınavda ortalama net, medyan ve standart sapmayla karşılaştırılır. Küçük fark çoğu zaman rastlantıdır; anlamlı farkı örnekle görün.</span></a></li>
+        <li><a href="../optik-form-okunmuyor/"><strong>Optik form okunmuyor: nedenler ve çözümler</strong><span>Optik form okunmuyorsa önce köşe işaretlerine, form türüne ve tarama ayarına bakın. Eğik, kıvrık, soluk ve sıkışan kâğıtlar için belirti ve çözüm tablosu.</span></a></li>
+      </ul>
+      <p><a href="../">Bilgi bankasının tamamı</a></p>
+    </section>
+    </div>
+  </main>
+
+  <footer class="ba-footer">
+    <div class="ba-cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ba-container ba-footer-grid">
+      <div class="ba-footer-brand"><strong><i aria-hidden="true"></i>4D1A</strong><p>Ücretsiz, kayıtsız ve dosya yüklemeyen online araçlar. Diyarbakır merkezli <a href="https://4d1a.com/">4D1A</a>'nın projesi; kodu GitHub'da incelenebilir.</p><p class="ba-footer-line">%100 ücretsiz · kayıt yok · dosya yüklenmez</p></div>
+      <div><h2 class="ba-footer-h">Araçlar</h2><ul><li><a href="../../../pdf-birlestir/">PDF Birleştir</a></li><li><a href="../../../pdf-bol/">PDF Böl</a></li><li><a href="../../../pdf-kucult/">PDF Küçült</a></li><li><a href="../../../resimden-pdfe/">Resimden PDF'e</a></li><li><a href="../../../wordden-pdfe/">Word'den PDF'e</a></li><li><a href="../../../resim-kucult/">Resim Küçült</a></li><li><a href="../../../">Tüm araçlar</a></li></ul></div>
+      <div><h2 class="ba-footer-h">Kurumsal</h2><ul><li><a href="../../../hakkimizda/">Hakkımızda</a></li><li><a href="../../../gizlilik/">Gizlilik Politikası</a></li><li><a href="../../../cerez-politikasi/">Çerez Politikası</a></li><li><a href="../../../kullanim-kosullari/">Kullanım Koşulları</a></li><li><a href="../../../iletisim/">İletişim</a></li><li><a href="https://github.com/4d1aglobal/4d1a-araclar" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="ba-footer-bottom"><div class="ba-container"><span>© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. · Tüm araçlar ücretsizdir.</span><a href="https://4d1a.com/">4d1a.com</a></div></div>
+  </footer>
+  <script type="module" src="../../../assets/js/pwa.js"></script>
+  <script type="module" src="../../../assets/js/motion.js"></script>
+</body>
+</html>
