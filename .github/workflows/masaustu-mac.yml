@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: masaustu-mac-${{ github.ref }}
+  group: mac-programi-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,7 +43,15 @@ jobs:
         run: npm run web && npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-${{ matrix.arch }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+          if-no-files-found: error
       - name: DMG'den kur
+        id: kur
         run: |
           set -euo pipefail
           dmg=$(ls desktop/dist/*-${{ matrix.arch }}.dmg)
@@ -58,28 +66,22 @@ jobs:
           exe="$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
           lipo -archs "$exe"
           echo "OPTIK_EXE=$exe" >> "$GITHUB_ENV"
+          echo "OPTIK_APP=$app" >> "$GITHUB_ENV"
       - name: Kurulu programı dene
         run: |
           node desktop/test/mac-dene.mjs "$OPTIK_EXE" ${{ matrix.arch }}
+      # Aynı makinede sürer: Mac makineleri az bulunuyor, ikinci bir iş yeniden sıra bekler
+      - name: Kurulum denemesi (kur, aç, oku, kaldır)
+        if: always() && steps.kur.outcome == 'success'
+        run: |
+          rm -rf "$OPTIK_APP"
+          npm ci --ignore-scripts
+          node scripts/kurulum-denemesi/deneme.mjs --kurulum "$(ls desktop/dist/*-${{ matrix.arch }}.dmg)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mac-deneme-${{ matrix.arch }}
-          path: deneme-ciktisi/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 4D1A-Optik-Okuma-mac-${{ matrix.arch }}
           path: |
-            desktop/dist/*.dmg
-            desktop/dist/*.zip
-          if-no-files-found: error
-
-  dene-apple:
-    needs: derle
-    uses: ./.github/workflows/kurulum-denemesi.yml
-    with: { makine: macos-latest, yapit: 4D1A-Optik-Okuma-mac-arm64, desen: '*arm64.dmg' }
-  dene-intel:
-    needs: derle
-    uses: ./.github/workflows/kurulum-denemesi.yml
-    with: { makine: macos-15-intel, yapit: 4D1A-Optik-Okuma-mac-x64, desen: '*x64.dmg' }
+            deneme-ciktisi/
+            deneme-cikti/
+          if-no-files-found: ignore
