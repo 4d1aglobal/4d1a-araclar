@@ -65,11 +65,11 @@ test.describe('Denklem Çözücü', () => {
     await expect(page.locator('#eq-preview')).toHaveText('x² - 5x + 6 = 0');
     await expect(page.locator('#steps')).toContainText('Δ = b² - 4ac = (-5)² - 4 · 1 · 6 = 25 - 24 = 1');
     await expect(page.locator('#graph')).toBeVisible();
-    // Canvas'ta tema renginde (bordo) çizgi pikselleri olmalı
+    // Canvas'ta tema renginde (lacivert #1e3a8a) çizgi pikselleri olmalı
     const inked = await page.locator('#graph').evaluate((c: HTMLCanvasElement) => {
       const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
       let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 123) < 25 && Math.abs(d[i + 1] - 35) < 25 && Math.abs(d[i + 2] - 49) < 25) n++;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 30) < 25 && Math.abs(d[i + 1] - 58) < 25 && Math.abs(d[i + 2] - 138) < 25) n++;
       return n;
     });
     expect(inked).toBeGreaterThan(100);
