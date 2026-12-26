@@ -9,4 +9,3 @@ Sayfalar `web/optik-okuma/bilgi/` altındadır ve elle düzenlenmez; kaynak `mak
 - Başka bir dalda tam sayfa olarak yazılmış makaleyi kaynağa çevirmek için: `node scripts/optik-bilgi/al.mjs <sayfa.html> <kisa-ad>`.
 - Kümeler ve sıra: `kumeler.json`. Yazının `ob-kume` etiketi kümesini belirler; `ob-ilgili` (virgülle kısa adlar) ilgili yazıları öne alır.
 - Kurallar: rakip marka adı, okuma doğruluğu iddiası, kaynaksız istatistik ve sınav kurumlarından alınmış metin/görsel yok.
-- Program sayfası kapalıyken de bu klasör yayında kalır (`scripts/yayin/optik-kapat.mjs` dokunmaz).

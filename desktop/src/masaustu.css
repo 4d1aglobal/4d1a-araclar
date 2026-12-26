@@ -1,0 +1,4 @@
+/* Programda sitenin menüsü, tanıtım metni, reklam yeri ve alt bilgisi gösterilmez; yalnızca araç kalır. */
+.ba-topbar, .ba-header, .ba-hero, .ba-footer, .ba-content, .ba-ad, .ba-fab, [data-pwa-install], [data-pwa-manual] { display: none !important; }
+main { padding-top: 16px; }
+main > .ba-container { max-width: 1400px; }

@@ -32,6 +32,8 @@
     .pw-perms label { display: flex; align-items: center; gap: 8px; font-weight: 400; min-height: 32px; cursor: pointer; }
     .pw-perms input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ba-primary); margin: 0; }
     .pw-full { grid-column: 1 / -1; }
+    /* Izgara öğeleri içeriğin en küçük genişliğine göre genişlemesin (360px taşma). */
+    #options > * { min-width: 0; }
     .pw-honest { margin-top: 14px; font-size: .9rem; color: var(--ba-text-muted); }
     .pw-warnbox { margin-top: 10px; padding: 10px 14px; border-radius: var(--ba-radius-sm); background: #fff4e0; color: #7a4a00; border: 1px solid #e8b964; font-size: .92rem; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pw-warnbox { background: #3a2a10; color: #ffd48a; border-color: #8a6a2a; } }

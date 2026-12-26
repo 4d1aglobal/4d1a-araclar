@@ -47,6 +47,13 @@ export function teacherReport(exam, rows) {
   });
 }
 
+/** Soru numaralarını kısaltır: [8,9,10,14] → "8–10, 14". */
+export function ranges(list) {
+  const out = [];
+  for (const q of [...list].sort((a, b) => a - b)) { const l = out[out.length - 1]; if (l && q === l[1] + 1) l[1] = q; else out.push([q, q]); }
+  return out.map(([a, b]) => (a === b ? `${a}` : b === a + 1 ? `${a}, ${b}` : `${a}–${b}`)).join(', ');
+}
+
 /** Soru listesinden öğretmenin önce bakacağı sorular: düşük başarı ya da güçlü çeldirici (yanlışların yarıdan fazlası tek şıkta). */
 export function flagQuestion(s) {
   if (s.iptal || s.kurum == null) return '';

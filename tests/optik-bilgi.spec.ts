@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { trackExternalRequests } from './helpers';
 
@@ -39,19 +37,4 @@ test('ana sayfa bütün yazıları listeler, site haritasında hepsi var', async
   await expect(page.locator('.bb-cards a')).toHaveCount(slugs.length);
   const harita = readFileSync(join(web, 'sitemap.xml'), 'utf8');
   for (const s of ['', ...slugs.map((x) => `${x}/`)]) expect(harita.split(`<loc>https://araclar.4d1a.com/optik-okuma/bilgi/${s}</loc>`)).toHaveLength(2);
-});
-
-test('program kapalıyken bilgi bankası yayında kalır', () => {
-  const betik = join(__dirname, '..', 'scripts', 'yayin', 'optik-kapat.mjs');
-  test.skip(!existsSync(betik), 'program yeniden açıldı');
-  const kok = mkdtempSync(join(tmpdir(), 'optik-kapat-'));
-  try {
-    mkdirSync(join(kok, 'optik-okuma'));
-    for (const f of ['index.html', 'sw.js', 'optik-okuma']) cpSync(join(web, f), join(kok, f), { recursive: true });
-    execFileSync(process.execPath, [betik, kok]);
-    for (const s of ['', ...slugs]) expect(existsSync(join(kok, 'optik-okuma/bilgi', s, 'index.html'))).toBe(true);
-    expect(existsSync(join(kok, 'optik-okuma/bilgi/bilgi.css'))).toBe(true);
-    expect(readFileSync(join(kok, 'optik-okuma/index.html'), 'utf8')).toContain('optik-okuma/bilgi/');
-    expect(existsSync(join(kok, 'optik-okuma/kurum/panel.js'))).toBe(false);
-  } finally { rmSync(kok, { recursive: true, force: true }); }
 });
