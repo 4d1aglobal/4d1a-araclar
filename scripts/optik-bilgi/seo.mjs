@@ -44,6 +44,8 @@ function oku(kisaAd) {
     kisa: [...(bul(`<section ${sinif('bb-kisa')}[^>]*>([\\s\\S]*?)</section>`) ?? '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1])),
     konum: [...(bul(`<ol ${sinif('ba-crumb')}[^>]*>([\\s\\S]*?)</ol>`) ?? '').matchAll(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ name: text(m[2]), item: new URL(m[1], url).href })),
     adim: adim && { ad: dec(adim[1].match(/data-ad="([^"]+)"/)?.[1] ?? ''), adimlar: [...adim[2].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({ ad: text(m[1].match(/<strong>([\s\S]*?)<\/strong>/)?.[1]).replace(/[.:]$/, ''), metin: text(m[1]) })) },
+    // sözlük: h3.bb-terim ve hemen ardından gelen tanım paragrafı
+    terimler: [...main.matchAll(new RegExp(`<h3(?=[^>]*${sinif('bb-terim')})([^>]*)>([\\s\\S]*?)</h3>\\s*<p[^>]*>([\\s\\S]*?)</p>`, 'g'))].map((m) => ({ id: m[1].match(/\bid="([^"]+)"/)?.[1], ad: text(m[2]), tanim: text(m[3]) })),
     kaynak: [...(bul(`<ul ${sinif('bb-src')}[^>]*>([\\s\\S]*?)</ul>`) ?? '').matchAll(/href="(https?:[^"]+)"/g)].map((m) => dec(m[1])),
     baglar: [...main.matchAll(/<a[^>]*href="([^"#]+)[^"]*"/g)].map((m) => { try { return new URL(dec(m[1]), url).href; } catch { return ''; } }),
   };
@@ -58,6 +60,10 @@ function yapisalVeri(s, hepsi) {
     ...(s.kaynak.length ? { citation: s.kaynak } : {}) }, konum];
   if (s.sss.length) g.push({ '@type': 'FAQPage', mainEntity: s.sss.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   if (s.adim) g.push({ '@type': 'HowTo', name: s.adim.ad, inLanguage: 'tr', step: s.adim.adimlar.map((a, i) => ({ '@type': 'HowToStep', position: i + 1, name: a.ad || `${i + 1}. adım`, text: a.metin })) });
+  if (s.terimler.length) {
+    const kume = `${s.url}#sozluk`;
+    g.push({ '@type': 'DefinedTermSet', '@id': kume, name: s.h1[0], inLanguage: 'tr', hasDefinedTerm: s.terimler.map((t) => ({ '@type': 'DefinedTerm', '@id': `${s.url}#${t.id}`, url: `${s.url}#${t.id}`, name: t.ad, description: t.tanim, inDefinedTermSet: kume })) });
+  }
   return g;
 }
 
@@ -132,6 +138,9 @@ function denetle(s, hepsi) {
   if (s.sss.length < 4) hata.push(`SSS ${s.sss.length} soru, en az 4 olmalı`);
   for (const [q, a] of s.sss) if (!ara(sozcuk(a), 15, 80)) uyari.push(`SSS cevabı ${sozcuk(a)} sözcük (15–80): ${q}`);
   if (s.adim && (!s.adim.ad || s.adim.adimlar.length < 2)) hata.push('ol.bb-adim için data-ad ve en az 2 adım gerekir');
+  const kimlikler = s.terimler.map((t) => t.id), h3 = (s.main.match(new RegExp(`<h3(?=[^>]*${sinif('bb-terim')})`, 'g')) ?? []).length;
+  if (h3 !== s.terimler.length) hata.push(`${h3 - s.terimler.length} h3.bb-terim başlığının hemen ardında tanım paragrafı yok`);
+  if (kimlikler.includes(undefined) || new Set(kimlikler).size !== kimlikler.length) hata.push('h3.bb-terim başlıklarının her birinde ayrı bir id olmalı');
   const n = sozcuk(text(s.main));
   if (n < 700) uyari.push(`metin ${n} sözcük (en az 700)`);
   if (new Set(s.baglar.filter((b) => b.startsWith(ANA) && b !== ANA && b !== s.url)).size < 2) uyari.push('ilgili makalelere en az 2 bağlantı yok');
