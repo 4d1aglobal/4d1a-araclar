@@ -596,7 +596,7 @@ async function readFiles(files, ex = curExam()) {
   // okuma sürerken bırakılan dosyalar kaybolmaz: bırakıldıkları andaki sınavla sıraya girer
   if (busy) { dosyaSira.push({ files, ex }); status(`${files.length} dosya sıraya alındı; süren okuma bitince "${ex.ad}" sınavına okunacak.`); return; }
   // okuma sürerken sınav seçimi değişirse kâğıtlar yine başlanan sınava yazılır
-  setBusy(true); showError($('kp-error'), null); const bad = [], first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '';
+  setBusy(true); showError($('kp-error'), null); status(''); const bad = [], first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '';
   try {
     for (const [i, f] of files.entries()) {
       try {
@@ -951,7 +951,7 @@ $('rd-bridge').addEventListener('click', async () => {
   if (busy) return;
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
   setBusy(true); let n = 0; const ex = curExam(); // eşleştirme sorusu beklenirken ikinci basış ikinci tarama başlatmasın
-  $('rd-source-info').textContent = 'Tarama köprüsü aranıyor…';
+  showError($('kp-error'), null); status(''); $('rd-source-info').textContent = 'Tarama köprüsü aranıyor…';
   const st = await bridgeReady().catch((err) => { fail(err); $('rd-source-info').textContent = ''; return null; });
   if (!st) { okumaBitti(); return; }
   const dev = st.cihazlar.find((c) => c.id === $('rd-device').value) || st.cihazlar[0];
@@ -963,7 +963,7 @@ $('rd-bridge').addEventListener('click', async () => {
     status(`${n} sayfa tarandı ve okundu.`);
   } catch (err) {
     status(n ? `${n} sayfa okundu; tarama tamamlanmadı.` : '');
-    if (err === DURDU) $('rd-source-info').textContent = 'Tarama durduruldu. Besleyicide kalan ve okunmayan kâğıtları yeniden taratın.'; else fail(err);
+    if (err === DURDU) $('rd-source-info').textContent = 'Tarama durduruldu. Besleyicide kalan ve okunmayan kâğıtları yeniden taratın.'; else { $('rd-source-info').textContent = ''; fail(err); }
   }
   okumaBitti();
 });
@@ -974,6 +974,7 @@ if ('showDirectoryPicker' in window) {
     if (watch) { clearInterval(watch.t); watch = null; $('rd-watch').textContent = 'Tarama klasörünü izle'; $('rd-source-info').textContent = 'İzleme durduruldu.'; return; }
     if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
     let dir; try { dir = await window.showDirectoryPicker({ id: 'optik-tarama', mode: 'read' }); } catch { return; }
+    showError($('kp-error'), null); status('');
     const seen = new Set(), size = new Map(), RE = /\.(pdf|jpe?g|png)$/i;
     for await (const [name, h] of dir.entries()) if (h.kind === 'file' && RE.test(name)) { const f = await h.getFile(); seen.add(`${name}|${f.size}|${f.lastModified}`); }
     let count = 0, polling = false;
@@ -994,11 +995,11 @@ if ('showDirectoryPicker' in window) {
           count += fresh.length; await readFiles(fresh.map((x) => x.f).sort((a, b) => a.lastModified - b.lastModified || collator.compare(a.name, b.name)));
           if (watch) $('rd-source-info').textContent = `"${dir.name}" izleniyor · ${count} yeni dosya okundu.`;
         }
-      } catch { if (watch) clearInterval(watch.t); watch = null; $('rd-watch').textContent = 'Tarama klasörünü izle'; $('rd-source-info').textContent = 'Klasöre erişim kesildi; izlemeyi yeniden başlatın.'; }
+      } catch { if (watch) clearInterval(watch.t); watch = null; $('rd-watch').textContent = 'Tarama klasörünü izle'; $('rd-source-info').textContent = ''; showError($('kp-error'), 'Tarama klasörüne erişim kesildi, izleme durdu. Klasörün yerinde olduğunu denetleyip "Tarama klasörünü izle"ye yeniden basın; bu arada klasöre düşen kâğıtları yukarıdan dosya olarak seçin.'); }
       polling = false;
     }, 1500) };
     $('rd-watch').textContent = 'İzlemeyi durdur';
-    $('rd-source-info').textContent = `"${dir.name}" izleniyor. Klasöre düşen her yeni kâğıt kendiliğinden okunur${seen.size ? ` (önceden bulunan ${seen.size} dosya atlandı)` : ''}.`;
+    $('rd-source-info').textContent = `"${dir.name}" izleniyor. Klasöre düşen her yeni kâğıt kendiliğinden okunur${seen.size ? ` (klasörde önceden bulunan ${seen.size} dosya okunmadı; gerekiyorsa yukarıdan dosya olarak seçin)` : ''}.`;
   });
 }
 let cam = null;
