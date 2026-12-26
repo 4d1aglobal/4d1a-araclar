@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import { trackExternalRequests } from './helpers';
 
-const REL = 'https://github.com/4d1aglobal/4d1a-araclar/releases/download/optik-v1.0.0/';
+const REL = 'https://github.com/4d1aglobal/4d1a-indir/releases/download/optik-v1.0.0/';
 const dosya = (ad: string) => ({ url: REL + ad, boyut: 90 * 1048576, sha256: 'a'.repeat(64) });
 const surum = (o: any = {}) => ({
   surum: '1.0.0', tarih: '2026-12-26', imzali: { windows: false, mac: false },

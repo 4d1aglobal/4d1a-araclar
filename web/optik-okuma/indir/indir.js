@@ -1,5 +1,5 @@
 // İndirme sayfası: düğmeler surum.json'dan dolar. Dosyası olmayan düğme etkinleşmez.
-const IZINLI = 'https://github.com/4d1aglobal/4d1a-araclar/releases/download/';
+const IZINLI = 'https://github.com/4d1aglobal/4d1a-indir/releases/download/';
 
 /** Kullanıcının işletim sistemi: 'windows', 'mac' ya da null (telefon, tablet, diğerleri). */
 export function osOf(nav) {

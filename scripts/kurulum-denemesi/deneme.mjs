@@ -92,7 +92,8 @@ function installMac(file) {
 /* ---------- programı sürme ---------- */
 async function launch(exe) {
   const extra = arg.adres ? ['--headless', '--no-sandbox', `--user-data-dir=${join(OUT, 'profil')}`, arg.adres] : [];
-  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, ...extra], { stdio: 'ignore' });
+  // güncelleme sorusu kapalı: deneme ağa çıkmasın ve pencereyi soru örtmesin
+  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, ...extra], { stdio: 'ignore', env: { ...process.env, OPTIK_GUNCELLEME: 'kapali' } });
   let exited = false;
   child.on('exit', () => { exited = true; });
   child.on('error', () => { exited = true; });
