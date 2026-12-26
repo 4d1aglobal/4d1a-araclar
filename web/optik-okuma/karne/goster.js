@@ -42,8 +42,8 @@ function show() {
     body.append(el('h3', 'Son denemelerdeki net'));
     const ul = el('ul', null, 'kr-trend'), max = Math.max(...d.g.map((g) => g[2] || 0), 1);
     for (const g of d.g) {
-      const li = el('li'), ad = el('span', g[0]), bar = el('i'), b = el('b', fmt(g[2]));
-      if (g[1]) ad.append(el('small', new Date(g[1]).toLocaleDateString('tr-TR')));
+      const li = el('li'), ad = el('span'), bar = el('i'), b = el('b', fmt(g[2]));
+      ad.append(el('span', g[0], 'ad')); if (g[1]) ad.append(el('small', new Date(g[1]).toLocaleDateString('tr-TR')));
       bar.style.setProperty('--w', `${Math.max(0, g[2] || 0) / max * 100}%`); bar.setAttribute('aria-hidden', 'true');
       li.append(ad, bar, b); ul.append(li);
     }

@@ -12,7 +12,7 @@ const dosyalar = (page: Page) => page.evaluate(async () => {
   return out.sort((a, b) => a.ad.localeCompare(b.ad));
 });
 async function parola(page: Page, pw: string) {
-  const d = page.locator('dialog.kp-dialog'); await expect(d).toBeVisible();
+  const d = page.locator('dialog.kp-dialog[open]'); await expect(d).toBeVisible();
   for (const i of await d.locator('input').all()) await i.fill(pw);
   await d.locator('button[type=submit]').click(); await expect(d).toHaveCount(0);
 }

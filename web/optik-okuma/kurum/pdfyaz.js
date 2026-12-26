@@ -18,8 +18,16 @@ export async function pdfWriter(title) {
   w.width = (s, size, b) => (b ? bold : reg).widthOfTextAtSize(String(s ?? ''), size);
   w.fit = (s, size, max, b) => { s = String(s ?? ''); if (w.width(s, size, b) <= max) return s; while (s.length > 1 && w.width(s + '…', size, b) > max) s = s.slice(0, -1); return s + '…'; };
   w.text = (s, x, y, o = {}) => {
-    const size = o.size || 9, b = !!o.bold, str = o.max ? w.fit(s, size, o.max, b) : String(s ?? ''), tw = w.width(str, size, b);
+    // yer verilmediyse sınır kenar boşluğudur; min verilmişse önce punto küçülür, yine sığmazsa sonu "…" olur
+    const b = !!o.bold, max = o.max || (o.align === 'right' ? x - M : o.align === 'center' ? Infinity : W - M - x);
+    let size = o.size || 9; while (o.min && size > o.min && w.width(s, size, b) > max) size -= 0.5;
+    const str = w.fit(s, size, max, b), tw = w.width(str, size, b);
     w.pg.drawText(str, { x: o.align === 'right' ? x - tw : o.align === 'center' ? x - tw / 2 : x, y, size, font: b ? bold : reg, color: o.color || C.ink });
+  };
+  /** Sayfanın en üstündeki küçük satır: solda kurum, sağda sınav; uzun adlar üst üste binmez. */
+  w.band = (left, right) => {
+    const all = W - 2 * M - 14, lw = w.width(left, 8), rw = w.width(right, 8), rmax = Math.max(all / 2, all - lw), lmax = Math.max(all / 2, all - rw);
+    w.text(left, M, w.y - 10, { size: 8, color: C.mute, max: lmax }); w.text(right, W - M, w.y - 10, { size: 8, color: C.mute, align: 'right', max: rmax });
   };
   w.rule = (y, c = C.line, t = 0.6) => w.pg.drawRectangle({ x: M, y, width: W - 2 * M, height: t, color: c });
   w.page = () => { w.pg = doc.addPage([W, H]); w.y = H - M; if (w.head) w.head(); };

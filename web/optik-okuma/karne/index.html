@@ -31,11 +31,13 @@
     .kr-muted { color: var(--ba-text-muted); font-size: .88rem; margin: 4px 0; }
     .kr-trend { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px; }
     .kr-trend li { display: grid; grid-template-columns: minmax(0, 14rem) 1fr 4.2rem; gap: 10px; align-items: center; margin: 0; }
+    /* çok uzun sınav adı iki satırı geçmesin */
+    .kr-trend .ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
     .kr-trend small { display: block; color: var(--ba-text-muted); font-size: .78rem; }
     .kr-trend i { height: 14px; border-radius: 4px; background: linear-gradient(var(--ba-primary), var(--ba-primary)) no-repeat 0 / var(--w) 100% var(--ba-surface-2); }
     .kr-trend b { font: 600 .95rem var(--ba-mono); text-align: right; }
     @media (max-width: 480px) {
-      .kr table { font-size: .84rem; } .kr th, .kr td { padding: 6px 4px; }
+      .kr table { font-size: .84rem; } .kr th, .kr td { padding: 6px 3px; } .kr td:first-child { overflow-wrap: anywhere; hyphens: auto; }
       .kr-trend li { grid-template-columns: minmax(0, 1fr) 5rem 3.6rem; }
     }
     /* yazdırınca yalnızca karne: site başlığı ve altlığı çıkmaz */

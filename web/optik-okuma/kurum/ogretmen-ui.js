@@ -40,9 +40,9 @@ async function teacherPdf() {
   const w = await pdfWriter(`${ex.ad} öğretmen raporu`);
   w.foot = 'Oranlar bu sınavda okunan kâğıtlara göredir. Rapor 4D1A Optik Okuma ile bu bilgisayarda hazırlandı; kâğıtlar ve sonuçlar hiçbir yere gönderilmedi.';
   for (const d of list) {
-    w.head = () => { w.text(kurum.ad || '', w.M, w.y - 10, { size: 8, color: w.C.mute }); w.text(`${ex.ad}${ex.tarih ? ' · ' + dt(ex.tarih) : ''}`, w.W - w.M, w.y - 10, { size: 8, color: w.C.mute, align: 'right' }); w.y -= 16; };
+    w.head = () => { w.band(kurum.ad || '', `${ex.ad}${ex.tarih ? ' · ' + dt(ex.tarih) : ''}`); w.y -= 16; };
     w.page();
-    w.y -= 14; w.text(`${d.ad} öğretmen raporu`, w.M, w.y, { size: 15, bold: true, color: w.C.acc });
+    w.y -= 14; w.text(`${d.ad} öğretmen raporu`, w.M, w.y, { size: 15, min: 10, bold: true, color: w.C.acc });
     w.y -= 14; w.text(`${d.q} soru (${d.from}–${d.to}) · ${d.kurum.n} öğrenci · kurum ortalaması ${f2(d.kurum.net)} net (${pc(d.kurum.oran)})`, w.M, w.y, { size: 9, color: w.C.mute });
     w.y -= 6; w.rule(w.y, w.C.acc, 1);
     w.h('Şubeler');
@@ -51,7 +51,7 @@ async function teacherPdf() {
       { color: (ri, ci) => (ci === 4 && d.subeler[ri].net < d.kurum.net ? w.C.red : w.C.ink) });
     const subeler = d.subeler.map((x) => x.sinif), many = subeler.length > 6;
     w.h('Sorular'); w.y -= 5;
-    w.text(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.${d.nA < d.kurum.n ? ` Soru ve kazanım oranları yalnızca A kitapçığındaki ${d.nA} kâğıda göredir.` : ''}`, w.M, w.y, { size: 7.5, color: w.C.mute, max: w.W - 2 * w.M }); w.y -= 6;
+    w.note(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.${d.nA < d.kurum.n ? ` Soru ve kazanım oranları yalnızca A kitapçığındaki ${d.nA} kâğıda göredir.` : ''}`); w.y += 4;
     const shown = subeler.slice(0, 6);
     w.table([{ t: 'Soru', w: 1, align: 'right' }, { t: 'Cevap', w: 1.1 }, { t: 'Kurum', w: 1.3, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.3, align: 'right' })), { t: 'Çeldirici', w: 1.6 }, { t: 'Boş', w: 1, align: 'right' }, { t: 'Bakılacak', w: 2 }],
       d.sorular.map((q) => (q.iptal ? [q.no, 'iptal', '', ...shown.map(() => ''), '', '', ''] : [q.no, q.key, pc(q.kurum), ...shown.map((c) => pc(q.sube[c])), q.celdirici ? `${q.celdirici} (${pc(q.celdiriciOran)})` : '–', pc(q.bos), flagQuestion(q)])),
@@ -61,7 +61,7 @@ async function teacherPdf() {
       w.table([{ t: 'Kazanım', w: 5, wrap: true }, { t: 'Sorular', w: 1.8, wrap: true }, { t: 'Kurum', w: 1.2, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.2, align: 'right' }))],
         d.kazanimlar.map((k) => [k.kod, ranges(k.sorular), pc(k.kurum), ...shown.map((c) => pc(k.sube[c]))]),
         { color: (ri, ci) => { const k = d.kazanimlar[ri], r = ci === 2 ? k.kurum : ci > 2 ? k.sube[shown[ci - 3]] : null; return r != null && r < 0.5 ? w.C.red : w.C.ink; } });
-    } else { w.y -= 4; w.text('Bu derste kazanım tanımlanmamış; Sınavlar sekmesinde "Kazanımlar" kutusuna yazılırsa burada kazanım tablosu çıkar.', w.M, w.y, { size: 8, color: w.C.mute }); w.y -= 10; }
+    } else { w.y -= 4; w.note('Bu derste kazanım tanımlanmamış; Sınavlar sekmesinde "Kazanımlar" kutusuna yazılırsa burada kazanım tablosu çıkar.', 8); }
     w.footer();
   }
   w.footer = () => {}; // son sayfanın altlığı döngüde yazıldı
@@ -73,9 +73,9 @@ async function teacherPdf() {
 /* ---------- veli görüşmesi sayfası ---------- */
 function parentPage(w, st, sheet, warns, kurum) {
   w.head = null; w.page();
-  w.text(kurum.ad || 'Veli görüşmesi', w.M, w.y - 14, { size: 14, bold: true, color: w.C.acc, max: w.W - 2 * w.M - 135 });
+  w.text(kurum.ad || 'Veli görüşmesi', w.M, w.y - 14, { size: 14, min: 9, bold: true, color: w.C.acc, max: w.W - 2 * w.M - 135 });
   w.text(`Görüşme tarihi: ${new Date().toLocaleDateString('tr-TR')}`, w.W - w.M, w.y - 14, { size: 8.5, color: w.C.mute, align: 'right' });
-  w.y -= 36; w.text(st.ad || st.no, w.M, w.y, { size: 13, bold: true });
+  w.y -= 36; w.text(st.ad || st.no, w.M, w.y, { size: 13, min: 10, bold: true });
   w.text(`Öğrenci no: ${st.no}${st.sinif ? '   ·   Şube: ' + st.sinif : ''}`, w.M, w.y - 14, { size: 9, color: w.C.mute });
   w.y -= 22; w.rule(w.y, w.C.acc, 1);
   // özet maddeler
@@ -88,7 +88,7 @@ function parentPage(w, st, sheet, warns, kurum) {
   // sınavlar
   const ex = sheet.sinavlar.slice(-8);
   w.h(sheet.sinavlar.length > ex.length ? `Denemeler (son ${ex.length})` : 'Denemeler', 10.5);
-  w.table([{ t: 'Sınav', w: 4 }, { t: 'Tarih', w: 1.6 }, { t: 'Net', w: 1.3, align: 'right' }, { t: 'Kurum sırası', w: 1.7, align: 'right' }, { t: 'Şube sırası', w: 1.7, align: 'right' }],
+  w.table([{ t: 'Sınav', w: 5, wrap: true }, { t: 'Tarih', w: 1.5 }, { t: 'Net', w: 1.3, align: 'right' }, { t: 'Kurum sırası', w: 1.7, align: 'right' }, { t: 'Şube sırası', w: 1.7, align: 'right' }],
     ex.map((x) => (x.katilim ? [x.ad, dt(x.tarih), f2(x.net), x.sira ? `${x.sira} / ${x.kurumN}` : '–', x.subeSira ? `${x.subeSira} / ${x.subeN}` : '–'] : [x.ad, dt(x.tarih), x.puanlanamadi ? 'puanlanamadı' : 'girmedi', '', ''])),
     { color: (ri) => (ex[ri].katilim ? w.C.ink : w.C.red), size: 8.5 });
   // dersler
@@ -96,8 +96,8 @@ function parentPage(w, st, sheet, warns, kurum) {
     const k = Math.min(5, sheet.sinavlar.length), off = sheet.sinavlar.length - k;
     w.h('Ders başarısı (doğru yüzdesine çevrilmiş net)', 10.5);
     // sütun başlığı sınavın tarihidir (adı üstteki tabloda); uzun sınav adları sütuna sığmıyor
-    const son = sheet.sinavlar.slice(off), gunler = son.map((x) => (x.tarih ? dt(x.tarih) : x.ad)), tek = new Set(gunler).size === gunler.length;
-    w.table([{ t: 'Ders', w: 3 }, ...son.map((x, i) => ({ t: tek ? gunler[i] : x.ad, w: 1.4, align: 'right' })), { t: 'Ortalama', w: 1.4, align: 'right' }, { t: 'Kurum ort.', w: 1.4, align: 'right' }],
+    const son = sheet.sinavlar.slice(off), gunler = son.map((x) => (x.tarih ? dt(x.tarih).replace(/\d\d(\d\d)$/, '$1') : x.ad)), tek = new Set(gunler).size === gunler.length;
+    w.table([{ t: 'Ders', w: 3 }, ...son.map((x, i) => ({ t: tek ? gunler[i] : x.ad, w: 1.4, align: 'right' })), { t: 'Ortalama', w: 1.4, align: 'right' }, { t: 'Kurum', w: 1.4, align: 'right' }],
       sheet.dersler.map((d) => [d.ad, ...d.oranlar.slice(off).map(pc), pc(d.ort), pc(d.kurumOrt)]),
       { size: 8.5, color: (ri, ci) => { const d = sheet.dersler[ri]; return ci === k + 1 && d.ort != null && d.kurumOrt != null && d.ort < d.kurumOrt ? w.C.red : w.C.ink; } });
   }

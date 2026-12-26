@@ -36,6 +36,8 @@ test.describe('Optik Okuma kurum paneli ilk kullanım', () => {
     await expect(page.locator('#rd-rows tr')).toHaveCount(4, { timeout: 40_000 });
     await expect(page.locator('#rd-rows tr').first()).toContainText('Ada Yılmaz');
     expect(await page.evaluate(() => localStorage.getItem('optik-deneme'))).toBeNull(); // örnek kâğıtlar deneme hakkından düşmez
+    // hazır örnek sonuçların yerine geçer; ilk deneme "numara çakışması" uyarısıyla karşılaşmaz
+    await expect(page.locator('#kp-status')).toContainText('4 sayfa okundu ve "Örnek Deneme" sınavına kaydedildi');
     // silme iki basış ister ve yalnızca örnekleri siler
     await page.locator('#kg-clear').click();
     await expect(page.locator('#kg-clear')).toContainText('Evet');
@@ -64,6 +66,8 @@ test.describe('Optik Okuma kurum paneli ilk kullanım', () => {
     await expect(page.locator('#tab-okuma')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#rd-rows tr')).toHaveCount(4, { timeout: 40_000 });
     await expect(page.locator('#rd-rows tr').first()).toContainText('Ada Yılmaz');
+    // hazır örnek sonuçların yerine geçer; ilk deneme "numara çakışması" uyarısıyla karşılaşmaz
+    await expect(page.locator('#kp-status')).toContainText('4 sayfa okundu ve "Örnek Deneme" sınavına kaydedildi');
     await page.locator('#tab-sonuc').click();
     await expect(page.locator('#kp-guide li.is-done')).toHaveCount(0);
   });

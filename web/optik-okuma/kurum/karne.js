@@ -107,7 +107,9 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
     if (logoImg) { const s = Math.min(46 / logoImg.height, 120 / logoImg.width); pg.drawImage(logoImg, { x: M, y: y - 46, width: logoImg.width * s, height: logoImg.height * s }); }
     const hx = logoImg ? M + 130 : M;
     fitted(d.k || 'Sınav sonucu', hx, y - 16, W - M - hx, { bold: true, size: 15, min: 10, color: acc });
-    fitted(`${d.s.a}${d.s.t ? ' · ' + new Date(d.s.t).toLocaleDateString('tr-TR') : ''}`, hx, y - 34, W - M - hx, { size: 11, min: 9 });
+    const gun = d.s.t ? ' · ' + new Date(d.s.t).toLocaleDateString('tr-TR') : ''; let ad = d.s.a; // uzun ad kısalır, tarih hep görünür
+    if (width(ad + gun, 9) > W - M - hx) { while (ad.length > 1 && width(`${ad}…${gun}`, 9) > W - M - hx) ad = ad.slice(0, -1).trimEnd(); ad += '…'; }
+    fitted(ad + gun, hx, y - 34, W - M - hx, { size: 11, min: 9 });
     y -= 62; pg.drawRectangle({ x: M, y, width: W - 2 * M, height: 1.2, color: acc });
     // öğrenci
     y -= 22; fitted(d.o.a || '—', M, y, W - 2 * M, { bold: true, size: 14, min: 11 });
@@ -205,7 +207,7 @@ export async function reportsPdf(items, { logo } = {}, onProgress) {
         if (l.ad) fitted(l.ad, M, y, left - 24, { size: 8.5, min: 7, bold: true });
         for (let q = l.from; q <= l.to; q++) {
           const x = M + left + (q - l.from + 0.5) * cw, a = ans[q - 1] || ' ', k = key[q - 1], ok = a === k, blank = a === ' ';
-          if (q === l.from || q % 5 === 0) text(q, x, y + 9.5, { size: 5.5, color: mute, align: 'center' });
+          if (q === l.from || (q % 5 === 0 && q !== l.from + 1)) text(q, x, y + 9.5, { size: 5.5, color: mute, align: 'center' });
           text(blank ? '·' : a === '*' ? '×' : a, x, y, { size: 8.5, bold: true, align: 'center', color: k === '-' || blank ? mute : ok ? green : red });
           text(k === '-' ? '–' : k, x, y - 9, { size: 7, align: 'center', color: mute });
         }

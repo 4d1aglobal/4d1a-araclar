@@ -91,4 +91,44 @@ test.describe('Optik Okuma sonuç ekranları ve çıktılar', () => {
     expect(r.s).toBe('Yağmur Kılıçdaroğlu Şahinbaşoğlu  (1010)');
     expect(r.sag).toBeLessThan(r.sol);
   });
+
+  test('rapor PDF yazıcısı uzun metni kenar boşluğunda keser, üst satırda iki ad çakışmaz', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    const r = await page.evaluate(async () => {
+      const { pdfWriter } = await import('/optik-okuma/kurum/pdfyaz.js');
+      const w: any = await pdfWriter('deneme'); w.page();
+      const cizim: any[] = [], asil = w.pg.drawText.bind(w.pg); w.pg.drawText = (t: string, o: any) => { cizim.push({ t, x: o.x, son: o.x + w.width(t, o.size), size: o.size }); asil(t, o); };
+      const uzun = 'Çok uzun kurum ve sınav adı '.repeat(12);
+      w.text(uzun, w.M, 500, { size: 12, min: 9 }); w.band(uzun, uzun); w.band('Kurs', 'Deneme 1');
+      return { cizim, sag: w.W - w.M };
+    });
+    const [duz, sol, sag, k, d] = r.cizim;
+    expect(duz.size).toBe(9); expect(duz.t.endsWith('…')).toBe(true); expect(duz.son).toBeLessThanOrEqual(r.sag + 0.5);
+    expect(sol.son).toBeLessThan(sag.x); expect(sag.son).toBeLessThanOrEqual(r.sag + 0.5);
+    expect([k.t, d.t]).toEqual(['Kurs', 'Deneme 1']);
+  });
+
+  test('sınav yokken analizde boş başlık kalmaz', async ({ page }) => {
+    await page.goto('/optik-okuma/kurum/');
+    await page.locator('#tab-analiz').click();
+    await expect(page.locator('#an-b-sube')).toBeHidden(); await expect(page.locator('#an-b-ogrenci')).toBeVisible();
+    await expect(page.locator('#an-student')).toContainText('sınav gerekir');
+  });
+
+  test('360 pikselde öğrenci adı tabloda sabit kalır, sayfa yana taşmaz', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await seed(page);
+    await page.locator('#tab-sonuc').click(); await pick(page, '#rs-exam', 'Deneme');
+    const ad = page.locator('#rs-rows tr').first().locator('.kp-ad');
+    const x = await ad.evaluate((td) => { // dar ekranda kaydıran öğe tablonun kendisi ya da kutusudur
+      const t = td.closest('table')!; for (const e of [t, t.parentElement!]) e.scrollLeft = 9999;
+      return td.getBoundingClientRect().left - t.parentElement!.getBoundingClientRect().left;
+    });
+    expect(Math.abs(x)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    // gelişim grafiği küçültülmez: çizim genişliği kutununkiyle aynıdır
+    await page.locator('#tab-analiz').click(); await pick(page, '#an-exam', 'Deneme'); await page.locator('#an-student').selectOption('101');
+    const g = await page.locator('#an-progress .gl-chart svg').first().evaluate((s: SVGSVGElement) => [s.viewBox.baseVal.width, s.getBoundingClientRect().width]);
+    expect(Math.abs(g[0] - g[1])).toBeLessThan(3);
+  });
 });

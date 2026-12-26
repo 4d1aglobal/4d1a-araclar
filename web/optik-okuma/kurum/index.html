@@ -57,7 +57,7 @@
         <button role="tab" id="tab-kitapcik" aria-controls="p-kitapcik" aria-selected="false" tabindex="-1">Kitapçık hazırla</button>
         <button role="tab" id="tab-salon" aria-controls="p-salon" aria-selected="false" tabindex="-1">Salon ve dağıtım</button>
         <button role="tab" id="tab-form" aria-controls="p-form" aria-selected="false" tabindex="-1">Formlar</button>
-        <button role="tab" id="tab-okuma" aria-controls="p-okuma" aria-selected="false" tabindex="-1">Okuma</button>
+        <button role="tab" id="tab-okuma" aria-controls="p-okuma" aria-selected="false" tabindex="-1">Okuma<span id="rd-badge" class="kp-badge" hidden></span></button>
         <button role="tab" id="tab-sonuc" aria-controls="p-sonuc" aria-selected="false" tabindex="-1">Sonuçlar ve karne</button>
         <button role="tab" id="tab-analiz" aria-controls="p-analiz" aria-selected="false" tabindex="-1">Analiz</button>
         <button role="tab" id="tab-aktar" aria-controls="p-aktar" aria-selected="false" tabindex="-1">İçe aktar</button>
@@ -124,7 +124,7 @@
             <div class="ba-field kp-wide"><label for="ex-tpl">Şablon</label><select id="ex-tpl"></select></div>
             <div class="ba-field kp-grow"><label for="ex-ad">Sınav adı</label><input id="ex-ad" maxlength="40" required placeholder="TYT Deneme 3"></div>
             <div class="ba-field"><label for="ex-tarih">Tarih</label><input id="ex-tarih" type="date"></div>
-            <div class="ba-field kp-wide"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (bu panelden basılan)</option></select></div>
+            <div class="ba-field kp-wide"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (panelden basılan)</option></select></div>
             <div class="ba-field"><label for="ex-n">Soru sayısı</label><input id="ex-n" type="number" min="5" max="120" value="40" inputmode="numeric"></div>
             <div class="ba-field"><label for="ex-choices">Şık</label><select id="ex-choices"><option value="4">4 (A–D)</option><option value="5" selected>5 (A–E)</option></select></div>
             <div class="ba-field kp-mid"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
@@ -134,8 +134,8 @@
             <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> Kitapçık türü kullanılacak</label></div>
             <div class="ba-field" id="ex-books-field" hidden><label for="ex-books">Kitapçık sayısı</label><select id="ex-books"><option value="2">A ve B</option><option value="4">A, B, C ve D</option></select></div>
           </div>
-          <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false"></textarea><div class="hint" id="ex-sections-info"></div></div>
-          <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyA-info"></div></div>
+          <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false" placeholder="Türkçe 1-20&#10;Matematik 21-40"></textarea><div class="hint" id="ex-sections-info"></div></div>
+          <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono" placeholder="ABCDE… ya da 1-A 2-B 3-C"></textarea><div class="hint" id="ex-keyA-info"></div></div>
           <div class="ba-field" id="ex-keyB-field" hidden><label for="ex-keyB">B kitapçığı anahtarı</label><textarea id="ex-keyB" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyB-info"></div></div>
           <div class="ba-field" id="ex-keyC-field" hidden><label for="ex-keyC">C kitapçığı anahtarı</label><textarea id="ex-keyC" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyC-info"></div></div>
           <div class="ba-field" id="ex-keyD-field" hidden><label for="ex-keyD">D kitapçığı anahtarı</label><textarea id="ex-keyD" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyD-info"></div></div>
@@ -299,22 +299,34 @@
 
       <section id="p-okuma" role="tabpanel" aria-labelledby="tab-okuma" hidden>
         <div class="kp-bar"><div class="ba-field kp-grow"><label for="rd-exam">Okunacak sınav</label><select id="rd-exam"></select></div></div>
-        <div id="rd-drop"><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG</small><span class="ba-btn">Dosya seç</span></div>
+        <div id="rd-noexam" class="kp-card" hidden><p>Kâğıtların okunacağı bir sınav yok. Önce sınavı ve cevap anahtarını ekleyin.</p><div class="ba-actions"><button id="rd-new-exam" class="ba-btn ba-btn-primary" type="button">Sınav ekle</button></div></div>
+        <p id="rd-nostudent" class="kp-muted" hidden>Öğrenci listesi boş: kâğıtlar okunur ama öğrenciyle eşleşmez. Listeyi Öğrenciler sekmesinden ekleyin.</p>
+        <div id="rd-old" class="kp-card kp-note" hidden><p id="rd-old-text"></p><button id="rd-old-go" class="ba-btn" type="button">Sonuçlara git</button></div>
+        <div id="rd-source">
+        <div id="rd-drop"><strong>Taranan PDF ya da resimleri buraya bırakın</strong><small>çok sayfalı PDF, JPG ve PNG; birden çok dosya seçebilirsiniz</small><span class="ba-btn">Dosya seç</span></div>
         <div class="ba-actions kp-sources">
           <button id="rd-bridge" class="ba-btn" type="button">Tarayıcıdan tara</button>
           <button id="rd-watch" class="ba-btn" type="button" hidden>Tarama klasörünü izle</button>
           <button id="rd-camera" class="ba-btn" type="button">Kamerayla oku</button>
         </div>
         <div id="rd-bridge-opts" class="kp-bar" hidden>
-          <div class="ba-field kp-grow"><label for="rd-device">Tarayıcı</label><select id="rd-device"></select></div>
+          <div class="ba-field kp-grow"><label for="rd-device">Tarama cihazı</label><select id="rd-device"></select></div>
           <label id="rd-duplex-box" class="kp-check" hidden><input id="rd-duplex" type="checkbox"> Çift yüz tara</label>
           <label id="rd-blank-box" class="kp-check" hidden><input id="rd-blank" type="checkbox" checked> Boş sayfaları at</label>
         </div>
         <label class="kp-check"><input id="rd-keep" type="checkbox"> Kâğıt görüntüsünü itiraz için bu bilgisayarda sakla (180 gün sonra kendiliğinden silinir)</label>
         <p id="rd-source-info" class="kp-muted" role="status"></p>
-        <div id="rd-camera-box" class="kp-card" hidden><video id="rd-video" muted playsinline aria-label="Kamera görüntüsü"></video><p id="rd-camera-state" class="kp-muted" role="status"></p><div class="ba-actions"><button id="rd-snap" class="ba-btn" type="button">Şimdi çek</button><button id="rd-torch" class="ba-btn" type="button" aria-pressed="false" hidden>Feneri aç</button><button id="rd-camera-stop" class="ba-btn" type="button">Kamerayı kapat</button></div></div>
-        <div id="rd-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
-        <div class="kp-bar"><p id="rd-summary" class="kp-muted"></p><div class="ba-actions"><button id="rd-review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri geç</button></div></div>
+        <div id="rd-camera-box" class="kp-card" hidden><p id="rd-camera-state" class="kp-muted" role="status"></p><video id="rd-video" muted playsinline aria-label="Kamera görüntüsü"></video><div class="ba-actions"><button id="rd-snap" class="ba-btn" type="button">Şimdi çek</button><button id="rd-torch" class="ba-btn" type="button" aria-pressed="false" hidden>Feneri aç</button><button id="rd-camera-stop" class="ba-btn" type="button">Kamerayı kapat</button></div></div>
+        </div>
+        <div id="rd-progress" class="ba-progress" role="progressbar" aria-label="Okuma ilerlemesi" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
+        <div class="ba-actions kp-stop"><button id="rd-stop" class="ba-btn" type="button" hidden>Durdur</button></div>
+        <div id="rd-wrong" class="kp-card kp-warn" role="alert" hidden><p id="rd-wrong-text"></p><div id="rd-wrong-acts" class="ba-actions"></div></div>
+        <p id="rd-empty" class="kp-muted">Okunan kâğıtlar burada listelenir. Numarası okunamayan ya da işareti şüpheli olan kâğıtlar ayrıca kontrolünüze sunulur.</p>
+        <div id="rd-tools" hidden>
+          <p id="rd-summary" class="kp-muted"></p>
+          <div class="ba-actions"><button id="rd-review" class="ba-btn ba-btn-primary" type="button" hidden>Şüphelileri kontrol et</button><button id="rd-done" class="ba-btn" type="button" hidden>Sonuçlara geç</button><button id="rd-undo" class="ba-btn" type="button" hidden>Son okumayı sil</button></div>
+          <label id="rd-only-box" class="kp-check"><input id="rd-only" type="checkbox"> <span>Yalnız bakılması gereken kâğıtları göster (<span id="rd-only-n">0</span>)</span></label>
+        </div>
         <div id="rd-review-panel" class="oo-review" tabindex="-1" hidden>
           <p id="rd-rv-info" aria-live="polite"></p>
           <canvas id="rd-rv-canvas" role="img" aria-label="Kontrol edilen sorunun kâğıttaki satırı"></canvas>
@@ -325,12 +337,14 @@
             </div>
             <label for="rd-rv-list" class="visually-hidden">Eşleşen öğrenciler</label>
             <select id="rd-rv-list" size="6" class="kp-rv-list"></select>
-            <p class="kp-muted">Yazdıkça liste daralır; <kbd>↑</kbd> <kbd>↓</kbd> ile seçip <kbd>Enter</kbd> ile kâğıdı öğrenciye yazın.</p>
+            <p class="kp-muted">Yazdıkça liste daralır; <kbd>↑</kbd> <kbd>↓</kbd> ile seçip <kbd>Enter</kbd> ile kâğıdı öğrenciye yazın. Bir kısmı okunmuş numaraya benzeyen öğrenciler en üsttedir.</p>
           </div>
           <div id="rd-rv-buttons" class="ba-actions"></div>
           <p class="kp-muted" id="rd-rv-keys">Klavye: <kbd>A</kbd>–<kbd>E</kbd> şık, <kbd>0</kbd> boş, <kbd>X</kbd> geçersiz, <kbd>Enter</kbd> okunduğu gibi, <kbd>←</kbd> geri al, <kbd>Esc</kbd> kapat.</p>
         </div>
-        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">#</th><th>Kaynak</th><th>Kâğıttaki ad</th><th class="n">No</th><th>Öğrenci</th><th>Kitapçık</th><th>Durum</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+        <p id="rd-only-none" class="kp-muted" hidden>Bakılması gereken kâğıt kalmadı.</p>
+        <div id="rd-list" class="kp-tablewrap" hidden><table class="kp-table kp-rd"><thead><tr><th class="n">#</th><th>Kaynak</th><th>Kâğıttaki ad</th><th class="n">No</th><th>Öğrenci</th><th>Kitapçık</th><th>Durum</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+        <dialog id="rd-paper" class="kp-dialog kp-paper" aria-labelledby="rd-paper-title"><div class="kp-paper-h"><h3 id="rd-paper-title" class="kp-h3"></h3><button id="rd-paper-close" class="ba-btn" type="button">Kapat</button></div><p id="rd-paper-why" class="kp-low"></p><img id="rd-paper-img" alt="Taranan kâğıt"></dialog>
       </section>
 
       <section id="p-sonuc" role="tabpanel" aria-labelledby="tab-sonuc" hidden>
@@ -436,7 +450,7 @@
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Kazanım</th><th>Sorular</th><th class="n">Kurum başarısı</th></tr></thead><tbody id="an-out-rows"></tbody></table></div>
         </div>
         <h2 class="kp-h" id="an-b-ogrenci">Öğrenci gelişimi</h2>
-        <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-student">Öğrenci</label><select id="an-student"></select></div></div>
+        <div class="kp-bar"><div class="ba-field kp-grow"><label for="an-student">Öğrenci</label><select id="an-student"><option value="">Önce kâğıt okutulmuş bir sınav gerekir</option></select></div></div>
         <div id="an-progress"></div>
         <h2 class="kp-h" id="an-b-rehberlik">Rehberlik erken uyarı listesi</h2>
         <p class="kp-muted" id="an-warn-note">Bütün sınavlara bakar: art arda düşen, kendi ortalamasının belirgin altına inen, son sınava girmeyen ya da bir derste başarısı eşiğin altında kalan öğrenciler.</p>

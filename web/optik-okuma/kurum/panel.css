@@ -1,10 +1,19 @@
 /* Kurum paneli: sekmeler, tablolar, kartlar. Renkler ba.css token'larından gelir. */
 /* Ortak giriş alanları: ba.css yalnızca type="text|number" ve select'i biçimlendirir; type'sız, tarih, arama ve çok satırlı alanlar da aynı görünsün. */
-.kp .ba-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .kp .ba-field textarea, .kp .kp-table td input:not([type]), .kp .kp-table td .kp-num {
+.kp .ba-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .kp-dialog .ba-field input, .kp .ba-field textarea, .kp .kp-table td input:not([type]), .kp .kp-table td .kp-num {
   width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text);
   background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm);
 }
+/* aynı satırdaki kutu, liste ve tarih alanı aynı yükseklikte olsun ki etiketler hizalansın */
+.kp :is(.kp-bar, .kp-grid) .ba-field :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) { height: 46px; }
+.kp #ex-score { min-width: 230px; }
 .kp .ba-field textarea { display: block; line-height: 1.5; resize: vertical; }
+.kp-bar + .kp-tablewrap { margin-top: 12px; }
+.kp-warnlist .is-info { color: var(--ba-text-muted); }
+/* hata açıkken iki kutu üst üste binmesin: üstte hata kalır */
+#kp-error.is-active ~ #kp-status.is-new:not(:empty) { position: static; }
+/* sekme çubuğu üstte sabit: açılan form onun altında kalmasın */
+#ex-form, #fm-editor { scroll-margin-top: 76px; }
 .kp .ba-field textarea.kp-mono { font-family: var(--ba-mono); letter-spacing: .06em; }
 .kp .ba-field input::placeholder, .kp .ba-field textarea::placeholder { color: var(--ba-text-muted); opacity: 1; font-style: italic; }
 .kp .ba-field textarea:focus { border-color: var(--ba-primary); outline-offset: 0; }
@@ -84,10 +93,18 @@
 .kt-pages canvas { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); background: #fff; }
 /* sonuç ve analiz tabloları */
 .kp-table td.kp-wrap { white-space: normal; min-width: 14rem; }
+#rs-rows td.kp-ad { white-space: normal; min-width: 12rem; }
+@media (max-width: 899px) {
+  /* telefonda tablo yana kayarken öğrencinin adı solda kalır; hangi satırın düğmesine basıldığı belli olur */
+  #rs-rows td.kp-ad, #rs-head th.kp-ad { position: sticky; left: 0; z-index: 1; background: var(--ba-surface); box-shadow: 8px 0 8px -8px rgba(15, 23, 42, .25); }
+  #rs-rows td.kp-ad { min-width: 7rem; }
+}
+#rs-rows td.kp-sinif { white-space: normal; min-width: 4.5rem; }
+#p-sonuc .kp-tablewrap:has(> table > #rs-rows:empty) { display: none; }
 #rs-info, #yks-info, #yz-info { margin-top: 12px; }
 #rs-links-box .kp-tablewrap { margin-top: 12px; max-height: 26rem; overflow: auto; }
 #p-analiz .kp-tablewrap:has(> table > tbody:empty), #yks-box .kp-tablewrap:has(> table > tbody:empty) { display: none; }
-#p-analiz.kp-anket .kp-puanli { display: none; }
+#p-analiz.kp-anket .kp-puanli, #p-analiz.kp-sinavsiz .kp-puanli { display: none; }
 #an-anket .kp-tablewrap { margin-top: 12px; }
 .kp-pin { position: sticky; left: 8px; }
 @media (min-width: 900px) {
@@ -102,6 +119,7 @@
 .kp-dokum-tek > .kp-tablewrap { max-height: 26rem; overflow: auto; }
 .kp-dokum-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .kp-dokum-table td, .kp-dokum-table th { padding: 3px 8px; }
+.kp-dokum-table td.kp-kaz { white-space: normal; min-width: 12rem; }
 .kp-dokum-img { margin: 0; }
 .kp-dokum-img img { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); }
 .kp-dokum-img figcaption { font-size: .85rem; color: var(--ba-text-muted); }
@@ -158,7 +176,9 @@
 /* parola penceresi (yedek ve arşiv) */
 .kp-dialog { border: 1px solid var(--ba-border, #d0d5dd); border-radius: 12px; padding: 1.2rem 1.4rem; max-width: 26rem; background: var(--ba-surface); color: var(--ba-text); width: calc(100% - 2rem); }
 .kp-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
-.kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
+.kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; font-size: .95rem; font-weight: 600; }
+.kp-dialog .ba-field input { font-weight: 400; }
+.kp-dialog .kp-low:empty { display: none; }
 .kp-dialog .kp-low { color: var(--ba-danger); font-weight: 600; min-height: 1.2em; }
 .kp-steps .kp-link { font: inherit; background: none; border: 0; padding: 0; color: var(--ba-primary); text-decoration: underline; cursor: pointer; }
 /* alan genişlikleri ve sınav formu */
@@ -168,7 +188,7 @@
 .kp-bar .ba-field:has(> .oo-check) { flex: 1 1 100%; }
 .kp .kp-card > .ba-field, .kp [role="tabpanel"] > .ba-field { margin: 12px 0; }
 .kp-more { border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); padding: 0 14px; margin: 8px 0; }
-.kp-more > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; line-height: 44px; }
+.kp-more > summary { cursor: pointer; font-weight: 600; padding: 11px 0; display: list-item; line-height: 22px; }
 .kp-more[open] { padding-bottom: 14px; }
 .kp-more .ba-field { margin-top: 6px; }
 .kp-sum { font-weight: 400; font-size: .88rem; color: var(--ba-text-muted); margin-left: 6px; }
@@ -241,3 +261,37 @@ html { scroll-padding: 76px 0 16px; } /* klavyeyle gezerken odak yapışkan çub
   .kp-card, .kp .oo-review { padding: 12px; }
 }
 .kp [id$="-drop"] { margin: 10px 0 14px; }
+/* okuma sekmesi */
+.kp-badge { display: inline-block; min-width: 1.5em; margin-left: 7px; padding: 0 6px; border-radius: 999px; background: #b45309; color: #fff; font-size: .78rem; line-height: 1.6; text-align: center; }
+.kp-note { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.kp-note p { margin: 0; flex: 1 1 320px; font-size: .92rem; }
+.kp-stop { margin: 10px 0; }
+#rd-source-info:not(:empty) { border-left: 4px solid var(--ba-primary); background: var(--ba-surface-2); padding: 10px 14px; border-radius: var(--ba-radius-sm); }
+.kp-rd td img { height: 32px; width: 250px; max-width: none; object-fit: cover; object-position: left center; }
+.kp-rd td:last-child { white-space: normal; min-width: 210px; }
+.kp-rd td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; min-width: 150px; }
+.kp-rd button.kp-link { padding: 2px 0; text-align: left; min-height: 28px; }
+.kp-rv-name { width: auto; height: 60px; }
+.kp-rv-list { min-height: 11em; }
+.kp-paper { max-width: min(960px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding-top: 0; }
+.kp-paper img { width: 100%; height: auto; background: #fff; border: 1px solid var(--ba-border); }
+.kp-paper-h { display: flex; gap: 12px; align-items: center; justify-content: space-between; position: sticky; top: 0; padding: 10px 0; background: var(--ba-surface); }
+.kp-paper-h h3 { margin: 0; overflow-wrap: anywhere; }
+#rd-camera-box video { max-height: 62vh; object-fit: contain; }
+#rd-camera-state { margin: 0 0 8px; font-weight: 600; }
+#rd-source > .kp-check { margin-top: 10px; }
+@media (max-width: 640px) {
+  /* telefonda her kâğıt bir kart: durum ve öğrenci seçimi yana kaydırmadan görünür */
+  .ba-tool .kp-rd, .kp-rd tbody { display: block; }
+  .kp-rd thead { display: none; }
+  .kp-rd tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--ba-border); }
+  .kp-rd tr[hidden] { display: none; }
+  .kp-rd td, .kp-rd td.n { display: block; border: 0; padding: 2px 0; text-align: left; white-space: normal; min-width: 0; }
+  .kp-rd td:nth-child(1) { display: none; }
+  .kp-rd td:nth-child(3), .kp-rd td:nth-child(5), .kp-rd td:nth-child(7) { grid-column: 1 / -1; }
+  .kp-rd td:nth-child(3):empty { display: none; }
+  .kp-rd td:nth-child(4)::before, .kp-rd td:nth-child(6)::before { content: attr(data-l) ' '; font: 400 .8rem var(--ba-font, inherit); color: var(--ba-text-muted); }
+  .kp-rd td:nth-child(6) { order: 1; } .kp-rd td:nth-child(3) { order: 2; } .kp-rd td:nth-child(5) { order: 3; } .kp-rd td:nth-child(7) { order: 4; }
+  .kp-rd td img { width: auto; max-width: 100%; height: auto; max-height: 44px; }
+  .kp .kp-table.kp-rd td select { width: 100%; max-width: none; min-height: 40px; }
+}

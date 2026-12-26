@@ -64,7 +64,7 @@ async function render() {
   const teslim = plan.teslim || [], rec = reconcile(plan.salonlar, teslim, chk ? chk.salonlar.map((x) => x.okunan) : []);
   sum.forEach((h, i) => {
     const c = chk && chk.salonlar[i], tr = document.createElement('tr'), r = rec[i];
-    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).map(([L, n]) => `${L}: ${n}`).join(', ') || '–', null,
+    const cells = [h.ad, h.kap, h.n, Object.entries(h.kitap).sort(([a], [b]) => a.localeCompare(b)).map(([L, n]) => `${L}: ${n}`).join(', ') || '–', null,
       c ? `${c.okunan} / ${c.beklenen}` : '–',
       c ? (c.eksik.length ? c.eksik.map((x) => `${x.sira}. ${x.ad || x.no}`).join(', ') : 'yok') : '–',
       c ? (c.farkli.length ? c.farkli.map((x) => `${x.sira}. ${x.ad || x.no} (${x.atanan} yerine ${x.kagit})`).join(', ') : 'yok') : '–'];
