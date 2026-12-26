@@ -38,6 +38,7 @@ jobs:
         run: npm run paket:win
         working-directory: desktop
       - name: Paketli programı dene
+        timeout-minutes: 5
         run: npm test
         working-directory: desktop
         env:
