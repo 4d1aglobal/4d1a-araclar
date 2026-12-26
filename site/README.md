@@ -1,6 +1,6 @@
 # WordPress (4d1a.com) içerikleri
 
-Ana site WordPress.com'da; araçlar ayrı alt alanda (`araclar.4d1a.com`, GitHub Pages).
+Ana site WordPress.com'da; araçlar ayrı alt alanda (`araclar.4d1a.com`, Cloudflare Pages).
 Buradaki dosyalar WordPress yönetim paneline elle girilir.
 
 - `menu.md` — "Ücretsiz Programlar" menü öğeleri ve bağlantıları.

@@ -76,7 +76,7 @@ Kontrast (WCAG AA ≥ 4.5:1): `#1E3A8A` beyazda 9.5:1; `#63666C` beyazda 5.4:1; 
 | `.ba-steps` + `.ba-dot` | `.ba-steps li::before` koyu daire, mono numara |
 | `.ba-faq details` + mono "+" | `.ba-faq` aynı |
 | `.ba-cta` koyu gradyan | `.ba-cta` aynı gradyan, 10px köşe |
-| `.ba-ft` altbilgi 4 sütun + CMYK şerit | `.ba-footer`: CMYK şerit, 3 sütun (marka · Araçlar · Kurumsal/İletişim), alt satır © + Gizlilik / Hakkımızda / İletişim / GitHub |
+| `.ba-ft` altbilgi 4 sütun + CMYK şerit | `.ba-footer`: CMYK şerit, 3 sütun (marka · Araçlar · Kurumsal/İletişim), alt satır © + Gizlilik / Hakkımızda / İletişim |
 
 Reklam alanları (`.ba-ad`) geliştirme modunda kesikli kenarlıklı, mono "REKLAM" etiketli kutu olarak çizilir; konumlar CLAUDE.md §2'ye göre değişmedi (araç kutusunun altında, içerik ortasında, sayfa sonunda).
 

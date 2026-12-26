@@ -39,7 +39,8 @@ async function networkFirst(req) {
     if (hit) return hit;
     if (req.mode === 'navigate') {
       const off = await cache.match(ROOT + 'cevrimdisi.html');
-      if (off) return off;
+      // Sunucu .html adresini uzantısıza yönlendirebilir; tarayıcı yönlendirilmiş yanıtı gezinmede reddeder, gövdesi yeniden sarılır.
+      if (off) return new Response(off.body, { headers: off.headers });
     }
     return new Response('Çevrimdışısınız ve bu sayfa daha önce açılmamış.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   }
