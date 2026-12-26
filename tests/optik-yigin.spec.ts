@@ -22,6 +22,16 @@ async function kagit(page: Page, no: string, seed: number, dbl?: number) {
   }, [KEY, no, seed, dbl] as any);
   return { name: `k-${no}-${seed}.png`, mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
 }
+/** Her sayfası bir öğrencinin kâğıdı olan PDF. */
+async function yiginPdf(page: Page, nos: string[], name = 'yigin.pdf') {
+  const pdf = await page.evaluate(async (l: any) => {
+    const F = await import('/optik-okuma/form.js' as any), { loadScript } = await import('/assets/js/ba.js' as any); await loadScript('/vendor/pdf-lib@1.17.1/pdf-lib.min.js');
+    const d = await (window as any).PDFLib.PDFDocument.create();
+    for (const [i, no] of l.nos.entries()) { const c = F.sample(40, 5, l.key, 80 + i, { student: { name: no, no, cls: '' } }).canvas, im = await d.embedJpg(c.toDataURL('image/jpeg', 0.9)), p = d.addPage([595, 842]); p.drawImage(im, { x: 0, y: 0, width: 595, height: 842 }); }
+    return Array.from(await d.save());
+  }, { nos, key: KEY });
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(pdf as number[]) };
+}
 const sonuclar = (page: Page) => page.evaluate(async () => {
   const D = await import('/optik-okuma/kurum/db.js' as any);
   return (await D.all('sonuc')).map((r: any) => ({ no: r.no, answers: r.answers, kaynak: r.kaynak, gorsel: !!r.gorsel, geo: !!r.gorselGeo }));
@@ -49,15 +59,42 @@ test.describe('Optik Okuma: büyük yığın', () => {
   test('çok sayfalı PDF: sayfa sırası korunur', async ({ page }) => {
     const nos = ['301', '302', '303', '304', '305', '306', '307'];
     await hazirla(page, nos);
-    const pdf = await page.evaluate(async (l: any) => {
-      const F = await import('/optik-okuma/form.js' as any), P = await (async () => { const { loadScript } = await import('/assets/js/ba.js' as any); await loadScript('/vendor/pdf-lib@1.17.1/pdf-lib.min.js'); return (window as any).PDFLib; })();
-      const d = await P.PDFDocument.create();
-      for (const [i, no] of l.nos.entries()) { const c = F.sample(40, 5, l.key, 80 + i, { student: { name: no, no, cls: '' } }).canvas, im = await d.embedJpg(c.toDataURL('image/jpeg', 0.9)), p = d.addPage([595, 842]); p.drawImage(im, { x: 0, y: 0, width: 595, height: 842 }); }
-      return Array.from(await d.save());
-    }, { nos, key: KEY });
-    await page.locator('#rd-drop input[type=file]').setInputFiles({ name: 'yigin.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+    await page.locator('#rd-drop input[type=file]').setInputFiles(await yiginPdf(page, nos));
     await expect(page.locator('#kp-status')).toContainText('7 sayfa okundu', { timeout: 40_000 });
     for (const [i, no] of nos.entries()) { await expect(page.locator('#rd-rows tr').nth(i)).toContainText(`Öğrenci ${no}`); await expect(page.locator('#rd-rows tr').nth(i)).toContainText(`yigin.pdf · s.${i + 1}`); }
+  });
+
+  test('deneme hakkı PDF\'in ortasında biterse okunan sayfalar kalır, okunmayanlar söylenir', async ({ page }) => {
+    test.setTimeout(120_000); // çok sayfalı PDF üretmek yavaş makinede uzun sürer
+    const nos = ['401', '402', '403', '404', '405', '406'];
+    await hazirla(page, nos);
+    const pdf = await yiginPdf(page, nos), son = { ...(await kagit(page, '406', 7)), name: 'z-son.png' };
+    await page.evaluate(() => localStorage.setItem('optik-deneme', '97')); await page.goto('about:blank'); await page.goto(`${U}#okuma`); // 3 kâğıt hakkı kaldı
+    await expect(page.locator('#rd-exam')).not.toHaveValue('');
+    await page.locator('#rd-drop input[type=file]').setInputFiles([pdf, son]);
+    const hata = page.locator('#kp-error');
+    await expect(hata).toContainText('Okunmayan 1 dosya: z-son.png ("Yığın")', { timeout: 40_000 });
+    await expect(hata).toContainText('"yigin.pdf" dosyasının ilk 3 sayfası okundu, kalanı okunmadı.');
+    expect((await hata.textContent())!.match(/ücretsiz deneme bitti/g)).toHaveLength(1);
+    expect((await sonuclar(page)).map((r: any) => r.no)).toEqual(nos.slice(0, 3));
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3);
+    expect(await page.evaluate(() => localStorage.getItem('optik-deneme'))).toBe('100');
+  });
+
+  test('PDF okunurken Durdur: okunan sayfalar sırasıyla kalır, yeniden okutunca çift kayıt olmaz', async ({ page }) => {
+    test.setTimeout(120_000); // çok sayfalı PDF üretmek yavaş makinede uzun sürer
+    const nos = Array.from({ length: 14 }, (_, i) => String(501 + i));
+    await hazirla(page, nos);
+    const pdf = await yiginPdf(page, nos), giris = page.locator('#rd-drop input[type=file]');
+    await giris.setInputFiles(pdf);
+    await expect(page.locator('#rd-rows tr').first()).toBeVisible({ timeout: 30_000 });
+    await page.locator('#rd-stop').click();
+    await expect(page.locator('#kp-status')).toContainText('Okuma durduruldu; "yigin.pdf" dosyasının kalanı okunmadı', { timeout: 30_000 });
+    const ilk = (await sonuclar(page)).map((r: any) => r.no);
+    expect(ilk.length).toBeGreaterThan(0); expect(ilk.length).toBeLessThan(14); expect(ilk).toEqual(nos.slice(0, ilk.length));
+    await giris.setInputFiles(pdf);
+    await expect(page.locator('#kp-status')).toContainText('14 sayfa okundu', { timeout: 40_000 });
+    expect((await sonuclar(page)).map((r: any) => r.no).sort()).toEqual(nos);
   });
 
   test('işçide okunan sayfa ana ekranda okunanla birebir aynı', async ({ page }) => {

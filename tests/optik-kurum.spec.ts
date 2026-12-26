@@ -497,6 +497,7 @@ test.describe('Optik Okuma kontrol kuyruğu ve yayın denetimi', () => {
     await page.locator('#rd-rv-search').fill('203');
     await page.getByRole('button', { name: 'Bu öğrenciye yaz' }).click();
     await expect(page.locator('#rd-rows tr').nth(0)).toContainText('Zeynep Arslan');
+    await expect(page.locator('#rd-rv-info')).toContainText('b.png'); // döngü, eski sorunun yazısıyla başlamasın
     // kalan sorular okunduğu gibi
     for (let i = 0; i < 4; i++) {
       await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
