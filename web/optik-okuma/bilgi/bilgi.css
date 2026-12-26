@@ -52,3 +52,4 @@ main { overflow-wrap: break-word; } .bb-kisa li, .rh-note, .bb-toc li { overflow
 .ob-dugme:hover, .ob-dugme:focus-visible { text-decoration: underline; }
 .ba-content img { max-width: 100%; height: auto; }
 .bb-terim { scroll-margin-top: 80px; }
+.rh-table th, .rh-table td { overflow-wrap: break-word; }
