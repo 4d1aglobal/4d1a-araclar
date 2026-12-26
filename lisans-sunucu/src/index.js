@@ -6,15 +6,17 @@
 // Ortam (wrangler.toml / gizli değerler):
 //   CIHAZLAR               KV ad alanı: "l:<lisans no>" → {"cihazlar":[{"id","ad","ilk","son"}]}
 //   LISANS_ACIK_ANAHTARLAR lisans imza anahtarlarının açık kısımları (virgülle, base64url ham 32 bayt)
-//   JETON_OZEL_ANAHTAR     etkinleştirme belgesini imzalayan Ed25519 özel anahtar (pkcs8, base64url) — gizli değer
+//   JETON_OZEL_ANAHTAR     (isteğe bağlı) belge imza anahtarı (pkcs8, base64url) — gizli değer. Verilmezse sunucu anahtarını
+//                          ilk GET /durum isteğinde kendisi üretip KV'de "anahtar" kaydında saklar; özel kısım hiç dışarı çıkmaz
 //   IPTAL                  iptal edilen lisans numaraları (virgülle)
 //   IZINLI_KAYNAKLAR       CORS kaynakları (virgülle), varsayılan https://araclar.4d1a.com
 //
 //   POST /etkinlestir {lisans, cihaz, ad?} → {belge}   (aynı cihaz tekrar gelirse yenilenir)
 //   POST /birak       {lisans, cihaz}      → {tamam:true}
-//   GET  /durum                            → {surum}
+//   GET  /durum                            → {surum, belgeAnahtari}   (açık anahtar: lisans.js TOKEN_KEYS)
 
-export const SURUM = '1.0.0';
+export const SURUM = '1.1.0';
+const ANAHTAR_KAYDI = 'anahtar';   // lisans kayıtları "l:" ile başladığı için çakışmaz
 const GECERLILIK_GUN = 45;          // çevrimdışı çalışma süresi; panel 30 günde bir yeniler
 const VARSAYILAN_CIHAZ = 2;
 const HEAD = '-----BEGIN 4D1A OPTIK LISANS-----', TAIL = '-----END 4D1A OPTIK LISANS-----';
@@ -54,8 +56,20 @@ async function lisansDogrula(text, env, now) {
   return { data: d };
 }
 
-async function belgeImzala(obj, env) {
-  const key = await crypto.subtle.importKey('pkcs8', unb64u(env.JETON_OZEL_ANAHTAR), { name: 'Ed25519' }, false, ['sign']);
+// Belge imza anahtarı yalnızca kurulumda, /durum ilk açıldığında üretilir: etkinleştirme isteği sırasında üretilseydi
+// KV gecikmesi yüzünden iki farklı anahtar oluşabilirdi.
+async function belgeAnahtari(env, uret = false) {
+  if (env.JETON_OZEL_ANAHTAR) return { ozel: env.JETON_OZEL_ANAHTAR, acik: '' };
+  const kayit = await env.CIHAZLAR.get(ANAHTAR_KAYDI, 'json');
+  if (kayit || !uret) return kayit;
+  const cift = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const yeni = { ozel: b64u(await crypto.subtle.exportKey('pkcs8', cift.privateKey)), acik: b64u(await crypto.subtle.exportKey('raw', cift.publicKey)) };
+  await env.CIHAZLAR.put(ANAHTAR_KAYDI, JSON.stringify(yeni));
+  return yeni;
+}
+
+async function belgeImzala(obj, ozel) {
+  const key = await crypto.subtle.importKey('pkcs8', unb64u(ozel), { name: 'Ed25519' }, false, ['sign']);
   const json = enc.encode(JSON.stringify(obj));
   return `${b64u(json)}.${b64u(await crypto.subtle.sign({ name: 'Ed25519' }, key, json))}`;
 }
@@ -72,7 +86,7 @@ export default {
     const h = cors(req, env), url = new URL(req.url);
     const yanit = (kod, body) => new Response(JSON.stringify(body), { status: kod, headers: h });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    if (req.method === 'GET' && url.pathname === '/durum') return yanit(200, { surum: SURUM });
+    if (req.method === 'GET' && url.pathname === '/durum') return yanit(200, { surum: SURUM, belgeAnahtari: (await belgeAnahtari(env, true)).acik });
     if (req.method !== 'POST' || !['/etkinlestir', '/birak'].includes(url.pathname)) return yanit(404, { hata: 'Bilinmeyen istek.' });
 
     let g;
@@ -90,6 +104,8 @@ export default {
       return yanit(200, { tamam: true });
     }
 
+    const imza = await belgeAnahtari(env);
+    if (!imza) return yanit(503, { hata: 'Lisans sunucusunun kurulumu tamamlanmamış. 4D1A ile iletişime geçin.' });
     const sinir = Math.max(1, Number(d.cihaz) || VARSAYILAN_CIHAZ);
     const ad = String(g.ad || '').slice(0, 60);
     if (i >= 0) { kayit.cihazlar[i].son = gun(now); if (ad) kayit.cihazlar[i].ad = ad; }
@@ -101,7 +117,7 @@ export default {
     }
     await env.CIHAZLAR.put(anahtar, JSON.stringify(kayit));
     const son = new Date(now.getTime() + GECERLILIK_GUN * 864e5);
-    const belge = await belgeImzala({ t: '4d1a-optik-etkin', v: 1, no: d.no, cihaz, verildi: now.toISOString(), gecerli: gun(son < new Date(d.bitis) ? son : new Date(d.bitis)) }, env);
+    const belge = await belgeImzala({ t: '4d1a-optik-etkin', v: 1, no: d.no, cihaz, verildi: now.toISOString(), gecerli: gun(son < new Date(d.bitis) ? son : new Date(d.bitis)) }, imza.ozel);
     return yanit(200, { belge, kullanilan: kayit.cihazlar.length, sinir });
   },
 };

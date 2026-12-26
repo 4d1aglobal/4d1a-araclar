@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
 import { resolve } from 'node:path';
 import { trackExternalRequests } from './helpers';
 import type { Page, BrowserContext } from '@playwright/test';
@@ -288,5 +288,29 @@ test.describe('Optik okuma kurum lisansı', () => {
     await upload(b, lic({ no: 'L-IPTAL', kurum: 'İptal', ogrenci: 10, baslangic: iso(earlier), bitis: iso(later) }));
     await expect(b.locator('#ku-lic')).toContainText('iptal edilmiş');
     await ctxA.close(); await ctxB.close();
+  });
+
+  test('lisans sunucusu: imza anahtarını kurulumda bir kez üretir, özel kısmı göstermez; kurulmadan belge vermez', async () => {
+    const mod: any = await import('../lisans-sunucu/src/index.js');
+    const worker = mod.default && mod.default.fetch ? mod.default : mod.default.default;
+    const kv = new Map<string, string>();
+    const env = {
+      CIHAZLAR: { get: async (k: string, t?: string) => (kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)!) : kv.get(k)) : null), put: async (k: string, v: string) => { kv.set(k, v); } },
+      LISANS_ACIK_ANAHTARLAR: PUB, IZINLI_KAYNAKLAR: 'https://araclar.4d1a.com,app://optik',
+    };
+    const activate = () => worker.fetch(new Request('https://x.test/etkinlestir', { method: 'POST', headers: { Origin: 'app://optik' }, body: JSON.stringify({ lisans: lic({ no: 'L-9', kurum: 'K', ogrenci: 10, baslangic: iso(earlier), bitis: iso(later) }), cihaz: 'A'.repeat(24) }) }), env);
+    expect((await activate()).status).toBe(503);
+    expect(kv.size).toBe(0);
+    const durum = async () => (await worker.fetch(new Request('https://x.test/durum'), env)).json();
+    const first = await durum(), second = await durum();
+    expect(first.belgeAnahtari).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(second).toEqual(first);
+    expect(Object.keys(first).sort()).toEqual(['belgeAnahtari', 'surum']);
+    const r = await activate();
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Access-Control-Allow-Origin')).toBe('app://optik');
+    const [body, sig] = (await r.json()).belge.split('.');
+    const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: first.belgeAnahtari }, format: 'jwk' });
+    expect(verify(null, Buffer.from(body, 'base64url'), key, Buffer.from(sig, 'base64url'))).toBe(true);
   });
 });

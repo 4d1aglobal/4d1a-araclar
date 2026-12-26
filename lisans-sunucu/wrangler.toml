@@ -1,9 +1,10 @@
 # 4D1A Optik Okuma lisans sunucusu — Cloudflare Worker
+# Adres: https://optik-lisans.<hesap>.workers.dev (4d1a.com'un DNS'i Cloudflare'de olmadığı için özel alan adı bağlanamıyor).
 name = "optik-lisans"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-workers_dev = false
-routes = [{ pattern = "lisans.4d1a.com", custom_domain = true }]
+workers_dev = true
+preview_urls = false
 
 [vars]
 IZINLI_KAYNAKLAR = "https://araclar.4d1a.com,app://optik"
@@ -11,9 +12,6 @@ IZINLI_KAYNAKLAR = "https://araclar.4d1a.com,app://optik"
 LISANS_ACIK_ANAHTARLAR = ""
 IPTAL = ""
 
-# Kurulumda `npx wrangler kv namespace create CIHAZLAR` çıktısındaki id buraya yazılır.
+# id yazılmaz: ilk dağıtımda Cloudflare depoyu kendisi oluşturur.
 [[kv_namespaces]]
 binding = "CIHAZLAR"
-id = "KURULUMDA_DOLDURULACAK"
-
-# Gizli değer (depoya yazılmaz): npx wrangler secret put JETON_OZEL_ANAHTAR
