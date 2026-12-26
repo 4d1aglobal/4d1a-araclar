@@ -1,0 +1,51 @@
+name: Masaüstü güncellemesini dağıt
+
+# Bu depodaki taslak masaüstü sürümü elle yayımlanınca kurulum dosyalarını herkese açık 4d1a-indir deposuna koyar:
+# hem kendi sürüm numarasıyla hem de sabit "masaustu-guncel" adresine. Kurulu programlar güncellemeyi oradan alır.
+# Kaynak kod oraya gitmez. Geri almak için: bu işi Actions'tan, önceki sürümün etiketini seçerek elle çalıştırın.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masaustu-yayimla
+  cancel-in-progress: false
+
+jobs:
+  dagit:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'masaustu-v')
+    runs-on: ubuntu-latest
+    environment: masaustu-surum
+    env:
+      KAYNAK: ${{ github.repository }}
+      HEDEF: 4d1aglobal/4d1a-indir
+      ETIKET: ${{ github.ref_name }}
+      KANAL: masaustu-guncel
+    steps:
+      - name: Sürümü denetle ve indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh release view "$ETIKET" -R "$KAYNAK" --json isDraft --jq .isDraft)" = "false" ] || { echo "::error::$ETIKET henüz yayımlanmamış."; exit 1; }
+          mkdir dosyalar && gh release download "$ETIKET" -R "$KAYNAK" --dir dosyalar
+          ls -l dosyalar
+          test -f dosyalar/latest.yml && test -f dosyalar/latest-mac.yml && test -f dosyalar/surum.json
+      - name: Açık depoya koy
+        env:
+          # 4d1a-indir deposuna yazabilen, yalnızca o depoya açık erişim anahtarı
+          GH_TOKEN: ${{ secrets.INDIR_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::INDIR_TOKEN tanımlı değil (docs/MASAUSTU-SURUM.md)."; exit 1; }
+          if ! gh release view "$ETIKET" -R "$HEDEF" >/dev/null 2>&1; then
+            gh release create "$ETIKET" dosyalar/* -R "$HEDEF" --latest --title "4D1A Optik Okuma ${ETIKET#masaustu-v}" \
+              --notes "Windows ve Mac kurulum dosyaları."
+          fi
+          gh release view "$KANAL" -R "$HEDEF" >/dev/null 2>&1 || gh release create "$KANAL" -R "$HEDEF" --latest=false \
+            --title "4D1A Optik Okuma: güncelleme adresi" --notes "Kurulu programlar güncellemeyi buradan alır. Silmeyin."
+          # Önce paketler, en son sürüm bilgisi: yarıda kalırsa programlar eksik dosyaya yönlenmez.
+          find dosyalar -type f ! -name 'latest*.yml' ! -name surum.json -print0 | xargs -0 gh release upload "$KANAL" -R "$HEDEF" --clobber
+          gh release upload "$KANAL" dosyalar/latest*.yml dosyalar/surum.json -R "$HEDEF" --clobber

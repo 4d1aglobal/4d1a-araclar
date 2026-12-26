@@ -128,7 +128,7 @@ test.describe('Optik Okuma sonuç ekranları ve çıktılar', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     // gelişim grafiği küçültülmez: çizim genişliği kutununkiyle aynıdır
     await page.locator('#tab-analiz').click(); await pick(page, '#an-exam', 'Deneme'); await page.locator('#an-student').selectOption('101');
-    const g = await page.locator('.kp-chart').evaluate((s: SVGSVGElement) => [s.viewBox.baseVal.width, s.getBoundingClientRect().width]);
+    const g = await page.locator('#an-progress .gl-chart svg').first().evaluate((s: SVGSVGElement) => [s.viewBox.baseVal.width, s.getBoundingClientRect().width]);
     expect(Math.abs(g[0] - g[1])).toBeLessThan(3);
   });
 });

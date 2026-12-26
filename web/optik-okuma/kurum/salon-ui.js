@@ -21,8 +21,10 @@ const booksOf = (ex) => (ex && ex.booklet ? (ex.books === 4 ? 'ABCD' : 'AB') : '
 let exams = [], students = [];
 const exam = () => exams.find((e) => String(e.id) === $('sl-exam').value);
 
+let yukTur = 0, cizTur = 0; // eşzamanlı iki yüklemeden ya da çizimden yalnızca sonuncusu yazar
 async function load() {
-  [exams, students] = await Promise.all([DB.all('sinav'), DB.all('ogrenci')]);
+  const tur = ++yukTur, son = await Promise.all([DB.all('sinav'), DB.all('ogrenci')]); if (tur !== yukTur) return;
+  [exams, students] = son;
   exams.sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')) || b.id - a.id);
   const sel = $('sl-exam'), keep = sel.value; sel.textContent = '';
   if (!exams.length) sel.append(new Option('Önce "Sınavlar" sekmesinde sınav oluşturun', ''));
@@ -50,18 +52,14 @@ function hallsInfo() {
   $('sl-halls-info').textContent = [halls.length ? `${halls.length} salon, ${cap} kişilik; yerleştirilecek öğrenci: ${n}.` : '', cap && cap < n ? `Kapasite ${n - cap} kişi eksik.` : '', ...errors].filter(Boolean).join(' ');
 }
 
-let cizim = 0;
 async function render() {
-  const benim = ++cizim, ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
+  const tur = ++cizTur, ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
   const plan = ex && ex.salon;
   $('sl-xlsx').disabled = $('sl-forms').disabled = !plan;
   $('sl-tablewrap').hidden = $('sl-seats').hidden = !plan; $('sl-place').textContent = plan ? 'Yeniden yerleştir' : 'Yerleştir ve kaydet';
   if (!plan) { $('sl-info').textContent = !ex ? '' : !students.length ? 'Önce Öğrenciler sekmesinden öğrenci listesini alın.' : 'Bu sınav için henüz yerleşim yok. Salonları yazıp yerleştirin; listeler ve salon sıralı formlar o zaman açılır.'; return; }
   renderSeats(ex);
-  const rows = await DB.byExam(ex.id);
-  // iki çizim iç içe girerse (sekme açılırken sınav da değişirse) satırlar iki kez yazılmasın
-  if (benim !== cizim) return;
-  const sum = hallSummary(plan), byNo = new Map(students.map((s) => [String(s.no), s]));
+  const sum = hallSummary(plan), rows = await DB.byExam(ex.id), byNo = new Map(students.map((s) => [String(s.no), s])); if (tur !== cizTur) return;
   const chk = rows.length ? distributionCheck(plan, rows, byNo) : null;
   const teslim = plan.teslim || [], rec = reconcile(plan.salonlar, teslim, chk ? chk.salonlar.map((x) => x.okunan) : []);
   sum.forEach((h, i) => {
@@ -121,8 +119,7 @@ async function saveTeslim(i, v) {
   fresh.salon = { ...fresh.salon, teslim: t };
   await DB.put('sinav', fresh);
   window.dispatchEvent(new CustomEvent('kp-reload'));
-  const k = exams.findIndex((e) => e.id === ex.id); if (k >= 0) exams[k] = fresh;
-  await render();
+  await load(); // sürmekte olan eski yükleme bu kaydı ezmesin
 }
 
 /** Yerleşimin ekrandaki listesi: Excel indirmeden kimin nerede oturduğu görülür. */

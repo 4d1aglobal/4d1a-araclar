@@ -1,0 +1,25 @@
+/* Kurum yazılımına dosya düzeni tablosu ve öğrenci listesi eşleme penceresi. Renkler ba.css değişkenlerinden gelir. */
+.ak-table { max-width: 760px; }
+.ak-table select { width: 100%; min-width: 190px; max-width: 320px; }
+.ak-table input { width: 5.5em; }
+.ak-table input.ak-text { width: 12em; }
+.ak-table select, .ak-table input { font: inherit; min-height: 40px; padding: 4px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); }
+.ak-table .ak-act { white-space: nowrap; }
+.ak-table .ak-act button { min-width: 36px; min-height: 36px; }
+.ak-pre-bad { color: var(--ba-danger); }
+.kp-dialog.ak-dialog { max-width: 760px; max-height: calc(100vh - 2rem); overflow: auto; background: var(--ba-surface); color: var(--ba-text); }
+.ak-dialog .kp-bar .ba-field { flex: 1 1 200px; }
+.ak-dialog textarea { width: 100%; }
+#rs-fixed-box .kp-bar .ba-field { flex: 1 1 210px; }
+#rs-layout, #ak-ad, #im-def, #im-ad { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); }
+#rs-layout, #im-def { font-family: var(--ba-mono); max-width: 760px; display: block; }
+#ak-ad, #im-ad { min-height: 44px; }
+/* telefonda alan adı üstte, genişlik ve düğmeler altında: tablo yana kaymaz */
+@media (max-width: 560px) {
+  .ak-table thead { display: none; }
+  .ba-tool .kp-tablewrap > .ak-table, .ak-table tbody { display: block; }
+  .ak-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--ba-border); }
+  .ak-table td { border: 0; padding: 0; }
+  .ak-table td:first-child { flex: 1 0 100%; }
+  .ak-table select { max-width: none; }
+}

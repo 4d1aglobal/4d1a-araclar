@@ -35,6 +35,7 @@ test.describe('Optik Okuma kurum paneli ilk kullanım', () => {
     await page.locator('#rd-drop input[type=file]').setInputFiles({ name: 'ornek.pdf', mimeType: 'application/pdf', buffer: readFileSync((await dl.path())!) });
     await expect(page.locator('#rd-rows tr')).toHaveCount(4, { timeout: 40_000 });
     await expect(page.locator('#rd-rows tr').first()).toContainText('Ada Yılmaz');
+    expect(await page.evaluate(() => localStorage.getItem('optik-deneme'))).toBeNull(); // örnek kâğıtlar deneme hakkından düşmez
     // hazır örnek sonuçların yerine geçer; ilk deneme "numara çakışması" uyarısıyla karşılaşmaz
     await expect(page.locator('#kp-status')).toContainText('4 sayfa okundu ve "Örnek Deneme" sınavına kaydedildi');
     // silme iki basış ister ve yalnızca örnekleri siler

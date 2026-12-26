@@ -1,6 +1,6 @@
 // Yalnızca 127.0.0.1'de dinleyen küçük HTTP sunucusu. Üç katmanlı koruma:
 //  1) Host başlığı yalnızca 127.0.0.1:47115 / localhost:47115 olabilir (DNS rebinding koruması).
-//  2) Origin yalnızca https://araclar.4d1a.com (geliştirici modunda ayrıca localhost).
+//  2) Origin yalnızca https://araclar.4d1a.com ve kurulu programın sayfası app://optik (geliştirici modunda ayrıca localhost).
 //  3) Eşleştirme: bir sayfa ilk kez bağlandığında köprü kullanıcıya sorar; izin verilirse o sayfaya bir anahtar
 //     verilir ve sonraki her istek X-Kopru-Anahtar başlığıyla gelir.
 //   GET    /durum            → {"surum":"…","eslesik":true,"cihazlar":[{"id":"…","ad":"…","yol":"twain|wia"}]}
@@ -30,6 +30,8 @@ namespace Kopru
 
         private readonly Eslesme eslesme;
         private static readonly Regex YayinKaynagi = new Regex(@"^https://araclar\.4d1a\.com$", RegexOptions.IgnoreCase);
+        // Kurulu 4D1A Optik Okuma programının sayfa adresi; internetteki bir sayfa bu adresi taşıyamaz.
+        public const string ProgramKaynagi = "app://optik";
         private static readonly Regex YerelKaynak = new Regex(@"^http://(localhost|127\.0\.0\.1)(:\d+)?$", RegexOptions.IgnoreCase);
         private readonly Regex izinliHost;
 
@@ -41,7 +43,7 @@ namespace Kopru
 
         private bool KaynakIzinli(string kaynak)
         {
-            return YayinKaynagi.IsMatch(kaynak) || (Ayarlar.GelistiriciModu && YerelKaynak.IsMatch(kaynak));
+            return YayinKaynagi.IsMatch(kaynak) || kaynak == ProgramKaynagi || (Ayarlar.GelistiriciModu && YerelKaynak.IsMatch(kaynak));
         }
 
         public void Baslat()

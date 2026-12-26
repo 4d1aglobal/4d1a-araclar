@@ -38,8 +38,9 @@ export function reportData({ kurum, exam, row, avgSube, avgKurum, progress, weak
   };
 }
 
-/** Veli bağlantısı: karne sayfası + # içinde veri. */
-export function parentLink(data) { return new URL('../karne/', import.meta.url).href + '#' + encodeReport(data); }
+/** Veli bağlantısı: karne sayfası + # içinde veri. Kurulu programda sayfanın adresi (app://) velide açılmayacağı için sitedeki karne sayfası verilir. */
+const KARNE = /^https?:/.test(import.meta.url) ? new URL('../karne/', import.meta.url).href : 'https://araclar.4d1a.com/optik-okuma/karne/';
+export function parentLink(data) { return KARNE + '#' + encodeReport(data); }
 
 /** Puan türü adı ("LGS puanı (yaklaşık)") kısa kutu başlığına ve açıklama notuna ayrılır. */
 export function scoreLabel(p) {
