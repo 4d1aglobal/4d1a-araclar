@@ -769,7 +769,7 @@ $('rd-only').addEventListener('change', renderRead);
 function renderWrongExam() {
   const box = $('rd-wrong'), list = lastTur().filter((s) => s.ok && !s.silindi), bad = list.filter((s) => s.sinavUyari), ex = list[0] && examOf(list[0]);
   box.hidden = !ex || bad.length < 3 || bad.length * 2 < list.length; if (box.hidden) return;
-  const s = bad[0], fit = exams.filter((x) => x.id !== ex.id && !x.formId && (s.qr && s.qr.exam ? s.qr.exam === O.examCode(x.ad, x.tarih) : x.n === s.n && x.choices === s.choices));
+  const s = bad[0], fit = exams.filter((x) => x.id !== ex.id && !x.formId && (s.qr && s.qr.exam ? kodUyar(x, s.qr.exam) : x.n === s.n && x.choices === s.choices));
   $('rd-wrong-text').textContent = `Son okumadaki ${list.length} kâğıdın ${bad.length === list.length ? 'tamamı' : `${bad.length} tanesi`} "${ex.ad}" sınavına uymuyor (${s.sinavUyari === 'baska' ? 'form başka bir sınav için basılmış' : `kâğıt ${s.n}, sınav ${ex.n} soruluk`}). Yanlış sınav seçilmiş olabilir.${fit.length ? '' : ' Bu okumayı silip doğru sınavı seçin ve kâğıtları yeniden okutun.'}`;
   const bt = $('rd-wrong-acts'), key = `${fit.map((x) => x.id)}|${busy}`; if (bt.dataset.key === key) return;
   bt.dataset.key = key; bt.textContent = '';
@@ -910,6 +910,8 @@ function fillIdList(q) {
   list.value = tek ? tek.no : ''; if (!tek) list.selectedIndex = -1;
 }
 let rvTok = 0;
+// çift tıklamanın ikincisi (detail 2) ekrana o anda gelen sıradaki kâğıdı görülmeden karara bağlamasın
+$('rd-rv-buttons').addEventListener('click', (e) => { if (e.detail > 1) { e.stopPropagation(); e.preventDefault(); } }, true);
 async function showReview() {
   const tok = ++rvTok; // beklerken yeni karar verildiyse eski ekran yeninin üzerine çizilmez
   const it = queue()[0], bt = $('rd-rv-buttons'); bt.textContent = '';
@@ -1012,7 +1014,7 @@ $('rd-rv-search').addEventListener('input', () => fillIdList($('rd-rv-search').v
 $('rd-rv-search').addEventListener('keydown', (e) => {
   const L = $('rd-rv-list');
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); if (L.length) L.selectedIndex = Math.max(0, Math.min(L.length - 1, L.selectedIndex + (e.key === 'ArrowDown' ? 1 : -1))); }
-  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); decideId(L.value); }
+  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) decideId(L.value); }
 });
 $('rd-rv-list').addEventListener('dblclick', () => decideId($('rd-rv-list').value));
 $('rd-review-panel').addEventListener('keydown', (e) => {
@@ -1020,6 +1022,7 @@ $('rd-review-panel').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeReview(); e.preventDefault(); return; }
   // öğrenci arama kutusunda ve listede harfler aramaya gider
   if (e.target.closest && e.target.closest('#rd-rv-id')) return;
+  if (e.repeat && e.key !== 'Tab') { e.preventDefault(); return; } // basılı tutulan tuş tek basış sayılır
   if (e.key === 'Enter' && e.target !== $('rd-review-panel')) return;
   const it = queue()[0], k = e.key.toUpperCase(), li = O.LET.indexOf(k), s = it && session.find((x) => x.id === it.id);
   if (e.key === 'ArrowLeft' || e.key === 'Backspace') undo();
