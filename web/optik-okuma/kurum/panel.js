@@ -660,7 +660,9 @@ async function addCanvas(c, label, examId, tur = null) {
   if (s.ok && ex && ex.anket && s.resultId == null) { s.no = nextAnonNo(await DB.byExam(ex.id)); s.anon = true; }
   session.push(s);
   if (s.ok) await saveSheet(s);
-  if (s.ok && !s.dup) E.countSheets(); // yeniden okunan aynı kâğıt deneme hakkından düşmez
+  // yeniden okunan aynı kâğıt ve örnek kurumun hazır kâğıtları deneme hakkından düşmez
+  const ornekKagit = ex && ex.ornek && students.some((x) => x.ornek && x.no === s.no);
+  if (s.ok && !s.dup && !ornekKagit) E.countSheets();
   renderRead();
   return s;
 }
