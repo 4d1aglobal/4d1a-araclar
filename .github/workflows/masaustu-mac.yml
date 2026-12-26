@@ -14,9 +14,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # İki işlemci için paket tek Apple makinesinde çıkar: Mac makineleri az bulunuyor.
+  # Her makine iki işlemcinin paketini de üretir. GitHub Mac makinesi bulmakta zorlanıyor: hangisi önce gelirse paket ondan alınır.
   derle:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-26, macos-15-intel]
+    name: Derle ve dene (${{ matrix.makine }})
+    runs-on: ${{ matrix.makine }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,30 +42,27 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
-          name: 4D1A-Optik-Okuma-mac-arm64
+          name: 4D1A-Optik-Okuma-mac-arm64-${{ matrix.makine }}
           path: desktop/dist/*-arm64.dmg
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: 4D1A-Optik-Okuma-mac-x64
+          name: 4D1A-Optik-Okuma-mac-x64-${{ matrix.makine }}
           path: desktop/dist/*-x64.dmg
           if-no-files-found: error
       - run: npm ci --ignore-scripts
+      # Apple işlemcili paket Intel makinede açılamaz
       - name: Apple işlemcili paketi kur ve dene
+        if: runner.arch == 'ARM64'
         run: bash desktop/mac/kur-dene.sh arm64
-      - name: Intel paketini kur ve dene (Rosetta)
+      - name: Intel paketini kur ve dene (Apple makinesinde Rosetta ile)
         if: always()
         run: bash desktop/mac/kur-dene.sh x64
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mac-deneme
+          name: mac-deneme-${{ matrix.makine }}
           path: |
             deneme-ciktisi/
             deneme-cikti/
           if-no-files-found: ignore
-  # Gerçek Intel makinesi; bulunamazsa paketler yine çıkmış olur.
-  dene-intel:
-    needs: derle
-    uses: ./.github/workflows/kurulum-denemesi.yml
-    with: { makine: macos-15-intel, yapit: 4D1A-Optik-Okuma-mac-x64, desen: '*x64.dmg' }
