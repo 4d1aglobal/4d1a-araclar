@@ -80,6 +80,7 @@ function makale(m) {
   let g = m.govde, no = 0;
   // yayında olmayan kardeş yazıya bağlantı verilmez; metin düz kalır
   g = g.replace(/<a\b[^>]*href="\.\.\/([a-z0-9-]+)\/?(#[^"]*)?"[^>]*>([\s\S]*?)<\/a>/g, (t, s, d, metin) => (var_.has(s) ? `<a href="../${s}/${d || ''}">${metin}</a>` : metin));
+  g = g.replace(/(?:<details[^>]*>[\s\S]*?<\/details>\s*)+/g, (t) => `<div class="ba-faq">\n${t.trim()}\n</div>\n`);
   const basliklar = [];
   g = g.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (t, oz, ic) => {
     const ad = duz(ic); if (/^kısa cevap$/i.test(ad)) return t;

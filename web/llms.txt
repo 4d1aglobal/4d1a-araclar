@@ -7,6 +7,12 @@
 Optik form, cevap kâğıdı, sınav okuma ve sonuç değerlendirme üzerine Türkçe makaleler.
 
 - [Optik Okuma Bilgi Bankası](https://araclar.4d1a.com/optik-okuma/bilgi/): Optik okuma nasıl çalışır, optik form nasıl hazırlanır, hangi tarayıcı seçilir, net nasıl hesaplanır? Dershane, kurs ve okullar için sade rehberler.
+- [Optik form fotokopiyle çoğaltılır mı?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-form-fotokopiyle-cogaltma/): Tarayıcıyla okunan optik form %100 ölçekle ve ilk baskıdan fotokopiyle çoğaltılabilir; cihaz formu ve kişiye özel form çoğaltılmaz. Hatalar ve çözümleri.
+- [Optik form hangi kâğıda, nasıl basılır?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-form-nasil-basilir/): Tarayıcıyla okunacak optik form düz beyaz A4'e, 80 g/m² kâğıda ve %100 ölçekle basılabilir. Cihaz formunda gramajı üretici belirler. Kâğıt ve yazıcı ayarları.
+- [Optik form nasıl hazırlanır?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-form-nasil-hazirlanir/): Optik form; hizalama işaretleri, öğrenci numarası, kitapçık türü ve cevap yuvarlaklarının A4'e sabit ölçüyle yerleştirilmesiyle hazırlanır. Ölçüler ve adımlar.
+- [Optik okuma nasıl çalışır?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-nasil-calisir/): Optik okuma, taranan formda köşeleri bulur, sayfayı düzeltir, her yuvarlağın koyuluğunu ölçer ve dolu olanı cevap anahtarıyla karşılaştırır. Adım adım anlatım.
+- [Optik okuma nedir?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-okuma-nedir/): Optik okuma, kâğıttaki belirli yerlere konan işaretlerin tarayıcı ya da okuyucuyla algılanıp veriye çevrilmesidir. Parçaları, türleri ve OCR'den farkı.
+- [Optik okumayı kimler kullanır, hangi işlerde işe yarar?](https://araclar.4d1a.com/optik-okuma/bilgi/optik-okumayi-kimler-kullanir/): Optik okumayı okullar, dershaneler, kurslar, üniversiteler, sınav merkezleri ve anket yapan kurumlar kullanır. Hangi işte uygun olduğunu örneklerle görün.
 
 ## Sitenin öteki bölümleri
 
