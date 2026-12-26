@@ -119,8 +119,7 @@ async function saveTeslim(i, v) {
   fresh.salon = { ...fresh.salon, teslim: t };
   await DB.put('sinav', fresh);
   window.dispatchEvent(new CustomEvent('kp-reload'));
-  const k = exams.findIndex((e) => e.id === ex.id); if (k >= 0) exams[k] = fresh;
-  await render();
+  await load(); // sürmekte olan eski yükleme bu kaydı ezmesin
 }
 
 /** Yerleşimin ekrandaki listesi: Excel indirmeden kimin nerede oturduğu görülür. */
