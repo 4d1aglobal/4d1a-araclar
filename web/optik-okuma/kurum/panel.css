@@ -1,10 +1,19 @@
 /* Kurum paneli: sekmeler, tablolar, kartlar. Renkler ba.css token'larından gelir. */
 /* Ortak giriş alanları: ba.css yalnızca type="text|number" ve select'i biçimlendirir; type'sız, tarih, arama ve çok satırlı alanlar da aynı görünsün. */
-.kp .ba-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .kp .ba-field textarea, .kp .kp-table td input:not([type]), .kp .kp-table td .kp-num {
+.kp .ba-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .kp-dialog .ba-field input, .kp .ba-field textarea, .kp .kp-table td input:not([type]), .kp .kp-table td .kp-num {
   width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text);
   background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm);
 }
+/* aynı satırdaki kutu, liste ve tarih alanı aynı yükseklikte olsun ki etiketler hizalansın */
+.kp :is(.kp-bar, .kp-grid) .ba-field :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) { height: 46px; }
+.kp #ex-score { min-width: 230px; }
 .kp .ba-field textarea { display: block; line-height: 1.5; resize: vertical; }
+.kp-bar + .kp-tablewrap { margin-top: 12px; }
+.kp-warnlist .is-info { color: var(--ba-text-muted); }
+/* hata açıkken iki kutu üst üste binmesin: üstte hata kalır */
+#kp-error.is-active ~ #kp-status.is-new:not(:empty) { position: static; }
+/* sekme çubuğu üstte sabit: açılan form onun altında kalmasın */
+#ex-form, #fm-editor { scroll-margin-top: 76px; }
 .kp .ba-field textarea.kp-mono { font-family: var(--ba-mono); letter-spacing: .06em; }
 .kp .ba-field input::placeholder, .kp .ba-field textarea::placeholder { color: var(--ba-text-muted); opacity: 1; font-style: italic; }
 .kp .ba-field textarea:focus { border-color: var(--ba-primary); outline-offset: 0; }
@@ -155,7 +164,9 @@
 /* parola penceresi (yedek ve arşiv) */
 .kp-dialog { border: 1px solid var(--ba-border, #d0d5dd); border-radius: 12px; padding: 1.2rem 1.4rem; max-width: 26rem; background: var(--ba-surface); color: var(--ba-text); width: calc(100% - 2rem); }
 .kp-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
-.kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
+.kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; font-size: .95rem; font-weight: 600; }
+.kp-dialog .ba-field input { font-weight: 400; }
+.kp-dialog .kp-low:empty { display: none; }
 .kp-dialog .kp-low { color: var(--ba-danger); font-weight: 600; min-height: 1.2em; }
 /* alan genişlikleri ve sınav formu */
 .kp-grid .kp-mid { flex-basis: 200px; }

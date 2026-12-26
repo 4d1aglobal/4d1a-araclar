@@ -116,7 +116,7 @@
             <div class="ba-field kp-wide"><label for="ex-tpl">Şablon</label><select id="ex-tpl"></select></div>
             <div class="ba-field kp-grow"><label for="ex-ad">Sınav adı</label><input id="ex-ad" maxlength="40" required placeholder="TYT Deneme 3"></div>
             <div class="ba-field"><label for="ex-tarih">Tarih</label><input id="ex-tarih" type="date"></div>
-            <div class="ba-field kp-wide"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (bu panelden basılan)</option></select></div>
+            <div class="ba-field kp-wide"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (panelden basılan)</option></select></div>
             <div class="ba-field"><label for="ex-n">Soru sayısı</label><input id="ex-n" type="number" min="5" max="120" value="40" inputmode="numeric"></div>
             <div class="ba-field"><label for="ex-choices">Şık</label><select id="ex-choices"><option value="4">4 (A–D)</option><option value="5" selected>5 (A–E)</option></select></div>
             <div class="ba-field kp-mid"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
@@ -126,8 +126,8 @@
             <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> Kitapçık türü kullanılacak</label></div>
             <div class="ba-field" id="ex-books-field" hidden><label for="ex-books">Kitapçık sayısı</label><select id="ex-books"><option value="2">A ve B</option><option value="4">A, B, C ve D</option></select></div>
           </div>
-          <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false"></textarea><div class="hint" id="ex-sections-info"></div></div>
-          <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyA-info"></div></div>
+          <div class="ba-field"><label for="ex-sections">Dersler (her satıra "Ders baş-son")</label><textarea id="ex-sections" rows="4" spellcheck="false" placeholder="Türkçe 1-20&#10;Matematik 21-40"></textarea><div class="hint" id="ex-sections-info"></div></div>
+          <div class="ba-field"><label for="ex-keyA" id="ex-keyA-label">Cevap anahtarı</label><textarea id="ex-keyA" rows="2" spellcheck="false" class="kp-mono" placeholder="ABCDE… ya da 1-A 2-B 3-C"></textarea><div class="hint" id="ex-keyA-info"></div></div>
           <div class="ba-field" id="ex-keyB-field" hidden><label for="ex-keyB">B kitapçığı anahtarı</label><textarea id="ex-keyB" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyB-info"></div></div>
           <div class="ba-field" id="ex-keyC-field" hidden><label for="ex-keyC">C kitapçığı anahtarı</label><textarea id="ex-keyC" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyC-info"></div></div>
           <div class="ba-field" id="ex-keyD-field" hidden><label for="ex-keyD">D kitapçığı anahtarı</label><textarea id="ex-keyD" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyD-info"></div></div>
