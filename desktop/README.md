@@ -28,3 +28,8 @@ tek istisna lisans sunucusudur (yalnızca lisans kodu ve rastgele bilgisayar kim
 
 Windows'ta `kopru/` programla birlikte gelir. `src/kopru.js` onu `--uygulama` ile başlatır ve oturumluk anahtarı stdin'den verir;
 program kapanınca köprü de kapanır.
+
+## Güncelleme ve sürüm
+
+Program ilk açılışta izin alırsa günde bir kez `github.com/4d1aglobal/4d1a-indir` adresine sürüm sorar; öğrenci verisi ya da bilgisayar
+kimliği gitmez. İzin yoksa bağlanmaz. Sürüm çıkarma, imza ve gizli değerler: `docs/MASAUSTU-SURUM.md`.
