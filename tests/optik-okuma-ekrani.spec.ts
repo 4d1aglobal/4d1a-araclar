@@ -142,6 +142,72 @@ test.describe('Optik Okuma kurum paneli: okuma ekranı', () => {
     const r = (await all(page))[0]; expect([r.kontrol, r.answers[5], r.answers[9]]).toEqual([0, 'B', 'D']);
   });
 
+  test('aynı dosya yeniden okutulunca elle yapılan numara, kitapçık ve cevap düzeltmesi korunur', async ({ page }) => {
+    await panel(page, [exam(1, 'Kitapçıklı', { booklet: true, keyB: KEY_B })]);
+    const [mert, egik, elif] = await sheets(page, [{ seed: 5, no: '102', booklet: 'A', dbl: 5 }, { seed: 5, no: '102', booklet: 'A', dbl: 5, rot: 0.6 }, { seed: 8, no: '102', booklet: 'A' }]);
+    await birak(page, [png('mert.png', mert)]);
+    await expect(page.locator('#rd-review')).toBeVisible({ timeout: 30_000 });
+    await page.locator('#rd-review').click();
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'E', exact: true }).click();
+    await expect(page.locator('#rd-rv-info')).toContainText('Kuyruk boş');
+    // Sonuçlar sekmesindeki "Düzelt" yerine kayıt aynı alanlarla değiştirilir
+    await page.evaluate(async () => {
+      const DB = await import('/optik-okuma/kurum/db.js'), [r] = await DB.all('sonuc');
+      await DB.put('sonuc', { ...r, no: '103', booklet: 'B', duzeltme: new Date().toISOString() });
+    });
+    await page.reload(); await page.locator('#tab-okuma').click();
+    // düzeltmeden sonra 102 numarasının asıl kâğıdı gelir; Mert'in dosyası yeniden bırakılınca onun üzerine yazılmaz
+    await birak(page, [png('elif.png', elif)]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await birak(page, [png('mert.png', mert)]);
+    await expect(page.locator('#rd-rows tr').nth(1)).toContainText('elle yapılan düzeltme korundu', { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').nth(1)).toContainText('Mert Şahin');
+    const kayit = async () => (await all(page)).map((r) => [r.no, r.booklet, r.kaynak, r.answers[5]]).sort();
+    const son = await kayit();
+    expect(son.map((r) => r.slice(0, 3))).toEqual([['102', 'A', 'elif.png'], ['103', 'B', 'mert.png']]);
+    expect(son[1][3]).toBe('E');
+    expect((await all(page)).find((r) => r.no === '103').duzeltme).toBeTruthy();
+    // aynı kâğıt tarayıcıdan bir kez daha geçince (görüntüsü farklı) yine Mert'in kaydı güncellenir
+    await birak(page, [png('egik.png', egik)]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.locator('#rd-rows tr').nth(2)).toContainText('elle yapılan düzeltme korundu');
+    expect((await kayit()).map((r) => r.slice(0, 3))).toEqual([['102', 'A', 'elif.png'], ['103', 'B', 'egik.png']]);
+    expect((await kayit())[1][3]).toBe('E');
+  });
+
+  test('aynı numarayı kodlamış tam puanlı iki kâğıt ayrı ayrı bırakılsa da ikincisi sorulur', async ({ page }) => {
+    // aynı cevapları taşıyan, görüntüsü farklı iki kâğıt; anahtar bu cevaplardan alınır
+    await page.goto('/optik-okuma/kurum/');
+    const { l, key } = await page.evaluate(async (k) => {
+      const F = await import('/optik-okuma/form.js'), s = [{}, { rot: 0.6 }].map((o) => F.sample(40, 5, k, 5, { no: '101', ...o }));
+      return { l: s.map((x: any) => x.canvas.toDataURL('image/png').split(',')[1]), key: s[0].truth.map((x: number) => 'ABCDE'[x] || 'A').join('') };
+    }, KEY);
+    const [a, b] = l.map((x) => Buffer.from(x, 'base64'));
+    await panel(page, [exam(1, 'Deneme', { keyA: key })]);
+    await birak(page, [png('a.png', a)]);
+    await expect(page.locator('#rd-rows tr')).toHaveCount(1, { timeout: 30_000 });
+    await birak(page, [png('b.png', b)]);
+    await expect(page.locator('#rd-rows tr').nth(1)).toContainText('Numara çakışması', { timeout: 30_000 });
+    expect((await all(page)).map((r) => [r.no, r.kaynak])).toEqual([['101', 'a.png']]);
+  });
+
+  test('basılı tutulan tuş ve çift tıklama yalnızca ekrandaki soruya karar verir', async ({ page }) => {
+    await panel(page, [exam(1, 'Deneme')]);
+    const [a] = await sheets(page, [{ seed: 4, no: '101', dbl: 5, faint: 9 }]);
+    await birak(page, [png('a.png', a)]);
+    await expect(page.locator('#rd-review')).toHaveText('Şüphelileri kontrol et (2)', { timeout: 30_000 });
+    await page.locator('#rd-review').click();
+    await expect(page.locator('#rd-rv-buttons').getByRole('button', { name: 'B', exact: true })).toBeEnabled();
+    await page.evaluate(() => { for (let i = 0; i < 6; i++) document.getElementById('rd-review-panel')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'B', repeat: i > 0, bubbles: true })); });
+    await expect(page.locator('#rd-rv-info')).toContainText('1 karar kaldı');
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'Geri al' }).click();
+    await expect(page.locator('#rd-rv-info')).toContainText('6. soru');
+    await page.waitForTimeout(500);
+    await page.locator('#rd-rv-buttons').getByRole('button', { name: 'C', exact: true }).dblclick();
+    await expect(page.locator('#rd-rv-info')).toContainText('1 karar kaldı');
+    await expect.poll(async () => (await all(page))[0].answers[5]).toBe('C');
+  });
+
   test('sınav yokken yönlendirir; başka sekmeye geçince kamera kapanır', async ({ page }) => {
     await panel(page, []);
     await expect(page.locator('#rd-noexam')).toBeVisible(); await expect(page.locator('#rd-drop')).toBeHidden();
