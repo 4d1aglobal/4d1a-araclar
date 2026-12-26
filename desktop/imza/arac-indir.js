@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = 'https://github.com/SSLcom/CodeSignTool/releases/download/v1.3.0/CodeSignTool-v1.3.0-windows.zip';
-const SHA256 = '';
+const SHA256 = 'e22094505decbe622afe5b0c27abc618ed2ba179bd94f3450490352399d5ef2a';
 
 (async () => {
   const dir = path.resolve(process.argv[2]);
