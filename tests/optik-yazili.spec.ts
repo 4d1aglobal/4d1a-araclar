@@ -37,6 +37,7 @@ test.describe('Optik Okuma yazılı sınav puanlama', () => {
     await page.locator('#tab-sinav').click(); await page.locator('#ex-new').click();
     await page.locator('#ex-ad').fill('Karma Yazılı'); await page.locator('#ex-n').fill('10'); await page.locator('#ex-penalty').selectOption('0');
     await page.locator('#ex-keyA').fill(KEY);
+    await page.locator('#ex-more-yazili summary').click();
     await page.locator('#ex-yazili').fill('1. soru: 20\n2. soru: 30');
     await expect(page.locator('#ex-yazili-info')).toContainText('2 açık uçlu soru, toplam 50 puan; test bölümü 50 puan, sınav 100 puan');
     await page.locator('#ex-form button[type=submit]').click();

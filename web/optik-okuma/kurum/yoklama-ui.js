@@ -16,6 +16,8 @@ const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 
 const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'yoklama';
 const dateTr = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('tr-TR') : '');
 const recName = (r) => `${dateTr(r.tarih)} · ${r.sinif || 'Bütün öğrenciler'}${r.ders ? ' · ' + r.ders : ''}`;
+// yerel gün (toISOString UTC verir; gece yarısından sonra bir önceki gün çıkar)
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 let students = [], recs = [], delArm = null;
 
 async function load() {
@@ -24,7 +26,7 @@ async function load() {
   const sel = $('yk-sinif'), keep = sel.value; sel.textContent = ''; sel.add(new Option('Bütün öğrenciler', ''));
   for (const c of [...new Set(students.map((s) => s.sinif).filter(Boolean))].sort(coll.compare)) sel.add(new Option(c, c));
   if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
-  if (!$('yk-tarih').value) $('yk-tarih').value = new Date().toISOString().slice(0, 10);
+  if (!$('yk-tarih').value) $('yk-tarih').value = today();
   const ks = $('yk-kayit'), kk = ks.value; ks.textContent = '';
   for (const r of recs) ks.add(new Option(`${recName(r)}${(r.okunan && r.okunan.length) || r.elle ? '' : ' (okunmadı)'}`, r.id));
   if ([...ks.options].some((o) => o.value === kk)) ks.value = kk;
@@ -51,12 +53,12 @@ export async function pageCanvas(rec, page, ppm = 300 / 25.4) {
 async function makeForm() {
   const sinif = $('yk-sinif').value, list = students.filter((s) => !sinif || s.sinif === sinif).sort((a, b) => coll.compare(a.sinif || '', b.sinif || '') || coll.compare(a.ad, b.ad));
   if (!list.length) { $('yk-info').textContent = 'Bu şubede öğrenci yok. Önce öğrenci listesini alın.'; return; }
-  const rec = { id: '', kod: newCode(), tur: 'yoklama', sinif, tarih: $('yk-tarih').value || new Date().toISOString().slice(0, 10), ders: $('yk-ders').value.trim().slice(0, 40), nos: list.map((s) => String(s.no)), durum: {}, okunan: [], olustu: new Date().toISOString() };
+  const rec = { id: '', kod: newCode(), tur: 'yoklama', sinif, tarih: $('yk-tarih').value || today(), ders: $('yk-ders').value.trim().slice(0, 40), nos: list.map((s) => String(s.no)), durum: {}, okunan: [], olustu: new Date().toISOString() };
   rec.id = `yoklama:${rec.kod}`;
   const pages = []; for (let p = 0; p < pageCount(rec); p++) pages.push(await pageCanvas(rec, p));
   await DB.put('ayar', rec);
   downloadBlob(await pagesPdf(pages, 0.9), `yoklama-${fileSafe(sinif || 'tum')}-${rec.tarih}.pdf`);
-  $('yk-info').textContent = `${list.length} öğrencilik yoklama formu hazırlandı (${pages.length} sayfa). Doldurulup tarandıktan sonra aşağıdan okutun.`;
+  $('yk-info').textContent = `${list.length} öğrencilik yoklama formu hazırlandı (${pages.length} sayfa). Doldurulup tarandıktan sonra "Taranan formları oku" ile okutun.`;
   await load(); $('yk-kayit').value = rec.id; renderRec();
 }
 

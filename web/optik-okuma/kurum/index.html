@@ -65,10 +65,11 @@
         <div class="kp-bar">
           <div class="ba-field"><label for="st-filter">Şube</label><select id="st-filter"><option value="">Tümü</option></select></div>
           <div class="ba-field kp-grow"><label for="st-search">Ara</label><input id="st-search" type="search" placeholder="Ad ya da numara"></div>
-          <div class="ba-actions"><label class="ba-btn" for="st-file">Excel / CSV'den al</label><input id="st-file" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"><button id="st-export" class="ba-btn" type="button">Listeyi indir</button></div>
+          <div class="ba-actions"><label class="ba-btn" for="st-file">Excel / CSV'den al</label><input id="st-file" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"><button id="st-sample" class="ba-btn" type="button">Boş liste örneği</button><button id="st-export" class="ba-btn" type="button">Listeyi indir</button></div>
         </div>
         <p id="st-import-info" class="kp-muted"></p>
-        <form id="st-form" class="kp-inline" autocomplete="off">
+        <form id="st-form" class="kp-inline" autocomplete="off" aria-labelledby="st-form-title">
+          <h2 class="kp-h3 kp-full" id="st-form-title">Yeni öğrenci</h2>
           <div class="ba-field"><label for="st-no">No</label><input id="st-no" inputmode="numeric" maxlength="6" required></div>
           <div class="ba-field kp-grow"><label for="st-ad">Ad soyad</label><input id="st-ad" maxlength="60" required></div>
           <div class="ba-field"><label for="st-sinif">Sınıf / şube</label><input id="st-sinif" maxlength="14" list="sinif-list"></div>
@@ -106,25 +107,20 @@
       </section>
 
       <section id="p-sinav" role="tabpanel" aria-labelledby="tab-sinav" hidden>
-        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Sınav</th><th>Tarih</th><th>Tür</th><th class="n">Soru</th><th class="n">Okunan</th><th><span class="visually-hidden">İşlem</span></th></tr></thead><tbody id="ex-rows"></tbody></table></div>
+        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Sınav</th><th>Tarih</th><th>Tür</th><th class="n">Soru</th><th class="n">Okunan</th><th>Cevap anahtarı</th><th><span class="visually-hidden">İşlem</span></th></tr></thead><tbody id="ex-rows"></tbody></table></div>
         <div class="ba-actions"><button id="ex-new" class="ba-btn ba-btn-primary" type="button">Yeni sınav</button></div>
         <form id="ex-form" class="kp-card" hidden autocomplete="off">
           <h2 class="kp-h" id="ex-form-title">Yeni sınav</h2>
           <div class="kp-grid">
-            <div class="ba-field"><label for="ex-tpl">Şablon</label><select id="ex-tpl"></select></div>
+            <div class="ba-field kp-wide"><label for="ex-tpl">Şablon</label><select id="ex-tpl"></select></div>
             <div class="ba-field kp-grow"><label for="ex-ad">Sınav adı</label><input id="ex-ad" maxlength="40" required placeholder="TYT Deneme 3"></div>
             <div class="ba-field"><label for="ex-tarih">Tarih</label><input id="ex-tarih" type="date"></div>
-            <div class="ba-field"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (bu panelden basılan)</option></select></div>
+            <div class="ba-field kp-wide"><label for="ex-formid">Cevap kâğıdı formu</label><select id="ex-formid"><option value="">4D1A formu (bu panelden basılan)</option></select></div>
             <div class="ba-field"><label for="ex-n">Soru sayısı</label><input id="ex-n" type="number" min="5" max="120" value="40" inputmode="numeric"></div>
             <div class="ba-field"><label for="ex-choices">Şık</label><select id="ex-choices"><option value="4">4 (A–D)</option><option value="5" selected>5 (A–E)</option></select></div>
-            <div class="ba-field"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
-            <div class="ba-field"><label for="ex-score">Puan türü</label><select id="ex-score"><option value="">Yok (yalnızca net)</option></select></div>
+            <div class="ba-field kp-mid"><label for="ex-penalty">Yanlışlar</label><select id="ex-penalty"><option value="0">Doğruyu götürmez</option><option value="3">3 yanlış 1 doğru</option><option value="4" selected>4 yanlış 1 doğru</option></select></div>
+            <div class="ba-field kp-mid"><label for="ex-score">Puan türü</label><select id="ex-score"><option value="">Yok (yalnızca net)</option></select></div>
           </div>
-          <div class="kp-bar">
-            <div class="ba-field"><label class="oo-check" for="ex-anket"><input id="ex-anket" type="checkbox"> Anket (anonim; numara okunmaz, cevap anahtarı yok)</label></div>
-            <div class="ba-field" id="ex-olcek-field" hidden><label for="ex-olcek">Ölçek (A en olumlu)</label><select id="ex-olcek"><option value="katilim">Katılıyorum – katılmıyorum</option><option value="memnuniyet">Memnunum – memnun değilim</option><option value="yeterlilik">Çok iyi – çok zayıf</option></select></div>
-          </div>
-          <div class="ba-field" id="ex-anket-field" hidden><label for="ex-anket-sorular">Anket soruları (her satıra bir soru; soru sayısı buna göre ayarlanır)</label><textarea id="ex-anket-sorular" rows="5"></textarea><div class="hint" id="ex-anket-info"></div></div>
           <div class="kp-bar">
             <div class="ba-field"><label class="oo-check" for="ex-booklet"><input id="ex-booklet" type="checkbox"> Kitapçık türü kullanılacak</label></div>
             <div class="ba-field" id="ex-books-field" hidden><label for="ex-books">Kitapçık sayısı</label><select id="ex-books"><option value="2">A ve B</option><option value="4">A, B, C ve D</option></select></div>
@@ -134,19 +130,34 @@
           <div class="ba-field" id="ex-keyB-field" hidden><label for="ex-keyB">B kitapçığı anahtarı</label><textarea id="ex-keyB" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyB-info"></div></div>
           <div class="ba-field" id="ex-keyC-field" hidden><label for="ex-keyC">C kitapçığı anahtarı</label><textarea id="ex-keyC" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyC-info"></div></div>
           <div class="ba-field" id="ex-keyD-field" hidden><label for="ex-keyD">D kitapçığı anahtarı</label><textarea id="ex-keyD" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-keyD-info"></div></div>
-          <div class="kp-bar">
-            <div class="ba-field kp-grow"><label for="ex-iptal">İptal edilen sorular (isteğe bağlı: "5, 12" ya da kitapçıklıysa "B: 7, 30")</label><textarea id="ex-iptal" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-iptal-info"></div></div>
-            <div class="ba-field"><label for="ex-iptal-kural">İptal edilen soru</label><select id="ex-iptal-kural"><option value="olcekle">Değerlendirme dışı; kalan soruların değeri yeniden hesaplanır (MEB ve ÖSYM uygulaması)</option><option value="">Değerlendirme dışı kalır, puan yeniden hesaplanmaz</option><option value="dogru">Herkese doğru sayılır (resmî uygulama değil)</option></select></div>
-          </div>
-          <div class="ba-field"><label for="ex-alt">Birden çok cevabın doğru kabul edildiği sorular (isteğe bağlı: "12=AC, 30=BD" ya da kitapçıklıysa "B: 7=AC")</label><textarea id="ex-alt" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-alt-info"></div></div>
           <div class="ba-actions"><label class="ba-btn" for="ex-keyfile">Anahtarı Excel / CSV'den al</label><input id="ex-keyfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
-          <div class="ba-field"><label for="ex-kazanim">Kazanımlar (isteğe bağlı: "1-5: T.8.1.1" ya da her satıra bir kod)</label><textarea id="ex-kazanim" rows="3" spellcheck="false"></textarea><div class="hint" id="ex-kazanim-info"></div></div>
-          <div class="ba-actions"><label class="ba-btn" for="ex-kazfile">Kazanımları Excel / CSV'den al</label><input id="ex-kazfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
+          <div id="ex-keygrid" class="kp-keygrid" hidden></div>
+          <h3 class="kp-h3">İsteğe bağlı ayarlar</h3>
+          <details class="kp-more" id="ex-more-iptal"><summary>İptal edilen ve birden çok doğrusu olan sorular <span class="kp-sum"></span></summary>
           <div class="kp-bar">
-            <div class="ba-field kp-grow"><label for="ex-yazili">Yazılı (açık uçlu) sorular (isteğe bağlı: her satıra "Soru adı: tam puan")</label><textarea id="ex-yazili" rows="2" spellcheck="false" placeholder="1. soru: 10&#10;2. soru: 10"></textarea><div class="hint" id="ex-yazili-info"></div></div>
+            <div class="ba-field kp-grow"><label for="ex-iptal">İptal edilen sorular ("5, 12" ya da kitapçıklıysa "B: 7, 30")</label><textarea id="ex-iptal" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-iptal-info"></div></div>
+            <div class="ba-field kp-wide"><label for="ex-iptal-kural">İptal edilen soru</label><select id="ex-iptal-kural"><option value="olcekle">Değerlendirme dışı; kalan soruların değeri yeniden hesaplanır (MEB ve ÖSYM uygulaması)</option><option value="">Değerlendirme dışı kalır, puan yeniden hesaplanmaz</option><option value="dogru">Herkese doğru sayılır (resmî uygulama değil)</option></select></div>
+          </div>
+          <div class="ba-field"><label for="ex-alt">Birden çok cevabın doğru kabul edildiği sorular ("12=AC, 30=BD" ya da kitapçıklıysa "B: 7=AC")</label><textarea id="ex-alt" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="ex-alt-info"></div></div>
+          </details>
+          <details class="kp-more" id="ex-more-kazanim"><summary>Kazanımlar <span class="kp-sum"></span></summary>
+          <div class="ba-field"><label for="ex-kazanim">Kazanımlar ("1-5: T.8.1.1" ya da her satıra bir kod)</label><textarea id="ex-kazanim" rows="3" spellcheck="false"></textarea><div class="hint" id="ex-kazanim-info"></div></div>
+          <div class="ba-actions"><label class="ba-btn" for="ex-kazfile">Kazanımları Excel / CSV'den al</label><input id="ex-kazfile" type="file" accept=".xlsx,.xls,.csv,.txt" class="visually-hidden"></div>
+          <p class="kp-muted">Yayınevinin soru ve kazanım dosyası: başlık satırında "Soru" ve "Kazanım" (ya da "Konu", "Kazanım Kodu") sütunları olmalı. Dosyada "Ders" ve "Cevap" sütunları da varsa boş olan ders aralıkları ve cevap anahtarı da doldurulur.</p>
+          </details>
+          <details class="kp-more" id="ex-more-yazili"><summary>Yazılı (açık uçlu) sorular <span class="kp-sum"></span></summary>
+          <div class="kp-bar">
+            <div class="ba-field kp-grow"><label for="ex-yazili">Sorular (her satıra "Soru adı: tam puan")</label><textarea id="ex-yazili" rows="2" spellcheck="false" placeholder="1. soru: 10&#10;2. soru: 10"></textarea><div class="hint" id="ex-yazili-info"></div></div>
             <div class="ba-field"><label for="ex-testmax">Test bölümünün puanı</label><input id="ex-testmax" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="100 − yazılı"></div>
           </div>
-          <p class="kp-muted">Yayınevinin soru ve kazanım dosyası: başlık satırında "Soru" ve "Kazanım" (ya da "Konu", "Kazanım Kodu") sütunları olmalı. Dosyada "Ders" ve "Cevap" sütunları da varsa boş olan ders aralıkları ve cevap anahtarı da doldurulur.</p>
+          </details>
+          <details class="kp-more" id="ex-more-anket"><summary>Anonim anket <span class="kp-sum"></span></summary>
+          <div class="kp-bar">
+            <div class="ba-field"><label class="oo-check" for="ex-anket"><input id="ex-anket" type="checkbox"> Anket (anonim; numara okunmaz, cevap anahtarı yok)</label></div>
+            <div class="ba-field" id="ex-olcek-field" hidden><label for="ex-olcek">Ölçek (A en olumlu)</label><select id="ex-olcek"><option value="katilim">Katılıyorum – katılmıyorum</option><option value="memnuniyet">Memnunum – memnun değilim</option><option value="yeterlilik">Çok iyi – çok zayıf</option></select></div>
+          </div>
+          <div class="ba-field" id="ex-anket-field" hidden><label for="ex-anket-sorular">Anket soruları (her satıra bir soru; soru sayısı buna göre ayarlanır)</label><textarea id="ex-anket-sorular" rows="5"></textarea><div class="hint" id="ex-anket-info"></div></div>
+          </details>
           <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ex-cancel">Vazgeç</button></div>
           <div class="kp-sep"></div>
           <h3 class="kp-h3">Cevap kâğıdı</h3>
@@ -161,19 +172,29 @@
 
       <section id="p-kitapcik" role="tabpanel" aria-labelledby="tab-kitapcik" hidden>
         <p class="kp-muted">Soru kitapçığınızın PDF'ini verin; sorular (ve alt alta dizilmiş şıklar) karıştırılarak B, C ve D kitapçıkları hazırlanır, her kitapçığın cevap anahtarı A anahtarından hesaplanır. PDF bu bilgisayarda işlenir, hiçbir yere gönderilmez.</p>
+        <h3 class="kp-h3">1. Sınav ve A anahtarı</h3>
         <div class="kp-grid">
           <div class="ba-field kp-grow"><label for="kt-exam">Sınav</label><select id="kt-exam"></select></div>
           <div class="ba-field"><label for="kt-books">Kitapçık</label><select id="kt-books"><option value="2">A ve B</option><option value="4">A, B, C ve D</option></select></div>
-          <div class="ba-field"><label for="kt-seed">Karıştırma no</label><input id="kt-seed" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
         </div>
+        <div class="ba-field"><label for="kt-key">A kitapçığının (asıl PDF'in) cevap anahtarı</label><textarea id="kt-key" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="kt-key-info"></div></div>
+        <h3 class="kp-h3">2. Soru kitapçığı</h3>
+        <div id="kt-drop"><strong>Soru kitapçığı PDF'ini buraya bırakın</strong><small>metin içeren PDF (Word'den ya da dizgi programından kaydedilmiş)</small><span class="ba-btn">Dosya seç</span></div>
+        <p class="kp-muted">Yalnızca kurumunuzun hazırladığı ya da çoğaltma izni aldığınız soru kitapçıklarıyla kullanın. Bir yayınevinin denemesini yeniden dizip basmak, yayınevinin izni yoksa telif hakkını ihlal edebilir. Şekilli ya da görselli şıkları ve "Yalnız I / I ve II" gibi sıralı şıkları önizlemede kontrol edin; panel sıralı şıkların çoğunu tanır ve karıştırmaz, ama hepsini tanıyamayabilir.</p>
+        <div id="kt-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
+        <p id="kt-info" class="kp-muted" role="status"></p>
+        <ul id="kt-warn" class="kp-warnlist"></ul>
+        <details id="kt-preview-box" hidden><summary>Bulunan soruları sayfa üzerinde gör</summary><p class="kp-muted">Mavi kutular soruları, yeşil çizgiler karıştırılabilen şıkları gösterir. Kutusu yanlış olan soru varsa kitapçıkları basmadan önce düzeltin.</p><div id="kt-preview" class="kt-pages"></div></details>
+        <h3 class="kp-h3">3. Karıştırma</h3>
         <div class="kp-bar">
           <label class="kp-check"><input id="kt-q" type="checkbox" checked> Soruları karıştır (ders sınırları içinde)</label>
           <label class="kp-check"><input id="kt-c" type="checkbox" checked> Şıkları karıştır</label>
-          <label class="ba-field">Şıkları karıştırılmayacak sorular <input id="kt-keepq" type="text" inputmode="numeric" placeholder="ör. 3, 7, 12-14" autocomplete="off"></label>
+          <div class="ba-field kp-wide"><label for="kt-keepq">Şıkları karıştırılmayacak sorular</label><input id="kt-keepq" type="text" inputmode="numeric" placeholder="ör. 3, 7, 12-14" autocomplete="off"></div>
+          <div class="ba-field"><label for="kt-seed">Karıştırma no</label><input id="kt-seed" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
           <label class="kp-check"><input id="kt-cover" type="checkbox" checked> İlk sayfadaki açıklamayı taşı</label>
         </div>
-        <div class="kp-card">
-          <h3 class="kp-h3">Güvenli basım</h3>
+        <div class="kp-card" id="kt-secure">
+          <h3 class="kp-h3">4. Güvenli basım</h3>
           <div class="kp-bar">
             <label class="kp-check"><input id="kt-wm-on" type="checkbox" checked> Görünür filigran</label>
             <div class="ba-field kp-grow"><label for="kt-wm">Filigran metni (öğrenci adı yazmayın)</label><input id="kt-wm" maxlength="60"></div>
@@ -184,13 +205,8 @@
           </div>
           <p class="kp-muted">Numaralı kopyada her kitapçığın sayfasında kopya kodu (ör. B-017) basılır; kod ayrıca üst çizginin altına ve alt kenara mikro yazıyla tekrarlanır, sayfanın altı kırpılsa da net bir fotoğrafta büyüteçle okunur. Her basım aşağıdaki kayda yazılır; sızan bir sayfadaki kodla kopyanın hangi basıma ait olduğunu bulursunuz. Kopyaları hangi salona verdiğinizi basım notuna yazın; kayıt yalnızca bu bilgisayarda tutulur.</p>
         </div>
-        <div class="ba-field"><label for="kt-key">A kitapçığının (asıl PDF'in) cevap anahtarı</label><textarea id="kt-key" rows="2" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="kt-key-info"></div></div>
-        <div id="kt-drop"><strong>Soru kitapçığı PDF'ini buraya bırakın</strong><small>metin içeren PDF (Word'den ya da dizgi programından kaydedilmiş)</small><span class="ba-btn">Dosya seç</span></div>
+        <h3 class="kp-h3">5. Çoğaltma onayı ve indirme</h3>
         <label class="kp-check"><input id="kt-telif" type="checkbox"> Bu soru kitapçığını çoğaltma hakkımız var (kurumumuz hazırladı ya da yayınevinden izin aldık). Onay basım kaydına yazılır.</label>
-        <p class="kp-muted">Yalnızca kurumunuzun hazırladığı ya da çoğaltma izni aldığınız soru kitapçıklarıyla kullanın. Bir yayınevinin denemesini yeniden dizip basmak, yayınevinin izni yoksa telif hakkını ihlal edebilir. Şekilli ya da görselli şıkları ve "Yalnız I / I ve II" gibi sıralı şıkları önizlemede kontrol edin; panel sıralı şıkların çoğunu tanır ve karıştırmaz, ama hepsini tanıyamayabilir.</p>
-        <div id="kt-progress" class="ba-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><span></span></div><div class="label"></div></div>
-        <p id="kt-info" class="kp-muted" role="status"></p>
-        <ul id="kt-warn" class="kp-warnlist"></ul>
         <div class="ba-actions"><button id="kt-make" class="ba-btn ba-btn-primary" type="button" disabled>Kitapçıkları indir (ZIP)</button><button id="kt-write" class="ba-btn" type="button" disabled>Anahtarları sınava yaz</button></div>
         <div class="kp-tablewrap" id="kt-keys-wrap" hidden><table class="kp-table"><thead><tr><th>Kitapçık</th><th>Cevap anahtarı</th></tr></thead><tbody id="kt-keys"></tbody></table></div>
         <div class="kp-sep"></div>
@@ -201,7 +217,6 @@
           <div class="ba-actions"><button id="kt-find-btn" class="ba-btn" type="button">Kopyayı bul</button></div>
         </div>
         <p id="kt-find-out" class="kp-muted" role="status"></p>
-        <details id="kt-preview-box" hidden><summary>Bulunan soruları sayfa üzerinde gör</summary><p class="kp-muted">Mavi kutular soruları, yeşil çizgiler karıştırılabilen şıkları gösterir. Kutusu yanlış olan soru varsa kitapçıkları basmadan önce düzeltin.</p><div id="kt-preview" class="kt-pages"></div></details>
       </section>
 
       <section id="p-salon" role="tabpanel" aria-labelledby="tab-salon" hidden>
@@ -213,8 +228,9 @@
         </div>
         <div class="ba-field"><label for="sl-halls">Salonlar (her satıra "Salon adı: kapasite")</label><textarea id="sl-halls" rows="4" spellcheck="false" placeholder="Salon 1: 30&#10;Salon 2: 30&#10;Kütüphane: 24"></textarea><div class="hint" id="sl-halls-info"></div></div>
         <div class="ba-actions"><button id="sl-place" class="ba-btn ba-btn-primary" type="button">Yerleştir ve kaydet</button><button id="sl-xlsx" class="ba-btn" type="button" disabled>Salon listeleri (Excel)</button><button id="sl-forms" class="ba-btn" type="button" disabled>Salon sırasıyla kişiye özel formlar</button></div>
-        <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th>Salon</th><th class="n">Kapasite</th><th class="n">Yerleşen</th><th>Kitapçık</th><th class="n">Teslim edilen kâğıt</th><th class="n">Okunan</th><th>Girmeyen</th><th>Kitapçığı farklı</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+        <div class="kp-tablewrap" id="sl-tablewrap" hidden><table class="kp-table"><thead><tr><th>Salon</th><th class="n">Kapasite</th><th class="n">Yerleşen</th><th>Kitapçık</th><th class="n">Teslim edilen kâğıt</th><th class="n">Okunan</th><th>Girmeyen</th><th>Kitapçığı farklı</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
         <p id="sl-info" class="kp-muted" role="status"></p>
+        <details id="sl-seats" class="kp-more" hidden><summary>Kim nerede oturuyor?</summary><div id="sl-seats-body"></div></details>
         <h2 class="kp-h">Sınav günü kontrol listesi</h2>
         <p class="kp-muted">Panel kayıtlı verilere bakarak eksikleri işaretler. Salon yoklama tutanakları her salon için imza sütunlu öğrenci listesi, kâğıt sayısı ve gözetmen alanı içerir; ilk sayfada sınav sorumlusu için elle işaretlenecek bir liste bulunur.</p>
         <ul id="sg-list" class="kp-checklist"></ul>
@@ -430,8 +446,8 @@
         <form id="ku-form" class="kp-grid" autocomplete="off">
           <div class="ba-field kp-grow"><label for="ku-ad">Kurum adı (karnede görünür)</label><input id="ku-ad" maxlength="60"></div>
           <label class="kp-check"><input id="ku-cevap" type="checkbox"> Karnede ve veli bağlantısında öğrencinin bütün cevaplarını göster (kapalıyken yalnızca net, ders ve kazanım bilgisi gider)</label>
-          <div class="ba-field"><label for="ku-logo">Logo (PNG ya da JPG)</label><input id="ku-logo" type="file" accept="image/png,image/jpeg"></div>
-          <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ku-logo-del">Logoyu kaldır</button></div>
+          <div class="ba-field kp-wide"><label for="ku-logo">Logo (PNG ya da JPG)</label><input id="ku-logo" type="file" accept="image/png,image/jpeg"></div>
+          <div class="ba-actions"><button class="ba-btn ba-btn-primary" type="submit">Kaydet</button><button class="ba-btn" type="button" id="ku-logo-del" hidden>Logoyu kaldır</button></div>
         </form>
         <img id="ku-logo-img" alt="Kurum logosu" hidden>
         <div class="kp-sep"></div>
@@ -458,6 +474,7 @@
           <div class="ba-actions"><button id="yd-archive" class="ba-btn" type="button">Arşiv dosyasını indir</button><button id="yd-remove" class="ba-btn kp-danger" type="button" disabled>Arşivlenen sınavları panelden kaldır</button></div>
         </div>
         <p id="yd-info" class="kp-muted" role="status"></p>
+        <div class="kp-sep"></div>
         <h2 class="kp-h">Başlangıç rehberi ve örnek veriler</h2>
         <div class="ba-actions"><button id="ku-guide" class="ba-btn" type="button">Başlangıç kutusunu göster</button></div>
         <div class="kp-sep"></div>
@@ -468,7 +485,8 @@
         <p class="kp-muted" id="ku-bridge">Köprü durumu denetleniyor…</p>
         <div class="kp-sep"></div>
         <h2 class="kp-h">Bütün verileri sil</h2>
-        <div class="ba-actions"><button id="ku-wipe" class="ba-btn" type="button">Verileri sil</button><button id="ku-wipe-yes" class="ba-btn kp-danger" type="button" hidden>Evet, öğrenciler, sınavlar, sonuçlar ve formlar silinsin</button></div>
+        <p class="kp-muted">Bu bilgisayardaki öğrenciler, sınavlar, sonuçlar, kâğıt görüntüleri, yoklamalar ve formlar silinir; geri alınamaz. Önce yukarıdan yedek indirin.</p>
+        <div class="ba-actions"><button id="ku-wipe" class="ba-btn" type="button">Verileri sil</button><button id="ku-wipe-no" class="ba-btn" type="button" hidden>Vazgeç</button><button id="ku-wipe-yes" class="ba-btn kp-danger" type="button" hidden>Evet, öğrenciler, sınavlar, sonuçlar ve formlar silinsin</button></div>
       </section>
     </section>
 
