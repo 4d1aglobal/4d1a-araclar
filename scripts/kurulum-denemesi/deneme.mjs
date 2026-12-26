@@ -92,7 +92,8 @@ function installMac(file) {
 /* ---------- programı sürme ---------- */
 async function launch(exe) {
   const extra = arg.adres ? ['--headless', '--no-sandbox', `--user-data-dir=${join(OUT, 'profil')}`, arg.adres] : [];
-  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, ...extra], { stdio: 'ignore' });
+  // güncelleme sorusu kapalı: deneme ağa çıkmasın ve pencereyi soru örtmesin
+  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, ...extra], { stdio: 'ignore', env: { ...process.env, OPTIK_GUNCELLEME: 'kapali' } });
   let exited = false;
   child.on('exit', () => { exited = true; });
   child.on('error', () => { exited = true; });
@@ -117,6 +118,8 @@ async function launch(exe) {
       // Mac'te pencere kapanınca program açık kalabilir; süreç burada sonlandırılır
       if (WIN) execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); else child.kill();
     });
+    // açık bir soru penceresi nazik kapanışı engellerse süreç zorla sonlandırılır
+    if (!WIN) await until(() => exited, 8000, '').catch(() => { note('Program zorla kapatıldı'); child.kill('SIGKILL'); });
     await browser.close().catch(() => {});
     await until(() => exited, 20_000, 'Program kapanmadı');
     await sleep(1500);

@@ -29,6 +29,7 @@ function disariAc(adres) {
 
 function oturumuKur() {
   const s = session.defaultSession;
+  s.setSpellCheckerLanguages([]); // yoksa Chromium açılışta Google sunucusundan yazım sözlüğü indirir
   s.setSpellCheckerEnabled(false);
   s.protocol.handle(SEMA, sun);
   s.setPermissionRequestHandler((_wc, izin, cevap, ayrinti) => cevap(IZINLER.has(izin) && bizden(ayrinti.requestingUrl)));
