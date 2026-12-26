@@ -61,6 +61,7 @@ test.describe('Optik Okuma Kurum Paneli', () => {
     // kayıtsız numaralı kâğıdı elle öğrenciye bağlama yerine yok sayıyoruz; kuyruk: çift işaret geçersiz kalsın
     await page.locator('#rd-review').click();
     await expect(page.locator('#rd-rv-info')).toContainText('6. soru · çift işaret');
+    await expect(page.locator('#rd-review-panel')).toHaveAttribute('aria-busy', 'false'); // soru çizilmeden karar alınmaz
     await page.keyboard.press('x');
     // kayıtsız numaralı kâğıt da kuyruğa girer; kayıtsız numarayla bırakılır
     await expect(page.locator('#rd-rv-info')).toContainText('öğrenci belirsiz: 999 numarası öğrenci listesinde yok');
