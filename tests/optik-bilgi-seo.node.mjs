@@ -57,7 +57,7 @@ test('görünen sayfadan yapısal veri, site haritası ve llms.txt üretir; ikin
 });
 
 test('sözlük sayfasındaki terimlerden DefinedTermSet üretir', () => {
-  const s = kur({ sozluk: makale('sozluk', 'Optik okuma sözlüğü ve terimleri', '<h3 class="bb-terim" id="net">Net</h3>\n<p>Doğrudan yanlış <em>payı</em> düşülür.</p><p>Ek.</p><h3 id="kabarcik" class="x bb-terim">Kabarcık</h3><p>Yuvarlak.</p>') });
+  const s = kur({ '': anaSayfa, sozluk: makale('sozluk', 'Optik okuma sözlüğü ve terimleri', '<h3 class="bb-terim" id="net">Net</h3>\n<p>Doğrudan yanlış <em>payı</em> düşülür.</p><p>Ek.</p><h3 id="kabarcik" class="x bb-terim">Kabarcık</h3><p>Yuvarlak.</p>') });
   try {
     const r = s.calistir(); assert.equal(r.kod, 0, r.cikti);
     const g = JSON.parse(s.oku('optik-okuma/bilgi/sozluk/index.html').match(/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'], k = g.find((x) => x['@type'] === 'DefinedTermSet');
