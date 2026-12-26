@@ -14,7 +14,7 @@ const AYT = ['mat', 'fizik', 'kimya', 'biyoloji', 'edebiyat', 'tarih1', 'cografy
 const FIELDS = { say: 'SAY', ea: 'EA', soz: 'SÖZ', tyt: 'TYT' };
 let P = null, last = null, lastObp = false;
 
-const isTyt = (e) => e.sablon === 'tyt' || e.scoreType === 'tyt';
+const isTyt = (e) => /^tyt(-ders)?$/.test(e.sablon || '') || e.scoreType === 'tyt';
 const isAyt = (e) => /^ayt-(say|ea|soz)$/.test(e.sablon || '') || /^ayt-/.test(e.scoreType || '');
 
 async function fill() {
