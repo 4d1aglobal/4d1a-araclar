@@ -38,18 +38,55 @@ async function tx(store, mode, fn) {
 
 export const all = (store) => tx(store, 'readonly', (s) => s.getAll());
 export const get = (store, id) => tx(store, 'readonly', (s) => s.get(id));
-export const put = (store, v) => tx(store, 'readwrite', (s) => s.put(v));
-export const del = (store, id) => tx(store, 'readwrite', (s) => s.delete(id));
+export const put = async (store, v) => { const id = await tx(store, 'readwrite', (s) => s.put(v)); if (store === 'sonuc') ozetYaz(id, v); return id; };
+export const del = async (store, id) => { const r = await tx(store, 'readwrite', (s) => s.delete(id)); if (store === 'sonuc') ozetYaz(id, null); return r; };
 export const byExam = (sinavId) => tx('sonuc', 'readonly', (s) => s.index('sinav').getAll(sinavId));
 
+/* Sınavın sonuçlarının görüntüsüz özeti. Yığın okunurken her kâğıtta bütün sonuçları (görüntüleriyle) depodan yeniden okumak
+   süreyi kâğıt sayısının karesiyle büyütür; özet bellekte tutulur ve her yazmada güncellenir. Başka sekme yazarsa atılır. */
+let ozet = null, ozetSurum = 0;
+const kanal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('optik-kurum-sonuc');
+const ozetAt = () => { ozet = null; ozetSurum++; };
+if (kanal) kanal.onmessage = ozetAt;
+const hafif = (v, id) => { const { gorsel, gorselGeo, ...r } = v; return { ...r, id }; };
+function ozetYaz(id, v) {
+  ozetSurum++; if (kanal) kanal.postMessage(1);
+  if (!ozet) return;
+  if (v && v.sinavId === ozet.sinavId) ozet.kayit.set(id, hafif(v, id)); else ozet.kayit.delete(id);
+}
+const topluDegisti = () => { ozetAt(); if (kanal) kanal.postMessage(1); };
+/** byExam ile aynı kayıtlar, kâğıt görüntüsü olmadan. Değiştirip yazmak için kaydın tamamını get ile alın. */
+export async function byExamLight(sinavId) {
+  if (!ozet || ozet.sinavId !== sinavId) {
+    const surum = ozetSurum, kayit = new Map((await byExam(sinavId)).map((r) => [r.id, hafif(r, r.id)]));
+    if (surum !== ozetSurum || !kanal) return [...kayit.values()]; // okurken başka yazma oldu: saklanmaz
+    ozet = { sinavId, kayit };
+  }
+  return [...ozet.kayit.values()];
+}
+/** Sınav kimliği → kayıtlı sonuç sayısı (kayıtlar belleğe alınmadan). */
+export async function countByExam(ids) {
+  const n = await tx('sonuc', 'readonly', (s) => Promise.all(ids.map((id) => done(s.index('sinav').count(id)))));
+  return new Map(ids.map((id, i) => [id, n[i]]));
+}
+
+/** Sonuçların kâğıt görüntüsünü siler. Kayıt işlem içinde yeniden okunur: bu arada silinen ya da değişen sonuç eski hâline dönmez. */
+export async function dropImages(ids) {
+  await tx('sonuc', 'readwrite', (s) => Promise.all(ids.map((id) => done(s.get(id)).then((r) => { if (!r) return null; const { gorsel, gorselGeo, ...rest } = r; return done(s.put(rest)); }))));
+  topluDegisti();
+}
+
 /** Birden çok kaydı tek işlemde yazar. Döner: yazılan anahtarlar. */
-export function putMany(store, list) {
-  return tx(store, 'readwrite', (s) => Promise.all(list.map((v) => done(s.put(v)))));
+export async function putMany(store, list) {
+  const ids = await tx(store, 'readwrite', (s) => Promise.all(list.map((v) => done(s.put(v)))));
+  if (store === 'sonuc') topluDegisti();
+  return ids;
 }
 /** Sınavı ve ona ait bütün sonuçları siler. */
 export async function deleteExam(id) {
   const rs = await byExam(id);
   await tx('sonuc', 'readwrite', (s) => Promise.all(rs.map((r) => done(s.delete(r.id)))));
+  topluDegisti();
   await del('sinav', id);
 }
 
@@ -107,10 +144,12 @@ export async function restore(data) {
     }
   } catch (err) { console.error(err); t.abort(); throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.'); }
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Yedek yüklenemedi; dosyadaki kayıtlar çakışıyor olabilir.')); });
+  topluDegisti();
 }
 /** Bütün kurum verisini siler. */
 export async function wipe() {
   const db = await open(), t = db.transaction(STORES, 'readwrite');
   for (const s of STORES) t.objectStore(s).clear();
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
+  topluDegisti();
 }
