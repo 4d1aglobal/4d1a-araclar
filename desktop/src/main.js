@@ -32,8 +32,9 @@ function oturumuKur() {
   s.setSpellCheckerLanguages([]); // yoksa Chromium açılışta Google sunucusundan yazım sözlüğü indirir
   s.setSpellCheckerEnabled(false);
   s.protocol.handle(SEMA, sun);
-  s.setPermissionRequestHandler((_wc, izin, cevap, ayrinti) => cevap(IZINLER.has(izin) && bizden(ayrinti.requestingUrl)));
-  s.setPermissionCheckHandler((_wc, izin, kaynak) => IZINLER.has(izin) && bizden(kaynak));
+  // kâğıt okumak için yalnızca kamera açılır, mikrofon açılmaz
+  s.setPermissionRequestHandler((_wc, izin, cevap, ayrinti) => cevap(IZINLER.has(izin) && bizden(ayrinti.requestingUrl) && (izin !== 'media' || (ayrinti.mediaTypes || []).every((x) => x === 'video'))));
+  s.setPermissionCheckHandler((_wc, izin, kaynak, ayrinti) => IZINLER.has(izin) && bizden(kaynak) && (izin !== 'media' || ayrinti.mediaType !== 'audio'));
   // Chromium bu klasörlerin kendisini izletmez; tarayıcı yazılımları ise çoğunlukla tam buraya kaydeder
   s.on('file-system-access-restricted', (_e, d, cevap) => {
     const serbest = ['documents', 'downloads', 'desktop', 'pictures'].map((x) => path.resolve(app.getPath(x)));
