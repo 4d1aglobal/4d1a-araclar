@@ -1,0 +1,53 @@
+name: Tarama köprüsü (Mac)
+
+on:
+  push:
+    paths: ['kopru-mac/**', 'web/optik-okuma/kopru.js', '.github/workflows/kopru-mac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Derle
+        run: ./kopru-mac/derle.sh
+      - name: Paketi denetle
+        run: |
+          app="kopru-mac/build/4D1A Tarama.app"
+          lipo -info "$app/Contents/MacOS/4D1A-Tarama" | tee /dev/stderr | grep -q 'x86_64 arm64'
+          # sahte tarayıcı dağıtılan programa girmemeli; pakette başka ikili olmamalı
+          ! strings - "$app/Contents/MacOS/4D1A-Tarama" | grep -q -e SahteArka -e KOPRU_SINAMA
+          test "$(find "$app" -type f | wc -l | tr -d ' ')" = 3
+      - name: Sahte tarayıcıyla protokol sınaması
+        run: |
+          ./kopru-mac/derle.sh --sinama
+          ikili="kopru-mac/build-sinama/4D1A Tarama.app/Contents/MacOS/4D1A-Tarama"
+          KOPRU_SINAMA_ESLESME=hayir "$ikili" & p=$!
+          node kopru-mac/sinama/protokol.mjs red; kill $p; wait $p || true
+          # ana süreç kapanınca köprü de kapanmalı
+          sleep 600 & ana=$!
+          "$ikili" --ana-surec $ana & p=$!
+          node kopru-mac/sinama/protokol.mjs
+          kill $ana; sleep 2
+          if kill -0 $p 2>/dev/null; then echo "Köprü ana süreçle kapanmadı"; exit 1; fi
+      - name: Dağıtılan program açılıyor ve yalnızca yerelde dinliyor
+        run: |
+          "kopru-mac/build/4D1A Tarama.app/Contents/MacOS/4D1A-Tarama" & p=$!
+          sleep 4; kill -0 $p
+          curl -sf -H 'Origin: https://araclar.4d1a.com' http://127.0.0.1:47115/durum | tee /dev/stderr | grep -q '"eslesik":false'
+          lsof -nP -a -p $p -iTCP -sTCP:LISTEN | tee /dev/stderr | tail -n +2 | grep -v -q '127.0.0.1:47115' && exit 1
+          kill $p
+      - name: Arşivle
+        run: ditto -c -k --keepParent "kopru-mac/build/4D1A Tarama.app" 4D1A-Tarama-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Tarama-Mac
+          path: 4D1A-Tarama-Mac.zip

@@ -44,3 +44,37 @@ nsis:
   deleteAppDataOnUninstall: false
   installerLanguages: [tr_TR, en_US]
   language: "1055"
+
+# Hiçbir kimlik (identity) burada yazılmaz: sertifika varsa kendiliğinden bulunur, PR derlemesi komut satırından yerel imza verir.
+mac:
+  icon: build/icon.png
+  category: "public.app-category.education"
+  minimumSystemVersion: "13.0"
+  artifactName: "4D1A-Optik-Okuma-${version}-${arch}.${ext}"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: "mac/entitlements.plist"
+  entitlementsInherit: "mac/entitlements.plist"
+  # zip otomatik güncelleme içindir; kullanıcı dmg'yi indirir
+  target: [dmg, zip]
+  # kopru-mac/derle.sh çıktısı; derlenmemişse paket tarama yardımcısı olmadan çıkar
+  extraFiles:
+    - from: ../kopru-mac/build/4D1A Tarama.app
+      to: Helpers/4D1A Tarama.app
+  extendInfo:
+    CFBundleDevelopmentRegion: "tr"
+    # program arkadayken de tarama klasörü izlenir
+    LSAppNapIsDisabled: true
+    NSCameraUsageDescription: "Cevap kâğıtlarını kamerayla okumak için kullanılır. Görüntüler bu bilgisayardan çıkmaz."
+    NSDocumentsFolderUsageDescription: "Seçtiğiniz tarama klasöründeki kâğıtları okumak için kullanılır."
+    NSDownloadsFolderUsageDescription: "Seçtiğiniz tarama klasöründeki kâğıtları okumak ve raporları kaydetmek için kullanılır."
+    NSDesktopFolderUsageDescription: "Seçtiğiniz tarama klasöründeki kâğıtları okumak için kullanılır."
+    NSNetworkVolumesUsageDescription: "Ağdaki tarama klasörünü okumak için kullanılır."
+    NSRemovableVolumesUsageDescription: "Taşınabilir diskteki tarama klasörünü okumak için kullanılır."
+    NSLocalNetworkUsageDescription: "Ağa bağlı tarayıcınızı bulup kâğıtları taramak için kullanılır. Taranan sayfalar bu bilgisayardan çıkmaz."
+    NSBonjourServices: ["_uscan._tcp", "_uscans._tcp", "_scanner._tcp"]
+dmg:
+  title: "4D1A Optik Okuma ${version}"
+  contents:
+    - { x: 140, y: 200 }
+    - { x: 400, y: 200, type: link, path: /Applications }
