@@ -28,9 +28,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Mac: iki işlemcinin paketi de Intel makinede üretilir; GitHub Apple işlemcili makineyi sık sık veremiyor.
         include:
           - { os: windows-latest, ad: windows, hedef: '--win' }
-          - { os: macos-26, ad: mac, hedef: '--mac dmg zip --arm64 --x64' }
+          - { os: macos-15-intel, ad: mac, hedef: '--mac dmg zip --arm64 --x64' }
     runs-on: ${{ matrix.os }}
     # Gizli değerler bu ortamda durur; ortam yalnızca masaustu-v* etiketlerine açılır.
     environment: ${{ github.ref_type == 'tag' && 'masaustu-surum' || '' }}
@@ -122,6 +123,9 @@ jobs:
 
       - name: Kurulum dosyalarını üret
         run: npx electron-builder ${{ matrix.hedef }} --config imza/surum-ayari.js --publish never
+        env:
+          # PR'da electron-builder Mac imzasını tümden atlar; yerel (ad hoc) imza yine de atılsın. PR'a gizli değer verilmez.
+          CSC_FOR_PULL_REQUEST: 'true'
 
       - name: Windows imzalarını doğrula
         if: runner.os == 'Windows'

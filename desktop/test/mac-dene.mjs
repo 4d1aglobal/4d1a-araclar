@@ -2,7 +2,7 @@
 // Kullanım: node desktop/test/mac-dene.mjs <çalıştırılabilir dosya> <arm64|x64>
 // Kâğıtlar form.js'in ürettiği sahte taramalardır; okuma doğruluğunu değil, programın çalıştığını gösterir.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron } from 'playwright-core';
@@ -12,13 +12,18 @@ const KEY = 'ABCDEEDCBAABCDEEDCBAABCDEEDCBAABCDEEDCBA';
 const cikti = path.resolve('deneme-ciktisi'); mkdirSync(cikti, { recursive: true });
 // Belgeler altındaki klasör: Chromium'un ve macOS'un korumalı saydığı yerlerden biri
 const taramalar = mkdtempSync(path.join(os.homedir(), 'Documents', 'tarama-'));
+// Kendi veri klasörü: bu Mac'teki gerçek kurulumun kayıtlarına dokunmaz, sonraki denemeyi de etkilemez
+const veri = mkdtempSync(path.join(os.tmpdir(), 'optik-veri-'));
+const sure = Number(process.env.ACILIS_SURESI) || 90_000;
 const adim = (s) => console.log(`✓ ${s}`);
 
 async function ac() {
-  const app = await _electron.launch({ executablePath: exe, timeout: 90_000 });
-  const page = await app.firstWindow({ timeout: 60_000 });
+  const t = Date.now();
+  const app = await _electron.launch({ executablePath: exe, args: [`--user-data-dir=${veri}`], timeout: sure });
+  const page = await app.firstWindow({ timeout: sure });
   page.setDefaultTimeout(30_000);
   await page.waitForLoadState('load');
+  console.log(`  açılış ${((Date.now() - t) / 1000).toFixed(1)} sn`);
   return { app, page };
 }
 const kurum = (page) => page.goto('app://optik/optik-okuma/kurum/');
@@ -36,6 +41,7 @@ try {
   const bilgi = await app.evaluate(({ app: a, Menu }) => ({ arch: process.arch, ad: a.name, surum: a.getVersion(), veri: a.getPath('userData'), menu: Menu.getApplicationMenu()?.items.map((x) => x.label) }));
   console.log(bilgi, page.url());
   assert.equal(bilgi.arch, arch);
+  assert.equal(realpathSync(bilgi.veri), realpathSync(veri));
   assert.ok(bilgi.menu.includes('Düzen'));
   adim(`açıldı (${bilgi.arch})`);
 
