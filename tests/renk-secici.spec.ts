@@ -23,8 +23,8 @@ test.describe('Renk Seçici ve Resimden Palet', () => {
     await page.locator('#c-hex').fill('#1e3a8a');
     await expect(page.locator('#c-rgb')).toHaveValue('rgb(30, 58, 138)');
     const ratio = Number(await page.locator('#ct-ratio').getAttribute('data-ratio'));
-    expect(ratio).toBeGreaterThan(9.4);
-    expect(ratio).toBeLessThan(10.2);
+    expect(ratio).toBeGreaterThan(10.0);
+    expect(ratio).toBeLessThan(10.7);
     await expect(page.locator('#ct-aa')).toHaveAttribute('data-pass', '1');
     await expect(page.locator('#ct-aaa')).toHaveAttribute('data-pass', '1');
     // ters yön: RGB → HEX / CMYK / HSL

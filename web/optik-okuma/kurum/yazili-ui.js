@@ -2,6 +2,7 @@
 // Puanlar sınav kaydında, bu bilgisayarda saklanır.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { evaluate } from './analiz.js';
 import { combined, cellPoint, pointsFromRows, testMaxOf } from './yazili.js';
 
@@ -113,7 +114,7 @@ async function template() {
   await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
   const X = window.XLSX, wb = X.utils.book_new(), yp = cur.ex.yaziliPuan || {};
   const aoa = [['No', 'Ad Soyad', 'Şube', ...cur.ex.yazili.map((q) => q.ad)], ...cur.list.map((x) => [x.no, x.ad, x.sinif, ...cur.ex.yazili.map((_, i) => { const v = (yp[x.no] || [])[i]; return v == null ? '' : v; })])];
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), 'Yazılı puanlar');
+  X.utils.book_append_sheet(wb, sheetOf(X, aoa), 'Yazılı puanlar');
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `yazili-puanlar-${fileSafe(cur.ex.ad)}.xlsx`);
 }
 

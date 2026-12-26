@@ -1,6 +1,7 @@
 // Analiz sekmesi → Ortak yanlış incelemesi. Hesap bu bilgisayarda yapılır; liste hiçbir yere gönderilmez.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { evaluate } from './analiz.js';
 import { commonWrong } from './kopya.js';
 
@@ -44,7 +45,7 @@ $('an-cw-xlsx').addEventListener('click', async () => {
   try {
     await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
     const X = window.XLSX, wb = X.utils.book_new();
-    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['1. öğrenci', '2. öğrenci', 'Salon / sıra', 'Ortak yanlış', 'Beklenen', 'Aynı boş', 'z', 'Değerlendirme'], ...last.list.map((p) => [p.adA, p.adB, p.yer, p.ortak, Math.round(p.beklenen * 10) / 10, p.bos, Math.round(p.z * 10) / 10, p.seviye])]), 'Ortak yanlış');
+    X.utils.book_append_sheet(wb, sheetOf(X, [['1. öğrenci', '2. öğrenci', 'Salon / sıra', 'Ortak yanlış', 'Beklenen', 'Aynı boş', 'z', 'Değerlendirme'], ...last.list.map((p) => [p.adA, p.adB, p.yer, p.ortak, Math.round(p.beklenen * 10) / 10, p.bos, Math.round(p.z * 10) / 10, p.seviye])]), 'Ortak yanlış');
     downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `ortak-yanlis-${fileSafe(last.ex.ad)}.xlsx`);
   } catch (e) { fail(e); }
 });

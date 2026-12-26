@@ -356,7 +356,7 @@ test.describe('Harf Notu Hesapla', () => {
     await expect(page.locator('#tbl-harf tr').first()).toContainText('90 – 100');
     await expect(page.locator('#tbl-yok-ozet tr')).toHaveCount(11);
     await expect(page.locator('#tbl-yok-ozet')).toContainText('76,66');
-    const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')));
+    const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent || '{}')).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(lds.map((l) => l['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     expect(lds[1].mainEntity.length).toBeGreaterThanOrEqual(7);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://araclar.4d1a.com/harf-notu-hesapla/');

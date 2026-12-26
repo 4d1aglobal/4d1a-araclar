@@ -1,0 +1,30 @@
+{
+  "name": "4d1a-optik-okuma",
+  "productName": "4D1A Optik Okuma",
+  "version": "0.9.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "4D1A Optik Okuma: dershane ve kurslar için sınav kâğıdı okuma ve değerlendirme programı",
+  "author": "4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti. <bilgi@4d1a.com>",
+  "homepage": "https://araclar.4d1a.com/optik-okuma/",
+  "main": "src/main.js",
+  "scripts": {
+    "web": "node scripts/web-kopyala.mjs",
+    "start": "npm run web && electron .",
+    "test": "npm run web && node --test test/program.test.cjs",
+    "paket:win": "npm run web && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    }
+  }
+}

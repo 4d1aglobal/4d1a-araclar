@@ -95,7 +95,7 @@ test.describe('Concrete Calculator (EN)', () => {
     await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute('href', /beton-hesapla/);
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/en\/concrete-calculator\//);
     await expect(page.locator('link[hreflang="x-default"]')).toHaveCount(1);
-    expect(await page.locator('script[type="application/ld+json"]').count()).toBe(2);
+    expect((await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"')).length).toBe(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     await page.locator('#f-shape').focus();
     await page.keyboard.press('Tab');
