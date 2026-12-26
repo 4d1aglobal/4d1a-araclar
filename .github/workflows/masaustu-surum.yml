@@ -123,6 +123,9 @@ jobs:
 
       - name: Kurulum dosyalarını üret
         run: npx electron-builder ${{ matrix.hedef }} --config imza/surum-ayari.js --publish never
+        env:
+          # PR'da electron-builder Mac imzasını tümden atlar; yerel (ad hoc) imza yine de atılsın. PR'a gizli değer verilmez.
+          CSC_FOR_PULL_REQUEST: 'true'
 
       - name: Windows imzalarını doğrula
         if: runner.os == 'Windows'
