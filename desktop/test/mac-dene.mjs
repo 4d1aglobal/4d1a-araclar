@@ -76,7 +76,7 @@ try {
   const t = Date.now(); await bekle(page, '#rd-rows tr', 2);
   adim(`klasöre düşen kâğıt, pencere gizliyken ${((Date.now() - t) / 1000).toFixed(1)} sn'de okundu`);
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].show());
-  await page.screenshot({ path: path.join(cikti, 'okuma.png') });
+  await page.screenshot({ path: path.join(cikti, `okuma-${arch}.png`) });
   assert.deepEqual(hatalar, []); assert.deepEqual(dis, []);
   adim('sayfa hatası yok, internete istek yok');
 
@@ -85,9 +85,9 @@ try {
   await kurum(page);
   await bekle(page, '#st-rows tr', 2);
   adim('kapatıp açınca kayıtlar duruyor');
-  await page.screenshot({ path: path.join(cikti, 'acilis.png') });
+  await page.screenshot({ path: path.join(cikti, `acilis-${arch}.png`) });
 } catch (e) {
-  await page.screenshot({ path: path.join(cikti, 'hata.png') }).catch(() => {});
+  await page.screenshot({ path: path.join(cikti, `hata-${arch}.png`) }).catch(() => {});
   console.error('Sayfa hataları:', hatalar, 'Dış istekler:', dis);
   throw e;
 } finally { await app.close().catch(() => {}); }
