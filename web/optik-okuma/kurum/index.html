@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="panel.css">
   <link rel="stylesheet" href="yardim.css">
   <link rel="stylesheet" href="gelisim.css">
+  <link rel="stylesheet" href="aktarim.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Optik Okuma Kurum Paneli – 4D1A","applicationCategory":"EducationalApplication","operatingSystem":"Web","url":"https://araclar.4d1a.com/optik-okuma/kurum/"}
   </script>
@@ -347,15 +348,32 @@
         <div id="rs-warn" class="kp-card kp-warn" role="status" hidden><p id="rs-warn-text"></p><div class="ba-actions"><button id="rs-accept" class="ba-btn" type="button">Soluk işaret şüphelerini okunduğu gibi kabul et</button><button id="rs-accept-cift" class="ba-btn" type="button" hidden>Çift işaretleri geçersiz say</button></div></div>
         <div class="ba-actions"><button id="rs-xlsx" class="ba-btn ba-btn-success" type="button">Excel indir</button><button id="rs-csv" class="ba-btn" type="button">CSV indir</button><button id="rs-fixed" class="ba-btn" type="button" aria-expanded="false" aria-controls="rs-fixed-box">TXT / DAT (otomasyona)</button><button id="rs-karne" class="ba-btn ba-btn-primary" type="button">Karneleri indir (PDF)</button><button id="rs-links" class="ba-btn" type="button">Veli bağlantıları</button><button id="rs-defter" class="ba-btn" type="button">Yanlış defteri (PDF)</button></div>
         <div id="rs-fixed-box" class="kp-card" hidden>
-          <h3 class="kp-h3">Otomasyon için sabit sütunlu dosya</h3>
-          <p class="kp-muted">Kurumunuzun otomasyon programı optik okuyucunun TXT ya da DAT dosyasını hangi düzende bekliyorsa onu yazın; düzen bu bilgisayarda saklanır. Her satıra bir alan: <code>no:10</code> numara (sola dayalı), <code>no0:6</code> numara (sıfırla doldurulur), <code>ad:20</code> ad soyad (büyük harf), <code>sinif:4</code> şube, <code>kitapcik:1</code>, <code>cevaplar</code> (boş soru boşluk, çift işaret *), <code>sira:4</code> satır sırası, <code>bosluk:3</code>, <code>sabit:METİN</code>.</p>
+          <h3 class="kp-h3">Kurum yazılımına dosya hazırla</h3>
+          <p class="kp-muted">Yazılımınızın beklediği sütun düzenini bir kez kurup adıyla kaydedin; sonraki sınavlarda listeden seçmeniz yeter. Elinizde yazılımın alan tanımı (FMT) ya da örnek bir TXT/DAT dosyası varsa düzen ondan çıkarılır. Dosyalar bu bilgisayarda okunur.</p>
           <div class="kp-bar">
-            <div class="ba-field kp-grow"><label for="rs-preset">Hazır düzen</label><select id="rs-preset"><option value="">Seçin…</option></select></div>
-            <div class="ba-field"><label for="rs-enc">Karakter kodlaması</label><select id="rs-enc"><option value="1254">Windows-1254 (Türkçe, çoğu otomasyon)</option><option value="utf8">UTF-8</option></select></div>
+            <div class="ba-field kp-grow"><label for="rs-preset">Düzen seç</label><select id="rs-preset"><option value="">Seçin…</option></select></div>
+            <div class="ba-actions"><label class="ba-btn" for="ak-fmt">Tanım ya da örnek dosyadan çıkar</label><input id="ak-fmt" type="file" accept=".fmt,.txt,.dat,text/plain" class="visually-hidden"></div>
           </div>
-          <div class="ba-field"><label for="rs-layout">Sütun düzeni</label><textarea id="rs-layout" rows="5" spellcheck="false" autocomplete="off" class="kp-mono"></textarea><div class="hint" id="rs-layout-info"></div></div>
-          <p class="kp-muted">İlk satırın görünümü (boşluklar · ile gösterilir)</p>
+          <p id="ak-note" class="kp-muted" role="status"></p>
+          <div class="kp-tablewrap"><table class="kp-table ak-table"><thead><tr><th>Alan</th><th>Genişlik</th><th class="n">Sütun</th><th><span class="visually-hidden">İşlem</span></th></tr></thead><tbody id="ak-fields"></tbody></table></div>
+          <div class="ba-actions"><button id="ak-add" class="ba-btn" type="button">Alan ekle</button></div>
+          <div class="kp-bar">
+            <div class="ba-field"><label for="ak-ayrac">Alanların ayrılması</label><select id="ak-ayrac"><option value="">Sabit sütun (genişliğe göre)</option><option value=";">Noktalı virgül ;</option><option value="tab">Sekme</option><option value=",">Virgül ,</option><option value="|">Dik çizgi |</option></select></div>
+            <div class="ba-field"><label for="rs-enc">Karakter kodlaması</label><select id="rs-enc"><option value="1254">Windows-1254 (Türkçe, çoğu otomasyon)</option><option value="utf8">UTF-8</option></select></div>
+            <div class="ba-field"><label for="ak-bos">Boş soru</label><select id="ak-bos"><option value=" ">Boşluk</option><option value="-">-</option><option value="0">0</option><option value="X">X</option><option value="*">*</option></select></div>
+            <div class="ba-field"><label for="ak-cift">Çift işaretli soru</label><select id="ak-cift"><option value="*">*</option><option value=" ">Boşluk</option><option value="-">-</option><option value="0">0</option><option value="X">X</option><option value="M">M</option></select></div>
+            <div class="ba-field"><label for="ak-ondalik">Netlerde ondalık</label><select id="ak-ondalik"><option value=",">Virgül (12,25)</option><option value=".">Nokta (12.25)</option></select></div>
+            <label class="kp-check"><input type="checkbox" id="ak-ascii"> Türkçe harfleri sadeleştir (Ş → S)</label>
+            <label class="kp-check" id="ak-baslik-l" hidden><input type="checkbox" id="ak-baslik"> İlk satır başlık olsun</label>
+          </div>
+          <div class="ba-field"><label for="rs-layout">Sütun düzeni (yazarak)</label><textarea id="rs-layout" rows="5" spellcheck="false" autocomplete="off" class="kp-mono"></textarea><div class="hint" id="rs-layout-info"></div></div>
+          <p class="kp-muted">Tablo ile bu kutu aynı düzeni gösterir. Örnekler: <code>no0:6</code> sıfırla doldurulan numara, <code>ad:20</code>, <code>cevaplar</code>, <code>ders2:20</code> ikinci dersin cevapları, <code>net:7</code> toplam net, <code>net2:7</code> ikinci dersin neti, <code>sabit:METİN</code>.</p>
+          <p class="kp-muted">İlk satırların görünümü (boşluklar · ile gösterilir)</p>
           <pre id="rs-layout-preview" class="kp-pre"></pre>
+          <div class="kp-bar">
+            <div class="ba-field kp-grow"><label for="ak-ad">Düzenin adı</label><input id="ak-ad" maxlength="40" autocomplete="off" placeholder="ör. Öğrenci takip programı"></div>
+            <div class="ba-actions"><button id="ak-save" class="ba-btn" type="button">Düzeni kaydet</button><button id="ak-del" class="ba-btn" type="button" hidden>Bu düzeni sil</button><button id="ak-out" class="ba-btn" type="button" hidden>Düzenleri dosyaya al</button><label class="ba-btn" for="ak-in">Düzen dosyası yükle</label><input id="ak-in" type="file" accept=".json,application/json" class="visually-hidden"></div>
+          </div>
           <div class="ba-actions"><button id="rs-txt" class="ba-btn ba-btn-primary" type="button">TXT indir</button><button id="rs-dat" class="ba-btn" type="button">DAT indir</button></div>
         </div>
         <p id="rs-info" class="kp-muted" role="status"></p>
@@ -457,10 +475,12 @@
         <p class="kp-muted">Kurumunuzdaki optik okuyucu cihazın ürettiği sabit sütunlu TXT ya da DAT dosyasını seçili sınava aktarın; karne, sıralama ve analizler bu sonuçlar için de çalışır.</p>
         <div class="kp-bar">
           <div class="ba-field kp-grow"><label for="im-exam">Aktarılacak sınav</label><select id="im-exam"></select></div>
+          <div class="ba-field" id="im-kayit-l" hidden><label for="im-kayit">Kayıtlı tanım</label><select id="im-kayit"></select></div>
           <div class="ba-actions"><label class="ba-btn" for="im-file">TXT / DAT dosyası seç</label><input id="im-file" type="file" accept=".txt,.dat,.csv,text/plain" class="visually-hidden"><label class="ba-btn" for="im-fmt">FMT tanımı seç</label><input id="im-fmt" type="file" accept=".fmt,.txt" class="visually-hidden"></div>
         </div>
         <div class="ba-field"><label for="im-def">Alan tanımı (her satıra "Alan adı başlangıç uzunluk", örneğin "Öğrenci No 1 10")</label><textarea id="im-def" rows="5" spellcheck="false" class="kp-mono"></textarea><div class="hint" id="im-def-info"></div></div>
         <div class="ba-actions"><button id="im-guess" class="ba-btn" type="button">Dosyadan tahmin et</button><button id="im-run" class="ba-btn ba-btn-primary" type="button">Sınava aktar</button></div>
+        <div class="kp-bar"><div class="ba-field kp-grow"><label for="im-ad">Tanımın adı</label><input id="im-ad" maxlength="40" autocomplete="off" placeholder="ör. Kurumun okuyucusu"></div><div class="ba-actions"><button id="im-save" class="ba-btn" type="button">Tanımı kaydet</button><button id="im-del" class="ba-btn" type="button" hidden>Bu tanımı sil</button></div></div>
         <p class="kp-muted">Önizleme (ilk satırlar)</p>
         <div class="kp-tablewrap"><table class="kp-table"><thead><tr><th class="n">No</th><th>Ad</th><th>Kitapçık</th><th>Cevaplar</th></tr></thead><tbody id="im-rows"></tbody></table></div>
       </section>

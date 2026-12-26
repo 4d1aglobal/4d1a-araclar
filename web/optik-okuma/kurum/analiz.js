@@ -364,7 +364,7 @@ export function progressOf(no, examRows) {
 
 const ascii = (s) => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c])).replace(/[^a-z0-9]+/g, ' ').trim();
 /** Öğrenci listesi başlığındaki sütunların yerleri (-1: yok). */
-function studentColumns(row) {
+export function studentColumns(row) {
   const H = Array.from(row || [], ascii), find = (re, not) => H.findIndex((h) => re.test(h) && !(not && not.test(h)));
   const baska = /veli|okul|anne|baba|adres|ogretmen/;
   const tel = /(^| )(tel|telefon|telefonu|gsm|cep)( |$)/, veliTel = H.findIndex((h) => /veli/.test(h) && tel.test(h));
