@@ -6,7 +6,7 @@ import { makeCanvas, drawForm, formPdf, toBlob, rng, sample } from './form.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = { n: 40, choices: 5, title: '', booklet: false };
-let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPending = 0, unsaved = false;
+let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPending = 0, unsaved = false, autoRead = false;
 
 /* ---- ayarlar ve önizleme ---- */
 function readCfg() {
@@ -92,13 +92,14 @@ async function addPage(c, label, isSample) {
     for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
     nc.getContext('2d').putImageData(id, 0, 0); s.name = nc.toDataURL('image/png');
   }
+  if (!isSample) unsaved = true;
   s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
-  sheets.push(s); if (!isSample) unsaved = true;
+  sheets.push(s);
   return s;
 }
 const KEYFAIL = 'cevap anahtarı sayfası okunamadı, okuma durduruldu. Öğrenci kâğıdı anahtar sayılmasın diye sonraki sayfalara geçilmedi. Anahtar kâğıdını yeniden tarayın ya da cevapları kutuya yazıp "ilk sayfa anahtar" seçimini kaldırın.';
 let keyWarn = [];
-async function readFiles(files, auto = false) {
+async function readFiles(files) {
   if (!files.length) return;
   if (busy) { showError($('error'), 'Bir okuma sürüyor. Bitince bu dosyaları yeniden bırakın.'); return; }
   keyWarn = [];
@@ -149,7 +150,7 @@ async function readFiles(files, auto = false) {
     }
     $('status').textContent = `${done} sayfa okundu.${keyRead ? (cfg.booklet ? ' İlk sayfalar cevap anahtarı olarak alındı.' : ' İlk sayfa cevap anahtarı olarak alındı.') : ''}`;
     if (bad.length || keyWarn.length) showError($('error'), [...bad, ...keyWarn].join('\n'));
-    else if (done && !auto) $('results').scrollIntoView({ block: 'start' });
+    else if (done && !autoRead) $('results').scrollIntoView({ block: 'start' });
   } catch (err) {
     console.error(err);
     showError($('error'), friendlyError(err));
@@ -502,7 +503,7 @@ async function pollWatch() {
   polling = true;
   try {
     const fresh = await scanDir(false);
-    if (fresh.length) { watchCount += fresh.length; await readFiles(fresh, true); if (watchDir) watchMsg(); }
+    if (fresh.length) { watchCount += fresh.length; autoRead = true; try { await readFiles(fresh); } finally { autoRead = false; } if (watchDir) watchMsg(); }
   } catch (err) { console.error(err); stopWatch('Klasöre erişim kesildi; izlemeyi yeniden başlatın.'); }
   polling = false;
 }
