@@ -83,7 +83,9 @@ function makale(m) {
   const basliklar = [];
   g = g.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (t, oz, ic) => {
     const ad = duz(ic); if (/^kısa cevap$/i.test(ad)) return t;
-    const id = /^s[ıi]k(ça)? sorulan/i.test(ad) ? 'sss' : `b${++no}`;
+    // yazarın verdiği kimlik bağlantı hedefi olabilir, korunur
+    let id = /^s[ıi]k(ça)? sorulan/i.test(ad) ? 'sss' : oz.match(/id="([^"]+)"/)?.[1];
+    while (!id || (id !== 'sss' && basliklar.some(([x]) => x === id))) id = `b${++no}`;
     basliklar.push([id, ad]); return `<h2 id="${id}">${ic}</h2>`;
   });
   const kelime = duz(m.lead + ' ' + g.replace(/<svg[\s\S]*?<\/svg>/g, '')).split(' ').length;

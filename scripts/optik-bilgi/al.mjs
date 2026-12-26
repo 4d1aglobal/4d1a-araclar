@@ -22,13 +22,14 @@ const s = await p.evaluate((html) => {
   h1?.remove(); lead?.remove();
   // boşalan "ilgili yazılar" başlıkları
   for (const h of kok.querySelectorAll('h2,h3')) if (/^(ilgili|bu konuda|devam|bunlara da)/i.test(metin(h))) { const n = h.nextElementSibling; if (!n || /^H[1-3]$/.test(n.tagName)) h.remove(); else uyari.push(`elle bak: "${metin(h)}"`); }
-  const KALAN = /^(bb-kisa|bb-fig|bb-src|bb-alt|bb-adim|ba-steps|rh-note|rh-table|rh-table-wrap|rh-formula)$/;
+  const KALAN = /^(bb-kisa|bb-fig|bb-src|bb-alt|bb-adim|bb-terim|ba-steps|rh-note|rh-table|rh-table-wrap|rh-formula)$/;
   const ESLE = { 'ba-note': 'rh-note', 'note': 'rh-note', 'uyari': 'rh-note' };
   for (const e of [...kok.querySelectorAll('*')]) {
     if (e.closest('svg')) continue;
     const c = [...e.classList].map((x) => ESLE[x] || x).filter((x) => KALAN.test(x));
     if (c.length) e.className = c.join(' '); else e.removeAttribute('class');
-    e.removeAttribute('style'); if (e.tagName !== 'FIGURE' && !e.closest('figure')) { e.removeAttribute('aria-labelledby'); if (/^H[23]$/.test(e.tagName)) e.removeAttribute('id'); }
+    e.removeAttribute('style');
+    if (e.tagName !== 'FIGURE' && !e.closest('figure')) e.removeAttribute('aria-labelledby');
   }
   // sınıfsız sarmalayıcıları aç
   for (let n = 1; n;) { n = 0; for (const e of kok.querySelectorAll('div:not([class]),section:not([class]),article:not([class])')) if (!e.closest('figure,svg')) { e.replaceWith(...e.childNodes); n++; } }
