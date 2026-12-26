@@ -40,17 +40,34 @@ const tabs = Array.from(document.querySelectorAll('.kp-tabs [role=tab]'));
 function selectTab(t, focus) {
   for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !on; }
   if (focus) t.focus();
+  showTab(t);
   showError($('kp-error'), null);
   const id = t.id.slice(4);
   if (id === 'sonuc') renderResults().catch(fail);
   if (id === 'analiz') renderAnalysis().catch(fail);
   if (id === 'kurum') renderKurum();
 }
+// Seçilen sekme çubukta görünür olur; sayfa aşağı kaydırılmışsa bölümün başına dönülür. Adres (#okuma gibi)
+// değiştiği için sayfa yenilenince aynı bölüm açılır.
+const tabBar = document.querySelector('.kp-tabs');
+function showTab(t) {
+  tabBar.scrollLeft = t.offsetLeft - (tabBar.clientWidth - t.offsetWidth) / 2;
+  const sec = $(t.getAttribute('aria-controls'));
+  if (sec.getBoundingClientRect().top < tabBar.getBoundingClientRect().bottom) sec.scrollIntoView({ block: 'start', behavior: 'instant' });
+  history.replaceState(history.state, '', `#${t.id.slice(4)}`);
+}
+function tabEdges() {
+  tabBar.classList.toggle('has-left', tabBar.scrollLeft > 4);
+  tabBar.classList.toggle('has-right', tabBar.scrollLeft + tabBar.clientWidth < tabBar.scrollWidth - 4);
+}
+tabBar.addEventListener('scroll', tabEdges, { passive: true });
+new ResizeObserver(tabEdges).observe(tabBar);
 tabs.forEach((t, i) => {
-  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') status(''); selectTab(t); }); // önceki bölümün bildirimi yeni bölümde kalmasın
   t.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-    const nt = tabs[(i + d + tabs.length) % tabs.length];
+    const n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    const nt = tabs[to];
     e.preventDefault(); nt.click(); nt.focus(); // tıklama: sekmenin kendi modülü de listesini yenilesin
   });
 });
@@ -1420,6 +1437,9 @@ function scrollableTables(root) {
 }
 scrollableTables(document);
 new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('.kp-tablewrap')) scrollableTables(n.parentNode); else scrollableTables(n); } }).observe(document.body, { childList: true, subtree: true });
+// Adresteki bölüm (…/kurum/#okuma), öteki modüller sekmeyi dinlemeye başladıktan sonra açılır.
+const acilis = tabs.find((t) => t.id === `tab-${location.hash.slice(1)}`);
+if (acilis) { if (document.readyState === 'complete') acilis.click(); else window.addEventListener('load', () => acilis.click(), { once: true }); }
 loadAll().catch((err) => fail(new Error('Tarayıcı deposu açılamadı. Gizli pencerede ya da depolamanın kapalı olduğu bir tarayıcıda olabilirsiniz.')));
 await tick();
 
