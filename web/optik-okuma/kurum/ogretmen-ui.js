@@ -5,7 +5,7 @@ import * as DB from './db.js';
 import { evaluate, rank, inClass } from './analiz.js';
 import { loadParams } from './sablon.js';
 import { pdfWriter } from './pdfyaz.js';
-import { teacherReport, flagQuestion, parentSheet } from './ogretmen.js';
+import { teacherReport, flagQuestion, parentSheet, ranges } from './ogretmen.js';
 import { earlyWarnings } from './takip.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +13,7 @@ const coll = new Intl.Collator('tr', { numeric: true });
 const fail = (err) => { console.error(err); showError($('kp-error'), friendlyError(err)); };
 const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sinav';
-const pc = (v) => (v == null ? '–' : `%${Math.round(v * 100)}`);
+const pc = (v) => (v == null ? '–' : `${Math.round(v * 100) < 0 ? '−' : ''}%${Math.abs(Math.round(v * 100))}`);
 const f2 = (v) => (v == null ? '–' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const dt = (s) => (s ? new Date(s).toLocaleDateString('tr-TR') : '');
 const say = (t) => { $('an-rp-info').textContent = t; };
@@ -50,16 +50,16 @@ async function teacherPdf() {
       d.subeler.map((x) => [x.sinif, x.n, f2(x.net), pc(x.oran), x.net == null ? '–' : `${x.net >= d.kurum.net ? '+' : ''}${f2(x.net - d.kurum.net)}`]),
       { color: (ri, ci) => (ci === 4 && d.subeler[ri].net < d.kurum.net ? w.C.red : w.C.ink) });
     const subeler = d.subeler.map((x) => x.sinif), many = subeler.length > 6;
-    w.h('Sorular');
-    w.text(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.${d.nA < d.kurum.n ? ` Soru ve kazanım oranları yalnızca A kitapçığındaki ${d.nA} kâğıda göredir.` : ''}`, w.M, w.y, { size: 7.5, color: w.C.mute }); w.y -= 6;
+    w.h('Sorular'); w.y -= 5;
+    w.text(`Şube sütunları doğru yüzdesidir.${many ? ' Şube çok olduğu için ilk altı şube gösterildi; tamamı Excel dökümünde.' : ''} "Çeldirici": en çok işaretlenen yanlış şık.${d.nA < d.kurum.n ? ` Soru ve kazanım oranları yalnızca A kitapçığındaki ${d.nA} kâğıda göredir.` : ''}`, w.M, w.y, { size: 7.5, color: w.C.mute, max: w.W - 2 * w.M }); w.y -= 6;
     const shown = subeler.slice(0, 6);
     w.table([{ t: 'Soru', w: 1, align: 'right' }, { t: 'Cevap', w: 1.1 }, { t: 'Kurum', w: 1.3, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.3, align: 'right' })), { t: 'Çeldirici', w: 1.6 }, { t: 'Boş', w: 1, align: 'right' }, { t: 'Bakılacak', w: 2 }],
       d.sorular.map((q) => (q.iptal ? [q.no, 'iptal', '', ...shown.map(() => ''), '', '', ''] : [q.no, q.key, pc(q.kurum), ...shown.map((c) => pc(q.sube[c])), q.celdirici ? `${q.celdirici} (${pc(q.celdiriciOran)})` : '–', pc(q.bos), flagQuestion(q)])),
       { color: (ri, ci, v) => { const q = d.sorular[ri]; if (q.iptal) return w.C.mute; if (ci === 2 + shown.length + 3 && v) return w.C.red; if (ci >= 2 && ci < 3 + shown.length) { const r = ci === 2 ? q.kurum : q.sube[shown[ci - 3]]; return r != null && r < 0.3 ? w.C.red : w.C.ink; } return w.C.ink; } });
     if (d.kazanimlar.length) {
       w.h('Kazanımlar (en zayıf üstte)');
-      w.table([{ t: 'Kazanım', w: 5 }, { t: 'Sorular', w: 1.8 }, { t: 'Kurum', w: 1.2, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.2, align: 'right' }))],
-        d.kazanimlar.map((k) => [k.kod, k.sorular.join(', '), pc(k.kurum), ...shown.map((c) => pc(k.sube[c]))]),
+      w.table([{ t: 'Kazanım', w: 5, wrap: true }, { t: 'Sorular', w: 1.8, wrap: true }, { t: 'Kurum', w: 1.2, align: 'right' }, ...shown.map((c) => ({ t: c, w: 1.2, align: 'right' }))],
+        d.kazanimlar.map((k) => [k.kod, ranges(k.sorular), pc(k.kurum), ...shown.map((c) => pc(k.sube[c]))]),
         { color: (ri, ci) => { const k = d.kazanimlar[ri], r = ci === 2 ? k.kurum : ci > 2 ? k.sube[shown[ci - 3]] : null; return r != null && r < 0.5 ? w.C.red : w.C.ink; } });
     } else { w.y -= 4; w.text('Bu derste kazanım tanımlanmamış; Sınavlar sekmesinde "Kazanımlar" kutusuna yazılırsa burada kazanım tablosu çıkar.', w.M, w.y, { size: 8, color: w.C.mute }); w.y -= 10; }
     w.footer();
@@ -73,7 +73,7 @@ async function teacherPdf() {
 /* ---------- veli görüşmesi sayfası ---------- */
 function parentPage(w, st, sheet, warns, kurum) {
   w.head = null; w.page();
-  w.text(kurum.ad || 'Veli görüşmesi', w.M, w.y - 14, { size: 14, bold: true, color: w.C.acc });
+  w.text(kurum.ad || 'Veli görüşmesi', w.M, w.y - 14, { size: 14, bold: true, color: w.C.acc, max: w.W - 2 * w.M - 135 });
   w.text(`Görüşme tarihi: ${new Date().toLocaleDateString('tr-TR')}`, w.W - w.M, w.y - 14, { size: 8.5, color: w.C.mute, align: 'right' });
   w.y -= 36; w.text(st.ad || st.no, w.M, w.y, { size: 13, bold: true });
   w.text(`Öğrenci no: ${st.no}${st.sinif ? '   ·   Şube: ' + st.sinif : ''}`, w.M, w.y - 14, { size: 9, color: w.C.mute });
@@ -87,7 +87,7 @@ function parentPage(w, st, sheet, warns, kurum) {
   if (notes.length) { w.h('Öne çıkanlar', 10.5); for (const n of notes) { w.y -= 12; w.text(`• ${n}`, w.M + 4, w.y, { size: 9, max: w.W - 2 * w.M - 8 }); } w.y -= 4; }
   // sınavlar
   const ex = sheet.sinavlar.slice(-8);
-  w.h('Denemeler', 10.5);
+  w.h(sheet.sinavlar.length > ex.length ? `Denemeler (son ${ex.length})` : 'Denemeler', 10.5);
   w.table([{ t: 'Sınav', w: 4 }, { t: 'Tarih', w: 1.6 }, { t: 'Net', w: 1.3, align: 'right' }, { t: 'Kurum sırası', w: 1.7, align: 'right' }, { t: 'Şube sırası', w: 1.7, align: 'right' }],
     ex.map((x) => (x.katilim ? [x.ad, dt(x.tarih), f2(x.net), x.sira ? `${x.sira} / ${x.kurumN}` : '–', x.subeSira ? `${x.subeSira} / ${x.subeN}` : '–'] : [x.ad, dt(x.tarih), x.puanlanamadi ? 'puanlanamadı' : 'girmedi', '', ''])),
     { color: (ri) => (ex[ri].katilim ? w.C.ink : w.C.red), size: 8.5 });
@@ -95,7 +95,9 @@ function parentPage(w, st, sheet, warns, kurum) {
   if (sheet.dersler.length) {
     const k = Math.min(5, sheet.sinavlar.length), off = sheet.sinavlar.length - k;
     w.h('Ders başarısı (doğru yüzdesine çevrilmiş net)', 10.5);
-    w.table([{ t: 'Ders', w: 3 }, ...sheet.sinavlar.slice(off).map((x) => ({ t: x.ad, w: 1.3, align: 'right' })), { t: 'Ortalama', w: 1.4, align: 'right' }, { t: 'Kurum ort.', w: 1.4, align: 'right' }],
+    // sütun başlığı sınavın tarihidir (adı üstteki tabloda); uzun sınav adları sütuna sığmıyor
+    const son = sheet.sinavlar.slice(off), gunler = son.map((x) => (x.tarih ? dt(x.tarih) : x.ad)), tek = new Set(gunler).size === gunler.length;
+    w.table([{ t: 'Ders', w: 3 }, ...son.map((x, i) => ({ t: tek ? gunler[i] : x.ad, w: 1.4, align: 'right' })), { t: 'Ortalama', w: 1.4, align: 'right' }, { t: 'Kurum ort.', w: 1.4, align: 'right' }],
       sheet.dersler.map((d) => [d.ad, ...d.oranlar.slice(off).map(pc), pc(d.ort), pc(d.kurumOrt)]),
       { size: 8.5, color: (ri, ci) => { const d = sheet.dersler[ri]; return ci === k + 1 && d.ort != null && d.kurumOrt != null && d.ort < d.kurumOrt ? w.C.red : w.C.ink; } });
   }

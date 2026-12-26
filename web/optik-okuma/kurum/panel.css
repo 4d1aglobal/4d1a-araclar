@@ -66,7 +66,24 @@
 .kp-warnlist:empty { display: none; }
 .kt-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
 .kt-pages canvas { width: 100%; height: auto; border: 1px solid var(--ba-border, #d5d9e0); background: #fff; }
+/* sonuç ve analiz tabloları */
+.kp-table td.kp-wrap { white-space: normal; min-width: 14rem; }
+#rs-info, #yks-info, #yz-info { margin-top: 12px; }
+#rs-links-box .kp-tablewrap { margin-top: 12px; max-height: 26rem; overflow: auto; }
+#p-analiz .kp-tablewrap:has(> table > tbody:empty), #yks-box .kp-tablewrap:has(> table > tbody:empty) { display: none; }
+#p-analiz.kp-anket .kp-puanli { display: none; }
+#an-anket .kp-tablewrap { margin-top: 12px; }
+.kp-pin { position: sticky; left: 8px; }
+@media (min-width: 900px) {
+  /* satır işlemleri geniş tabloda da görünür kalır */
+  #rs-rows td.kp-act, #rs-head th.kp-act { position: sticky; right: 0; background: var(--ba-surface); box-shadow: -8px 0 8px -8px rgba(15, 23, 42, .25); }
+}
+.kp-jump { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 4px; font-size: .92rem; }
+.kp-jump a { padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+#p-analiz .kp-h { scroll-margin-top: 90px; }
 /* cevap dökümü */
+.kp-dokum-tek { grid-template-columns: 1fr !important; }
+.kp-dokum-tek > .kp-tablewrap { max-height: 26rem; overflow: auto; }
 .kp-dokum-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .kp-dokum-table td, .kp-dokum-table th { padding: 3px 8px; }
 .kp-dokum-img { margin: 0; }

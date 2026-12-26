@@ -405,7 +405,7 @@ test.describe('Optik Okuma veri bütünlüğü', () => {
     await expect(page.locator('#rs-absent-list')).toContainText('203 · Zeynep Arslan');
     // düzelt: Mert'in sonucu aslında Zeynep'in
     const mert = page.locator('#rs-rows tr', { hasText: 'Mert Yıldız' });
-    await mert.getByRole('button', { name: 'Mert Yıldız sonucunu düzelt' }).click();
+    await mert.getByRole('button', { name: 'Düzelt: Mert Yıldız' }).click();
     await page.locator('#rs-rows tr.kp-edit select').selectOption('101');
     await page.locator('#rs-rows tr.kp-edit').getByRole('button', { name: 'Kaydet' }).click();
     await expect(page.locator('#kp-error')).toContainText('101 numaralı öğrencinin bu sınavda zaten bir sonucu var');
@@ -419,7 +419,7 @@ test.describe('Optik Okuma veri bütünlüğü', () => {
     const names = await page.evaluate(async (b64) => { const X = (window as any).XLSX; return X.read(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { type: 'array' }).SheetNames; }, readFileSync((await xl.path())!).toString('base64'));
     expect(names).toEqual(['Deneme 1', 'Girmeyenler']);
     // sil: iki adımlı
-    const del = page.getByRole('button', { name: 'Zeynep Arslan sonucunu sil' });
+    const del = page.getByRole('button', { name: 'Sil: Zeynep Arslan' });
     await del.click();
     await expect(del).toHaveText('Silinsin mi? Evet');
     await expect(page.locator('#rs-rows tr')).toHaveCount(2);

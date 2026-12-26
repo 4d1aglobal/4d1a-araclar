@@ -9,15 +9,17 @@ import { templateInfo } from '../sablon-okuyucu.js';
 import { startCamera } from '../kamera.js';
 import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import { askPassword, yedekGovdesi } from './parola.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
-import { examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
-import { reportData, parentLink, reportsPdf } from './karne.js';
+import { examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
+import { reportData, parentLink, reportsPdf, scoreLabel } from './karne.js';
 import { keyFor } from './kitapcik.js';
-import { toggleBreakdown, shrinkImage, sheetGeo } from './dokum.js';
+import { toggleBreakdown, pinDetail, shrinkImage, sheetGeo } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
 import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { parseQuestions, nextAnonNo } from './anket.js';
+import { ranges } from './ogretmen.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
 
 const $ = (id) => document.getElementById(id);
@@ -86,12 +88,13 @@ async function rowsOfFile(file) {
 async function xlsxDownload(aoa, name, sheet, extra = []) {
   await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
   const X = window.XLSX, wb = X.utils.book_new(), safe = (t) => String(t).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sayfa';
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), safe(sheet));
-  for (const [nm, a] of extra) X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(a), safe(nm));
+  X.utils.book_append_sheet(wb, sheetOf(X, aoa), safe(sheet));
+  for (const [nm, a] of extra) X.utils.book_append_sheet(wb, sheetOf(X, a), safe(nm));
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
 }
+// Ondalık ayracı virgüldür: Türkçe Excel "3.5" yazan hücreyi 3 Mayıs tarihine çevirir.
 // "=", "+", "-", "@" ile başlayan metni Excel formül sayar: dosyadan gelen bir ad formül olarak çalışmasın
-const csvOf = (aoa) => '\uFEFF' + aoa.map((r) => r.map((c) => { c = String(c ?? ''); if (/^[=+\-@\t\r]/.test(c) && !/^[-+]?[\d.,]+$/.test(c)) c = `'${c}`; return /[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(';')).join('\r\n');
+const csvOf = (aoa) => '\uFEFF' + aoa.map((r) => r.map((c) => { c = typeof c === 'number' ? String(c).replace('.', ',') : String(c ?? ''); if (/^[=+\-@\t\r]/.test(c) && !/^[-+]?[\d.,]+$/.test(c)) c = `'${c}`; return /[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(';')).join('\r\n');
 // dosya adları ASCII: bazı tarayıcı/sistem ayarlarında Türkçe harfli ad "download" olarak iniyor, SMS panelleri de ASCII ad bekliyor
 const TR_ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR_ASCII[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sinav';
@@ -910,10 +913,13 @@ $('rs-kc-xlsx').addEventListener('click', () => {
 const curResExam = () => exams.find((x) => String(x.id) === $('rs-exam').value) || null;
 let lastRows = [], lastAbsent = [];
 const netSira = (x) => (x.ev.ok && !x.eslesmedi ? x.ev.net : -1e9);
+// Aynı anda başlayan iki çizim satırları iki kez yazmasın: yalnızca son başlayan çizim ekrana yazar.
+let resTur = 0, anTur = 0, prTur = 0;
 async function renderResults() {
-  const ex = curResExam(), head = $('rs-head'), tb = $('rs-rows'), tiles = $('rs-tiles'); head.textContent = ''; tb.textContent = ''; tiles.textContent = ''; $('rs-links-box').hidden = true;
+  const tur = ++resTur, ex = curResExam(), head = $('rs-head'), tb = $('rs-rows'), tiles = $('rs-tiles'); head.textContent = ''; tb.textContent = ''; tiles.textContent = ''; $('rs-links-box').hidden = true;
   if (!ex) { $('rs-info').textContent = 'Sınav yok.'; lastRows = []; return; }
-  const all = await examRows(ex), sinif = $('rs-sinif').value, sort = $('rs-sort').value;
+  const all = await examRows(ex); if (tur !== resTur) return;
+  const sinif = $('rs-sinif').value, sort = $('rs-sort').value;
   renderKeyChange(ex);
   let rows = all.filter((x) => !sinif || x.sinif === sinif);
   rows.sort(sort === 'no' ? (a, b) => collator.compare(a.no, b.no) : sort === 'net' ? (a, b) => netSira(b) - netSira(a) || collator.compare(a.no, b.no) : (a, b) => (a.sira || 1e9) - (b.sira || 1e9));
@@ -922,12 +928,13 @@ async function renderResults() {
   const av = averages(rows), hasP = rows.some((x) => x.ev.puan != null);
   for (const [l, v] of [['Öğrenci', av.n], ['Ortalama net', fmt(av.net)], ['En yüksek net', fmt(av.max)], ...(hasP ? [['Ortalama puan', fmt(av.puan)]] : [])]) { const d = el('div'); d.append(el('span', l), el('b', String(v))); tiles.append(d); }
   const secs = ex.sections || [];
-  const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [SCORE_TYPES[ex.scoreType].ad] : []), ''];
-  for (const c of cols) head.append(el('th', c, /Sıra|No|^D$|^Y$|^B$|Net|puan|katkı|P3/.test(c) || secs.some((s) => s.name === c) ? 'n' : ''));
+  const cols = ['Sıra', 'Şube sırası', 'No', 'Ad soyad', 'Sınıf', ...(ex.booklet ? ['Kitapçık'] : []), 'D', 'Y', 'B', 'Net', ...secs.map((s) => `${s.name}`), ...(ex.scoreType ? [scoreLabel(SCORE_TYPES[ex.scoreType].ad).ad] : []), ''];
+  const act0 = 5 + (ex.booklet ? 1 : 0); // sayı sütunları numaradan sonraki bilgi sütunlarının ardından başlar
+  cols.forEach((c, i) => { const th = el('th', c, i < 3 || (i >= act0 && c) ? 'n' : ''); if (!c) { th.className = 'kp-act'; th.append(el('span', 'İşlem', 'visually-hidden')); } if (ex.scoreType && i === cols.length - 2) th.title = SCORE_TYPES[ex.scoreType].ad; head.append(th); });
   for (const x of rows) {
-    const act = el('td'), k = el('button', 'Karne', 'kp-link'), dk = el('button', 'Döküm', 'kp-link'), ed = el('button', 'Düzelt', 'kp-link'), dl = el('button', 'Sil', 'kp-link');
-    k.type = dk.type = ed.type = dl.type = 'button'; dk.setAttribute('aria-label', `${x.ad || x.no} cevap dökümü`);
-    dk.addEventListener('click', () => toggleBreakdown(ex, x, dk.closest('tr'), cols.length, { onDeleteImage: async () => { const r = await DB.get('sonuc', x.id); if (r) { delete r.gorsel; delete r.gorselGeo; await DB.put('sonuc', r); } delete x.gorsel; delete x.gorselGeo; status(`${x.ad || x.no} kâğıt görüntüsü silindi.`); } })); k.setAttribute('aria-label', `${x.ad || x.no} karnesi`); ed.setAttribute('aria-label', `${x.ad || x.no} sonucunu düzelt`); dl.setAttribute('aria-label', `${x.ad || x.no} sonucunu sil`);
+    const act = el('td', null, 'kp-act'), k = el('button', 'Karne', 'kp-link'), dk = el('button', 'Döküm', 'kp-link'), ed = el('button', 'Düzelt', 'kp-link'), dl = el('button', 'Sil', 'kp-link');
+    k.type = dk.type = ed.type = dl.type = 'button'; dk.setAttribute('aria-label', `Döküm: ${x.ad || x.no}`);
+    dk.addEventListener('click', () => toggleBreakdown(ex, x, dk.closest('tr'), cols.length, { onDeleteImage: async () => { const r = await DB.get('sonuc', x.id); if (r) { delete r.gorsel; delete r.gorselGeo; await DB.put('sonuc', r); } delete x.gorsel; delete x.gorselGeo; status(`${x.ad || x.no} kâğıt görüntüsü silindi.`); } })); k.setAttribute('aria-label', `Karne: ${x.ad || x.no}`); ed.setAttribute('aria-label', `Düzelt: ${x.ad || x.no} sonucu`); dl.setAttribute('aria-label', `Sil: ${x.ad || x.no} sonucu`);
     k.addEventListener('click', () => { const w = rowIssue(ex, x); if (w && !armed(k, `${w}. Yine de indir?`)) return; downloadReports(ex, [x], all).catch(fail); });
     ed.addEventListener('click', () => editResult(ex, x, ed.closest('tr'), cols.length));
     dl.addEventListener('click', async () => {
@@ -1015,10 +1022,12 @@ $('rs-accept-cift').addEventListener('click', async () => {
 });
 /** Sınava girmeyen öğrenciler (şube süzgeciyle). */
 function renderAbsent(ex, all, sinif) {
-  const list = absentees(students, all, sinif).sort((a, b) => collator.compare(a.sinif || '', b.sinif || '') || collator.compare(a.ad, b.ad));
+  const seviye = otherLevels(students, all, sinif);
+  const list = absentees(students, all, sinif).filter((s) => !seviye.has(gradeOf(s.sinif))).sort((a, b) => collator.compare(a.sinif || '', b.sinif || '') || collator.compare(a.ad, b.ad));
   lastAbsent = list;
   const box = $('rs-absent'), ul = $('rs-absent-list'); ul.textContent = '';
   box.hidden = !all.length || !list.length;
+  $('rs-absent-note').textContent = seviye.size ? `Bu sınava hiç katılmayan sınıf düzeyleri listelenmedi: ${[...seviye].sort(collator.compare).map((x) => `${x}. sınıf`).join(', ')}. Görmek için üstteki Şube kutusundan şubeyi seçin.` : '';
   $('rs-absent-title').textContent = `Sınava girmeyenler (${list.length})`;
   for (const s of list.slice(0, 500)) ul.append(el('li', `${s.no} · ${s.ad}${s.sinif ? ' · ' + s.sinif : ''}`));
   if (list.length > 500) ul.append(el('li', `… ve ${list.length - 500} öğrenci daha (Excel'de tam liste var)`));
@@ -1054,7 +1063,7 @@ async function editResult(ex, x, tr, span) {
     const lb = el('label', null, 'kp-check'); sOnay = document.createElement('input'); sOnay.type = 'checkbox'; lb.append(sOnay, document.createTextNode(' Kâğıda baktım, bu sınava ait')); wrap.append(lb);
   }
   const acts = el('div', null, 'ba-actions'), save = el('button', 'Kaydet', 'ba-btn ba-btn-primary'), cancel = el('button', 'Vazgeç', 'ba-btn');
-  save.type = cancel.type = 'button'; acts.append(save, cancel); wrap.append(acts); td.append(wrap); row.append(td); tr.after(row); sel.focus();
+  save.type = cancel.type = 'button'; acts.append(save, cancel); wrap.append(acts); td.append(wrap); pinDetail(td, tr); row.append(td); tr.after(row); sel.focus();
   cancel.addEventListener('click', () => row.remove());
   save.addEventListener('click', async () => {
     showError($('kp-error'), null);
@@ -1072,6 +1081,7 @@ async function editResult(ex, x, tr, span) {
     } catch (err) { fail(err); }
   });
 }
+$('rs-exam').addEventListener('change', () => { showError($('kp-error'), null); status(''); }); // önceki sınavın uyarısı ekranda kalmasın
 ['rs-exam', 'rs-sinif', 'rs-sort'].forEach((id) => $(id).addEventListener('change', () => renderResults().catch(fail)));
 function resultAoa(ex, rows) {
   const secs = ex.sections || [];
@@ -1214,10 +1224,11 @@ $('rs-sms-csv').addEventListener('click', async () => {
 
 /* ---------- analiz ---------- */
 async function renderAnalysis() {
+  const tur = ++anTur;
   const ex = exams.find((x) => String(x.id) === $('an-exam').value);
   for (const id of ['an-avg-head', 'an-avg-rows', 'an-item-head', 'an-item-rows', 'an-out-rows', 'an-progress', 'an-test-stats']) $(id).textContent = '';
   if (!ex) return;
-  const all = await examRows(ex), secs = ex.sections || [];
+  const all = await examRows(ex), secs = ex.sections || []; if (tur !== anTur) return;
   // şube ortalamaları
   for (const c of ['Şube', 'Öğrenci', 'Ortalama net', ...secs.map((s) => s.name), ...(ex.scoreType ? ['Ortalama puan'] : [])]) $('an-avg-head').append(el('th', c, c === 'Şube' ? '' : 'n'));
   const groups = [...new Set(all.map((x) => x.sinif))].sort(collator.compare);
@@ -1238,7 +1249,7 @@ async function renderAnalysis() {
   for (const c of ['Soru', 'Ders', 'Anahtar', 'Doğru oranı', ...L, 'Boş', 'Ayırt edicilik', 'Nokta çift serili', 'Çeldirici (üst−alt)', 'Not']) $('an-item-head').append(el('th', c, /Soru|oranı|^[A-E]$|Boş|Ayırt|serili/.test(c) ? 'n' : ''));
   for (const it of items) {
     const sec = secs.find((s) => it.q + 1 >= s.from && it.q + 1 <= s.to);
-    if (it.iptal) { $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', 'iptal'])); continue; }
+    if (it.iptal) { $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', el('td', 'iptal', 'kp-muted'), ...new Array(L.length + 6).fill('')])); continue; }
     const maxWrong = Math.max(...L.filter((ch) => ch !== it.key).map((ch) => it.dagilim[ch] || 0));
     const notes = []; if (!azKagit && it.ayirt < 0.2) notes.push('gözden geçirin');
     const islevsiz = Object.entries(it.celdirici || {}).filter(([, c]) => c.islevsiz).map(([ch]) => ch);
@@ -1251,35 +1262,43 @@ async function renderAnalysis() {
     const pK = maxWrong > cK ? binomUst(maxWrong, maxWrong + cK) : 1, anahtarSupheli = pK < 0.01, anahtarBak = !anahtarSupheli && pK < 0.05 && cK <= 2;
     if (anahtarBak) notes.push(`anahtara bakmakta yarar var (${wCh} şıkkı ${maxWrong}, anahtar ${cK} kez seçilmiş)`);
     if (anahtarSupheli || (!azKagit && ((it.rpb != null && it.rpb < 0) || it.ustCeldirici))) notes.push(it.ustCeldirici ? `anahtarı kontrol edin (başarılı öğrenciler ${it.ustCeldirici} seçmiş)` : anahtarSupheli ? `anahtarı kontrol edin (${wCh} şıkkı ${maxWrong}, anahtar ${cK} kez seçilmiş)` : 'anahtarı kontrol edin');
-    $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), tdN(it.rpb == null ? '–' : it.rpb.toFixed(2).replace('.', ',')), el('td', Object.entries(it.celdirici || {}).map(([ch, c]) => `${ch} ${c.fark >= 0 ? '+' : '−'}${Math.abs(c.fark).toFixed(2).replace('.', ',')}`).join(' '), 'kp-mono'), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag' : '')]));
+    $('an-item-rows').append(trOf([tdN(it.q + 1), sec ? sec.name : '', it.key, tdN(pct(it.dogru)), ...L.map((ch) => { const c = tdN(it.dagilim[ch] || 0); if (ch === it.key) c.style.fontWeight = '700'; return c; }), tdN(it.dagilim.bos), tdN(it.ayirt.toFixed(2).replace('.', ',')), tdN(it.rpb == null ? '–' : it.rpb.toFixed(2).replace('.', ',')), el('td', Object.entries(it.celdirici || {}).map(([ch, c]) => `${ch} ${c.fark >= 0 ? '+' : '−'}${Math.abs(c.fark).toFixed(2).replace('.', ',')}`).join(' '), 'kp-mono'), el('td', [it.zorluk, ...notes].join(' · '), notes.length ? 'kp-flag kp-wrap' : 'kp-wrap')]));
   }
   // kazanım
   const outs = outcomeAnalysis(ex, all);
   $('an-out-note').textContent = outs.length ? 'En zayıf kazanım en üstte.' : 'Bu sınavda kazanım tanımlanmamış. Sınavlar sekmesinde "Kazanımlar" kutusuna yazabilirsiniz.';
-  for (const o of outs) { const c = tdN(pct(o.basari)); if (o.basari < 0.5) c.classList.add('kp-low'); $('an-out-rows').append(trOf([o.kod, o.sorular.map((q) => q + 1).join(', '), c])); }
+  for (const o of outs) { const c = tdN(pct(o.basari)); if (o.basari < 0.5) c.classList.add('kp-low'); $('an-out-rows').append(trOf([el('td', o.kod, 'kp-wrap'), ranges(o.sorular.map((q) => q + 1)), c])); }
   // gelişim seçimi
   const sel = $('an-student'), cur = sel.value; sel.length = 0; sel.add(new Option('Öğrenci seçin', ''));
   for (const x of all.filter((r) => r.ev.ok).sort((a, b) => collator.compare(a.ad || a.no, b.ad || b.no))) sel.add(new Option(`${x.ad || 'kayıtsız'} (${x.no})`, x.no));
   sel.value = [...sel.options].some((o) => o.value === cur) ? cur : '';
   if (sel.value) renderProgress(sel.value);
 }
-async function renderProgress(no) {
-  const box = $('an-progress'); box.textContent = ''; if (!no) return;
-  const er = []; for (const e2 of exams) er.push({ exam: e2, rows: await examRows(e2) });
-  const pr = progressOf(no, er);
-  if (!pr.length) { box.append(el('p', 'Bu öğrencinin puanlanmış sonucu yok.', 'kp-muted')); return; }
-  // basit çizgi grafik (SVG)
-  const W = 720, H = 200, pad = 36, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * pad) / (pr.length - 1) : 0;
+/** Net gelişimi çizgi grafiği (SVG). */
+function progressChart(pr) {
+  const W = 720, H = 200, pad = 36, side = 70, max = Math.max(...pr.map((p) => p.net), 1), step = pr.length > 1 ? (W - 2 * side) / (pr.length - 1) : 0;
+  const cap = Math.max(8, Math.floor((step || W / 2) / 6.2)); // etiketin sütuna sığan harf sayısı
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kp-chart'); svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', `Net gelişimi: ${pr.map((p) => `${p.ad} ${fmt(p.net)}`).join(', ')}`);
-  const pt = (i) => [pad + i * step, H - pad - (Math.max(0, pr[i].net) / max) * (H - 2 * pad)];
+  const pt = (i) => [pr.length > 1 ? side + i * step : W / 2, H - pad - (Math.max(0, pr[i].net) / max) * (H - 2 * pad)];
   const path = document.createElementNS(ns, 'polyline'); path.setAttribute('points', pr.map((_, i) => pt(i).join(',')).join(' ')); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'var(--ba-primary)'); path.setAttribute('stroke-width', '3'); svg.append(path);
   pr.forEach((p, i) => {
     const [x, y] = pt(i), c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5); c.setAttribute('fill', 'var(--ba-primary)'); svg.append(c);
     const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = fmt(p.net); svg.append(t);
-    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = p.ad.slice(0, 16); svg.append(l);
+    const l = document.createElementNS(ns, 'text'); l.setAttribute('x', x); l.setAttribute('y', H - 10); l.setAttribute('text-anchor', 'middle'); l.textContent = p.ad.length > cap ? `${p.ad.slice(0, cap - 1).trimEnd()}…` : p.ad; svg.append(l);
   });
-  box.append(svg);
+  return svg;
+}
+async function renderProgress(no) {
+  const box = $('an-progress'); box.textContent = ''; if (!no) return;
+  const tur = ++prTur, er = []; for (const e2 of exams) er.push({ exam: e2, rows: await examRows(e2) });
+  if (tur !== prTur) return;
+  const pr = progressOf(no, er);
+  if (!pr.length) { box.append(el('p', 'Bu öğrencinin puanlanmış sonucu yok.', 'kp-muted')); return; }
+  // basit çizgi grafik (SVG). Netler yalnızca aynı tür sınavda karşılaştırılır: TYT ile AYT aynı çizgide birleşmez.
+  const sinav = exams.find((x) => String(x.id) === $('an-exam').value), tip = sinav && pr.some((p) => p.examId === sinav.id) ? examType(sinav) : pr[pr.length - 1].tip;
+  box.append(progressChart(pr.filter((p) => p.tip === tip)));
+  if (pr.some((p) => p.tip !== tip)) box.append(el('p', 'Grafikte yalnızca seçili sınavla aynı türdeki denemeler var; öteki türler tabloda.', 'kp-muted'));
   const t = el('table', null, 'kp-table'), hr = t.createTHead().insertRow();
   for (const c of ['Sınav', 'Tarih', 'Net', 'Fark', 'Puan', 'Kurum sırası']) hr.append(el('th', c, c === 'Sınav' || c === 'Tarih' ? '' : 'n'));
   const tb = t.createTBody();
@@ -1431,7 +1450,8 @@ window.addEventListener('kp-reload', () => loadAll().then(() => {
 // Dar ekranda yatay kaydırılan tablolar klavyeyle de kaydırılabilsin: kutu odaklanabilir bir bölge olur (WCAG 2.1.1).
 function scrollableTables(root) {
   for (const w of root.querySelectorAll ? root.querySelectorAll('.kp-tablewrap:not([tabindex])') : []) {
-    const h = w.closest('section, .kp-panel, [role=tabpanel]')?.querySelector('h2, h3');
+    // bölge adı tablodan önceki en yakın başlıktan gelir; aynı sekmede iki tablo aynı adı almasın
+    const h = [...(w.closest('section, .kp-panel, [role=tabpanel]')?.querySelectorAll('h2, h3, summary') || [])].filter((x) => x.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
     w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', `${h ? h.textContent.trim() + ': ' : ''}tablo`);
   }
 }
