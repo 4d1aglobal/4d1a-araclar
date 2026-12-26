@@ -631,7 +631,9 @@ async function saveSheetNow(s, force) {
   // aynı okumada (aynı dosya ya da aynı tarama) iki ayrı sayfa aynı numarayı taşıyorsa cevaplar birebir aynı olsa da sorulur:
   // tam puan alan iki öğrenciden biri ötekini silmesin
   const ayniTur = other && s.tur && sessionOf(other.id, s).some((t) => t.tur === s.tur);
-  const yenidenOkuma = other && !ayniTur && ans.replace(/ /g, '').length >= 10 && sameSheet(other.answers, ans) >= 0.98;
+  // örnek kurumun hazır sonucu gerçek bir kâğıda ait değildir: örnek kâğıt okutulunca sorulmadan yerine geçer
+  const hazirOrnek = other && ex.ornek && other.ornek && other.kaynak === 'örnek';
+  const yenidenOkuma = hazirOrnek || other && !ayniTur && ans.replace(/ /g, '').length >= 10 && sameSheet(other.answers, ans) >= 0.98;
   if (other && !force && (mine || !yenidenOkuma)) {
     if (mine) { s.no = mine.eslesmedi ? mine.no.slice(1).split('#')[0] : mine.no; return false; } // kayıtlı kâğıdın öğrencisi, sonucu olan birine çevrilemez
     s.conflict = { no: s.no, kaynak: other.kaynak || '' }; return false;
@@ -641,7 +643,7 @@ async function saveSheetNow(s, force) {
   s.overSheets = other ? sessionOf(other.id, s) : []; for (const t of s.overSheets) t.silindi = true;
   if (s.over) (s.overs ||= []).push({ rec: s.over, sheets: s.overSheets }); // "Son okumayı sil" için
   let base = mine;
-  if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force; s.replaced = force; } }
+  if (other) { if (mine) await DB.del('sonuc', other.id); else base = other; if (!mine) { s.dup = !force && !hazirOrnek; s.replaced = force; } }
   // başka bir kâğıdın yerine yazılırken o kâğıda verilmiş onaylar taşınmaz
   if (base && base !== mine) { const { kitapcikOnay, sinavOnay, sahipSilindi, duzeltme, ...rest } = base; base = rest; }
   const rec = { ...(base || {}), sinavId: ex.id, no: noKayit, eslesmedi, booklet: (bookCount(ex) === 4 ? /^[A-D]$/ : /^[AB]$/).test(s.booklet || '') ? s.booklet : '', answers: ans, kontrol: flagsOf(s), kontrolCift: s.answers.filter((a) => a.st === 'cift').length, dogrulanmadi: s.dogrulanmadi || 0, olasiTekrar: (benzer ? true : eslesmedi && mine && mine.olasiTekrar) || undefined, sinavUyari: s.sinavUyari || undefined, kaynak: s.label, tarih: new Date().toISOString() };

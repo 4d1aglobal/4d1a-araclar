@@ -178,7 +178,7 @@
 .kp-bar .ba-field:has(> .oo-check) { flex: 1 1 100%; }
 .kp .kp-card > .ba-field, .kp [role="tabpanel"] > .ba-field { margin: 12px 0; }
 .kp-more { border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); padding: 0 14px; margin: 8px 0; }
-.kp-more > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; line-height: 44px; }
+.kp-more > summary { cursor: pointer; font-weight: 600; padding: 11px 0; display: list-item; line-height: 22px; }
 .kp-more[open] { padding-bottom: 14px; }
 .kp-more .ba-field { margin-top: 6px; }
 .kp-sum { font-weight: 400; font-size: .88rem; color: var(--ba-text-muted); margin-left: 6px; }
@@ -283,5 +283,5 @@ html { scroll-padding: 76px 0 16px; } /* klavyeyle gezerken odak yapışkan çub
   .kp-rd td:nth-child(4)::before, .kp-rd td:nth-child(6)::before { content: attr(data-l) ' '; font: 400 .8rem var(--ba-font, inherit); color: var(--ba-text-muted); }
   .kp-rd td:nth-child(6) { order: 1; } .kp-rd td:nth-child(3) { order: 2; } .kp-rd td:nth-child(5) { order: 3; } .kp-rd td:nth-child(7) { order: 4; }
   .kp-rd td img { width: auto; max-width: 100%; height: auto; max-height: 44px; }
-  .kp-rd select { width: 100%; max-width: none; min-height: 40px; }
+  .kp .kp-table.kp-rd td select { width: 100%; max-width: none; min-height: 40px; }
 }
