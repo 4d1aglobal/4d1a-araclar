@@ -8,7 +8,10 @@ const os = require('os');
 const path = require('path');
 
 function findJava(dir) {
-  // Windows paketi kendi Java'sını getirir (jdk-…/bin/java.exe).
+  // Araçla gelen Java'nın kök sertifika listesi eski, SSL.com sunucusunu tanımıyor; makinedeki güncel Java kullanılır.
+  for (const home of [process.env.JAVA_HOME_17_X64, process.env.JAVA_HOME_21_X64, process.env.JAVA_HOME]) {
+    if (home && fs.existsSync(path.join(home, 'bin', 'java.exe'))) return path.join(home, 'bin', 'java.exe');
+  }
   for (const name of fs.readdirSync(dir)) {
     const p = path.join(dir, name, 'bin', 'java.exe');
     if (fs.existsSync(p)) return p;

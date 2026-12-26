@@ -24,6 +24,8 @@ function build(base, env = process.env, platform = process.platform) {
     ...base,
     extraMetadata: { ...base.extraMetadata, imzali: signed },
     forceCodeSigning: signed,
+    // Dağıtılan program --inspect ile açılıp içinde kod çalıştırılamaz; PR derlemelerinde deneme için açıktır.
+    electronFuses: { ...base.electronFuses, enableNodeCliInspectArguments: false },
     publish: {
       provider: 'generic',
       url: 'https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel',
