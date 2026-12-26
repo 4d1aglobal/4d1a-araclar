@@ -97,10 +97,23 @@ test.describe('Optik Okuma kurum paneli: okuma ekranı', () => {
     // durdurma: süren kâğıt biter, kalanlar okunmaz
     await birak(page, Array.from({ length: 12 }, (_, i) => png(`t${String(i).padStart(2, '0')}.png`, l[i % 4])));
     await expect(page.locator('#rd-progress')).toContainText('/12 dosya');
+    await birak(page, [png('sirada.png', l[0])]);
     await page.locator('#rd-stop').click();
     await expect(page.locator('#kp-status')).toContainText('Okuma durduruldu', { timeout: 30_000 });
+    await expect(page.locator('#kp-error')).toContainText('Okunmayan 1 dosya: sirada.png ("Deneme")');
     expect(await page.locator('#rd-rows tr').count()).toBeLessThan(16);
     await expect(page.locator('#rd-bridge')).toBeEnabled();
+  });
+
+  test('deneme hakkı biterse sıradaki dosyaların okunmadığı adlarıyla yazılır', async ({ page }) => {
+    await panel(page, [exam(1, 'Bir')]);
+    await page.evaluate(() => localStorage.setItem('optik-deneme', '98')); await page.reload(); await page.locator('#tab-okuma').click();
+    const l = await sheets(page, [101, 102, 103, 104].map((no, i) => ({ seed: i + 1, no: String(no) })));
+    await birak(page, l.slice(0, 2).map((b, i) => png(`${i}.png`, b)));
+    await birak(page, [png('uc.png', l[2])]); await birak(page, [png('dort.png', l[3])]);
+    await expect(page.locator('#kp-error')).toContainText('Okunmayan 2 dosya: uc.png ("Bir"), dort.png ("Bir")', { timeout: 30_000 });
+    await expect(page.locator('#kp-error')).toContainText('ücretsiz deneme bitti');
+    expect(await all(page)).toHaveLength(2);
   });
 
   test('okunamayan sayfanın nedeni ve görüntüsü listede; süzgeç yalnız sorunluları gösterir; kutu dışına bırakılan dosya da okunur', async ({ page }) => {

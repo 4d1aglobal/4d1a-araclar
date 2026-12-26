@@ -570,7 +570,7 @@ $('ex-student-pdf').addEventListener('click', async () => {
 /* ---------- okuma ---------- */
 let session = [], seq = 0, turSeq = 0, busy = false, studentsRev = 0;
 /** Süren okuma: { dur } (durdurma istendi mi), sıradaki dosya grupları ve bu oturumdan önce okunup kontrol bekleyen kâğıt sayısı. */
-let okuma = null, dosyaSira = [], eskiBekleyen = 0;
+let okuma = null, dosyaSira = [], okunmayan = [], eskiBekleyen = 0; // okunmayan: sıradayken okunamadan düşen dosyalar
 const DURDU = new Error('Okuma durduruldu.');
 /** Okuma başlar ya da biter: Durdur düğmesi görünür, aynı anda ikinci tarama başlatılamaz. */
 function setBusy(on) {
@@ -580,7 +580,7 @@ function setBusy(on) {
 }
 $('rd-stop').addEventListener('click', () => {
   if (!okuma) return;
-  okuma.dur = true; dosyaSira = []; $('rd-stop').disabled = true; $('rd-stop').textContent = 'Durduruluyor…';
+  okuma.dur = true; okunmayan.push(...dosyaSira); dosyaSira = []; $('rd-stop').disabled = true; $('rd-stop').textContent = 'Durduruluyor…';
 });
 // okuma sürerken ya da kayda geçmemiş kâğıtlar (numara çakışması) varken sayfa kapanırsa uyar (bu kâğıtlar yalnızca bellekte)
 window.addEventListener('beforeunload', (e) => {
@@ -770,16 +770,21 @@ function kalanSure(t0, pay) {
   const sn = gecen * (1 - pay) / pay;
   return sn < 50 ? ' · 1 dakikadan az kaldı' : ` · yaklaşık ${Math.round(sn / 60) || 1} dk kaldı`;
 }
-async function readFiles(files, ex = curExam()) {
+/** Ekrandaki hatayı silmeden yenisini yanına yazar. */
+const ekHata = (m) => { const b = $('kp-error'); showError(b, [b.textContent, m].filter(Boolean).join(' ')); };
+/** sirali: sıradan gelen dosyalar; önceki okumanın bildirimi ve hatası silinmez, sonuna eklenir. */
+async function readFiles(files, ex = curExam(), sirali = false) {
   if (!files.length) return;
   if (!ex) { showError($('kp-error'), 'Önce okunacak sınavı seçin (Sınavlar sekmesinden ekleyebilirsiniz).'); return; }
   // okuma sürerken bırakılan dosyalar kaybolmaz: bırakıldıkları andaki sınavla sıraya girer
   const sirada = () => { if (busy) { dosyaSira.push({ files, ex }); status(`${files.length} dosya sıraya alındı; süren okuma bitince "${ex.ad}" sınavına okunacak.`); } return busy; };
   if (sirada() || await limitReached() || sirada()) return;
+  const onceki = sirali && $('kp-status').textContent ? `${$('kp-status').textContent} ` : '';
   // okuma sürerken sınav seçimi değişirse kâğıtlar yine başlanan sınava yazılır
-  setBusy(true); showError($('kp-error'), null); status(''); const bad = [], first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '';
+  setBusy(true); if (!sirali) showError($('kp-error'), null); status(''); const bad = [], first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '';
   try {
     for (const [i, f] of files.entries()) {
+      const ilk = n;
       try {
         await eachPage(f, async (c, label, p, tot) => {
           if (okuma.dur) throw DURDU;
@@ -787,18 +792,33 @@ async function readFiles(files, ex = curExam()) {
           setProgress($('rd-progress'), pay * 100, `${label} okunuyor · ${files.length > 1 ? `${i + 1}/${files.length} dosya` : `${p}/${tot} sayfa`}${kalanSure(t0, pay)}`);
           await addCanvas(c, label, ex.id, tur); n++;
         });
-      } catch (err) { if (err === DURDU) { durdu = `Okuma durduruldu; "${f.name}"${files.length - i > 1 ? ` ve ardındaki ${files.length - i - 1} dosya` : ' dosyasının kalanı'} okunmadı. `; break; } bad.push(errText(err)); if (E.remaining() < 1) break; }
+      } catch (err) { if (err === DURDU) { durdu = `Okuma durduruldu; "${f.name}"${files.length - i > 1 ? ` ve ardındaki ${files.length - i - 1} dosya` : ' dosyasının kalanı'} okunmadı. `; break; } bad.push(errText(err)); if (E.remaining() < 1) {
+        if (n > ilk) bad.push(`"${f.name}" dosyasının ilk ${n - ilk} sayfası okundu, kalanı okunmadı.`);
+        const kalan = files.slice(n > ilk ? i + 1 : i); if (kalan.length) okunmayan.push({ files: kalan, ex }); break;
+      } }
     }
     const saved = session.slice(first).filter((s) => s.resultId != null).length;
-    status(durdu + (saved === n ? `${n} sayfa okundu ve "${ex.ad}" sınavına kaydedildi.` : `${n} sayfa okundu; ${saved} kâğıt "${ex.ad}" sınavına kaydedildi, ${n - saved} sayfa kaydedilmedi (listede nedeni yazıyor).`));
-    if (bad.length) showError($('kp-error'), bad.join(' '));
+    status(onceki + durdu + (saved === n ? `${n} sayfa okundu ve "${ex.ad}" sınavına kaydedildi.` : `${n} sayfa okundu; ${saved} kâğıt "${ex.ad}" sınavına kaydedildi, ${n - saved} sayfa kaydedilmedi (listede nedeni yazıyor).`));
+    if (bad.length) ekHata(bad.join(' '));
   } catch (err) { fail(err); }
   setProgress($('rd-progress'), null); okumaBitti();
 }
 /** Okuma bitince: düğmeler açılır, sayılar yenilenir, sırada dosya varsa onlar okunur. */
 function okumaBitti() {
   setBusy(false); renderRead(); refreshCounts().catch(fail);
-  const x = dosyaSira.shift(); if (x && exams.some((e) => e.id === x.ex.id)) readFiles(x.files, x.ex).catch(fail);
+  siradaki().catch(fail);
+}
+/** Sıradaki dosyaları okutur; deneme hakkı biten, durdurulan ya da sınavı silinen dosyaların adı yazılır, sessizce düşmez. */
+async function siradaki() {
+  while (dosyaSira.length && !exams.some((e) => e.id === dosyaSira[0].ex.id)) okunmayan.push(dosyaSira.shift());
+  if (dosyaSira.length) {
+    await E.licenseReady().catch(() => null);
+    if (E.remaining() < 1) { okunmayan.push(...dosyaSira); dosyaSira = []; if (!$('kp-error').textContent) ekHata(E.limitMessage()); }
+    const x = dosyaSira.shift(); if (x) { readFiles(x.files, x.ex, true).catch(fail); return; }
+  }
+  if (!okunmayan.length) return;
+  const ad = okunmayan.flatMap((x) => x.files.map((f) => `${f.name} ("${x.ex.ad}")`)); okunmayan = [];
+  ekHata(`Okunmayan ${ad.length} dosya: ${ad.slice(0, 6).join(', ')}${ad.length > 6 ? ` ve ${ad.length - 6} dosya daha` : ''}. Bu dosyaları yeniden bırakın.`);
 }
 /** Sınavların sonuç sayısı ve önceki açılışlardan kalan, hâlâ kontrol bekleyen kâğıtlar. */
 async function refreshCounts() {
