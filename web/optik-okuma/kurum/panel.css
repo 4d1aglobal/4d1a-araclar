@@ -137,6 +137,8 @@
 .kp-cl-bilgi { color: var(--ba-text-muted); }
 .kp-fieldset { border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); padding: .25rem .75rem .5rem; margin: .5rem 0; }
 .kp-fieldset legend { padding: 0 .25rem; font-weight: 600; }
+#cl-rows td { white-space: normal; vertical-align: top; min-width: 5.5rem; }
+#cl-rows td:nth-child(n+3) { min-width: 10rem; }
 #yks-ayt { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .kp-muted a { text-decoration: underline; text-underline-offset: 2px; }
 /* tabloyu kutusu kaydırır; tablo kendi genişliğini doldursun, sütunlar ortada kalmasın */
