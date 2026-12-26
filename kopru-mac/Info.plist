@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.4d1a.tarama-koprusu</string>
+  <key>CFBundleName</key><string>4D1A Tarama</string>
+  <key>CFBundleDisplayName</key><string>4D1A Tarama Köprüsü</string>
+  <key>CFBundleExecutable</key><string>4D1A-Tarama</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>1.1.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleDevelopmentRegion</key><string>tr</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Ağa bağlı tarayıcınızı bulup kâğıtları taramak için kullanılır. Taranan sayfalar bu bilgisayardan çıkmaz.</string>
+  <key>NSBonjourServices</key>
+  <array><string>_uscan._tcp</string><string>_uscans._tcp</string><string>_scanner._tcp</string></array>
+</dict>
+</plist>
