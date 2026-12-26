@@ -2,7 +2,7 @@
 // Saklanmışsa taranan kâğıdın görüntüsü de gösterilir. Hepsi bu bilgisayarda; yazdırma tarayıcının kendi penceresiyle.
 import { bubble, geom, project } from '../logic.js';
 const LET = 'ABCDE';
-const SHRINK_W = 1100;
+export const SHRINK_W = 1100;
 const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

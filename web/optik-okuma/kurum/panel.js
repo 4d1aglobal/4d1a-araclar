@@ -3,7 +3,9 @@
 import { createDropzone, setProgress, downloadBlob, showError, friendlyError, loadScript, tick } from '../../assets/js/ba.js';
 import * as O from '../logic.js';
 import { formPdf, studentFormsPdf, makeCanvas } from '../form.js';
-import { readCanvas, readTemplateCanvas, eachPage, canvasOfImage, drawRow, pixelsOf } from '../okuyucu.js';
+import { drawRow, pixelsOf } from '../okuyucu.js';
+import { readSheet, readBatch } from '../okuma-havuzu.js';
+import { seyrekCiz, gecDoldur } from './okuma-listesi.js';
 import { initForms } from './formlar.js';
 import { templateInfo } from '../sablon-okuyucu.js';
 import { startCamera } from '../kamera.js';
@@ -17,7 +19,7 @@ import { parseKey, examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, 
 import { reportData, parentLink, reportsPdf, scoreLabel } from './karne.js';
 import { keyFor } from './kitapcik.js';
 import { initKeyGrid } from './sinav-ui.js';
-import { toggleBreakdown, pinDetail, shrinkImage, sheetGeo } from './dokum.js';
+import { toggleBreakdown, pinDetail, shrinkImage, sheetGeo, SHRINK_W } from './dokum.js';
 import { scoringChanged, keyChanges } from './takip.js';
 import { studentCharts, showClassTrend } from './gelisim-ui.js';
 import { fillTemplates, showTemplateNote } from './sablon-ui.js';
@@ -627,12 +629,6 @@ function saveSheet(s, force = false) {
   kayitSirasi = is.catch(() => {}); // hata çağırana gider, sıradaki kaydı durdurmaz
   return is;
 }
-/** Sayfa görüntüsünün parmak izi: aynı dosya yeniden okutulunca aynı sayfa olduğu bununla anlaşılır. */
-function izOf(c) {
-  const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); let a = 2166136261, b = 5381;
-  for (let i = 0; i < d.length; i++) { a = Math.imul(a ^ d[i], 16777619); b = Math.imul((b << 5 | b >>> 27) ^ d[i], 1540483477); }
-  return `${c.width}x${c.height}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
-}
 /** Kaydın kâğıttan okunduğu gibi duran cevapları (kuyrukta verilen kararlardan önceki hâli). */
 const ilkOkunan = (r) => r.okunan || r.answers;
 const benzerCevap = (eski, ans) => ans.replace(/ /g, '').length >= 10 && sameSheet(eski, ans) >= 0.98;
@@ -662,10 +658,10 @@ function oncekiKayit(ex, s, list, ans) {
 async function saveSheetNow(s, force) {
   const ex = examOf(s); if (s.ok && s.no) s.no = eslesenNo(s.no);
   if (!ex || !s.ok) return true;
-  const list = await DB.byExam(ex.id); let ans = ansToStr(s.answers);
+  const list = await DB.byExamLight(ex.id), tam = (x) => (x ? DB.get('sonuc', x.id) : null); let ans = ansToStr(s.answers); // liste görüntüsüzdür; yazılacak kaydın tamamı ayrıca alınır
   // sonucu silinen (ya da yerine başka kâğıt yazılan) kâğıt, sonradan verilen bir kararla yeniden kaydedilmez
   if (s.silindi) return true;
-  const mine = s.resultId != null ? list.find((r) => r.id === s.resultId) : null;
+  const mine = s.resultId != null ? await tam(list.find((r) => r.id === s.resultId)) : null;
   if (s.resultId != null && !mine) { s.silindi = true; return true; }
   // sonuç bu arada "Düzelt" ile ya da başka sekmede değiştiyse kâğıttaki eski numara ve kitapçık onu geri almaz
   if (mine && s.kayit) {
@@ -685,7 +681,7 @@ async function saveSheetNow(s, force) {
   const benzer = eslesmedi && !mine && !once ? list.find((r) => r.eslesmedi && ayniEslesmemis(r.no, r.answers, s.no, ans)) : null;
   if (benzer) s.olasiTekrar = true;
   const noKayit = !eslesmedi ? s.no : mine && mine.eslesmedi ? mine.no : `?${String(s.no || '').trim()}#${Date.now().toString(36)}${s.id}`;
-  const other = once ? once.r : eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id));
+  const other = await tam(once ? once.r : eslesmedi ? null : list.find((r) => r.no === s.no && (!mine || r.id !== mine.id)));
   // aynı numarada kayıtlı kâğıt: yalnızca çok açıkça aynı kâğıtsa (aynı görüntü ya da ortak yanlışlar) yeniden okuma sayılıp
   // üzerine yazılır; değilse numara çakışması olarak kullanıcıya sorulur (benzer cevaplı iki öğrenci birbirini silmesin)
   // aynı okumada (aynı dosya ya da aynı tarama) iki ayrı sayfa aynı numarayı taşıyorsa cevaplar birebir aynı olsa da sorulur:
@@ -717,8 +713,8 @@ async function saveSheetNow(s, force) {
     iz: s.iz, okunan: s.okunan, okunanNo: s.okNo, okunanBk: s.okBk, elle: s.answers.flatMap((a, q) => (a.st === 'elle' ? [[q, a.pick]] : [])) };
   if (s.korundu && other && other.duzeltme) rec.duzeltme = other.duzeltme;
   // itiraz için kâğıt görüntüsü (isteğe bağlı, yalnızca bu bilgisayarda; yedeğe girmez)
-  if ($('rd-keep').checked && s.img) { try { rec.gorsel = await shrinkImage(s.img); rec.gorselGeo = sheetGeo(s); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (!mine) { delete rec.gorsel; delete rec.gorselGeo; }
-  s.resultId = await DB.put('sonuc', rec);
+  if ($('rd-keep').checked && s.img) { try { if (!(mine && mine.gorsel)) rec.gorsel = s.kucuk || await shrinkImage(s.img); rec.gorselGeo = sheetGeo(s); } catch { /* görüntü saklanamazsa okuma sürer */ } } else if (!mine) { delete rec.gorsel; delete rec.gorselGeo; }
+  s.resultId = await DB.put('sonuc', rec); s.kucuk = null;
   s.kayit = { no: noKayit, sNo: s.no || '', booklet: rec.booklet, sBk: s.booklet || '' };
   resultsSoon();
   return true;
@@ -729,21 +725,24 @@ function resultsSoon() {
   clearTimeout(resTimer);
   resTimer = setTimeout(() => { if (!$('p-sonuc').hidden && $('rs-links-box').hidden && !document.querySelector('#rs-rows .kp-pin')) renderResults().catch(fail); }, 80);
 }
-/** Sayfayı okur ve kaydeder. examId: okumanın başladığı sınav (verilmezse seçili sınav), tur: aynı yığının sayfalarını birbirine bağlayan sıra. */
-async function addCanvas(c, label, examId, tur = null) {
+/** Kanvası ya da resim dosyasını sınavın formuna göre okur (kaydetmez). Sayfalar aynı anda okunabilir. */
+const okuSayfa = (kaynak, ex) => readSheet(kaynak, { sablon: formOf(ex), ayar: ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null, enBuyuk: ex && $('rd-keep').checked ? SHRINK_W : 0 });
+/** Sayfayı okur ve kaydeder. kaynak: kanvas ya da resim. examId: okumanın başladığı sınav (verilmezse seçili sınav), tur: aynı yığının sayfalarını birbirine bağlayan sıra. */
+async function addCanvas(kaynak, label, examId, tur = null) {
   if (E.remaining() < 1) throw new Error(E.limitMessage());
   const ex = examId == null ? curExam() : exams.find((x) => x.id === examId) || null;
-  const fx = formOf(ex), iz = izOf(c);
-  let s;
+  return addSheet(await okuSayfa(kaynak, ex), label, ex, tur);
+}
+/** Okunmuş sayfayı listeye ekler ve kaydeder. Yığında taranma sırasıyla, birer birer çağrılır. */
+async function addSheet(okunan, label, ex, tur) {
+  if (E.remaining() < 1) { URL.revokeObjectURL(okunan.img); throw new Error(E.limitMessage()); }
+  if (ex) ex = exams.find((x) => x.id === ex.id) || null; // okunurken sınav silinmiş ya da düzenlenmiş olabilir
+  const fx = formOf(ex), s = Object.assign(okunan, { id: ++seq, label });
   if (fx) {
-    // yayınevi formu: şablonla oku, sınavın soru sayısına kırp (formda fazladan soru olabilir)
-    s = Object.assign(await readTemplateCanvas(c, fx), { id: ++seq, label });
+    // yayınevi formu: sınavın soru sayısına kırp (formda fazladan soru olabilir)
     if (s.ok && s.n > ex.n) { s.answers = s.answers.slice(0, ex.n); s.geo = s.geo.slice(0, ex.n); s.n = ex.n; }
     else if (s.ok && s.n < ex.n) { s.sinavUyari = 'soru'; s.warn = [`Form şablonunda ${s.n} soru var; sınav ${ex.n} soruluk. Eksik sorular boş sayılır.`, s.warn].filter(Boolean).join(' '); }
-  } else {
-    s = Object.assign(await readCanvas(c, ex ? { n: ex.n, choices: ex.choices, books: bookCount(ex) } : null), { id: ++seq, label });
-    if (s.ok && ex && s.n !== ex.n) { s.sinavUyari = 'soru'; s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
-  }
+  } else if (s.ok && ex && s.n !== ex.n) { s.sinavUyari = 'soru'; s.warn = `Kâğıt ${s.n} soruluk; sınav ${ex.n} soruluk.`; }
   s.examId = ex ? ex.id : null; s.tur = tur;
   // kişiye özel formda karekod esastır: öğrenci numarası yuvarlaklardan değil karekoddan alınır
   if (s.ok && s.qr) {
@@ -753,15 +752,15 @@ async function addCanvas(c, label, examId, tur = null) {
   }
   if (s.ok && s.no) s.no = matchNo(s.no, students);
   if (s.ok) s.okunan = ansToStr(s.answers);
-  s.iz = iz; s.okNo = s.no || ''; s.okBk = s.booklet || ''; // düzeltmeden önce kâğıttan okunanlar
+  s.okNo = s.no || ''; s.okBk = s.booklet || ''; // düzeltmeden önce kâğıttan okunanlar
   // anket: kâğıt anonimdir, numara okunmaz; sırayla K0001, K0002… verilir
-  if (s.ok && ex && ex.anket && s.resultId == null) { s.no = nextAnonNo(await DB.byExam(ex.id)); s.anon = true; }
+  if (s.ok && ex && ex.anket && s.resultId == null) { s.no = nextAnonNo(await DB.byExamLight(ex.id)); s.anon = true; }
   session.push(s);
   if (s.ok) await saveSheet(s);
   // yeniden okunan aynı kâğıt ve örnek kurumun hazır kâğıtları deneme hakkından düşmez
   const ornekKagit = ex && ex.ornek && students.some((x) => x.ornek && x.no === s.no);
   if (s.ok && !s.dup && !ornekKagit) E.countSheets();
-  renderRead();
+  if (busy) sonraCiz.iste(); else renderRead(); // yığında liste seyrek çizilir
   return s;
 }
 /** Deneme hakkı bittiyse nedenini gösterir ve true döner. */
@@ -788,21 +787,27 @@ async function readFiles(files, ex = curExam(), sirali = false) {
   if (sirada() || await limitReached() || sirada()) return;
   const onceki = sirali && $('kp-status').textContent ? `${$('kp-status').textContent} ` : '';
   // okuma sürerken sınav seçimi değişirse kâğıtlar yine başlanan sınava yazılır
-  setBusy(true); if (!sirali) showError($('kp-error'), null); status(''); const bad = [], first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '';
+  setBusy(true); if (!sirali) showError($('kp-error'), null); status(''); const first = session.length, tur = ++turSeq, t0 = Date.now(); let n = 0, durdu = '', kesik = files.length;
+  const biten = files.map(() => 0); // dosya başına kaydedilen sayfa
+  setProgress($('rd-progress'), 0, 'Okuma başlıyor…');
   try {
-    for (const [i, f] of files.entries()) {
-      const ilk = n;
-      try {
-        await eachPage(f, async (c, label, p, tot) => {
-          if (okuma.dur) throw DURDU;
-          const pay = (i + (p - 1) / tot) / files.length;
-          setProgress($('rd-progress'), pay * 100, `${label} okunuyor · ${files.length > 1 ? `${i + 1}/${files.length} dosya` : `${p}/${tot} sayfa`}${kalanSure(t0, pay)}`);
-          await addCanvas(c, label, ex.id, tur); n++;
-        });
-      } catch (err) { if (err === DURDU) { durdu = `Okuma durduruldu; "${f.name}"${files.length - i > 1 ? ` ve ardındaki ${files.length - i - 1} dosya` : ' dosyasının kalanı'} okunmadı. `; break; } bad.push(errText(err)); if (E.remaining() < 1) {
-        if (n > ilk) bad.push(`"${f.name}" dosyasının ilk ${n - ilk} sayfası okundu, kalanı okunmadı.`);
-        const kalan = files.slice(n > ilk ? i + 1 : i); if (kalan.length) okunmayan.push({ files: kalan, ex }); break;
-      } }
+    const { hatalar, acilan } = await readBatch(files, {
+      oku: (kaynak) => okuSayfa(kaynak, ex), dur: () => okuma.dur || E.remaining() < 1,
+      kaydet: async (s, label, { i, sayfa, toplam }) => {
+        if (okuma.dur) { kesik = Math.min(kesik, i); URL.revokeObjectURL(s.img); throw DURDU; }
+        if (E.remaining() < 1) { kesik = Math.min(kesik, i); URL.revokeObjectURL(s.img); throw new Error(E.limitMessage()); }
+        const pay = (i + (sayfa - 1) / toplam) / files.length;
+        setProgress($('rd-progress'), pay * 100, `${label} okunuyor · ${files.length > 1 ? `${i + 1}/${files.length} dosya` : `${sayfa}/${toplam} sayfa`}${kalanSure(t0, pay)}`);
+        await addSheet(s, label, ex, tur); n++; biten[i]++;
+      },
+    });
+    const bad = [...new Set(hatalar.filter((err) => err !== DURDU).map(errText))];
+    kesik = Math.min(kesik, acilan);
+    if (kesik < files.length && okuma.dur) { const kalan = files.length - kesik - 1; durdu = `Okuma durduruldu; "${files[kesik].name}"${kalan ? ` ve ardındaki ${kalan} dosya` : ' dosyasının kalanı'} okunmadı. `; }
+    else if (kesik < files.length) { // deneme hakkı bitti
+      if (!bad.includes(E.limitMessage())) bad.push(E.limitMessage());
+      if (biten[kesik]) bad.push(`"${files[kesik].name}" dosyasının ilk ${biten[kesik]} sayfası okundu, kalanı okunmadı.`);
+      const kalan = files.slice(biten[kesik] ? kesik + 1 : kesik); if (kalan.length) okunmayan.push({ files: kalan, ex });
     }
     const saved = session.slice(first).filter((s) => s.resultId != null).length;
     status(onceki + durdu + (saved === n ? `${n} sayfa okundu ve "${ex.ad}" sınavına kaydedildi.` : `${n} sayfa okundu; ${saved} kâğıt "${ex.ad}" sınavına kaydedildi, ${n - saved} sayfa kaydedilmedi (listede nedeni yazıyor).`));
@@ -812,7 +817,7 @@ async function readFiles(files, ex = curExam(), sirali = false) {
 }
 /** Okuma bitince: düğmeler açılır, sayılar yenilenir, sırada dosya varsa onlar okunur. */
 function okumaBitti() {
-  setBusy(false); renderRead(); refreshCounts().catch(fail);
+  setBusy(false); sonraCiz.iptal(); renderRead(); refreshCounts().catch(fail);
   siradaki().catch(fail);
 }
 /** Sıradaki dosyaları okutur; deneme hakkı biten, durdurulan ya da sınavı silinen dosyaların adı yazılır, sessizce düşmez. */
@@ -877,6 +882,13 @@ function renderWrongExam() {
     bt.append(b);
   }
 }
+let adSirali = [], adKaynak = null;
+/** Ada göre sıralı öğrenciler; liste değişmedikçe yeniden sıralanmaz. */
+function sortedStudents() {
+  if (adKaynak !== students) { adKaynak = students; adSirali = students.slice().sort((a, b) => collator.compare(a.ad, b.ad)); }
+  return adSirali;
+}
+const sonraCiz = seyrekCiz(() => renderRead());
 function renderRead() {
   const tb = $('rd-rows'), byNo = new Map(students.map((s) => [s.no, s])), kuyruk = new Set(queue().map((x) => x.id)), only = $('rd-only').checked;
   let ok = 0, fl = 0, unk = 0, cf = 0, dikkat = 0;
@@ -897,7 +909,7 @@ function renderRead() {
       const sel = el('select'); sel.setAttribute('aria-label', `${i + 1}. kâğıdın öğrencisi`);
       sel.add(new Option(s.conflict ? (s.conflict.duzeltilen ? 'Öğrenciyi seçin' : `${s.conflict.no} numarasının başka kâğıdı var, seçin`) : s.no ? `${s.no} kayıtlı değil, seçin` : 'Numara okunamadı, seçin', ''));
       if (s.conflict) sel.add(new Option(s.conflict.duzeltilen ? `Ayrı kâğıt: ${s.conflict.no} numarasına yaz` : `Kayıtlı sonucu sil, bu kâğıdı ${s.conflict.no} numarasına yaz`, '__force'));
-      for (const x of students.slice().sort((a, b) => collator.compare(a.ad, b.ad))) sel.add(new Option(`${x.ad} (${x.no}${x.sinif ? ', ' + x.sinif : ''})`, x.no));
+      gecDoldur(sel, () => { for (const x of sortedStudents()) sel.add(new Option(`${x.ad} (${x.no}${x.sinif ? ', ' + x.sinif : ''})`, x.no)); }, unk + cf <= 20);
       sel.addEventListener('change', async () => {
         if (!sel.value) return;
         showError($('kp-error'), null);
@@ -952,7 +964,7 @@ $('rd-keep').checked = localStorage.getItem('optik-gorsel') !== '0';
 // kalıcı depolama: tarayıcı yer darlığında kurum verisini kendiliğinden silmesin. Chrome ve Edge çoğu kez sormadan verir,
 // Firefox bir kez sorar; reddedilirse Kurum sekmesindeki düğmeyle yeniden istenebilir.
 (async () => { try { if (navigator.storage && navigator.storage.persisted && !(await navigator.storage.persisted()) && (await DB.all('ogrenci')).length) await navigator.storage.persist(); } catch { /* düğmeyle istenebilir */ } })();
-(async () => { try { const sinir = Date.now() - 180 * 864e5, eski = (await DB.all('sonuc')).filter((r) => r.gorsel && Date.parse(r.tarih || 0) < sinir); if (eski.length) await DB.putMany('sonuc', eski.map((r) => { const { gorsel, gorselGeo, ...rest } = r; return rest; })); } catch { /* temizlik sonraki açılışta yeniden denenir */ } })();
+(async () => { try { const sinir = Date.now() - 180 * 864e5, eski = (await DB.all('sonuc')).filter((r) => r.gorsel && Date.parse(r.tarih || 0) < sinir); if (eski.length) await DB.dropImages(eski.map((r) => r.id)); } catch { /* temizlik sonraki açılışta yeniden denenir */ } })();
 $('rd-keep').addEventListener('change', () => localStorage.setItem('optik-gorsel', $('rd-keep').checked ? '1' : '0'));
 createDropzone({ el: $('rd-drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: (l) => readFiles(byName(l)) });
 // tarama dosyaları ada göre sırayla okunur; dosya, kutunun dışına bırakılırsa tarayıcı onu açıp paneli kapatmasın
@@ -1188,7 +1200,7 @@ $('rd-bridge').addEventListener('click', async () => {
   try {
     $('rd-source-info').textContent = `${dev.ad} ile taranıyor…`;
     const tur = ++turSeq;
-    await bridgeScan(opt, async (blob, k) => { if (okuma.dur) throw DURDU; await addCanvas(await canvasOfImage(blob), `Tarama · s.${k}`, ex.id, tur); n = k; }, (x) => { $('rd-source-info').textContent = `${dev.ad}: ${x.sayfa} sayfa tarandı${x.durum === 'bitti' ? '.' : '…'}${x.hata && x.durum === 'bitti' ? ' ' + x.hata : ''}`; });
+    await bridgeScan(opt, async (blob, k) => { if (okuma.dur) throw DURDU; await addCanvas(blob, `Tarama · s.${k}`, ex.id, tur); n = k; }, (x) => { $('rd-source-info').textContent = `${dev.ad}: ${x.sayfa} sayfa tarandı${x.durum === 'bitti' ? '.' : '…'}${x.hata && x.durum === 'bitti' ? ' ' + x.hata : ''}`; });
     status(`${n} sayfa tarandı ve okundu.`);
   } catch (err) {
     status(n ? `${n} sayfa okundu; tarama tamamlanmadı.` : '');
