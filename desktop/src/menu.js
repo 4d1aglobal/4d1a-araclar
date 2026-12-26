@@ -1,5 +1,6 @@
 const { Menu, shell, dialog, app } = require('electron');
 const { ADRES, SITE } = require('./protokol');
+const guncelleme = require('./guncelleme');
 
 const git = (yol) => (_m, w) => { if (w) w.loadURL(ADRES + yol); };
 
@@ -29,6 +30,9 @@ const bolumler = {
       { label: 'Kullanım kılavuzu (internet)', click: () => shell.openExternal(`${SITE}/optik-okuma/kurum/`) },
       { label: 'Gizlilik (internet)', click: () => shell.openExternal(`${SITE}/gizlilik/`) },
       { label: 'Bize yazın', click: () => shell.openExternal('mailto:bilgi@4d1a.com') },
+      { type: 'separator' },
+      { label: 'Güncellemeleri denetle…', click: (_m, w) => guncelleme.denetle(w) },
+      { label: 'Günde bir kez kendiliğinden denetle', type: 'checkbox', checked: guncelleme.otomatikMi(), click: (m) => guncelleme.otomatikAyarla(m.checked) },
       { type: 'separator' },
       {
         label: 'Hakkında', click: (_m, w) => dialog.showMessageBox(w, {

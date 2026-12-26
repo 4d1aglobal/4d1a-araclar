@@ -1,0 +1,190 @@
+name: Masaüstü sürümü
+
+# masaustu-v1.2.3 etiketi: Windows ve Mac kurulum dosyalarını derler, sertifika varsa imzalar ve TASLAK sürüm açar.
+# Taslağı kullanıcılar görmez; "Publish release" düğmesine basılınca masaustu-yayimla.yml güncellemeyi dağıtır.
+# PR'da yalnızca hat denenir: gerçek sertifikaya dokunulmaz, sürüm açılmaz.
+on:
+  push:
+    tags: ['masaustu-v*']
+  pull_request:
+    paths:
+      - '.github/workflows/masaustu-surum.yml'
+      - 'desktop/imza/**'
+      - 'desktop/src/guncelleme.js'
+      - 'desktop/test/guncelleme*/**'
+      - 'desktop/test/guncelleme.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masaustu-surum-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, ad: windows, hedef: '--win' }
+          - { os: macos-latest, ad: mac, hedef: '--mac' }
+    runs-on: ${{ matrix.os }}
+    # Gizli değerler bu ortamda durur; ortam yalnızca masaustu-v* etiketlerine açılır.
+    environment: ${{ github.ref_type == 'tag' && 'masaustu-surum' || '' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Etiket ile sürüm numarası aynı mı
+        if: github.ref_type == 'tag'
+        env:
+          ETIKET: ${{ github.ref_name }}
+        run: |
+          surum=$(node -p "require('./package.json').version")
+          if [ "$ETIKET" != "masaustu-v$surum" ]; then
+            echo "::error::Etiket $ETIKET, package.json sürümü $surum. İkisi aynı olmalı."; exit 1
+          fi
+      - run: npm ci
+      - run: npm run web
+      - name: Tarama köprüsünü derle
+        if: runner.os == 'Windows'
+        run: dotnet build ../kopru/Kopru.csproj -c Release -o kopru-cikti
+
+      # --- İmza bilgileri (yalnızca etiketli sürümde) ---
+      - name: Windows imza bilgilerini hazırla
+        if: runner.os == 'Windows' && github.ref_type == 'tag'
+        env:
+          ES_USERNAME: ${{ secrets.ES_USERNAME }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          ES_TOTP_SECRET: ${{ secrets.ES_TOTP_SECRET }}
+          ES_CREDENTIAL_ID: ${{ secrets.ES_CREDENTIAL_ID }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+        run: |
+          for k in ES_USERNAME ES_PASSWORD ES_TOTP_SECRET ES_CREDENTIAL_ID WIN_PUBLISHER_NAME; do
+            [ -n "${!k}" ] && printf '%s=%s\n' "$k" "${!k}" >> "$GITHUB_ENV"
+          done
+          exit 0
+      - name: Apple imza bilgilerini hazırla
+        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        env:
+          CSC_LINK: ${{ secrets.APPLE_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          for k in CSC_KEY_PASSWORD APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            [ -n "${!k}" ] && printf '%s=%s\n' "$k" "${!k}" >> "$GITHUB_ENV"
+          done
+          if [ -n "$CSC_LINK" ]; then
+            printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/sertifika.p12"
+            echo "CSC_LINK=$RUNNER_TEMP/sertifika.p12" >> "$GITHUB_ENV"
+          fi
+          if [ -n "$APPLE_API_KEY_P8" ]; then
+            printf '%s' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/apple-anahtar.p8"
+            echo "APPLE_API_KEY=$RUNNER_TEMP/apple-anahtar.p8" >> "$GITHUB_ENV"
+          fi
+          exit 0
+
+      # --- PR denemesi: SSL.com'un herkese açık deneme hesabı. Sertifikası geçersizdir, yalnızca imza yolunu sınar. ---
+      - name: Windows imza yolunu deneme hesabıyla sına
+        if: runner.os == 'Windows' && github.event_name == 'pull_request'
+        run: |
+          {
+            echo "ES_USERNAME=esigner_demo"
+            echo "ES_PASSWORD=esignerDemo#1"
+            echo "ES_TOTP_SECRET=RDXYgV9qju+6/7GnMf1vCbKexXVJmUVr+86Wq/8aIGg="
+            echo "WIN_PUBLISHER_NAME=deneme"
+            echo "IMZA_DENEME=1"
+          } >> "$GITHUB_ENV"
+      - name: İmza aracını indir
+        if: runner.os == 'Windows'
+        run: |
+          [ -n "$ES_USERNAME" ] || { echo "Windows sertifikası yok, imzasız derlenecek."; exit 0; }
+          node imza/arac-indir.js "$RUNNER_TEMP/codesigntool"
+
+      - name: Kurulum dosyalarını üret
+        run: npx electron-builder ${{ matrix.hedef }} --config imza/surum-ayari.js --publish never
+
+      - name: Windows imzalarını doğrula
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./imza/dogrula.ps1
+      - name: Mac imzasını ve Apple onayını doğrula
+        if: runner.os == 'macOS'
+        run: bash imza/dogrula.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surum-${{ matrix.ad }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml
+            desktop/dist/imza-durumu-*.txt
+
+  guncelleme-denemesi:
+    # İki sürüm üretip gerçek kurulu programda güncellemeyi dener. Yalnızca PR'da ve elle çalıştırınca.
+    if: github.ref_type != 'tag'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test test/guncelleme.test.cjs
+      - run: npm run web
+      - run: dotnet build ../kopru/Kopru.csproj -c Release -o kopru-cikti
+      - name: Kur, güncelle, yabancı imzayı reddet
+        shell: pwsh
+        run: ./test/guncelleme-denemesi/deneme.ps1
+
+  taslak:
+    if: github.ref_type == 'tag'
+    needs: derle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dosyalar
+          merge-multiple: true
+      - name: Taslak sürüm aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ETIKET: ${{ github.ref_name }}
+        run: |
+          {
+            echo "Yayımlamadan önce kurulum dosyalarını indirip deneyin. Yayımlanınca program kullanan herkese güncelleme gider."
+            echo
+            cat dosyalar/imza-durumu-*.txt
+          } > not.md
+          node desktop/imza/surum-json.js dosyalar "$ETIKET" "$GH_REPO"
+          rm dosyalar/imza-durumu-*.txt
+          gh release create "$ETIKET" dosyalar/* --draft --latest=false --verify-tag \
+            --title "Optik Okuma masaüstü ${ETIKET#masaustu-v}" --notes-file not.md
