@@ -105,3 +105,7 @@
 .kp-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
 .kp-dialog .ba-field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.6rem 0; }
 .kp-dialog .kp-low { color: var(--ba-danger); font-weight: 600; min-height: 1.2em; }
+
+/* ba.css yalnızca text/number girişlerini biçimler; türü yazılmamış ya da başka türdeki girişler dar alanda taşıyordu */
+.kp .ba-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]) { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text); background: var(--ba-surface, #fff); border: 1px solid var(--ba-border); border-radius: 6px; }
+.kp-steps .kp-link { font: inherit; background: none; border: 0; padding: 0; color: var(--ba-primary); text-decoration: underline; cursor: pointer; }

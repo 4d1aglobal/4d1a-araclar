@@ -22,6 +22,6 @@ function baslat() {
   p.stdin.write(`${k}\n`);
   surec = p; anahtar = k;
 }
-function durdur() { const p = surec; surec = anahtar = null; if (p) { p.stdin.end(); p.kill(); } }
+function durdur() { const p = surec; surec = anahtar = null; if (p) { p.stdin.end(); } }
 
 module.exports = { baslat, durdur, anahtar: () => anahtar };

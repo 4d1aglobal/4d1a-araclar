@@ -8,6 +8,8 @@ const SEMA = 'app', KONAK = 'optik';
 const ADRES = `${SEMA}://${KONAK}`;
 const SITE = 'https://araclar.4d1a.com';
 const KOPRU = 'http://127.0.0.1:47115';
+// Sayfanın erişebileceği internet adresleri (ör. lisans sunucusu). Tam adres yazılır, joker kullanılmaz; şimdilik hiçbiri yok.
+const IZINLI_SUNUCULAR = [];
 const WEB = path.join(__dirname, '..', 'web');
 
 const TUR = {
@@ -17,7 +19,7 @@ const TUR = {
 };
 const CSP = [
   "default-src 'none'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:", "media-src 'self' blob: mediastream:", "font-src 'self' data: blob:", `connect-src 'self' data: blob: ${KOPRU}`,
+  "img-src 'self' data: blob:", "media-src 'self' blob: mediastream:", "font-src 'self' data: blob:", `connect-src 'self' data: blob: ${[KOPRU, ...IZINLI_SUNUCULAR].join(' ')}`,
   "frame-src 'self' blob:", "base-uri 'none'", "form-action 'self'",
 ].join('; ');
 
@@ -43,4 +45,4 @@ async function sun(istek) {
 /** Programda olmayan site sayfasının (ör. puan hesaplama) internetteki adresi. */
 const siteAdresi = (adres) => { const u = new URL(adres); return SITE + u.pathname + u.search + u.hash; };
 
-module.exports = { SEMA, ADRES, SITE, KOPRU, dosyaYolu, sun, siteAdresi };
+module.exports = { SEMA, ADRES, SITE, KOPRU, IZINLI_SUNUCULAR, dosyaYolu, sun, siteAdresi };
