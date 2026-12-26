@@ -1,7 +1,7 @@
 {
   "slug": "optik-okuma",
   "title": "Optik Okuma (Cevap Kâğıdı Okuyucu)",
-  "description": "Cevap kâğıdını indirin, taranan PDF ya da fotoğrafı yükleyin; doğru, yanlış, boş ve net hesaplansın. Program kurulmaz, kâğıtlar bilgisayarınızdan çıkmaz. Beta: şüpheli işaretleri kontrol edin.",
+  "description": "Cevap kâğıdını indirin, taranan PDF ya da fotoğrafı yükleyin; doğru, yanlış, boş ve net hesaplansın. Program kurulmaz, kâğıtlar bilgisayarınızdan çıkmaz. İlk 100 kâğıt ücretsiz. Beta: şüpheli işaretleri kontrol edin.",
   "category": "hesapla",
   "keywords": [
     "optik okuma",

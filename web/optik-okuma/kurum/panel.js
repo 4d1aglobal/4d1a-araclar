@@ -19,6 +19,8 @@ import { scoringChanged, keyChanges } from './takip.js';
 import { parseOpen, combined, testMaxOf } from './yazili.js';
 import { parseQuestions, nextAnonNo } from './anket.js';
 import { fieldsFromDef, guessFields, parseDat, EXPORT_PRESETS, encode1254 } from './aktar.js';
+import { verifyLicense, parseLicense, release, clearToken, TOKEN_KEYS } from './lisans.js';
+import * as E from '../erisim.js';
 
 const $ = (id) => document.getElementById(id);
 const VENDOR = new URL('../../vendor/', import.meta.url).href;
@@ -195,6 +197,7 @@ $('st-form').addEventListener('submit', async (e) => {
   if (!/^\d{1,6}$/.test(no)) { showError($('kp-error'), 'Öğrenci numarası 1–6 haneli bir sayı olmalı; cevap kâğıdında 6 hane kodlanabilir.'); return; }
   const other = students.find((s) => s.no === no && (!editingStudent || s.id !== editingStudent.id));
   if (other) { showError($('kp-error'), `${no} numarası ${other.ad} adına kayıtlı.`); return; }
+  if (!editingStudent && E.studentRoom(students) < 1) { showError($('kp-error'), `Yeni öğrenci eklenemedi: ${E.studentMessage()}`); return; }
   const dipRaw = $('st-dip').value.trim(), dip = parseDiploma(dipRaw);
   if (dipRaw && dip == null) { showError($('kp-error'), 'Diploma notu 0 ile 100 arasında bir sayı olmalı (ör. 84,5).'); return; }
   const rec = { ...(editingStudent || {}), no, ad, sinif: $('st-sinif').value.trim(), veliTel: $('st-tel').value.trim() };
@@ -218,13 +221,19 @@ $('st-file').addEventListener('change', async () => {
   const f = $('st-file').files[0]; $('st-file').value = ''; if (!f) return;
   try {
     const { list, errors } = studentsFromRows(await rowsOfFile(f));
-    const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0;
-    const recs = list.map((s) => { const old = byNo.get(s.no); if (old) upd++; else add++; return old ? { ...old, ...s, sinif: s.sinif || old.sinif, veliTel: s.veliTel || old.veliTel } : s; });
+    const byNo = new Map(students.map((s) => [s.no, s])); let add = 0, upd = 0, over = 0; const room = E.studentRoom(students);
+    const recs = list.flatMap((s) => {
+      const old = byNo.get(s.no);
+      if (old) { upd++; return [{ ...old, ...s, sinif: s.sinif || old.sinif, veliTel: s.veliTel || old.veliTel }]; }
+      if (add >= room) { over++; return []; }
+      add++; return [s];
+    });
+    if (!recs.length && over) throw new Error(`Yeni öğrenci eklenemedi: ${E.studentMessage()}`);
     if (!recs.length) throw new Error(errors.length ? errors.slice(0, 3).join(' ') : 'Dosyada öğrenci satırı bulunamadı.');
     const sahip = await sahipDegisen(recs.map((s) => ({ no: s.no, ad: s.ad, eskiAd: (byNo.get(s.no) || {}).ad || '' })));
     if (sahip.length && !sahipSor(sahip)) { $('st-import-info').textContent = 'Liste alınmadı; hiçbir öğrenci değiştirilmedi.'; return; }
     await DB.putMany('ogrenci', recs); await sahipBirak(recs.map((s) => s.no));
-    $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}`;
+    $('st-import-info').textContent = `${add} öğrenci eklendi, ${upd} öğrenci güncellendi.${errors.length ? ` ${errors.length} satır atlandı: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : ''}${over ? ` ${over} öğrenci eklenmedi: ${E.studentMessage()}` : ''}`;
     await loadAll();
   } catch (err) { console.error(err); showError($('kp-error'), `Öğrenci listesi alınamadı. ${/[çğıöşüÇĞİÖŞÜ]/.test((err && err.message) || '') ? err.message : 'No, Ad Soyad ve Sınıf başlıkları olan bir Excel ya da CSV dosyası seçin.'}`); }
 });
@@ -536,6 +545,7 @@ async function saveSheet(s, force = false) {
 }
 /** Sayfayı okur ve kaydeder. examId: okumanın başladığı sınav (verilmezse seçili sınav), tur: aynı yığının sayfalarını birbirine bağlayan sıra. */
 async function addCanvas(c, label, examId, tur = null) {
+  if (E.remaining() < 1) throw new Error(E.limitMessage());
   const ex = examId == null ? curExam() : exams.find((x) => x.id === examId) || null;
   const fx = formOf(ex);
   let s;
@@ -560,19 +570,27 @@ async function addCanvas(c, label, examId, tur = null) {
   if (s.ok && ex && ex.anket && s.resultId == null) { s.no = nextAnonNo(await DB.byExam(ex.id)); s.anon = true; }
   session.push(s);
   if (s.ok) await saveSheet(s);
+  if (s.ok && !s.dup) E.countSheets(); // yeniden okunan aynı kâğıt deneme hakkından düşmez
   renderRead();
   return s;
+}
+/** Deneme hakkı bittiyse nedenini gösterir ve true döner. */
+async function limitReached() {
+  await E.licenseReady().catch(() => null);
+  if (E.remaining() > 0) return false;
+  showError($('kp-error'), E.limitMessage()); return true;
 }
 async function readFiles(files) {
   if (!files.length) return;
   if (busy) { showError($('kp-error'), 'Bir okuma sürüyor. Bitince bu dosyaları yeniden bırakın.'); return; }
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin (Sınavlar sekmesinden ekleyebilirsiniz).'); return; }
+  if (await limitReached() || busy) return;
   // okuma sürerken sınav seçimi değişirse kâğıtlar yine başlanan sınava yazılır
   busy = true; showError($('kp-error'), null); const bad = [], ex = curExam(), first = session.length, tur = ++turSeq; let n = 0;
   try {
     for (const f of files) {
-      try { n += await eachPage(f, async (c, label, p, tot) => { setProgress($('rd-progress'), (p - 1) / tot * 100, `${label} okunuyor…`); await addCanvas(c, label, ex.id, tur); }); }
-      catch (err) { bad.push(err.message); }
+      try { await eachPage(f, async (c, label, p, tot) => { setProgress($('rd-progress'), (p - 1) / tot * 100, `${label} okunuyor…`); await addCanvas(c, label, ex.id, tur); n++; }); }
+      catch (err) { bad.push(err.message); if (E.remaining() < 1) break; }
     }
     const saved = session.slice(first).filter((s) => s.resultId != null).length;
     status(saved === n ? `${n} sayfa okundu ve "${ex.ad}" sınavına kaydedildi.` : `${n} sayfa okundu; ${saved} kâğıt "${ex.ad}" sınavına kaydedildi, ${n - saved} sayfa kaydedilmedi (listede nedeni yazıyor).`);
@@ -791,6 +809,7 @@ $('rd-device').addEventListener('change', showCaps);
 $('rd-bridge').addEventListener('click', async () => {
   if (busy) return;
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
+  if (await limitReached() || busy) return;
   busy = true; let n = 0; const ex = curExam(); // eşleştirme sorusu beklenirken ikinci basış ikinci tarama başlatmasın
   const st = await bridgeReady().catch((err) => { fail(err); return null; });
   if (!st) { busy = false; return; }
@@ -844,6 +863,7 @@ $('rd-camera').addEventListener('click', async () => {
   if (cam) { stopCam(); return; }
   if (!curExam()) { showError($('kp-error'), 'Önce okunacak sınavı seçin.'); return; }
   if (formOf(curExam())) { showError($('kp-error'), 'Kamerayla okuma yalnızca 4D1A formunda çalışır. Yayınevi formlarını tarayıcıyla tarayın.'); return; }
+  if (await limitReached()) return;
   $('rd-camera-box').hidden = false;
   try {
     let k = 0;
@@ -851,6 +871,7 @@ $('rd-camera').addEventListener('click', async () => {
     const show = (s) => { $('rd-camera-state').textContent = `${msg[s] || ''}${k ? ` · ${k} kâğıt okundu` : ''}`; };
     cam = await startCamera($('rd-video'), {
       onSheet: async (c) => {
+        if (await limitReached()) { stopCam(); return; }
         k++; const r = await addCanvas(c, `Kamera · ${k}`);
         // kamerada okunamayan ya da çok şüpheli işaret çıkan kâğıt: ışık/açı uyarısı
         if (!r.ok) $('rd-source-info').textContent = `Kamera · ${k} okunamadı: ${r.error} Kâğıdı düz bir zemine koyup tepeden çekin.`;
@@ -1315,6 +1336,8 @@ $('im-run').addEventListener('click', async () => {
     // dosya, okunmuş kâğıtların sonucunu sormadan silmesin: cevapları değişecek öğrenciler bildirilir
     const degis = list.filter((r) => old.has(r.no) && (old.get(r.no).answers.trimEnd() !== r.answers.trimEnd() || (old.get(r.no).booklet || '') !== (r.booklet || '')));
     if (degis.length && !window.confirm(`${degis.length} öğrencinin bu sınavda kayıtlı sonucu dosyadakinden farklı: ${degis.slice(0, 8).map((r) => r.no).join(', ')}${degis.length > 8 ? ' …' : ''}.\n\nTamam: kayıtlı sonuçların yerine dosyadakiler yazılır.\nİptal: hiçbir şey aktarılmaz.`)) { status('Aktarılmadı; kayıtlı sonuçlar değişmedi.'); return; }
+    const yeni = list.filter((r) => !old.has(r.no)).length;
+    if (yeni > E.remaining()) { showError($('kp-error'), E.remaining() ? `Dosyada ${yeni} yeni sonuç var, deneme hakkınız ${E.remaining()} kâğıt. Hiçbir şey aktarılmadı; tamamını aktarmak için kurum lisansı yükleyin.` : E.limitMessage()); return; }
     const known = new Set(students.map((s) => s.no));
     await DB.putMany('sonuc', list.map((r) => {
       // yeniden aktarılan sonuçta eski kâğıdın görüntüsü, kontrol durumu ve onayları kalmaz
@@ -1322,9 +1345,11 @@ $('im-run').addEventListener('click', async () => {
       return { ...(e ? { id: e.id } : {}), sinavId: ex.id, no: r.no, booklet: r.booklet, answers: r.answers, kontrol: 0, kaynak: 'cihaz dosyası', tarih: new Date().toISOString() };
     }));
     // dosyada ad varsa ve öğrenci kayıtlı değilse listeye eklenir
-    const add = list.filter((r) => r.ad && !known.has(r.no) && r.no.length <= 6).map((r) => ({ no: r.no, ad: r.ad, sinif: r.sinif || '', veliTel: '' }));
+    E.countSheets(yeni);
+    const fresh = list.filter((r) => r.ad && !known.has(r.no) && r.no.length <= 6).map((r) => ({ no: r.no, ad: r.ad, sinif: r.sinif || '', veliTel: '' }));
+    const add = fresh.slice(0, E.studentRoom(students)), over = fresh.length - add.length;
     if (add.length) await DB.putMany('ogrenci', add);
-    status(`${list.length} sonuç "${ex.ad}" sınavına aktarıldı${add.length ? `, ${add.length} yeni öğrenci listeye eklendi` : ''}.${rep.size ? ` Dosyada birden çok kez geçen numaralar (ilk satırları alındı, kontrol edin): ${[...rep].slice(0, 10).join(', ')}${rep.size > 10 ? ' …' : ''}.` : ''}`);
+    status(`${list.length} sonuç "${ex.ad}" sınavına aktarıldı${add.length ? `, ${add.length} yeni öğrenci listeye eklendi` : ''}.${rep.size ? ` Dosyada birden çok kez geçen numaralar (ilk satırları alındı, kontrol edin): ${[...rep].slice(0, 10).join(', ')}${rep.size > 10 ? ' …' : ''}.` : ''}${over ? ` ${over} öğrenci listeye eklenmedi: ${E.studentMessage()}` : ''}`);
     await loadAll();
   } catch (err) { fail(err); }
 });
@@ -1337,8 +1362,46 @@ function renderKurum() {
   const yedek = (kurum.sonYedek ? `Son yedek: ${new Date(kurum.sonYedek).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}.` : 'Henüz yedek alınmadı.')
     + (eskiSinav ? ` ${eskiSinav} sınav 13 aydan eski: saklama süreniz dolduysa "Yıl devri" bölümünden arşivleyip panelden kaldırın.` : '');
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `${yedek} Kullanılan alan yaklaşık ${(e.usage / 1048576).toFixed(1)} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {}); else $('ku-storage').textContent = yedek;
+  renderLicense();
   bridgeStatus().then((s) => { $('ku-bridge').textContent = s ? (s.eslesik ? `Köprü çalışıyor (sürüm ${s.surum}). Bağlı cihaz: ${(s.cihazlar || []).map((c) => c.ad).join(', ') || 'yok'}.` : `Köprü çalışıyor (sürüm ${s.surum}). Bu sayfa henüz eşleşmedi; Okuma sekmesinde "Tarayıcıdan tara"ya basınca köprü izin soracak.`) : 'Köprü bu bilgisayarda çalışmıyor. Windows için 4D1A Tarama Köprüsü kurulduğunda Okuma sekmesindeki "Tarayıcıdan tara" düğmesi cihazı doğrudan çalıştırır.'; });
 }
+/* lisans: imza bu bilgisayarda doğrulanır; sınırların tamamı erisim.js'te. Var olan veri hiçbir zaman kilitlenmez. */
+function renderLicense() {
+  const v = E.license(), box = $('ku-lic'); $('ku-lic-del').hidden = !E.licenseText();
+  const free = !E.limitActive() ? 'Beta süresince kullanım sınırı uygulanmıyor.' : E.remaining() ? `Ücretsiz deneme: ${E.TRIAL_SHEETS} kâğıttan ${E.remaining()} kâğıt hakkınız kaldı.` : `${E.TRIAL_SHEETS} kâğıtlık ücretsiz deneme bitti.`;
+  if (!v) { box.textContent = `Lisans yüklenmedi. ${free}`; return; }
+  if (!v.ok) { box.textContent = `${v.mesaj} ${free}`; return; }
+  const n = E.activeStudents(students); let t = `Lisanslı: ${v.mesaj}.${v.etkin ? ' Bu bilgisayarda etkin.' : ''}`;
+  if (v.kalanGun <= 30) t += ` Süre bitimine ${v.kalanGun} gün kaldı; yenilemek için 4D1A ile iletişime geçin.`;
+  if (v.data.ogrenci && n > v.data.ogrenci) t += ` Kayıtlı öğrenci sayısı (${n}) lisanstaki sınırı (${v.data.ogrenci}) aşıyor; yeni öğrenci eklenemez.`;
+  box.textContent = t;
+}
+window.addEventListener('optik-erisim', renderLicense);
+$('ku-lic-file').addEventListener('change', async () => {
+  const f = $('ku-lic-file').files[0]; $('ku-lic-file').value = ''; if (!f) return;
+  showError($('kp-error'), null);
+  try {
+    if (f.size > 16384) throw new Error('Bu dosya lisans dosyası olamayacak kadar büyük.');
+    const p = parseLicense(await f.text());
+    if (!p) throw new Error('Bu dosya 4D1A optik okuma lisansı değil ya da bozulmuş.');
+    // geçersiz ya da süresi dolmuş dosya, yüklü geçerli lisansın yerine yazılmaz
+    const v = await verifyLicense(p.raw); if (!v.ok) throw new Error(v.mesaj);
+    clearToken();
+    const lic = await E.saveLicense(p.raw);
+    status(lic.ok ? `Lisans yüklendi${lic.etkin ? ' ve bu bilgisayarda etkinleştirildi' : ''}.` : `Lisans kaydedildi ama henüz kullanılamıyor: ${lic.mesaj}`);
+  } catch (err) { fail(err); }
+});
+$('ku-lic-del').addEventListener('click', async () => {
+  const text = E.licenseText(), lic = E.license(); if (!text || !armed($('ku-lic-del'), 'Lisans bırakılsın mı? Evet')) return;
+  if (TOKEN_KEYS.length && lic && lic.etkin) {
+    // bilgisayar hakkını sunucuda boşalt; internet yoksa lisans yerinde kalır
+    try { await release(text); } catch (err) { fail(new Error(`Lisans bırakılamadı: ${err.message}`)); return; }
+  }
+  clearToken(); E.dropLicense(); status('Lisans bu bilgisayardan kaldırıldı; başka bir bilgisayarda kullanılabilir.');
+});
+E.mountTrialBox($('kp-trial'), () => { selectTab($('tab-kurum')); $('ku-lic').scrollIntoView({ block: 'center' }); $('ku-lic-file').focus(); });
+if (location.hash === '#lisans') selectTab($('tab-kurum')); // tek sınav sayfasındaki "Lisans dosyam var" bağlantısı
+E.loadLicense().catch(fail);
 async function logoData(file) {
   const bmp = await createImageBitmap(file), s = Math.min(1, 400 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * s), Math.round(bmp.height * s));
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/png');

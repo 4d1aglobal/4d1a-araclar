@@ -1,0 +1,17 @@
+# 4D1A Optik Okuma lisans sunucusu — Cloudflare Worker
+# Adres: https://optik-lisans.<hesap>.workers.dev (4d1a.com'un DNS'i Cloudflare'de olmadığı için özel alan adı bağlanamıyor).
+name = "optik-lisans"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+IZINLI_KAYNAKLAR = "https://araclar.4d1a.com,app://optik"
+# Lisans imzalama aracının verdiği açık anahtar(lar); web/optik-okuma/kurum/lisans.js PUBLIC_KEYS ile aynı.
+LISANS_ACIK_ANAHTARLAR = ""
+IPTAL = ""
+
+# id yazılmaz: ilk dağıtımda Cloudflare depoyu kendisi oluşturur.
+[[kv_namespaces]]
+binding = "CIHAZLAR"
