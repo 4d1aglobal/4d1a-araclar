@@ -1,7 +1,7 @@
 export default {
   slug: "tyt-ayt-ydt-kac-soru-kac-dakika",
   kategori: "egitim",
-  tarih: "2026-11-15",
+  tarih: "2026-11-15", guncelleme: "2026-12-26",
   title: "TYT, AYT ve YDT Kaç Soru, Kaç Dakika? YKS Oturumları ve Soru Dağılımı",
   pageTitle: "TYT AYT YDT Kaç Soru Kaç Dakika? 2026 YKS Soru Dağılımı",
   description: "TYT 120 soru 165 dakika, AYT 160 soru 180 dakika, YDT 80 soru 120 dakikadır. 2026 YKS oturum saatleri, derslere göre soru dağılımı ve soru başına süre.",
@@ -134,7 +134,7 @@ export default {
     {
       h: "Yanlışlar neti nasıl etkiler?",
       p: [
-        "YKS'de her testin neti, doğru sayısından yanlış sayısının dörtte birinin çıkarılmasıyla hesaplanır. Yani dört yanlış bir doğruyu götürür; boş bırakılan soru ise neti etkilemez. Ayrıca bir testin puan hesabına katılabilmesi için o testten en az 0,5 net yapılması gerekir."
+        "YKS'de her testin neti, doğru sayısından yanlış sayısının dörtte birinin çıkarılmasıyla hesaplanır. Yani dört yanlış bir doğruyu götürür; boş bırakılan soru ise neti etkilemez. 2026-YKS Kılavuzuna göre TYT puanının hesaplanması için Türkçe ya da Temel Matematik testinin en az birinden 0,5 net yapmak yeterlidir. SAY, EA ve SÖZ puanları için ayrıca o puan türündeki iki AYT testinin en az birinden, DİL puanı için Yabancı Dil Testinden 0,5 net gerekir; bu şart her test için ayrı ayrı aranmaz."
       ],
       formula: "Net = doğru − (yanlış ÷ 4)\nÖrnek: 32 doğru, 6 yanlış, 2 boş → 32 − 1,5 = 30,5 net",
       ol: [
@@ -199,7 +199,7 @@ export default {
     ["TYT'de derslere göre soru dağılımı nasıldır?", "Türkçe 40, Temel Matematik 40, Sosyal Bilimler 20 ve Fen Bilimleri 20 sorudur. Sosyal Bilimler tarih, coğrafya, felsefe ve din kültürüne 5'er; Fen Bilimleri fiziğe 7, kimyaya 7, biyolojiye 6 soru olarak dağılır."],
     ["Bir TYT sorusuna ortalama kaç saniye düşer?", "165 dakikalık süre 9.900 saniyedir ve 120 soruya bölündüğünde soru başına ortalama 82,5 saniye düşer. Paragraf ve problem soruları daha uzun, bilgi soruları daha kısa sürdüğü için bu yalnızca bir ortalamadır."],
     ["AYT'de tüm testleri çözmek zorunlu mu?", "Hayır. Aday hedeflediği puan türünde kullanılan testleri çözer. Sayısal için Matematik ve Fen, eşit ağırlık için Matematik ve Edebiyat-Sosyal-1, sözel için Edebiyat-Sosyal-1 ile Sosyal-2 testleri gerekir."],
-    ["Yanlışlar neti nasıl etkiler?", "Her testte net, doğru sayısından yanlış sayısının dörtte birinin çıkarılmasıyla bulunur. Dört yanlış bir doğruyu götürür, boş bırakılan sorular neti etkilemez. Bir testin puana katılması için en az 0,5 net gerekir."],
+    ["Yanlışlar neti nasıl etkiler?", "Her testte net, doğru sayısından yanlış sayısının dörtte birinin çıkarılmasıyla bulunur. Dört yanlış bir doğruyu götürür, boş bırakılan sorular neti etkilemez. TYT puanı için Türkçe ya da Temel Matematik testinin en az birinden 0,5 net yeterlidir; şart her test için ayrı aranmaz."],
     ["YKS oturumları hangi gün ve saatte yapılır?", "2026'da TYT 20 Haziran Cumartesi saat 10.15'te, AYT 21 Haziran Pazar 10.15'te, YDT aynı gün 15.45'te başladı. Her yılın tarihleri ÖSYM sınav takviminde ve YKS kılavuzunda ayrıca duyurulur."],
     ["AYT'de yalnızca iki test çözülürse soru başına kaç saniye düşer?", "180 dakika 10.800 saniyedir. Yalnızca iki test, yani 80 soru çözen bir aday için soru başına ortalama 135 saniye düşer; dört testin tamamında bu süre 67,5 saniyedir."],
     ["TYT'de testlere hangi sırayla başlanmalı?", "Kılavuz bir sıra zorunluluğu getirmez; aday dilediği testten başlayabilir. Birçok öğrenci dikkatin en yüksek olduğu ilk dakikalarda Türkçe ya da Temel Matematik testini çözer. En doğru sırayı deneme sınavlarında farklı düzenleri karşılaştırarak bulabilirsiniz."],
@@ -208,7 +208,7 @@ export default {
   tools: ["tyt-puan-hesapla", "ayt-puan-hesapla", "net-hesaplama", "yks-puan-hesapla"],
   related: ["gunde-kac-soru-cozulmeli", "yds-puani-nasil-hesaplanir", "lise-yil-sonu-puani-sinif-gecme"],
   sources: [
-    ["ÖSYM – 2026-YKS Kılavuzu", "https://www.osym.gov.tr/"],
+    ["ÖSYM – 2026-YKS Kılavuzu", "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"],
     ["ÖSYM – Sınav takvimi", "https://www.osym.gov.tr/"]
   ]
 };
