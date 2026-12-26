@@ -9,3 +9,9 @@ desktop/src-tauri/target/
 *.pfx
 *.p12
 scripts/uret/.tmp/
+desktop/node_modules/
+desktop/web/
+desktop/dist/
+desktop/kopru-cikti/
+desktop/kopru-ara/
+desktop/deneme-*/

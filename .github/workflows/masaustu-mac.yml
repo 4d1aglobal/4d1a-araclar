@@ -1,0 +1,69 @@
+name: Mac programı
+
+on:
+  pull_request:
+    paths: ['desktop/**', 'scripts/kurulum-denemesi/**', 'kopru-mac/**', 'web/optik-okuma/**', '.github/workflows/masaustu-mac.yml']
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  OPTIK_GUNCELLEME: kapali   # ilk açılıştaki güncelleme sorusu denemeyi bölmesin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-paketi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # İki işlemci için paket tek Apple makinesinde çıkar: Mac makineleri az bulunuyor.
+  derle:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tarama yardımcısını derle
+        run: bash kopru-mac/derle.sh
+      - name: Masaüstü bağımlılıkları
+        working-directory: desktop
+        run: npm ci
+      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa zip adımı durur); --publish never hiçbir şey yüklemez.
+      # PR derlemesi Apple sertifikası kullanmaz: yerel (ad-hoc) imza. İmzalı sürüm masaustu-surum.yml'de.
+      - name: Kurulum dosyalarını üret
+        working-directory: desktop
+        run: npm run web && npx electron-builder --mac dmg zip --arm64 --x64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-arm64
+          path: desktop/dist/*-arm64.dmg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-x64
+          path: desktop/dist/*-x64.dmg
+          if-no-files-found: error
+      - run: npm ci --ignore-scripts
+      - name: Apple işlemcili paketi kur ve dene
+        run: bash desktop/mac/kur-dene.sh arm64
+      - name: Intel paketini kur ve dene (Rosetta)
+        if: always()
+        run: bash desktop/mac/kur-dene.sh x64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-deneme
+          path: |
+            deneme-ciktisi/
+            deneme-cikti/
+          if-no-files-found: ignore
+  # Gerçek Intel makinesi; bulunamazsa paketler yine çıkmış olur.
+  dene-intel:
+    needs: derle
+    uses: ./.github/workflows/kurulum-denemesi.yml
+    with: { makine: macos-15-intel, yapit: 4D1A-Optik-Okuma-mac-x64, desen: '*x64.dmg' }

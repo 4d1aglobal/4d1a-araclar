@@ -4,6 +4,7 @@ import { createDropzone, setProgress, downloadBlob, showError, friendlyError, lo
 import { zipSync, strToU8 } from '../../vendor/fflate@0.8.3/fflate.browser.mjs';
 import * as DB from './db.js';
 import { loadFonts } from './karne.js';
+import { parseKey } from './analiz.js';
 import { analyze, inkBounds, makePlan, keyFor } from './kitapcik.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +14,7 @@ const fail = (err) => { console.error(err); showError($('kp-error'), err && err.
 const status = (m) => { $('kp-status').textContent = m || ''; };
 const ascii = (s) => String(s || '').replace(/[çÇ]/g, (c) => (c === 'ç' ? 'c' : 'C')).replace(/[ğĞ]/g, (c) => (c === 'ğ' ? 'g' : 'G')).replace(/ı/g, 'i').replace(/İ/g, 'I')
   .replace(/[öÖ]/g, (c) => (c === 'ö' ? 'o' : 'O')).replace(/[şŞ]/g, (c) => (c === 'ş' ? 's' : 'S')).replace(/[üÜ]/g, (c) => (c === 'ü' ? 'u' : 'U')).replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'sinav';
-const keyClean = (s) => String(s || '').toUpperCase().replace(/[^A-E-]/g, '');
+const keyClean = (s) => parseKey(s).key;
 
 let exams = [], src = null; // src: { bytes, name, an, grays, file, choices }
 let shown = ''; // ekrandaki sınavın kimliği ve anahtarı: aynıysa yazılmakta olan anahtar ve filigran silinmez
@@ -319,9 +320,10 @@ async function logs() { return (await DB.all('ayar')).filter((x) => String(x.id)
 const code = (L, n) => `${L}-${String(n).padStart(3, '0')}`;
 async function sha(bytes) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return Array.from(h.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join(''); }
 
+let logTur = 0;
 async function renderLog() {
-  const tb = $('kt-log'); tb.textContent = '';
-  const list = await logs();
+  const tur = ++logTur, tb = $('kt-log'), list = await logs(); if (tur !== logTur) return; // eşzamanlı iki çizimden yalnızca sonuncusu yazar
+  tb.textContent = '';
   if (!list.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 6; td.className = 'kp-muted'; td.textContent = 'Henüz basım yok.'; tr.append(td); tb.append(tr); return; }
   for (const r of list) {
     const tr = document.createElement('tr');

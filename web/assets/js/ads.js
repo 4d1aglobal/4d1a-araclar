@@ -1,4 +1,4 @@
-// AdSense yükleyici. Yalnızca web sürümünde kullanılır; masaüstü (Tauri) derlemesine girmez.
+// AdSense yükleyici. Yalnızca web sürümünde kullanılır; masaüstü (Electron) derlemesine girmez.
 // window.BA_ADSENSE_CLIENT boşsa (geliştirme / onay öncesi) her .ba-ad alanı kesikli kutu olarak
 // çizilir ve ağ isteği yapılmaz. Dolu ise ("ca-pub-…") adsbygoogle bir kez yüklenir.
 // Politika: reklam alanları yalnızca HTML'de işaretli yerlerde (araç kutusu altı, içerik ortası,

@@ -1,0 +1,34 @@
+/* Gelişim grafikleri (Analiz sekmesi). Renkler ba.css token'larından gelir; öne çıkan çizgi birincil renk, ötekiler gri. */
+.gl-chart { position: relative; max-width: 860px; }
+.gl-chart svg { display: block; max-width: 100%; touch-action: pan-y; }
+.gl-chart svg:focus-visible { outline: 2px solid var(--ba-primary); outline-offset: 2px; border-radius: var(--ba-radius-sm); }
+.gl-chart text { font: 12px var(--ba-font); fill: var(--ba-text-muted); }
+.gl-chart .gl-end { font-weight: 600; fill: var(--ba-text); }
+.gl-grid, .gl-base, .gl-hair { stroke: var(--ba-border); stroke-width: 1; }
+.gl-chart .gl-base, .gl-chart .gl-hair { stroke: var(--ba-border-hover); }
+.gl-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gl-line.is-ana { stroke: var(--ba-primary); }
+.gl-line.is-sube { stroke: var(--ba-text-muted); }
+.gl-line.is-kurum { stroke: var(--ba-text-muted); stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; }
+.gl-line.is-diger { stroke: var(--ba-text-muted); stroke-opacity: .45; stroke-width: 1.5; }
+.gl-dot { stroke: var(--ba-surface); stroke-width: 2; }
+.gl-dot.is-ana { fill: var(--ba-primary); }
+.gl-dot.is-sube, .gl-dot.is-kurum { fill: var(--ba-text-muted); }
+.gl-dot.is-diger { fill: var(--ba-text-muted); fill-opacity: .45; }
+.gl-key { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--ba-text-muted); }
+.gl-key.is-ana { border-top: 3px solid var(--ba-primary); }
+.gl-key.is-kurum { border-top-style: dashed; }
+.gl-key.is-diger { opacity: .45; }
+.gl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 4px; font-size: .88rem; color: var(--ba-text-2); }
+.gl-sum { margin: 8px 0; }
+.gl-tip { position: absolute; top: 4px; z-index: 2; pointer-events: none; max-width: 240px; padding: 8px 10px; font-size: .85rem; line-height: 1.5; color: var(--ba-text-2); background: var(--ba-surface); border: 1px solid var(--ba-border-hover); border-radius: var(--ba-radius-sm); box-shadow: var(--ba-shadow-pop); }
+.gl-tip strong { display: block; color: var(--ba-text); }
+.gl-tip b { color: var(--ba-text); }
+.gl-tip-d { font-size: .8rem; color: var(--ba-text-muted); }
+.gl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.gl-card { min-width: 0; padding: 10px 12px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius); }
+.gl-card-h { display: flex; flex-direction: column; margin: 0 0 4px; font-size: .9rem; }
+.gl-card-h span { color: var(--ba-text-2); }
+.gl-more { margin: 10px 0 16px; }
+.gl-more > summary { cursor: pointer; min-height: 44px; line-height: 44px; color: var(--ba-primary); }
+.gl-sube .kp-tablewrap { margin-top: 10px; }

@@ -7,7 +7,7 @@
     <LangVersion>7.3</LangVersion>
     <AssemblyName>4D1A-Tarama-Kopru</AssemblyName>
     <RootNamespace>Kopru</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <!-- 32 bit: çoğu belge tarayıcısının TWAIN sürücüsü 32 bittir. -->
     <PlatformTarget>x86</PlatformTarget>
     <Company>4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti.</Company>

@@ -230,7 +230,7 @@ test.describe('İnteraktif Periyodik Tablo', () => {
     expect(await page.locator('.ba-tool .ba-ad').count()).toBe(0);
     expect(await page.locator('.ba-faq details').count()).toBeGreaterThanOrEqual(7);
     await expect(page.locator('h1')).toContainText('Periyodik Tablo');
-    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).filter((t) => !t.includes('"BreadcrumbList"'));
     expect(ld.length).toBe(2);
     ld.forEach((j) => JSON.parse(j));
   });

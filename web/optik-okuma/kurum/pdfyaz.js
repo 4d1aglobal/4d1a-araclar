@@ -18,25 +18,50 @@ export async function pdfWriter(title) {
   w.width = (s, size, b) => (b ? bold : reg).widthOfTextAtSize(String(s ?? ''), size);
   w.fit = (s, size, max, b) => { s = String(s ?? ''); if (w.width(s, size, b) <= max) return s; while (s.length > 1 && w.width(s + '…', size, b) > max) s = s.slice(0, -1); return s + '…'; };
   w.text = (s, x, y, o = {}) => {
-    const size = o.size || 9, b = !!o.bold, str = o.max ? w.fit(s, size, o.max, b) : String(s ?? ''), tw = w.width(str, size, b);
+    // yer verilmediyse sınır kenar boşluğudur; min verilmişse önce punto küçülür, yine sığmazsa sonu "…" olur
+    const b = !!o.bold, max = o.max || (o.align === 'right' ? x - M : o.align === 'center' ? Infinity : W - M - x);
+    let size = o.size || 9; while (o.min && size > o.min && w.width(s, size, b) > max) size -= 0.5;
+    const str = w.fit(s, size, max, b), tw = w.width(str, size, b);
     w.pg.drawText(str, { x: o.align === 'right' ? x - tw : o.align === 'center' ? x - tw / 2 : x, y, size, font: b ? bold : reg, color: o.color || C.ink });
+  };
+  /** Sayfanın en üstündeki küçük satır: solda kurum, sağda sınav; uzun adlar üst üste binmez. */
+  w.band = (left, right) => {
+    const all = W - 2 * M - 14, lw = w.width(left, 8), rw = w.width(right, 8), rmax = Math.max(all / 2, all - lw), lmax = Math.max(all / 2, all - rw);
+    w.text(left, M, w.y - 10, { size: 8, color: C.mute, max: lmax }); w.text(right, W - M, w.y - 10, { size: 8, color: C.mute, align: 'right', max: rmax });
   };
   w.rule = (y, c = C.line, t = 0.6) => w.pg.drawRectangle({ x: M, y, width: W - 2 * M, height: t, color: c });
   w.page = () => { w.pg = doc.addPage([W, H]); w.y = H - M; if (w.head) w.head(); };
   w.need = (h) => { if (w.y - h < M + 24) { w.footer(); w.page(); return true; } return false; };
   w.footer = () => { if (w.foot) w.text(w.foot, M, M - 6, { size: 6.5, color: C.mute }); };
-  /** Tablo: cols [{ t, w, align }], rows [[...]], o.color(ri, ci, v) → renk. Başlık sayfa geçince tekrarlanır. */
+  /** Metni en çok n satıra böler; son satıra sığmayan kısım "…" olur. */
+  w.lines = (s, size, max, n = 2, b) => {
+    const words = String(s ?? '').split(/\s+/).filter(Boolean), out = []; let cur = '';
+    while (words.length) {
+      const t = cur ? `${cur} ${words[0]}` : words[0];
+      if (!cur || w.width(t, size, b) <= max) { cur = t; words.shift(); continue; }
+      if (out.length === n - 1) break;
+      out.push(cur); cur = '';
+    }
+    if (words.length) cur += ' ' + words.join(' ');
+    if (cur || !out.length) out.push(cur);
+    return out.map((l) => w.fit(l, size, max, b));
+  };
+  /** Sayfa genişliğine sığan küçük açıklama; uzunsa alt satıra iner. */
+  w.note = (s, size = 7.5) => { for (const l of w.lines(s, size, W - 2 * M, 5)) { w.need(size + 3); w.text(l, M, w.y, { size, color: C.mute }); w.y -= size + 3; } };
+  /** Tablo: cols [{ t, w, align, wrap }], rows [[...]], o.color(ri, ci, v) → renk. Başlık sayfa geçince tekrarlanır. wrap: uzun metin en çok iki (ya da verilen sayı kadar) satıra iner. */
   w.table = (cols, rows, o = {}) => {
     const size = o.size || 8.5, hh = size + 6.5, rh = o.rh || hh, xs = []; let x = M;
     const total = cols.reduce((s, c) => s + c.w, 0), k = (W - 2 * M) / total;
     cols.forEach((c) => { xs.push(x); x += c.w * k; });
-    const cell = (v, ci, y, b, color) => { const c = cols[ci], cw = c.w * k - 6; if (c.align === 'right') w.text(v, xs[ci] + c.w * k - 3, y, { size, bold: b, color, align: 'right', max: cw }); else w.text(v, xs[ci] + 3, y, { size, bold: b, color, max: cw }); };
+    const pad = cols.map((c, i) => (i && cols[i - 1].align === 'right' && c.align !== 'right' ? 10 : 3)); // sağa dayalı sütunun yanındaki metin ona yapışmasın
+    const cell = (v, ci, y, b, color) => { const c = cols[ci], cw = c.w * k - 3 - pad[ci]; if (c.align === 'right') w.text(v, xs[ci] + c.w * k - 3, y, { size, bold: b, color, align: 'right', max: cw }); else w.text(v, xs[ci] + pad[ci], y, { size, bold: b, color, max: cw }); };
     const header = () => { w.pg.drawRectangle({ x: M, y: w.y - hh + 3, width: W - 2 * M, height: hh, color: C.band }); cols.forEach((c, ci) => cell(c.t, ci, w.y - hh + 7.5, true, C.mute)); w.y -= hh; };
     header();
     rows.forEach((r, ri) => {
-      if (w.need(rh)) header();
-      r.forEach((v, ci) => cell(v, ci, w.y - rh + 7.5, o.bold && o.bold(ri, ci), o.color ? o.color(ri, ci, v) : C.ink));
-      w.y -= rh; w.rule(w.y + 2.5, C.line, 0.4);
+      const wl = r.map((v, ci) => (cols[ci].wrap ? w.lines(v, size, cols[ci].w * k - 3 - pad[ci], cols[ci].wrap === true ? 2 : cols[ci].wrap, o.bold && o.bold(ri, ci)) : null)), more = Math.max(0, ...wl.map((l) => (l ? l.length - 1 : 0))) * (size + 2);
+      if (w.need(rh + more)) header();
+      r.forEach((v, ci) => (wl[ci] || [v]).forEach((t, li) => cell(t, ci, w.y - rh + 7.5 - li * (size + 2), o.bold && o.bold(ri, ci), o.color ? o.color(ri, ci, v) : C.ink)));
+      w.y -= rh + more; w.rule(w.y + 2.5, C.line, 0.4);
     });
     w.y -= 6;
   };
