@@ -11,6 +11,7 @@ import { bridgeStatus, bridgeScan, bridgePair, bridgeCaps } from '../kopru.js';
 import * as DB from './db.js';
 import { sheetOf } from './excel.js';
 import { askPassword, yedekGovdesi } from './parola.js';
+import * as otoYedek from './otoyedek.js';
 import { TEMPLATES, tplById, sectionsText, SCORE_TYPES, loadParams } from './sablon.js';
 import { parseKey, examType, inClass, matchNo, parseCsv, bookCount, bookletOpt, parseCancelled, parseAlt, evaluate, rank, averages, itemAnalysis, testStats, outcomeAnalysis, parseOutcomes, progressOf, studentsFromRows, parseDiploma, keyFromRows, ansToStr, keyOf, sameSheet, SAME_SHEET, absentees, gradeOf, otherLevels, outcomesFromRows, smsPhone, fillTemplate, effKey, binomUst, ayniEslesmemis } from './analiz.js';
 import { reportData, parentLink, reportsPdf, scoreLabel } from './karne.js';
@@ -1457,7 +1458,7 @@ function renderKurum() {
   $('ku-ad').value = kurum.ad || ''; $('ku-cevap').checked = kurum.karneCevap !== false; $('ku-logo-img').hidden = $('ku-logo-del').hidden = !kurum.logo; if (kurum.logo) $('ku-logo-img').src = kurum.logo;
   // saklama süresi hatırlatması: sınav tarihi 13 aydan eskiyse (eğitim yılı sonu + 1 yıl önerisi) arşivleyip silmeyi önerir
   const eskiSinav = exams.filter((x) => x.tarih && Date.parse(x.tarih) < Date.now() - 395 * 864e5).length;
-  const yedek = (kurum.sonYedek ? `Son yedek: ${new Date(kurum.sonYedek).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}.` : 'Henüz yedek alınmadı.')
+  const yedek = (kurum.sonYedek ? `Elle indirilen son yedek: ${new Date(kurum.sonYedek).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}.` : 'Henüz elle yedek indirilmedi.')
     + (eskiSinav ? ` ${eskiSinav} sınav 13 aydan eski: saklama süreniz dolduysa "Yıl devri" bölümünden arşivleyip panelden kaldırın.` : '');
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((e) => navigator.storage.persisted().then((p) => { $('ku-storage').textContent = `${yedek} Kullanılan alan yaklaşık ${(e.usage / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} MB.${p ? ' Kalıcı depolama açık.' : ''}`; })).catch(() => {}); else $('ku-storage').textContent = yedek;
   renderLicense();
@@ -1511,26 +1512,37 @@ $('ku-backup').addEventListener('click', async () => {
   } catch (err) { fail(err); }
 });
 $('ku-restore').addEventListener('change', async () => {
-  const f = $('ku-restore').files[0]; $('ku-restore').value = ''; if (!f) return;
+  const f = $('ku-restore').files[0]; $('ku-restore').value = ''; if (f) await restoreFrom(f);
+});
+// yedek klasöründen seçilen dosya (otoyedek-ui.js)
+window.addEventListener('kp-geri-yukle', (e) => restoreFrom(e.detail, true));
+/** Yedek dosyasını geri yükler. klasorden: şu anki veri, elle indirme yerine otomatik yedek klasörüne yazılır (yazılabiliyorsa). */
+async function restoreFrom(f, klasorden) {
   try {
     let d = JSON.parse(await f.text());
     if (d && d.tur === '4d1a-optik-kurum-yedek-sifreli') {
-      const pw = await askPassword({ title: 'Şifreli yedek', text: 'Bu yedek şifreli. Yedeği alırken yazdığınız parolayı girin.' }); if (!pw) { status('Geri yükleme iptal edildi.'); return; }
-      d = await DB.decryptBackup(d, pw);
+      const acik = await otoYedek.anahtarlaAc(d);
+      const pw = acik ? '' : await askPassword({ title: 'Şifreli yedek', text: 'Bu yedek şifreli. Yedeği alırken yazdığınız parolayı girin.' }); if (!acik && !pw) { status('Geri yükleme iptal edildi.'); return; }
+      d = acik || await DB.decryptBackup(d, pw);
     }
     DB.checkBackup(d);
     const say = (k) => (Array.isArray(d[k]) ? d[k].length : 0), tarih = d.tarih ? new Date(d.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : 'tarihsiz';
     const simdi = `${students.length} öğrenci, ${exams.length} sınav`;
     // geri yükleme bu bilgisayardaki bütün kurum verisinin yerine geçer: önce açık onay, sonra otomatik güvenlik yedeği
-    if (!window.confirm(`Yedek (${tarih}): ${say('ogrenci')} öğrenci, ${say('sinav')} sınav, ${say('sonuc')} sonuç.\nŞu anki veri (${simdi}) silinip yerine bu yedek yazılacak. Önce şu anki verinin yedeği indirilecek.\nKâğıt görüntüleri yedeğe girmez: aynı kayda geri dönen sonuçlarda korunur, diğerlerinde silinir.\nDevam edilsin mi?`)) { status('Geri yükleme iptal edildi.'); return; }
+    if (!window.confirm(`Yedek (${tarih}): ${say('ogrenci')} öğrenci, ${say('sinav')} sınav, ${say('sonuc')} sonuç.\nŞu anki veri (${simdi}) silinip yerine bu yedek yazılacak. Önce şu anki verinin yedeği alınacak.\nKâğıt görüntüleri yedeğe girmez: aynı kayda geri dönen sonuçlarda korunur, diğerlerinde silinir.\nDevam edilsin mi?`)) { status('Geri yükleme iptal edildi.'); return; }
+    const bos = !students.length && !exams.length && !forms.length && !resultCounts.size; // yeni bilgisayar: yedeklenecek bir şey yok
+    if (klasorden && (bos || ['yazildi', 'bos'].includes(await otoYedek.yedekle({ once: true })))) { await applyRestore(d); status(bos ? 'Yedek geri yüklendi.' : 'Yedek geri yüklendi. Önceki veri de yedek klasörüne yazıldı.'); return; }
     // önce şu anki verinin yedeği (isteğe bağlı parolayla) iner; kullanıcı dosyanın indiğini teyit etmeden geri yükleme yapılmaz
     const onPw = await askPassword({ title: 'Şu anki verinin yedeği', text: 'Geri yüklemeden önce şu anki veri yedeklenecek. Şifrelemek için parola yazın (iki kez) ya da şifresiz için boş bırakın.', confirm: true, allowEmpty: true });
     if (onPw === null) { status('Geri yükleme iptal edildi.'); return; }
     const once = await DB.backup(); downloadBlob(new Blob([await yedekGovdesi(once, onPw)], { type: 'application/json' }), `optik-kurum-yedek-geri-yukleme-oncesi-${today()}${onPw ? '-sifreli' : ''}.json`);
     if (!window.confirm('Şu anki verinin yedeği indirildi mi? İndirilenler klasörünüzde "geri-yukleme-oncesi" dosyasını görüyorsanız Tamam\'a basın. Görmüyorsanız Vazgeç\'e basın; hiçbir şey silinmez.')) { status('Geri yükleme yapılmadı. Önce yedeğin indiğinden emin olun.'); return; }
-    await DB.restore(d); dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; await loadAll(); renderKurum(); status('Yedek geri yüklendi. Önceki verinin yedeği de indirildi.');
+    await applyRestore(d); status('Yedek geri yüklendi. Önceki verinin yedeği de indirildi.');
   } catch (err) { fail(err instanceof SyntaxError ? new Error('Yedek dosyası okunamadı.') : err); }
-});
+}
+async function applyRestore(d) {
+  await DB.restore(d); dropSession(); editingExam = null; $('ex-form').hidden = true; resetStudentForm(); kurum = { id: 'kurum', ad: '', logo: '' }; await loadAll(); renderKurum();
+}
 $('ku-persist').addEventListener('click', async () => {
   if (!navigator.storage || !navigator.storage.persist) { status('Bu tarayıcı kalıcı depolamayı desteklemiyor.'); return; }
   const ok = await navigator.storage.persist(); status(ok ? 'Kalıcı depolama açıldı; tarayıcı yer darlığında verileri kendiliğinden silmez.' : 'Tarayıcı kalıcı depolama izni vermedi. Düzenli yedek almayı unutmayın.'); renderKurum();
