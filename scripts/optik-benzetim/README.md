@@ -24,6 +24,7 @@ Kendi formumuz, yayınevi formu, izli form ve yoklama formu uydurma düzenlerle 
 node formlar-hepsi.mjs plan /tmp/b 20 1        # klasör, tür başına kâğıt, tohum
 python3 hepsi.py /tmp/b 1                      # kâğıtları doldurur ve "tarar"
 node formlar-hepsi.mjs oku /tmp/b              # özet; -e ile sessiz hatalar tek tek
+node formlar-hepsi.mjs oku /tmp/b -n           # hata ve kontrollerin nedene (işaret türü, gerekçe) göre dökümü
 OPTIK=/tmp/eski/web/optik-okuma/ node formlar-hepsi.mjs oku /tmp/b   # aynı kâğıtları başka sürüme okutur
 ```
 

@@ -9,7 +9,7 @@
 // Şablon bir "ızgara haritası"dır: satır/sütun numaralarıyla alanlar. Cihaz okuyucuların koordinat tanım
 // dosyaları da (FMT) aynı bilgiyi satır/sütun olarak taşır; bu yüzden ileride FMT içe alma bu biçime çevrilir.
 // Saf hesap; DOM'a ve ağa dokunmaz. Kâğıt bilgisayardan çıkmaz.
-import { sureDigit, isBilevel, FILL, MAYBE, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
+import { edgeTraces, sureDigit, isBilevel, FILL, MAYBE, digitOf, joinDigits, gradeRows, alignMarks } from './logic.js';
 
 /** Varsayılan ölçüler (mm). Şablon bunları ezebilir. 1/6 inç = 4,233 mm cihaz formlarında yaygın adımdır. */
 export const VARSAYILAN = {
@@ -250,13 +250,30 @@ export function zamanlamaOku(g, w, h, tpl) {
   // 5) alanları ölç: satırın yeri izden gelir, kâğıdın izden uzak yerdeki kıvrımı işaretlerin ve çemberlerin kendisinden düzeltilir
   const alanlar = tpl.alanlar || [];
   const cevapDeger = [];
-  for (const f of alanlar) if (f.tur === 'cevap') {
+  // Kıvrım izden uzaklaştıkça büyür: alanlar izden uzağa doğru sırayla hizalanır, her alan iz tarafındaki en yakın alanda
+  // bulunan kaymadan başlar.
+  const bilinen = []; // {kolon, satir: [satır], off: [[dx, dy]]}
+  const beklenenKayma = (kolon, satir) => {
+    const b = bilinen.filter((x) => x.kolon < kolon - 1).sort((p, q) => q.kolon - p.kolon)[0]; if (!b) return [0, 0];
+    let j = 0; b.satir.forEach((s, i) => { if (Math.abs(s - satir) < Math.abs(b.satir[j] - satir)) j = i; });
+    return [b.off[j][0], b.off[j][1]];
+  };
+  let cemberR = 0; // önceki alanda ölçülen çember yarıçapı
+  const hizala = (satirlar, adim) => { // satirlar: satır × hücre
+    const orta = (row, k) => row.reduce((t, c) => t + c[k], 0) / row.length, yer = satirlar.map((row) => [orta(row, 'kolon'), orta(row, 'satir')]);
+    const off = alignMarks(at, satirlar.map((row) => row.map(merkez)), adim, cemberR || R0 / 0.75, yer.map((y) => beklenenKayma(y[0], y[1])), !!cemberR);
+    if (off.r) cemberR = off.r;
+    bilinen.push({ kolon: yer.reduce((t, y) => t + y[0], 0) / yer.length, satir: yer.map((y) => y[1]), off });
+    return off;
+  };
+  const uzaklik = (f) => { const H = alanHucreleri(f).flat(); return H.reduce((t, c) => t + c.kolon, 0) / H.length; };
+  for (const f of alanlar.filter((x) => x.tur === 'cevap').sort((p, q) => uzaklik(p) - uzaklik(q))) {
     const H = alanHucreleri(f), M = H.map((row) => row.map(merkez)), ara = [];
     if (M.length > 1) ara.push(Math.hypot(M[1][0][0] - M[0][0][0], M[1][0][1] - M[0][0][1])); if (M[0].length > 1) ara.push(Math.hypot(M[0][1][0] - M[0][0][0], M[0][1][1] - M[0][0][1]));
-    const adim = ara.length ? Math.min(...ara) : R0 * 3, off = alignMarks(at, M, adim, R0 / 0.75), Rg = Math.min(R0 * 1.8, adim * 0.48);
+    const adim = ara.length ? Math.min(...ara) : R0 * 3, off = hizala(H, adim), Rg = Math.min(R0 * 1.8, adim * 0.48);
     H.forEach((row, i) => {
       const yb = satirBeyazi(M[i], off[i], adim);
-      cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs: row.map((c) => koyu(c, off[i], R0, yb)), genis: row.map((c) => koyu(c, off[i], Rg, yb)), row, o: off[i], yb });
+      cevapDeger.push({ q: (f.bas || 1) - 1 + i, vs: row.map((c) => koyu(c, off[i], R0, yb)), genis: row.map((c) => koyu(c, off[i], Rg, yb)), row, o: off[i], yb, cember: !!off.r && !off[i][2] });
     });
   }
   // 6) karar: öteki okuyucularla aynı kural. Şık sayısı farklı alanlar ayrı değerlendirilir.
@@ -277,6 +294,7 @@ export function zamanlamaOku(g, w, h, tpl) {
   // şablon kâğıda oturmamıştır (yanlış şablon, telefonla eğik çekim). Sessizce yanlış okumak yerine reddedilir.
   let isaretli = 0, kayik = 0;
   for (const x of cevapDeger) {
+    if (x.cember) { isaretli++; continue; } // yer basılı çemberlerden bulundu; işaret ortada değilse öğrenci öyle çizmiştir
     const j = x.vs.indexOf(Math.max(...x.vs)); if (x.vs[j] < esik) continue;
     isaretli++;
     // yan noktalar: komşu şıklara doğru yarım aralık (kenardaki şıkta komşunun yansıması)
@@ -301,13 +319,15 @@ export function zamanlamaOku(g, w, h, tpl) {
       // öğrenciye yazılırdı). Koyuluk, kâğıdın eşiği FILL'e oturacak biçimde ölçeklenir; karar öteki okuyucularla aynıdır.
       // Soluk işaret, aynı rakamın öteki sütunlardaki boş hâline göre aranır (basılı rakamların koyuluğu farklıdır).
       const H = alanHucreleri(f), M = H.map((col) => col.map(merkez)), adim = Math.min(...[M[0][1], M[1] && M[1][0]].filter(Boolean).map((p) => Math.hypot(p[0] - M[0][0][0], p[1] - M[0][0][1])));
-      const off = alignMarks(at, M[0].map((_, d) => M.map((col) => col[d])), adim, R0 / 0.75), D = H.map((col) => col.map((c, d) => koyu(c, off[d])));
+      const off = hizala(H[0].map((_, d) => H.map((col) => col[d])), adim), D = H.map((col) => col.map((c, d) => koyu(c, off[d])));
       const baski = D[0].map((_, d) => D.map((v) => v[d]).sort((x, y) => x - y)[Math.floor((D.length - 1) / 4)]);
       const bad = off.map((o) => o[2]);
-      no = joinDigits(D.map((vs) => {
+      const kenarda = edgeTraces(H.map((col) => col.map((c, d) => koyu(c, off[d], Math.min(R0 * 1.8, adim * 0.48)))));
+      no = joinDigits(D.map((vs, hane) => {
         const bos = Math.min(vs.slice().sort((x, y) => x - y)[Math.floor((vs.length - 1) / 2)], esik * 0.6);
         const kat = FILL / (esik - bos), yumusak = Math.max(kat, lim < 1 ? MAYBE / (1.3 * lim) : 0);
-        return sureDigit(digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak)), bad);
+        const rakam = sureDigit(digitOf(vs.map((v) => (v - bos) * kat), vs.map((v, d) => (v - (D.length >= 3 ? Math.max(bos, Math.min(baski[d], bos + 0.15)) : bos)) * yumusak)), bad);
+        return rakam === ' ' && kenarda[hane] ? '?' : rakam;
       }));
       if (/\?/.test(no)) uyarilar.push('Öğrenci numarasında emin olunamayan hane var.');
     } else if (f.tur === 'kitapcik') {
