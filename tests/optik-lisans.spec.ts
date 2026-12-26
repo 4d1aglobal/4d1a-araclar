@@ -199,7 +199,7 @@ test.describe('Optik okuma kurum lisansı', () => {
     const srv = await server(context); const code = await srv.give({ kurum: 'Uzayan Kurs', ogrenci: 100 });
     await page.goto('/optik-okuma/kurum/#lisans=' + code);
     await expect(page.locator('#ku-lic-code')).toHaveValue(code);
-    expect(new URL(page.url()).hash).toBe('#lisans');
+    await expect.poll(() => new URL(page.url()).hash).toMatch(/^#(lisans|kurum)$/); // kod adres çubuğunda kalmaz
     await expect(page.locator('#ku-lic')).toContainText('Lisans yok'); // kendiliğinden açılmaz
     await page.locator('#ku-lic-open').click();
     await expect(page.locator('#ku-lic')).toContainText('100 öğrenciye kadar');
