@@ -1,18 +1,54 @@
 name: Test
 
+# PR'da ve main'de yalnız değişen sayfaların testleri koşar (scripts/test-sec.mjs). Tam tur (~37 dk) her pazar gecesi
+# kendiliğinden ve Actions → Test → "Run workflow" ile elle koşar.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 1 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Aynı PR'a yeni commit gelince eskisinin turu durur; main'deki turlar durmaz.
+concurrency:
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      TAM: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+      # PR'da github.sha, taban dalla birleşmiş hâldir; tabanı onun ilk atasıdır.
+      TABAN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+          cache: npm
+      - name: Karşılaştırılacak commit'i al
+        if: github.event_name == 'push'
+        run: git fetch --depth=1 origin "$TABAN" || true
+      - name: Koşulacak testleri seç
+        id: sec
+        if: env.TAM != 'true'
+        run: |
+          node --test tests/test-sec.node.mjs
+          node scripts/test-sec.mjs "$TABAN"
+      - if: env.TAM == 'true' || steps.sec.outputs.gerek == 'true'
+        run: npm ci
+      - if: env.TAM == 'true' || steps.sec.outputs.gerek == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Seçilen testler
+        if: env.TAM != 'true' && steps.sec.outputs.gerek == 'true'
+        run: node scripts/test-sec.mjs "$TABAN" --calistir
+      - name: Tam tur
+        if: env.TAM == 'true'
+        run: npx playwright test

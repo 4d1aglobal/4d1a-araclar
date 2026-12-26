@@ -2,7 +2,8 @@ name: Mac programı
 
 on:
   pull_request:
-    paths: ['desktop/**', 'scripts/kurulum-denemesi/**', 'kopru-mac/**', 'web/optik-okuma/**', '.github/workflows/masaustu-mac.yml']
+    # Mac dakikası Linux'un on katı: panel değişikliğinde koşmaz (paketi Windows işi dener); gerekirse elle ya da sürümde koşar.
+    paths: ['desktop/**', 'scripts/kurulum-denemesi/**', 'kopru-mac/**', '.github/workflows/masaustu-mac.yml']
   workflow_dispatch:
   workflow_call:
 
