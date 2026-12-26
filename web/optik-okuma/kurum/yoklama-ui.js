@@ -6,6 +6,7 @@ import * as O from '../logic.js';
 import { makeCanvas, pagesPdf, qrModules } from '../form.js';
 import { grayOf, eachPage } from '../okuyucu.js';
 import { smsPhone } from './analiz.js';
+import { remaining, countSheets, licenseReady, limitMessage } from '../erisim.js';
 import { yoklamaPrims, readMarks, parseQr, qrText, pageCount, attendanceSummary, newCode, PER_PAGE, QRY, LABEL } from './yoklama.js';
 
 const $ = (id) => document.getElementById(id);
@@ -72,9 +73,12 @@ async function decodeQr(g, w, h, H) {
 /** Taranan dosyalardaki yoklama sayfalarını okur ve kayıtlara yazar. */
 async function readFiles(files) {
   const byKod = new Map(recs.map((r) => [r.kod, r])), changed = new Set(), notes = [];
-  let ok = 0, bad = 0, sup = 0;
+  let ok = 0, bad = 0, sup = 0, limit = 0;
+  await licenseReady().catch(() => null);
+  if (remaining() < 1) { showError($('kp-error'), limitMessage()); return; }
   for (const f of files) {
     await eachPage(f, async (c, label) => {
+      if (remaining() < 1) { limit++; return; }
       const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: 1, choices: 4 });
       if (!r.ok) { bad++; notes.push(`${label}: ${r.error}`); return; }
       const q = await decodeQr(g, c.width, c.height, r.H);
@@ -89,11 +93,12 @@ async function readFiles(files) {
         if (m.supheli) { rec.supheli.push(no); sup++; }
       });
       rec.okunan = [...new Set([...(rec.okunan || []), q.page])].sort((a, b) => a - b);
-      changed.add(rec); ok++;
+      changed.add(rec); ok++; countSheets();
     });
   }
   for (const rec of changed) await DB.put('ayar', rec);
   $('yk-info').textContent = `${ok} yoklama sayfası okundu${bad ? `, ${bad} sayfa okunamadı` : ''}.${sup ? ` ${sup} satırda işaret belirsiz; aşağıdaki listede "kontrol" diye işaretlendi, durumu elle seçin.` : ''}${notes.length ? ' ' + notes.slice(0, 3).join(' ') : ''}`;
+  if (limit) showError($('kp-error'), `${limit} yoklama sayfası okunmadı. ${limitMessage()}`);
   await load();
   const last = [...changed].pop(); if (last) { $('yk-kayit').value = last.id; renderRec(); }
 }

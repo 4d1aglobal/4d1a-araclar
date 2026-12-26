@@ -1,0 +1,19 @@
+# 4D1A Optik Okuma lisans sunucusu — Cloudflare Worker
+name = "optik-lisans"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "lisans.4d1a.com", custom_domain = true }]
+
+[vars]
+IZINLI_KAYNAKLAR = "https://araclar.4d1a.com"
+# Lisans imzalama aracının verdiği açık anahtar(lar); web/optik-okuma/kurum/lisans.js PUBLIC_KEYS ile aynı.
+LISANS_ACIK_ANAHTARLAR = ""
+IPTAL = ""
+
+# Kurulumda `npx wrangler kv namespace create CIHAZLAR` çıktısındaki id buraya yazılır.
+[[kv_namespaces]]
+binding = "CIHAZLAR"
+id = "KURULUMDA_DOLDURULACAK"
+
+# Gizli değer (depoya yazılmaz): npx wrangler secret put JETON_OZEL_ANAHTAR

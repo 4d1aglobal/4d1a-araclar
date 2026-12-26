@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>4D1A Optik Okuma · Lisans imzalama (çevrimdışı)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1b2233; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  fieldset { border: 1px solid #c9cfdb; border-radius: 8px; padding: 1rem; }
+  label { display: block; margin: .6rem 0 .2rem; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; border: 1px solid #9aa3b5; border-radius: 6px; }
+  button, .btn { display: inline-block; margin: .8rem .5rem 0 0; padding: .55rem 1rem; font: inherit; border: 1px solid #1f3a8a; border-radius: 6px; background: #fff; color: #1f3a8a; cursor: pointer; }
+  button.primary { background: #1f3a8a; color: #fff; }
+  code, textarea { font: 13px/1.4 ui-monospace, monospace; }
+  textarea { width: 100%; box-sizing: border-box; height: 5rem; }
+  .warn { background: #fff4e5; border-left: 4px solid #d97706; padding: .6rem .8rem; }
+  .ok { color: #166534; } .err { color: #b91c1c; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>4D1A Optik Okuma · Lisans imzalama</h1>
+<p class="warn">Bu sayfa yalnızca 4D1A içindir ve internete yüklenmez. Bilgisayarınızda dosyayı çift tıklayıp açın. Özel anahtar dosyası lisans üretme yetkisidir: kimseyle paylaşmayın, e-postayla göndermeyin, yedeğini şifreli bir yerde saklayın. Kaybolursa yeni anahtar üretilir ve paneldeki açık anahtar güncellenir.</p>
+
+<h2>1. Anahtar</h2>
+<fieldset>
+  <p>İlk kez kullanıyorsanız yeni anahtar üretin. Daha önce ürettiyseniz özel anahtar dosyanızı açın.</p>
+  <button id="gen" type="button">Yeni anahtar çifti üret</button>
+  <label class="btn" for="keyfile" style="font-weight:400">Özel anahtar dosyasını aç</label>
+  <input id="keyfile" type="file" accept=".json,application/json" class="hidden">
+  <p id="key-state" role="status">Anahtar yüklenmedi.</p>
+  <div id="pub-box" class="hidden">
+    <label for="pub">Açık anahtar (panele eklenecek; paylaşmak güvenlidir)</label>
+    <textarea id="pub" readonly></textarea>
+  </div>
+</fieldset>
+
+<h2>2. Lisans bilgileri</h2>
+<form id="form">
+<fieldset>
+  <label for="no">Lisans no</label><input id="no" required placeholder="L-2027-0001">
+  <label for="kurum">Kurum adı (karnede ve panelde görünür)</label><input id="kurum" required>
+  <label for="ogrenci">Öğrenci sınırı</label><input id="ogrenci" type="number" min="1" step="1" required value="250">
+  <label for="cihaz">Bilgisayar sınırı (lisansın aynı anda etkin olabileceği bilgisayar sayısı)</label><input id="cihaz" type="number" min="1" max="50" step="1" required value="2">
+  <label for="paket">Paket adı</label><input id="paket" placeholder="Kurum 250">
+  <label for="baslangic">Başlangıç</label><input id="baslangic" type="date" required>
+  <label for="bitis">Bitiş</label><input id="bitis" type="date" required>
+  <button class="primary" type="submit">İmzala ve lisans dosyasını indir</button>
+  <p id="sign-state" role="status"></p>
+</fieldset>
+</form>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const b64u = (bytes) => { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (s) => { const t = s.replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0)); };
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Diskten açılan (file://) sayfada tarayıcılar indirme adını yok sayabildiği için önce "Farklı kaydet" penceresi kullanılır.
+const save = async (blob, name) => {
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name });
+      const w = await h.createWritable(); await w.write(blob); await w.close(); return true;
+    } catch (err) { if (err && err.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+};
+let priv = null;
+
+const now = new Date(), next = new Date(now); next.setFullYear(now.getFullYear() + 1);
+$('baslangic').value = iso(now); $('bitis').value = iso(next);
+$('ogrenci').addEventListener('input', () => { if (!$('paket').dataset.touched) $('paket').value = `Kurum ${$('ogrenci').value}`; });
+$('paket').addEventListener('input', () => { $('paket').dataset.touched = '1'; });
+$('paket').value = `Kurum ${$('ogrenci').value}`;
+
+function showKey(pub, note) {
+  $('pub').value = pub; $('pub-box').classList.remove('hidden');
+  $('key-state').className = 'ok'; $('key-state').textContent = note;
+}
+$('gen').addEventListener('click', async () => {
+  try {
+    if (priv && !confirm('Yüklü bir anahtar var. Yeni anahtar üretilsin mi? Eski anahtarla verilen lisanslar, eski açık anahtar panelde kaldıkça geçerli olur.')) return;
+    const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    const pkcs8 = await crypto.subtle.exportKey('pkcs8', kp.privateKey), raw = await crypto.subtle.exportKey('raw', kp.publicKey);
+    const file = { t: '4d1a-optik-lisans-ozel-anahtar', v: 1, olusturma: new Date().toISOString(), ozel: b64u(pkcs8), acik: b64u(raw) };
+    if (!(await save(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), `4d1a-optik-lisans-ozel-anahtar-${iso(new Date())}.json`))) { $('key-state').textContent = 'Özel anahtar kaydedilmedi; anahtar kullanılmadı.'; return; }
+    priv = kp.privateKey;
+    showKey(file.acik, 'Yeni anahtar üretildi ve özel anahtar dosyası kaydedildi. Açık anahtarı panelin lisans ayarına ekletin.');
+  } catch (err) { $('key-state').className = 'err'; $('key-state').textContent = 'Anahtar üretilemedi: bu tarayıcı Ed25519 desteklemiyor olabilir. Güncel Chrome ya da Edge kullanın.'; }
+});
+$('keyfile').addEventListener('change', async () => {
+  const f = $('keyfile').files[0]; $('keyfile').value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.t !== '4d1a-optik-lisans-ozel-anahtar') throw new Error('biçim');
+    priv = await crypto.subtle.importKey('pkcs8', unb64u(d.ozel), { name: 'Ed25519' }, false, ['sign']);
+    showKey(d.acik, `Özel anahtar yüklendi (${(d.olusturma || '').slice(0, 10)}).`);
+  } catch { priv = null; $('key-state').className = 'err'; $('key-state').textContent = 'Bu dosya bir 4D1A lisans özel anahtarı değil.'; }
+});
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const st = $('sign-state');
+  if (!priv) { st.className = 'err'; st.textContent = 'Önce anahtar üretin ya da özel anahtar dosyasını açın.'; return; }
+  if ($('bitis').value <= $('baslangic').value) { st.className = 'err'; st.textContent = 'Bitiş tarihi başlangıçtan sonra olmalı.'; return; }
+  const data = { t: '4d1a-optik-lisans', v: 1, no: $('no').value.trim(), kurum: $('kurum').value.trim(), ogrenci: Math.max(1, parseInt($('ogrenci').value, 10) || 1), cihaz: Math.max(1, parseInt($('cihaz').value, 10) || 2), paket: $('paket').value.trim(), baslangic: $('baslangic').value, bitis: $('bitis').value };
+  const json = JSON.stringify(data), sig = await crypto.subtle.sign({ name: 'Ed25519' }, priv, enc.encode(json));
+  const text = `-----BEGIN 4D1A OPTIK LISANS-----\n${b64u(enc.encode(json))}.${b64u(sig)}\n-----END 4D1A OPTIK LISANS-----\n`;
+  const name = `${data.no || 'lisans'}-${data.kurum}`.replace(/[^\p{L}\p{N}-]+/gu, '-').replace(/-+/g, '-').slice(0, 80) + '.lisans';
+  if (!(await save(new Blob([text], { type: 'text/plain' }), name))) { st.textContent = 'Kaydedilmedi.'; return; }
+  st.className = 'ok'; st.textContent = `${name} kaydedildi. Kuruma gönderin; kurum, panelde Kurum ve yedek sekmesinden yükler.`;
+});
+</script>
+</body>
+</html>

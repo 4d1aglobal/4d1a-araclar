@@ -2,6 +2,7 @@
 // Hiçbir veri ağa gitmez; pdf.js aynı origin'deki vendor/ klasöründen yüklenir.
 import { createDropzone, setProgress, downloadBlob, showError, friendlyError, getPdfJs, tick } from '../assets/js/ba.js';
 import * as O from './logic.js';
+import * as E from './erisim.js';
 import { makeCanvas, drawForm, formPdf, toBlob, rng, sample } from './form.js';
 
 const $ = (id) => document.getElementById(id);
@@ -76,14 +77,21 @@ async function addPage(c, label, isSample) {
   }
   s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
   sheets.push(s);
+  if (s.ok && !isSample) E.countSheets(); // örnekler ve cevap anahtarı deneme hakkından düşmez
   return s;
 }
 const KEYFAIL = 'cevap anahtarı sayfası okunamadı, okuma durduruldu. Öğrenci kâğıdı anahtar sayılmasın diye sonraki sayfalara geçilmedi. Anahtar kâğıdını yeniden tarayın ya da cevapları kutuya yazıp "ilk sayfa anahtar" seçimini kaldırın.';
 let keyWarn = [];
+const quotaOver = () => keysPending <= 0 && E.remaining() < 1;
+E.mountTrialBox($('trial'), 'kurum/#lisans');
+E.licenseReady().catch(() => null);
 async function readFiles(files) {
   if (!files.length) return;
   if (busy) { showError($('error'), 'Bir okuma sürüyor. Bitince bu dosyaları yeniden bırakın.'); return; }
   keyWarn = [];
+  await E.licenseReady().catch(() => null);
+  if (busy) return;
+  if (E.remaining() < 1) { showError($('error'), E.limitMessage()); return; }
   busy = true; showError($('error'), null);
   keysPending = $('opt-firstkey').checked ? (cfg.booklet ? 2 : 1) : 0;
   if (sheets.some((s) => s.sample)) clearDemo();
@@ -105,6 +113,7 @@ async function readFiles(files) {
         for (let p = 1; p <= doc.numPages; p++) {
           setProgress($('progress'), (p - 1) / doc.numPages * 100, `${file.name}: sayfa ${p} / ${doc.numPages} okunuyor…`);
           await tick();
+          if (quotaOver()) { bad.push(E.limitMessage()); stop = true; break; }
           const page = await doc.getPage(p), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 1800 / Math.max(v0.width, v0.height) });
           const c = makeCanvas(Math.round(vp.width), Math.round(vp.height)), ctx = c.getContext('2d', { willReadFrequently: true });
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
@@ -116,6 +125,7 @@ async function readFiles(files) {
         }
         await doc.destroy();
       } else {
+        if (quotaOver()) { bad.push(E.limitMessage()); break; }
         let bmp;
         try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { bad.push(`"${file.name}" açılamadı; PDF, JPG ya da PNG yükleyin.`); continue; }
         setProgress($('progress'), 50, `${file.name} okunuyor…`); await tick();
