@@ -5,7 +5,7 @@
 // gerçek kurşun kalem ve gerçek tarayıcıyla okuma doğruluğunu göstermez.
 import { chromium } from '@playwright/test';
 import { spawn, execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -90,9 +90,11 @@ function installMac(file) {
 }
 
 /* ---------- programı sürme ---------- */
+let launches = 0;
 async function launch(exe) {
   const extra = arg.adres ? ['--headless', '--no-sandbox', `--user-data-dir=${join(OUT, 'profil')}`, arg.adres] : [];
-  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, ...extra], { stdio: 'ignore' });
+  // güncelleme sorusu kapalı: deneme ağa çıkmasın ve pencereyi soru örtmesin
+  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, `--log-net-log=${join(OUT, `ag-${++launches}.json`)}`, ...extra], { stdio: 'ignore', env: { ...process.env, OPTIK_GUNCELLEME: 'kapali' } });
   let exited = false;
   child.on('exit', () => { exited = true; });
   child.on('error', () => { exited = true; });
@@ -117,11 +119,26 @@ async function launch(exe) {
       // Mac'te pencere kapanınca program açık kalabilir; süreç burada sonlandırılır
       if (WIN) execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); else child.kill();
     });
+    // açık bir soru penceresi nazik kapanışı engellerse süreç zorla sonlandırılır
+    if (!WIN) await until(() => exited, 8000, '').catch(() => { note('Program zorla kapatıldı'); child.kill('SIGKILL'); });
     await browser.close().catch(() => {});
     await until(() => exited, 20_000, 'Program kapanmadı');
     await sleep(1500);
   };
   return { page, errors, external, close };
+}
+
+/** Programın tamamının (yalnız sayfanın değil) ağ kaydındaki bu bilgisayar dışı adresler. */
+function outsideUrls() {
+  const urls = new Set();
+  for (let i = 1; i <= launches; i++) {
+    const f = join(OUT, `ag-${i}.json`);
+    check(existsSync(f), `Ağ kaydı yok: ${f}`);
+    for (const [, u] of readFileSync(f, 'utf8').matchAll(/"url":"((?:https?|wss?):\/\/[^"]+)"/g)) {
+      if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(u).hostname)) urls.add(u);
+    }
+  }
+  return [...urls];
 }
 
 const STUDENTS = [['101', 'Elif Kaya'], ['102', 'Mert Yıldız'], ['203', 'Zeynep Arslan']];
@@ -181,6 +198,8 @@ try {
     await compare(app.page, expected);
   });
   await step('Kapat', async () => { await app.close(); app = null; });
+  // çıplak Chromium kendi arka plan isteklerini yapar; bu adım yalnızca program için anlamlıdır
+  if (!arg.adres) await step('Program internete hiç bağlanmadı', () => { const u = outsideUrls(); check(!u.length, `Dış adresler: ${u.join(', ')}`); });
 } catch (e) {
   failed = true;
   if (!report.adimlar.some((a) => a.sonuc === 'kaldı')) console.error(e);
