@@ -13,75 +13,59 @@ permissions:
   contents: read
 
 concurrency:
-  group: mac-programi-${{ github.ref }}
+  group: mac-paketi-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Her makine iki işlemcinin paketini de üretir. GitHub Mac makinesi bulmakta zorlanıyor: hangisi önce gelirse paket ondan alınır.
   derle:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: arm64, runner: macos-26 }        # Apple işlemcili
-          - { arch: x64, runner: macos-15-intel }    # Intel
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+        makine: [macos-26, macos-15-intel]
+    name: Derle ve dene (${{ matrix.makine }})
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: Tarama yardımcısını derle
-        if: hashFiles('kopru-mac/derle.sh') != ''
         run: bash kopru-mac/derle.sh
       - name: Masaüstü bağımlılıkları
         working-directory: desktop
         run: npm ci
-      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa zip adımı durur); --publish never hiçbir şey yüklemez.
+      # publish adresi yalnız latest-mac.yml üretimi içindir (yoksa paketleme durabilir); --publish never hiçbir şey yüklemez.
       # PR derlemesi Apple sertifikası kullanmaz: yerel (ad-hoc) imza. İmzalı sürüm masaustu-surum.yml'de.
-      - name: Kurulum dosyasını üret
+      - name: Kurulum dosyalarını üret
         working-directory: desktop
-        run: npm run web && npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
+        run: npm run web && npx electron-builder --mac dmg --arm64 --x64 --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false -c.publish.provider=generic -c.publish.url=https://github.com/4d1aglobal/4d1a-indir/releases/download/masaustu-guncel
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # electron-builder PR koşusunda imzayı atlar; Apple işlemcili Mac imzasız programı açmaz. Bu işte sır ya da sertifika yok.
+          CSC_FOR_PULL_REQUEST: 'true'
       - uses: actions/upload-artifact@v4
         with:
-          name: 4D1A-Optik-Okuma-mac-${{ matrix.arch }}
-          path: |
-            desktop/dist/*.dmg
-            desktop/dist/*.zip
+          name: 4D1A-Optik-Okuma-mac-arm64-${{ matrix.makine }}
+          path: desktop/dist/*-arm64.dmg
           if-no-files-found: error
-      - name: DMG'den kur
-        id: kur
-        run: |
-          set -euo pipefail
-          dmg=$(ls desktop/dist/*-${{ matrix.arch }}.dmg)
-          hdiutil attach "$dmg" -nobrowse -mountpoint /tmp/kurulum
-          ls -la /tmp/kurulum
-          test -L /tmp/kurulum/Applications
-          cp -R /tmp/kurulum/*.app /Applications/
-          hdiutil detach /tmp/kurulum
-          app=$(ls -d /Applications/4D1A*.app)
-          codesign --verify --deep --strict --verbose=2 "$app"
-          plutil -p "$app/Contents/Info.plist"
-          exe="$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
-          lipo -archs "$exe"
-          echo "OPTIK_EXE=$exe" >> "$GITHUB_ENV"
-          echo "OPTIK_APP=$app" >> "$GITHUB_ENV"
-      - name: Kurulu programı dene
-        run: |
-          node desktop/test/mac-dene.mjs "$OPTIK_EXE" ${{ matrix.arch }}
-      # Aynı makinede sürer: Mac makineleri az bulunuyor, ikinci bir iş yeniden sıra bekler
-      - name: Kurulum denemesi (kur, aç, oku, kaldır)
-        if: always() && steps.kur.outcome == 'success'
-        run: |
-          rm -rf "$OPTIK_APP"
-          npm ci --ignore-scripts
-          node scripts/kurulum-denemesi/deneme.mjs --kurulum "$(ls desktop/dist/*-${{ matrix.arch }}.dmg)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4D1A-Optik-Okuma-mac-x64-${{ matrix.makine }}
+          path: desktop/dist/*-x64.dmg
+          if-no-files-found: error
+      - run: npm ci --ignore-scripts
+      # Intel makinede Apple paketi açılamaz; betik orada yalnız imzayı ve içeriği denetler
+      - name: Apple işlemcili paketi kur ve dene
+        run: bash desktop/mac/kur-dene.sh arm64
+      - name: Intel paketini kur ve dene (Apple makinesinde Rosetta ile)
+        if: always()
+        run: bash desktop/mac/kur-dene.sh x64
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mac-deneme-${{ matrix.arch }}
+          name: mac-deneme-${{ matrix.makine }}
           path: |
             deneme-ciktisi/
             deneme-cikti/
