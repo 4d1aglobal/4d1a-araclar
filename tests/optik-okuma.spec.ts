@@ -23,6 +23,10 @@ const fmt = (x: number) => (Math.round(x * 100) / 100).toLocaleString('tr-TR', {
 const KEY40 = 'ABCDEEDCBAABCDEEDCBAABCDEEDCBAABCDEEDCBA';
 
 test.describe('Optik Okuma', () => {
+  test('öğrenci kâğıtlarının açıldığı sayfada reklam kodu yok', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await expect(page.locator('.ba-ad, script[src*="ads.js"], script[src*="googlesyndication"]')).toHaveCount(0);
+  });
   test('örnek kâğıtlar okunur; çift işaret uyarısı çıkar; dış istek yok', async ({ page }) => {
     const external = trackExternalRequests(page);
     const errors: string[] = [];
