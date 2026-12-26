@@ -6,7 +6,7 @@ import { makeCanvas, drawForm, formPdf, toBlob, rng, sample } from './form.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = { n: 40, choices: 5, title: '', booklet: false };
-let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPending = 0;
+let sheets = [], seq = 0, selId = null, demoKey = null, busy = false, keysPending = 0, unsaved = false, autoRead = false;
 
 /* ---- ayarlar ve önizleme ---- */
 function readCfg() {
@@ -19,7 +19,8 @@ function readCfg() {
   drawForm($('preview').getContext('2d'), cfg.n, cfg.choices, cfg.title, 3, { booklet: cfg.booklet });
   keyInfo();
 }
-const keyStr = (id = 'opt-key') => $(id).value.toUpperCase().replace(/[^A-E-]/g, '');
+// "1-A 2-B" ya da "1. A" biçiminde yapıştırılan numaralı anahtarda numaradan sonraki tire "iptal" sayılmaz
+const keyStr = (id = 'opt-key') => $(id).value.toUpperCase().replace(/\d+\s*[-–.):=]\s*(?=[A-E-])/g, '').replace(/[^A-E-]/g, '');
 /** Kâğıdın puanlanacağı anahtar: kitapçıklı modda kâğıttaki kitapçık türüne göre seçilir. null: anahtar yok ya da tür belirsiz. */
 function keyFor(s) {
   if (!cfg.booklet) return keyStr() || null;
@@ -30,15 +31,32 @@ function keyFor(s) {
 const sectionsOf = () => O.parseSections($('opt-sections').value, cfg.n);
 function keyLine(k) {
   const cnt = k.replace(/-/g, '').length;
-  return `${k.length} soru girildi${k.length !== cnt ? ` (${k.length - cnt} iptal)` : ''}. Kâğıttaki soru sayısı: ${cfg.n}.`;
+  const n = paperN(), diff = n - k.length;
+  return `${k.length} soru girildi${k.length !== cnt ? ` (${k.length - cnt} iptal)` : ''}. Kâğıttaki soru sayısı: ${n}.${diff > 0 ? ` ${diff} cevap eksik.` : diff < 0 ? ` ${-diff} cevap fazla.` : ''}`;
 }
+/** Okunan kâğıtlar varsa ve hepsi aynıysa kâğıdın kendi soru sayısı, yoksa 1. adımdaki sayı. */
+function paperN() {
+  const ns = new Set(sheets.filter((s) => s.ok).map((s) => s.n));
+  return ns.size === 1 ? [...ns][0] : cfg.n;
+}
+/** Anahtardaki yazım sorunları: tanınmayan harf sırayı kaydırır, kâğıtta olmayan şık herkese yanlış yazdırır. */
+function keyProblems(id, k) {
+  const out = [], raw = $(id).value.toUpperCase(), odd = [...new Set(raw.match(/[^A-E\d\s.,;:()=/|–-]/g) || [])];
+  if (odd.length) out.push(`Tanınmayan karakter atlandı: ${odd.join(' ')}. Sıra kaymış olabilir.`);
+  const ok = sheets.filter((s) => s.ok), choices = ok.length ? Math.max(...ok.map((s) => s.choices)) : cfg.choices;
+  const over = [...k].map((c, i) => (O.LET.indexOf(c) >= choices ? i + 1 : 0)).filter(Boolean);
+  if (over.length) out.push(`Kâğıt ${choices} şıklı ama anahtarda ${O.LET[choices]} var (soru ${over.slice(0, 8).join(', ')}${over.length > 8 ? '…' : ''}).`);
+  return out;
+}
+function setHint(id, text, warn) { $(id).textContent = text; $(id).classList.toggle('oo-warn', !!warn); }
 function keyInfo() {
   const k = keyStr(), kb = keyStr('opt-key-b');
-  $('key-info').textContent = k.length ? keyLine(k)
-    : 'Anahtar girilmeden kâğıtlar okunur ama doğru, yanlış ve net hesaplanmaz.';
-  $('key-b-info').textContent = kb.length ? keyLine(kb) + (k.length && kb.length !== k.length ? ' A ve B anahtarlarının uzunluğu farklı.' : '')
-    : 'B kitapçığı işaretleyen öğrenciler bu anahtarla puanlanır.';
+  const pa = keyProblems('opt-key', k), pb = keyProblems('opt-key-b', kb), n = paperN();
+  setHint('key-info', [k.length ? keyLine(k) : 'Anahtar girilmeden kâğıtlar okunur ama doğru, yanlış ve net hesaplanmaz.', ...pa].join(' '), pa.length || (k.length && k.length !== n));
+  setHint('key-b-info', [kb.length ? keyLine(kb) + (k.length && kb.length !== k.length ? ' A ve B anahtarlarının uzunluğu farklı.' : '')
+    : 'B kitapçığı işaretleyen öğrenciler bu anahtarla puanlanır.', ...pb].join(' '), pb.length || (kb.length && kb.length !== n));
   const sec = sectionsOf();
+  $('sections-info').classList.toggle('oo-warn', sec.errors.length > 0);
   $('sections-info').textContent = sec.sections.length || sec.errors.length
     ? [sec.sections.length ? sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1} soru`).join(' · ') : '', ...sec.errors].filter(Boolean).join(' ')
     : 'Örneğin "Türkçe 1-20" ve alt satıra "Matematik 21-40" yazarsanız tabloda her dersin doğru, yanlış, boş ve neti ayrıca görünür.';
@@ -74,6 +92,7 @@ async function addPage(c, label, isSample) {
     for (let i = 0; i < cr.g.length; i++) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = cr.g[i]; id.data[i * 4 + 3] = 255; }
     nc.getContext('2d').putImageData(id, 0, 0); s.name = nc.toDataURL('image/png');
   }
+  if (!isSample) unsaved = true;
   s.img = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72));
   sheets.push(s);
   return s;
@@ -87,10 +106,12 @@ async function readFiles(files) {
   busy = true; showError($('error'), null);
   keysPending = $('opt-firstkey').checked ? (cfg.booklet ? 2 : 1) : 0;
   if (sheets.some((s) => s.sample)) clearDemo();
-  let done = 0, keyRead = false, stop = false; const bad = [];
+  let done = 0, keyRead = false, stop = false, nth = 0; const bad = [];
+  $('status').textContent = '';
   try {
     for (const file of files) {
       if (stop) break;
+      nth++;
       const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
       if (isPdf) {
         let doc;
@@ -118,7 +139,7 @@ async function readFiles(files) {
       } else {
         let bmp;
         try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { bad.push(`"${file.name}" açılamadı; PDF, JPG ya da PNG yükleyin.`); continue; }
-        setProgress($('progress'), 50, `${file.name} okunuyor…`); await tick();
+        setProgress($('progress'), (nth - 0.5) / files.length * 100, `${file.name} okunuyor…${files.length > 1 ? ` (${nth} / ${files.length})` : ''}`); await tick();
         const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), c = makeCanvas(Math.round(bmp.width * sc), Math.round(bmp.height * sc)), ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height);
         const res = await addPage(c, file.name);
@@ -128,14 +149,15 @@ async function readFiles(files) {
       }
     }
     $('status').textContent = `${done} sayfa okundu.${keyRead ? (cfg.booklet ? ' İlk sayfalar cevap anahtarı olarak alındı.' : ' İlk sayfa cevap anahtarı olarak alındı.') : ''}`;
-    if (bad.length || keyWarn.length) showError($('error'), [...bad, ...keyWarn].join(' '));
+    if (bad.length || keyWarn.length) showError($('error'), [...bad, ...keyWarn].join('\n'));
+    else if (done && !autoRead) $('results').scrollIntoView({ block: 'start' });
   } catch (err) {
     console.error(err);
     showError($('error'), friendlyError(err));
   }
   setProgress($('progress'), null);
   keysPending = 0;
-  busy = false; render();
+  busy = false; keyInfo();
 }
 
 /* ---- tablo ---- */
@@ -186,9 +208,9 @@ function render() {
     if (s.ok && O.qualityNote(s.kalite)) pl.title = 'Tarama kalitesi: ' + O.qualityNote(s.kalite) + '.';
     if (s.ok && cfg.booklet && !'AB'.includes(s.booklet || 'x')) pl.textContent = f > 1 ? `Kitapçık + ${f - 1} soru kontrol` : 'Kitapçık türü seçin';
     st.appendChild(pl); if (s.ok) okN++;
-    const open = () => { selId = s.id; render(); showDetail(s); };
+    const open = () => openSheet(s);
     tr.addEventListener('click', open);
-    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     tb.appendChild(tr);
   });
   $('t-count').textContent = okN; $('t-flag').textContent = fl;
@@ -197,11 +219,50 @@ function render() {
   $('results').hidden = sheets.length === 0;
   $('demo-note').hidden = !sheets.some((s) => s.sample);
   if (!sheets.some((s) => s.id === selId)) { $('detail').hidden = true; selId = null; }
+  const miss = missingKeys();
+  $('key-miss').hidden = !miss.length;
+  $('key-miss-text').textContent = !cfg.booklet ? 'Cevap anahtarı girilmedi. Doğru, yanlış ve net için 2. adıma anahtarı yazın; kâğıtları yeniden okutmanız gerekmez.'
+    : `${miss.join(' ve ')} kitapçığının anahtarı girilmedi; bu kitapçığı işaretleyen kâğıtların neti hesaplanmaz.`;
   queueUi(); layoutInfo();
 }
+/** Okunan kâğıtların ihtiyaç duyduğu ama boş duran anahtarlar. */
+function missingKeys() {
+  const ok = sheets.filter((s) => s.ok);
+  if (!cfg.booklet) return ok.length && !keyStr() ? ['A'] : [];
+  return ['A', 'B'].filter((b) => ok.some((s) => s.booklet === b) && !keyStr(b === 'A' ? 'opt-key' : 'opt-key-b'));
+}
+$('key-go').addEventListener('click', () => { const t = $(missingKeys()[0] === 'B' ? 'opt-key-b' : 'opt-key'); t.focus(); t.scrollIntoView({ block: 'center' }); });
 
 /* ---- kâğıt ayrıntısı: işaretlerin kâğıt üzerinde gösterimi ve elle düzeltme ---- */
+function openSheet(s) {
+  selId = s.id; render(); showDetail(s);
+  $('detail').scrollIntoView({ block: 'start' }); $('detail-title').focus({ preventScroll: true });
+}
+/** Anahtar varsa her sorunun verilen cevabını ve yanlışsa doğrusunu gösterir. */
+function drawMarks(s) {
+  const ol = $('detail-marks'), k = s.ok ? keyFor(s) : null; ol.textContent = ''; ol.hidden = !k;
+  $('marks-info').textContent = k ? 'Soru soru cevaplar; yanlışlarda okun sağındaki harf doğru cevaptır.' : s.ok ? 'Okunan cevaplar' : '';
+  if (!k) return;
+  s.answers.forEach((a, q) => {
+    const key = k[q], given = a.pick >= 0 ? O.LET[a.pick] : a.pick === -2 ? '*' : '', li = document.createElement('li'), no = document.createElement('span'), b = document.createElement('b');
+    const kind = !key || key === '-' ? 'iptal' : !given ? 'bos' : given === key ? 'd' : 'y';
+    li.className = `is-${kind}`; no.textContent = q + 1;
+    b.textContent = kind === 'y' ? `${given}→${key}` : given || '–';
+    li.title = `${q + 1}. soru: ${kind === 'd' ? 'doğru' : kind === 'y' ? `yanlış, doğrusu ${key}${given === '*' ? ' (çift işaret)' : ''}` : kind === 'bos' ? `boş, doğrusu ${key}` : 'puanlanmaz'}`;
+    li.append(no, b); ol.appendChild(li);
+  });
+}
+const stepSheet = (d) => { const t = sheets[sheets.findIndex((s) => s.id === selId) + d]; if (t) openSheet(t); };
+$('detail-prev').addEventListener('click', () => stepSheet(-1));
+$('detail-next').addEventListener('click', () => stepSheet(1));
+$('detail-close').addEventListener('click', () => {
+  const i = sheets.findIndex((s) => s.id === selId); selId = null; render();
+  const row = $('rows').children[i]; if (row) row.focus();
+});
+/** Elle düzeltmeden sonra tablo ve ayrıntı yeniden çizilir; klavye odağı aynı kutuda kalır. */
+function afterEdit(s, id) { if (!s.sample) unsaved = true; render(); showDetail(s); const e = $(id); if (e) e.focus({ preventScroll: true }); }
 function showDetail(s) {
+  { const i = sheets.indexOf(s); $('detail-prev').disabled = i <= 0; $('detail-next').disabled = i >= sheets.length - 1; }
   $('detail').hidden = false; $('detail-title').textContent = `Kâğıt ayrıntısı: ${s.label}`;
   const c = $('detail-canvas'), im = new Image();
   im.onload = () => {
@@ -224,13 +285,14 @@ function showDetail(s) {
   im.src = s.img;
   const fl = $('flags'); fl.textContent = '';
   const db = $('detail-booklet'), ds = $('detail-sections'); db.textContent = ''; ds.textContent = '';
+  drawMarks(s);
   if (!s.ok) { $('detail-info').textContent = s.error; $('detail-answers').textContent = ''; return; }
   {
     // öğrenci numarası: okunan değer gösterilir, elle düzeltilebilir (kâğıttaki "?" okunamayan hanedir)
     const d = document.createElement('div'), t = document.createElement('label'), i = document.createElement('input');
     d.className = 'oo-flag'; t.htmlFor = i.id = `no-${s.id}`; i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 6; i.value = s.no || '';
     t.textContent = `Öğrenci numarası · ${s.noSet ? 'elle yazıldı' : /\?/.test(s.no) ? 'eksik okundu, düzeltin' : s.no ? 'kâğıttan okundu' : 'kâğıtta boş'}`;
-    i.addEventListener('change', () => { s.no = i.value.replace(/\D/g, ''); s.noSet = true; render(); showDetail(s); });
+    i.addEventListener('change', () => { s.no = i.value.replace(/\D/g, ''); s.noSet = true; afterEdit(s, i.id); });
     d.append(t, i); db.appendChild(d);
   }
   if (cfg.booklet) {
@@ -242,7 +304,7 @@ function showDetail(s) {
     for (const [v, l] of [['', 'Seçilmedi'], ['A', 'A kitapçığı'], ['B', 'B kitapçığı']]) {
       const op = document.createElement('option'); op.value = v; op.textContent = l; if (v === (s.booklet === '?' ? '' : s.booklet)) op.selected = true; sel.appendChild(op);
     }
-    sel.addEventListener('change', () => { s.booklet = sel.value; s.bookletSet = true; render(); showDetail(s); });
+    sel.addEventListener('change', () => { s.booklet = sel.value; s.bookletSet = true; afterEdit(s, sel.id); });
     d.append(t, sel); db.appendChild(d);
   }
   const secs = sectionsOf().sections;
@@ -267,10 +329,11 @@ function showDetail(s) {
     for (const [v, l] of [['-2', 'Geçersiz (yanlış say)'], ['-1', 'Boş'], ...O.LET.slice(0, s.choices).split('').map((ch, i) => [String(i), ch])]) {
       const op = document.createElement('option'); op.value = v; op.textContent = l; if (Number(v) === a.pick) op.selected = true; sel.appendChild(op);
     }
-    sel.addEventListener('change', () => { a.pick = Number(sel.value); a.st = 'elle'; render(); showDetail(s); });
+    sel.addEventListener('change', () => { a.pick = Number(sel.value); a.st = 'elle'; afterEdit(s, sel.id); });
     d.append(t, sel); fl.appendChild(d);
   }
-  $('detail-answers').textContent = ansStr(s).replace(/(.{5})/g, '$1 ');
+  // anahtar varken aynı cevaplar soru soru listede; düz satır yalnızca anahtarsız okumada gösterilir
+  $('detail-answers').textContent = $('detail-marks').hidden === false ? '' : ansStr(s).replace(/(.{5})/g, '$1 ');
 }
 
 /* ---- dışa aktarım ---- */
@@ -299,9 +362,17 @@ let rvHist = [], rvCache = null;
 function queueUi() {
   const n = O.reviewQueue(sheets).length, bad = sheets.filter((s) => !s.ok).length;
   $('review').hidden = n === 0 && $('review-panel').hidden;
-  $('review').textContent = n ? `Şüphelileri geç (${n})` : 'Kuyruk boş';
+  $('review').textContent = n ? `Şüphelileri kontrol et (${n})` : 'Kuyruk boş';
   const w = [];
   if (n) w.push(`Kontrol kuyruğunda ${n} soru var; dışa aktarılan dosyalarda bu sorular okunduğu gibi yer alır.`);
+  const ok = sheets.filter((s) => s.ok), seen = new Map(), half = ok.filter((s) => /\?/.test(s.no)).length, none = ok.filter((s) => !s.no).length;
+  for (const s of ok) if (s.no && !/\?/.test(s.no)) seen.set(s.no, (seen.get(s.no) || 0) + 1);
+  const twice = [...seen].filter(([, c]) => c > 1).map(([no]) => no);
+  if (half) w.push(`${half} kâğıtta öğrenci numarası eksik okundu; satıra tıklayıp düzeltin.`);
+  if (none) w.push(`${none} kâğıtta öğrenci numarası boş.`);
+  if (twice.length) w.push(`Aynı numara birden çok kâğıtta: ${twice.slice(0, 6).join(', ')}${twice.length > 6 ? '…' : ''}.`);
+  const off = ok.filter((s) => { const k = keyFor(s); return k && k.length !== s.n; }).length;
+  if (off) w.push(`${off} kâğıdın soru sayısı cevap anahtarının uzunluğuyla aynı değil; netler eksik ya da yanlış olabilir.`);
   if (bad) w.push(`${bad} sayfa okunamadı; bu sayfalar TXT ve DAT dosyasına yazılmaz.`);
   $('queue-warn').hidden = !w.length; $('queue-warn').textContent = w.join(' ');
 }
@@ -362,7 +433,7 @@ function decide(pick) {
   const cur = rvCurrent(); if (!cur) return;
   const a = cur.s.answers[cur.q];
   rvHist.push({ s: cur.s, q: cur.q, pick: a.pick, st: a.st });
-  a.pick = pick; a.st = 'elle';
+  a.pick = pick; a.st = 'elle'; if (!cur.s.sample) unsaved = true;
   afterReview(cur.s);
 }
 function undoReview() {
@@ -404,7 +475,7 @@ function fixedText() {
   return sheets.filter((s) => s.ok).map((s, i) => O.fixedLine(L.fields, s, i + 1)).join('\r\n') + '\r\n';
 }
 for (const ext of ['txt', 'dat']) $('fixed-' + ext).addEventListener('click', () => {
-  if (sheets.some((s) => s.ok)) downloadBlob(new Blob([fixedText()], { type: 'text/plain' }), `optik-sonuclar.${ext}`);
+  if (sheets.some((s) => s.ok)) { downloadBlob(new Blob([fixedText()], { type: 'text/plain' }), `optik-sonuclar.${ext}`); unsaved = false; }
 });
 $('opt-layout').addEventListener('input', layoutInfo);
 
@@ -432,7 +503,7 @@ async function pollWatch() {
   polling = true;
   try {
     const fresh = await scanDir(false);
-    if (fresh.length) { watchCount += fresh.length; await readFiles(fresh); if (watchDir) watchMsg(); }
+    if (fresh.length) { watchCount += fresh.length; autoRead = true; try { await readFiles(fresh); } finally { autoRead = false; } if (watchDir) watchMsg(); }
   } catch (err) { console.error(err); stopWatch('Klasöre erişim kesildi; izlemeyi yeniden başlatın.'); }
   polling = false;
 }
@@ -459,7 +530,9 @@ if ('showDirectoryPicker' in window) {
 
 /* ---- örnek kâğıtlar ---- */
 async function demo() {
-  if (busy) return; busy = true;
+  if (busy) return; busy = true; $('demo').disabled = true;
+  $('status').textContent = 'Örnek kâğıtlar hazırlanıyor…';
+  await tick();
   clearDemo();
   const R = rng(7); let key = ''; for (let i = 0; i < cfg.n; i++) key += O.LET[Math.floor(R() * cfg.choices)];
   if (!keyStr()) { demoKey = key; $('opt-key').value = key; } else key = keyStr().padEnd(cfg.n, 'A').replace(/-/g, 'A');
@@ -467,7 +540,8 @@ async function demo() {
   if (cfg.booklet) defs.forEach((d) => { d.booklet = 'A'; });
   for (let j = 0; j < defs.length; j++) await addPage(sample(cfg.n, cfg.choices, key, defs[j].seed, defs[j]).canvas, `Örnek kâğıt ${j + 1}`, true);
   $('status').textContent = 'Üç örnek kâğıt okundu.';
-  busy = false; keyInfo();
+  busy = false; $('demo').disabled = false; keyInfo();
+  $('results').scrollIntoView({ block: 'start' }); $('results-title').focus({ preventScroll: true });
 }
 function clearDemo() {
   sheets.filter((s) => s.sample).forEach((s) => URL.revokeObjectURL(s.img));
@@ -488,16 +562,26 @@ $('form-pdf').addEventListener('click', async () => {
 });
 createDropzone({ el: $('drop'), accept: 'application/pdf,.pdf,image/*', multiple: true, onFiles: readFiles });
 $('demo').addEventListener('click', demo);
-$('demo-clear').addEventListener('click', () => { clearDemo(); keyInfo(); });
-$('csv').addEventListener('click', () => { if (sheets.length) downloadBlob(new Blob(['﻿' + rowsText(';')], { type: 'text/csv' }), 'optik-sonuclar.csv'); });
+$('demo-clear').addEventListener('click', () => { clearDemo(); $('status').textContent = ''; keyInfo(); });
+// sınır dışı soru sayısı kutuda da düzeltilir: kâğıt kutuda yazandan farklı basılmasın
+$('opt-n').addEventListener('change', () => { $('opt-n').value = cfg.n; });
+$('csv').addEventListener('click', () => { if (sheets.length) downloadBlob(new Blob(['﻿' + rowsText(';')], { type: 'text/csv' }), 'optik-sonuclar.csv'); unsaved = false; });
 $('copy').addEventListener('click', async () => {
   const b = $('copy');
-  try { await navigator.clipboard.writeText(rowsText('\t')); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı'; }
+  try { await navigator.clipboard.writeText(rowsText('\t')); b.textContent = 'Kopyalandı'; unsaved = false; } catch { b.textContent = 'Kopyalanamadı'; }
   setTimeout(() => { b.textContent = 'Tabloyu kopyala'; }, 1600);
 });
+let clearTimer = null;
+function clearReset() { clearTimeout(clearTimer); clearTimer = null; $('clear').textContent = 'Temizle'; }
 $('clear').addEventListener('click', () => {
+  if (busy) return;
+  // okunmuş gerçek kâğıtlar tek yanlış basışla silinmesin
+  if (!clearTimer && sheets.some((s) => !s.sample)) { $('clear').textContent = 'Hepsi silinsin mi? Evet'; clearTimer = setTimeout(clearReset, 5000); return; }
+  clearReset(); unsaved = false;
   sheets.forEach((s) => URL.revokeObjectURL(s.img)); sheets = [];
   if (demoKey && $('opt-key').value === demoKey) $('opt-key').value = '';
   demoKey = null; $('status').textContent = ''; showError($('error'), null); keyInfo();
 });
+// sonuçlar yalnızca bu sayfada durur: indirilmeden kapatılırsa tarayıcı sorar
+window.addEventListener('beforeunload', (e) => { if (unsaved && sheets.length) e.preventDefault(); });
 readCfg();
