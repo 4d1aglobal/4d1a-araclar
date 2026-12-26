@@ -120,4 +120,24 @@ test.describe('Optik Okuma tek sınav ekranı', () => {
     await expect(page.locator('#detail-title')).toContainText('Örnek kâğıt 2');
     await expect(page.locator('#detail-next')).toBeDisabled();
   });
+
+  test('okunamayan sayfalar topluca, okunan kâğıt onayla listeden çıkarılır', async ({ page }) => {
+    await page.goto('/optik-okuma/');
+    await page.locator('#opt-key').fill(KEY20);
+    const blank = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 850; const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 850); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+    await page.locator('#drop input[type=file]').setInputFiles([await paper(page, 20, KEY20, '1', 6), { name: 'arka.png', mimeType: 'image/png', buffer: blank }, await paper(page, 20, KEY20, '2', 7)]);
+    await expect(page.locator('#status')).toContainText('3 sayfa okundu', { timeout: 30_000 });
+    await page.locator('#rows tr').nth(1).click();
+    await expect(page.locator('#detail-info')).toContainText('Boş arka yüz');
+    await page.locator('#drop-bad').click();
+    await expect(page.locator('#rows tr')).toHaveCount(2);
+    await expect(page.locator('#drop-bad')).toBeHidden();
+    await expect(page.locator('#detail')).toBeHidden();
+    await page.locator('#rows tr').first().click();
+    await page.locator('#detail-remove').click();
+    await expect(page.locator('#rows tr')).toHaveCount(2);
+    await page.locator('#detail-remove').click();
+    await expect(page.locator('#rows tr')).toHaveCount(1);
+    await expect(page.locator('#detail-title')).toContainText('k7.png');
+  });
 });

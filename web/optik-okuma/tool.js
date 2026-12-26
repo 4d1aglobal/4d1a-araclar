@@ -238,6 +238,8 @@ function render() {
   $('results').hidden = sheets.length === 0;
   $('demo-note').hidden = !sheets.some((s) => s.sample);
   if (!sheets.some((s) => s.id === selId)) { $('detail').hidden = true; selId = null; }
+  const bad = sheets.filter((s) => !s.ok).length;
+  $('drop-bad').hidden = !bad; $('drop-bad').textContent = `Okunamayanları çıkar (${bad})`;
   const miss = missingKeys();
   $('key-miss').hidden = !miss.length;
   $('key-miss-text').textContent = !cfg.booklet ? 'Cevap anahtarı girilmedi. Doğru, yanlış ve net için 2. adıma anahtarı yazın; kâğıtları yeniden okutmanız gerekmez.'
@@ -278,9 +280,28 @@ $('detail-close').addEventListener('click', () => {
   const i = shown().findIndex((s) => s.id === selId); selId = null; render();
   const rows = $('rows').children, row = rows[Math.min(i, rows.length - 1)]; if (row) row.focus();
 });
+/** Kâğıtları listeden çıkarır (boş arka yüz, yanlış ya da iki kez taranmış sayfa). */
+function removeSheets(list) {
+  list.forEach((s) => URL.revokeObjectURL(s.img));
+  sheets = sheets.filter((s) => !list.includes(s));
+  rvHist = rvHist.filter((h) => !list.includes(h.s));
+  keyInfo();
+  if (!$('review-panel').hidden) showReview();
+}
+$('drop-bad').addEventListener('click', () => { if (!busy) { removeSheets(sheets.filter((s) => !s.ok)); $('results-title').focus({ preventScroll: true }); } });
+let removeAsk = 0;
+$('detail-remove').addEventListener('click', () => {
+  const s = sheets.find((x) => x.id === selId); if (!s || busy) return;
+  // okunmuş kâğıt ikinci basışla çıkar; okunamayan sayfada kaybedilecek sonuç yoktur
+  if (s.ok && removeAsk !== s.id) { removeAsk = s.id; $('detail-remove').textContent = 'Sonucu da silinsin mi? Evet'; return; }
+  const l = shown(), i = l.indexOf(s), next = l[i + 1] || l[i - 1];
+  removeSheets([s]);
+  if (next) openSheet(next); else $('results-title').focus({ preventScroll: true });
+});
 /** Elle düzeltmeden sonra tablo ve ayrıntı yeniden çizilir; klavye odağı aynı kutuda kalır. */
 function afterEdit(s, id) { if (!s.sample) unsaved = true; render(); showDetail(s); const e = $(id); if (e) e.focus({ preventScroll: true }); }
 function showDetail(s) {
+  removeAsk = 0; $('detail-remove').textContent = 'Bu kâğıdı listeden çıkar';
   { const l = shown(), i = l.indexOf(s); $('detail-prev').disabled = i <= 0; $('detail-next').disabled = i >= l.length - 1; }
   $('detail').hidden = false; $('detail-title').textContent = `Kâğıt ayrıntısı: ${s.label}`;
   const c = $('detail-canvas'), im = new Image();
@@ -305,7 +326,7 @@ function showDetail(s) {
   const fl = $('flags'); fl.textContent = '';
   const db = $('detail-booklet'), ds = $('detail-sections'); db.textContent = ''; ds.textContent = '';
   drawMarks(s);
-  if (!s.ok) { $('detail-info').textContent = s.error; $('detail-answers').textContent = ''; return; }
+  if (!s.ok) { $('detail-info').textContent = `${s.error} Boş arka yüz ya da başka bir form ise listeden çıkarın; sınav kâğıdıysa düzgün yerleştirip yeniden tarayın.`; $('detail-answers').textContent = ''; return; }
   {
     // öğrenci numarası: okunan değer gösterilir, elle düzeltilebilir (kâğıttaki "?" okunamayan hanedir)
     const d = document.createElement('div'), t = document.createElement('label'), i = document.createElement('input');

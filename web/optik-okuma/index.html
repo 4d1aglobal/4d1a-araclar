@@ -202,7 +202,7 @@
           <div><span>En yüksek net</span><b id="t-max">–</b></div>
           <div><span>Kontrol gereken kâğıt</span><b id="t-flag">0</b></div>
         </div>
-        <div class="oo-view"><label for="view-sort">Sırala <select id="view-sort"><option value="">Tarama sırası</option><option value="no">Numaraya göre</option><option value="net">Net (yüksekten düşüğe)</option></select></label><label for="view-flag"><input id="view-flag" type="checkbox">Yalnızca kontrol gerekenleri göster</label></div>
+        <div class="oo-view"><label for="view-sort">Sırala <select id="view-sort"><option value="">Tarama sırası</option><option value="no">Numaraya göre</option><option value="net">Net (yüksekten düşüğe)</option></select></label><label for="view-flag"><input id="view-flag" type="checkbox">Yalnızca kontrol gerekenleri göster</label><button id="drop-bad" class="ba-btn" type="button" hidden>Okunamayanları çıkar</button></div>
         <div class="oo-tablewrap"><table class="oo-table">
           <thead><tr id="thead-row"><th class="n">#</th><th>Kaynak</th><th>Ad soyad (kâğıttan)</th><th class="n">Öğrenci no</th><th class="n">Doğru</th><th class="n">Yanlış</th><th class="n">Boş</th><th class="n">Net</th><th class="n">Puan</th><th>Durum</th></tr></thead>
           <tbody id="rows"></tbody>
@@ -223,7 +223,7 @@ cevaplar</textarea><div class="hint" id="layout-info"></div></div>
           <div class="oo-detail">
             <div><canvas id="detail-canvas" role="img" aria-label="Taranan kâğıt ve okunan işaretler"></canvas>
               <div class="oo-legend"><span><i style="color:#1f9d55"></i>Okunan işaret</span><span><i style="color:#e08a00"></i>Şüpheli</span><span><i style="color:#d93025"></i>Çift işaret</span></div></div>
-            <div><div id="detail-booklet"></div><div id="detail-sections"></div><p id="detail-info" class="oo-muted"></p><div id="flags" class="oo-flags"></div><p class="oo-muted" id="marks-info">Okunan cevaplar</p><ol id="detail-marks" class="oo-marks" hidden></ol><p id="detail-answers" class="oo-answers"></p></div>
+            <div><div id="detail-booklet"></div><div id="detail-sections"></div><p id="detail-info" class="oo-muted"></p><div id="flags" class="oo-flags"></div><p class="oo-muted" id="marks-info">Okunan cevaplar</p><ol id="detail-marks" class="oo-marks" hidden></ol><p id="detail-answers" class="oo-answers"></p><div class="ba-actions"><button id="detail-remove" class="ba-btn" type="button">Bu kâğıdı listeden çıkar</button></div></div>
           </div>
         </div>
       </div>
