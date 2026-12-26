@@ -63,11 +63,15 @@
     .oo-table .n { text-align: right; }
     .oo-table td.n { font-family: var(--ba-mono); font-variant-numeric: tabular-nums; }
     .oo-table tbody tr { cursor: pointer; }
+    /* durum sütunu, ders sütunları çoğalınca ya da telefonda da görünür kalır */
+    .oo-table th:last-child, .oo-table td:last-child { position: sticky; right: 0; background: var(--ba-surface); }
+    .oo-table tbody tr:hover td:last-child, .oo-table tbody tr.is-sel td:last-child { background: var(--ba-primary-soft); }
     .oo-table tbody tr:focus-visible { outline: 3px solid var(--ba-primary); outline-offset: -3px; }
     .oo-table tbody tr:hover, .oo-table tbody tr.is-sel { background: var(--ba-primary-soft); }
-    .oo-table td img { height: 26px; width: auto; max-width: none; display: block; background: #fff; border-radius: 3px; }
+    .oo-table td img { height: 26px; width: 170px; max-width: none; object-fit: cover; object-position: left center; display: block; background: #fff; border-radius: 3px; }
+    .oo-src { display: inline-block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
     /* telefonda el yazısı ezilmesin, puan ve durum sütunlarına daha az kaydırmayla ulaşılsın */
-    @media (max-width: 640px) { .oo-table td img { width: 130px; object-fit: cover; object-position: left center; } .oo-table th:nth-child(2), .oo-table td:nth-child(2) { display: none; } }
+    @media (max-width: 640px) { .oo-table td img { width: 130px; } .oo-table th:nth-child(2), .oo-table td:nth-child(2) { display: none; } }
     @media (hover: none) and (pointer: coarse) { .oo-keys { display: none; } }
     .oo-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; }
     .oo-pill.is-ok { color: var(--ba-success); } .oo-pill.is-warn { color: #a85d00; } .oo-pill.is-bad { color: var(--ba-danger); }
@@ -91,6 +95,11 @@
     .oo-flag select, .oo-flag input { padding: 6px 8px; border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); background: var(--ba-surface); color: var(--ba-text); font: inherit; }
     .oo-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--ba-text-muted); margin-top: 8px; }
     .oo-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
+    #detail-booklet { display: grid; gap: 8px; margin-bottom: 8px; }
+    .oo-view { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 4px 0 8px; font-size: .92rem; }
+    .oo-view label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .oo-view select { min-height: 40px; padding: 6px 10px; font: inherit; color: var(--ba-text); background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
+    .oo-view input { width: 20px; height: 20px; accent-color: var(--ba-primary); }
     #detail .oo-bar { margin-bottom: 10px; }
     #detail-info { margin: 12px 0 8px; }
     .oo-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; list-style: none; margin: 6px 0 14px; padding: 0; font: .82rem/1.3 var(--ba-mono); }
@@ -193,6 +202,7 @@
           <div><span>En yüksek net</span><b id="t-max">–</b></div>
           <div><span>Kontrol gereken kâğıt</span><b id="t-flag">0</b></div>
         </div>
+        <div class="oo-view"><label for="view-sort">Sırala <select id="view-sort"><option value="">Tarama sırası</option><option value="no">Numaraya göre</option><option value="net">Net (yüksekten düşüğe)</option></select></label><label for="view-flag"><input id="view-flag" type="checkbox">Yalnızca kontrol gerekenleri göster</label></div>
         <div class="oo-tablewrap"><table class="oo-table">
           <thead><tr id="thead-row"><th class="n">#</th><th>Kaynak</th><th>Ad soyad (kâğıttan)</th><th class="n">Öğrenci no</th><th class="n">Doğru</th><th class="n">Yanlış</th><th class="n">Boş</th><th class="n">Net</th><th class="n">Puan</th><th>Durum</th></tr></thead>
           <tbody id="rows"></tbody>
@@ -229,7 +239,7 @@ cevaplar</textarea><div class="hint" id="layout-info"></div></div>
         <li>Cevap anahtarını kutuya sırayla yazın (örneğin ABCDE…). İptal edilen soru için o sıraya tire (-) koyun. Elle yazmak istemezseniz bir kâğıda doğru cevapları işaretleyin, kutucuğu seçin ve o kâğıdı ilk sayfa olarak tarayın. A/B kitapçık kullanıyorsanız iki anahtarı ayrı kutulara girin ya da iki anahtar kâğıdını ilk iki sayfa olarak tarayın.</li>
         <li>Deneme birden fazla dersten oluşuyorsa "Dersler" kutusuna her satıra bir ders yazın: "Türkçe 1-20", alt satıra "Matematik 21-40" gibi. Tabloda her dersin neti, altında doğru, yanlış ve boş sayısı ayrıca görünür; CSV dosyasına da her ders için dört sütun eklenir.</li>
         <li>Kâğıtları fotokopi makinesinde ya da tarayıcıda "PDF'e tara" ile tek dosya hâlinde tarayın (150–300 dpi, gri ya da renkli) ve dosyayı yükleme alanına bırakın. JPG ve PNG resimler de okunur.</li>
-        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün. "Şüphelileri kontrol et" düğmesiyle kontrol kuyruğunu açın; her şüpheli soru kâğıttaki satırıyla gösterilir, klavyeden tek tuşla karara bağlanır. Bitince tabloyu Excel için CSV olarak, kurum otomasyonunuz için de sabit sütunlu TXT ya da DAT olarak indirin.</li>
+        <li>Sonuç tablosunda her kâğıdın doğru, yanlış, boş, net ve puanını görün; tabloyu nete ya da numaraya göre sıralayabilir, bir satıra tıklayıp kâğıdı ve soru soru cevapları açabilirsiniz. "Şüphelileri kontrol et" düğmesiyle kontrol kuyruğunu açın; her şüpheli soru kâğıttaki satırıyla gösterilir, klavyeden tek tuşla karara bağlanır. Bitince tabloyu Excel için CSV olarak, kurum otomasyonunuz için de sabit sütunlu TXT ya da DAT olarak indirin.</li>
       </ol>
 
       <h2>Optik okuma, cihaz olmadan nasıl yapılır?</h2>

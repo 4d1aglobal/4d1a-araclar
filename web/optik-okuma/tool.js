@@ -58,7 +58,7 @@ function keyInfo() {
   const sec = sectionsOf();
   $('sections-info').classList.toggle('oo-warn', sec.errors.length > 0);
   $('sections-info').textContent = sec.sections.length || sec.errors.length
-    ? [sec.sections.length ? sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1} soru`).join(' · ') : '', ...sec.errors].filter(Boolean).join(' ')
+    ? [sec.sections.length ? sec.sections.map((x) => `${x.name}: ${x.to - x.from + 1} soru`).join(' · ') + (sec.errors.length ? '.' : '') : '', ...sec.errors].filter(Boolean).join(' ')
     : 'Örneğin "Türkçe 1-20" ve alt satıra "Matematik 21-40" yazarsanız tabloda her dersin doğru, yanlış, boş ve neti ayrıca görünür.';
   render();
 }
@@ -180,19 +180,36 @@ function renderHead(secs) {
   for (const x of secs) th(`${x.name} net`, 'n');
   th('Durum');
 }
+/** Kontrol gereken kâğıt: okunamayan, işareti ya da numarası net olmayan, taraması zayıf olan. */
+const needsLook = (s) => !s.ok || flagsOf(s) > 0 || /\?/.test(s.no) || !!O.qualityNote(s.kalite);
+/** Kâğıtlar seçilen sırada; okunamayan ve değeri olmayanlar sona kalır. */
+function sorted() {
+  const by = $('view-sort').value, list = [...sheets];
+  if (by === 'no') list.sort((a, b) => (a.no ? 0 : 1) - (b.no ? 0 : 1) || String(a.no || '').localeCompare(String(b.no || ''), 'tr', { numeric: true }));
+  if (by === 'net') list.sort((a, b) => (b.sc ? b.sc.net : -Infinity) - (a.sc ? a.sc.net : -Infinity) || 0);
+  return list;
+}
+const shown = () => sorted().filter((s) => !$('view-flag').checked || needsLook(s) || s.id === selId);
+let lastRender = 0;
 function render() {
+  // yüzlerce kâğıt okunurken tablo her sayfada değil, saniyede birkaç kez çizilir; okuma bitince son hâli çizilir
+  if (busy && performance.now() - lastRender < 400) return;
+  lastRender = performance.now();
   const pen = Number($('opt-penalty').value), tb = $('rows'), secs = sectionsOf().sections; tb.textContent = '';
   renderHead(secs);
-  const nets = []; let fl = 0, okN = 0;
-  sheets.forEach((s, i) => {
+  const nets = []; let fl = 0;
+  for (const s of sheets) { scoreSheet(s, pen, secs); if (s.sc) nets.push(s.sc.net); if (needsLook(s)) fl++; }
+  const okN = sheets.filter((s) => s.ok).length;
+  shown().forEach((s) => {
+    const i = sheets.indexOf(s);
     const tr = document.createElement('tr'); if (s.id === selId) tr.className = 'is-sel';
     tr.tabIndex = 0;
     const td = (t, cls) => { const e = document.createElement('td'); if (cls) e.className = cls; if (t !== undefined) e.textContent = t; tr.appendChild(e); return e; };
-    td(i + 1, 'n'); td(s.label);
+    td(i + 1, 'n');
+    { const c = td(), f = document.createElement('span'), at = s.label.lastIndexOf(' · '); f.className = 'oo-src'; f.textContent = at > 0 ? s.label.slice(0, at) : s.label; c.title = s.label; c.append(f, at > 0 ? s.label.slice(at) : ''); }
     const nm = td(); if (s.name) { const im = document.createElement('img'); im.src = s.name; im.alt = 'Kâğıttaki ad soyad'; nm.appendChild(im); }
     td(s.ok ? (s.no || '–') : '–', 'n');
-    scoreSheet(s, pen, secs);
-    if (s.sc) { td(s.sc.D, 'n'); td(s.sc.Y, 'n'); td(s.sc.B, 'n'); td(fmt(s.sc.net), 'n'); td(fmt(s.sc.puan), 'n'); nets.push(s.sc.net); }
+    if (s.sc) { td(s.sc.D, 'n'); td(s.sc.Y, 'n'); td(s.sc.B, 'n'); td(fmt(s.sc.net), 'n'); td(fmt(s.sc.puan), 'n'); }
     else { for (let j = 0; j < 5; j++) td('–', 'n'); }
     if (cfg.booklet) td(s.ok ? bookletText(s) : '–');
     secs.forEach((x, j) => {
@@ -204,10 +221,12 @@ function render() {
       c.append(b, sub);
     });
     const st = td(), pl = document.createElement('span'), f = flagsOf(s);
-    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; fl++; } else if (/\?/.test(s.no)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Numara kontrol'; } else if (O.qualityNote(s.kalite)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Tarama zayıf'; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
+    if (!s.ok) { pl.className = 'oo-pill is-bad'; pl.textContent = 'Okunamadı'; } else if (f) { pl.className = 'oo-pill is-warn'; pl.textContent = `${f} soru kontrol`; } else if (/\?/.test(s.no)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Numara kontrol'; } else if (O.qualityNote(s.kalite)) { pl.className = 'oo-pill is-warn'; pl.textContent = 'Tarama zayıf'; } else { pl.className = 'oo-pill is-ok'; pl.textContent = 'Temiz'; }
     if (s.ok && O.qualityNote(s.kalite)) pl.title = 'Tarama kalitesi: ' + O.qualityNote(s.kalite) + '.';
     if (s.ok && cfg.booklet && !'AB'.includes(s.booklet || 'x')) pl.textContent = f > 1 ? `Kitapçık + ${f - 1} soru kontrol` : 'Kitapçık türü seçin';
-    st.appendChild(pl); if (s.ok) okN++;
+    // kitapçığının anahtarı girilmemiş kâğıt puansızdır, "Temiz" görünmesin
+    if (cfg.booklet && s.ok && !s.sc && pl.textContent === 'Temiz') { pl.className = 'oo-pill is-warn'; pl.textContent = 'Anahtar yok'; }
+    st.appendChild(pl);
     const open = () => openSheet(s);
     tr.addEventListener('click', open);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -252,17 +271,17 @@ function drawMarks(s) {
     li.append(no, b); ol.appendChild(li);
   });
 }
-const stepSheet = (d) => { const t = sheets[sheets.findIndex((s) => s.id === selId) + d]; if (t) openSheet(t); };
+const stepSheet = (d) => { const l = shown(), t = l[l.findIndex((s) => s.id === selId) + d]; if (t) openSheet(t); };
 $('detail-prev').addEventListener('click', () => stepSheet(-1));
 $('detail-next').addEventListener('click', () => stepSheet(1));
 $('detail-close').addEventListener('click', () => {
-  const i = sheets.findIndex((s) => s.id === selId); selId = null; render();
-  const row = $('rows').children[i]; if (row) row.focus();
+  const i = shown().findIndex((s) => s.id === selId); selId = null; render();
+  const rows = $('rows').children, row = rows[Math.min(i, rows.length - 1)]; if (row) row.focus();
 });
 /** Elle düzeltmeden sonra tablo ve ayrıntı yeniden çizilir; klavye odağı aynı kutuda kalır. */
 function afterEdit(s, id) { if (!s.sample) unsaved = true; render(); showDetail(s); const e = $(id); if (e) e.focus({ preventScroll: true }); }
 function showDetail(s) {
-  { const i = sheets.indexOf(s); $('detail-prev').disabled = i <= 0; $('detail-next').disabled = i >= sheets.length - 1; }
+  { const l = shown(), i = l.indexOf(s); $('detail-prev').disabled = i <= 0; $('detail-next').disabled = i >= l.length - 1; }
   $('detail').hidden = false; $('detail-title').textContent = `Kâğıt ayrıntısı: ${s.label}`;
   const c = $('detail-canvas'), im = new Image();
   im.onload = () => {
@@ -346,8 +365,8 @@ function rowsText(sep) {
   for (const x of secs) head.push(`${x.name} Doğru`, `${x.name} Yanlış`, `${x.name} Boş`, `${x.name} Net`);
   head.push('Kontrol gereken soru', 'Cevaplar');
   const out = [head.map(q).join(sep)];
-  sheets.forEach((s, i) => {
-    const sc = s.sc, row = [i + 1, q(s.label), s.ok ? s.no : ''];
+  sorted().forEach((s) => {
+    const sc = s.sc, row = [sheets.indexOf(s) + 1, q(s.label), s.ok ? s.no : ''];
     if (cfg.booklet) row.push(s.ok ? bookletText(s) : '');
     row.push(sc ? sc.D : '', sc ? sc.Y : '', sc ? sc.B : '', sc ? fmt(sc.net) : '', sc ? fmt(sc.puan) : '');
     secs.forEach((x, j) => { const r = s.secSc && s.secSc[j]; row.push(r ? r.D : '', r ? r.Y : '', r ? r.B : '', r ? fmt(r.net) : ''); });
@@ -368,6 +387,8 @@ function queueUi() {
   const ok = sheets.filter((s) => s.ok), seen = new Map(), half = ok.filter((s) => /\?/.test(s.no)).length, none = ok.filter((s) => !s.no).length;
   for (const s of ok) if (s.no && !/\?/.test(s.no)) seen.set(s.no, (seen.get(s.no) || 0) + 1);
   const twice = [...seen].filter(([, c]) => c > 1).map(([no]) => no);
+  const noBook = cfg.booklet ? ok.filter((s) => !'AB'.includes(s.booklet || 'x')).length : 0;
+  if (noBook) w.push(`${noBook} kâğıtta kitapçık türü belli değil; satıra tıklayıp seçin, seçilene kadar puanlanmaz.`);
   if (half) w.push(`${half} kâğıtta öğrenci numarası eksik okundu; satıra tıklayıp düzeltin.`);
   if (none) w.push(`${none} kâğıtta öğrenci numarası boş.`);
   if (twice.length) w.push(`Aynı numara birden çok kâğıtta: ${twice.slice(0, 6).join(', ')}${twice.length > 6 ? '…' : ''}.`);
@@ -554,7 +575,9 @@ function clearDemo() {
 ['opt-n', 'opt-choices', 'opt-title'].forEach((id) => $(id).addEventListener('input', readCfg));
 $('opt-booklet').addEventListener('change', readCfg);
 ['opt-key', 'opt-key-b', 'opt-sections'].forEach((id) => $(id).addEventListener('input', keyInfo));
-$('opt-penalty').addEventListener('change', render);
+$('opt-penalty').addEventListener('change', () => { render(); const s = sheets.find((x) => x.id === selId); if (s) showDetail(s); });
+$('view-sort').addEventListener('change', render);
+$('view-flag').addEventListener('change', () => { selId = null; render(); });
 $('form-pdf').addEventListener('click', async () => {
   const b = $('form-pdf'); b.disabled = true;
   try { downloadBlob(await formPdf(cfg.n, cfg.choices, cfg.title, { booklet: cfg.booklet }), `cevap-kagidi-${cfg.n}-soru.pdf`); } catch (err) { showError($('error'), friendlyError(err)); }
