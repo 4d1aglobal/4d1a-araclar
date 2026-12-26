@@ -37,7 +37,7 @@ const bolumler = {
       {
         label: 'Hakkında', click: (_m, w) => dialog.showMessageBox(w, {
           type: 'info', title: 'Hakkında', message: `4D1A Optik Okuma ${app.getVersion()} (Beta)`,
-          detail: 'Kâğıtlar ve öğrenci verileri bu bilgisayarda kalır.\n\n© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti.', buttons: ['Tamam'],
+          detail: 'Kâğıtlar ve öğrenci verileri bu bilgisayarda kalır. Lisans denetiminde yalnızca lisans kodu ve rastgele bir bilgisayar kimliği gönderilir.\n\n© 2026 4D1A Global Teknoloji Sanayi ve Ticaret Ltd. Şti.', buttons: ['Tamam'],
         }),
       },
     ],

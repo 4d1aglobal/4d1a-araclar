@@ -11,7 +11,7 @@ const goruntu = path.join(kok, 'dist', 'goruntu');
 mkdirSync(goruntu, { recursive: true });
 
 async function ac(veri) {
-  const args = [`--user-data-dir=${veri}`];
+  const args = [`--user-data-dir=${veri}`, '--use-fake-device-for-media-stream'];
   if (process.platform === 'linux') args.push('--no-sandbox');
   const app = process.env.PROGRAM
     ? await _electron.launch({ executablePath: process.env.PROGRAM, args })
@@ -38,8 +38,17 @@ test('program açılır, örnek kâğıtları okur, veriyi saklar ve internete �
 
   await t.test('internete istek gitmez', async () => {
     assert.equal(await s.evaluate(() => fetch('https://araclar.4d1a.com/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
+    // aynı barındırıcıdaki başka bir adres de kapalıdır
+    assert.equal(await s.evaluate(() => fetch('https://baska.workers.dev/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
     // sayfanın CSP'si olmadan da ana süreç engeller
     assert.equal(await app.evaluate(({ session }) => session.defaultSession.fetch('https://araclar.4d1a.com/').then(() => 'gitti', () => 'engellendi')), 'engellendi');
+  });
+
+  await t.test('kamera açılır, mikrofon açılmaz', async () => {
+    const dene = (o) => s.evaluate((k) => navigator.mediaDevices.getUserMedia(k).then((x) => { x.getTracks().forEach((i) => i.stop()); return 'açıldı'; }, (e) => e.name), o);
+    assert.equal(await dene({ video: true }), 'açıldı');
+    assert.equal(await dene({ audio: true }), 'NotAllowedError');
+    assert.equal(await dene({ audio: true, video: true }), 'NotAllowedError');
   });
 
   await t.test('örnek veriler yüklenir', async () => {
