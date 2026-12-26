@@ -60,7 +60,13 @@ async function nameImage(cr) {
   for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000));
   return `data:image/png;base64,${btoa(t)}`;
 }
-const addImage = async (s, c) => Object.assign(s, { img: URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72)) });
+const addImage = async (s, c) => Object.assign(s, { iz: izOf(pixelsIn(c), c.width, c.height), img: URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.72)) });
+/** Sayfa görüntüsünün parmak izi: aynı dosya yeniden okutulunca aynı sayfa olduğu bununla anlaşılır. px: RGBA pikseller. */
+export function izOf(px, w, h) {
+  const d = new Uint32Array(px.buffer); let a = 2166136261, b = 5381;
+  for (let i = 0; i < d.length; i++) { a = Math.imul(a ^ d[i], 16777619); b = Math.imul((b << 5 | b >>> 27) ^ d[i], 1540483477); }
+  return `${w}x${h}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+}
 
 /** Kanvastaki sayfayı okur. Döner: okuma sonucu + ad kutusu resmi + küçültülmüş tarama (inceleme için). */
 export const readCanvas = async (c, fallback) => addImage(await readPixels(grayOf(c), c.width, c.height, fallback), c);

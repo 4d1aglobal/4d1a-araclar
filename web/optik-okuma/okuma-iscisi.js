@@ -1,6 +1,6 @@
 // Okuma işçisi: sayfayı ana ekrandan ayrı bir iş parçacığında okur. okuma-havuzu.js başlatır.
 // Okuma kodu ana ekrandakiyle aynıdır (okuyucu.js); hiçbir veri ağa gitmez.
-import { grayFromPixels, readPixels, readTemplatePixels, canvasOfImage } from './okuyucu.js';
+import { grayFromPixels, readPixels, readTemplatePixels, canvasOfImage, izOf } from './okuyucu.js';
 
 self.onmessage = async (e) => {
   const { id, blob, px, w, h, sablon, secenek } = e.data;
@@ -13,6 +13,7 @@ self.onmessage = async (e) => {
       c = new OffscreenCanvas(W, H); c.getContext('2d', { willReadFrequently: true }).putImageData(new ImageData(d, W, H), 0, 0);
     }
     const s = sablon ? await readTemplatePixels(d, W, H, sablon) : await readPixels(grayFromPixels(d, W, H), W, H, secenek.ayar);
+    s.iz = izOf(d, W, H);
     const resim = await c.convertToBlob({ type: 'image/jpeg', quality: 0.72 });
     let kucuk = null;
     if (s.ok && secenek.enBuyuk) { // itiraz için saklanacak küçük görüntü
