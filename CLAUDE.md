@@ -19,7 +19,7 @@
   mammoth (BSD-2), qrcode (MIT). Yeni paket → lisans MIT/BSD/Apache olmalı,
   `THIRD_PARTY_NOTICES.md`'ye yaz. AGPL ve gelir eşikli lisanslar yasak.
 - Test: Playwright (`tests/`), her aracın mutlu yolu + bozuk dosya senaryosu.
-- CI: `.github/workflows/` — PR'da test, `main`'e push'ta GitHub Pages'e yayın.
+- CI: `.github/workflows/` — PR'da ve `main`'de değişen sayfaların testleri (`scripts/test-sec.mjs`), pazar gecesi tam tur; `main`'e push'ta GitHub Pages'e yayın.
 
 ## Klasör yapısı
 
