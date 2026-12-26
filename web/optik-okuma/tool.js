@@ -227,6 +227,7 @@ function render() {
     // kitapçığının anahtarı girilmemiş kâğıt puansızdır, "Temiz" görünmesin
     if (cfg.booklet && s.ok && !s.sc && pl.textContent === 'Temiz') { pl.className = 'oo-pill is-warn'; pl.textContent = 'Anahtar yok'; }
     st.appendChild(pl);
+    if (s.sc) st.dataset.net = `Net ${fmt(s.sc.net)}`; // telefonda net sütunu ekrana sığmaz, durumun altında gösterilir
     const open = () => openSheet(s);
     tr.addEventListener('click', open);
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });

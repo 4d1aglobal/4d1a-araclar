@@ -1217,7 +1217,7 @@ function renderPending(ex, all) {
   pendingOf = { exId: ex.id, kontrol: k.length + kb.length + ks.length + su.length, kayitsiz: u.length, yazili: ye.length };
   const box = $('rs-warn');
   const parts = [];
-  if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri geç" ile tek tek karara bağlayın. Toplu kabul yalnızca soluk işaretleri kapatır; okuyucunun seçtiği şıkkı doğru sayar, bu yüzden son çare olarak kullanın.`);
+  if (k.length) parts.push(`${k.length} kâğıtta karara bağlanmamış şüpheli işaret var (toplam ${k.reduce((t, r) => t + r.kontrol, 0)} soru). Okuma sekmesinde "Şüphelileri kontrol et" ile tek tek karara bağlayın. Toplu kabul yalnızca soluk işaretleri kapatır; okuyucunun seçtiği şıkkı doğru sayar, bu yüzden son çare olarak kullanın.`);
   if (kb.length) parts.push(`${kb.length} kâğıtta kitapçık türü okunamadı; bu öğrenciler puanlanmadı ve sıralamada yok. "Düzelt" ile kitapçık türünü seçin.`);
   if (ks.length) parts.push(`${ks.length} kâğıt başka bir kitapçığın anahtarıyla çok daha yüksek puan alıyor; öğrenci kitapçık türünü yanlış kodlamış olabilir (${ks.slice(0, 5).map((r) => `${r.no}: ${r.booklet} yerine ${r.ev.kitapcikUyari}?`).join(', ')}${ks.length > 5 ? '…' : ''}). Kâğıda bakıp "Düzelt" ile değiştirin.`);
   if (su.length) parts.push(`${su.length} kâğıt bu sınava ait olmayabilir: ${su.slice(0, 5).map((r) => `${r.eslesmedi ? 'numarasız kâğıt' : r.no} (${r.sinavUyari === 'baska' ? 'başka sınavın formu' : 'soru sayısı farklı'})`).join(', ')}${su.length > 5 ? '…' : ''}. Yanlış sınava okunduysa silin; doğruysa "Düzelt" ile onaylayın.`);
