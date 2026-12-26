@@ -50,14 +50,18 @@ function hallsInfo() {
   $('sl-halls-info').textContent = [halls.length ? `${halls.length} salon, ${cap} kişilik; yerleştirilecek öğrenci: ${n}.` : '', cap && cap < n ? `Kapasite ${n - cap} kişi eksik.` : '', ...errors].filter(Boolean).join(' ');
 }
 
+let cizim = 0;
 async function render() {
-  const ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
+  const benim = ++cizim, ex = exam(), tb = $('sl-rows'); tb.textContent = ''; $('sl-info').textContent = '';
   const plan = ex && ex.salon;
   $('sl-xlsx').disabled = $('sl-forms').disabled = !plan;
   $('sl-tablewrap').hidden = $('sl-seats').hidden = !plan; $('sl-place').textContent = plan ? 'Yeniden yerleştir' : 'Yerleştir ve kaydet';
   if (!plan) { $('sl-info').textContent = !ex ? '' : !students.length ? 'Önce Öğrenciler sekmesinden öğrenci listesini alın.' : 'Bu sınav için henüz yerleşim yok. Salonları yazıp yerleştirin; listeler ve salon sıralı formlar o zaman açılır.'; return; }
   renderSeats(ex);
-  const sum = hallSummary(plan), rows = await DB.byExam(ex.id), byNo = new Map(students.map((s) => [String(s.no), s]));
+  const rows = await DB.byExam(ex.id);
+  // iki çizim iç içe girerse (sekme açılırken sınav da değişirse) satırlar iki kez yazılmasın
+  if (benim !== cizim) return;
+  const sum = hallSummary(plan), byNo = new Map(students.map((s) => [String(s.no), s]));
   const chk = rows.length ? distributionCheck(plan, rows, byNo) : null;
   const teslim = plan.teslim || [], rec = reconcile(plan.salonlar, teslim, chk ? chk.salonlar.map((x) => x.okunan) : []);
   sum.forEach((h, i) => {
