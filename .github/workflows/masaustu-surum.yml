@@ -29,7 +29,7 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, ad: windows, hedef: '--win' }
-          - { os: macos-latest, ad: mac, hedef: '--mac' }
+          - { os: macos-26, ad: mac, hedef: '--mac dmg zip --arm64 --x64' }
     runs-on: ${{ matrix.os }}
     # Gizli değerler bu ortamda durur; ortam yalnızca masaustu-v* etiketlerine açılır.
     environment: ${{ github.ref_type == 'tag' && 'masaustu-surum' || '' }}
@@ -55,9 +55,16 @@ jobs:
           fi
       - run: npm ci
       - run: npm run web
-      - name: Tarama köprüsünü derle
+      - name: Windows tarama köprüsünü derle
         if: runner.os == 'Windows'
-        run: dotnet build ../kopru/Kopru.csproj -c Release -o kopru-cikti
+        run: |
+          dotnet build ../kopru/Kopru.csproj -c Release -o kopru-ara
+          mkdir kopru-cikti
+          cp kopru-ara/4D1A-Tarama-Kopru.exe kopru-ara/4D1A-Tarama-Kopru.exe.config kopru-ara/NTwain.dll ../kopru/UCUNCU_TARAF.txt kopru-cikti/
+      # Yerel (ad hoc) imzayla derlenir; sertifika varsa electron-builder paketin içindeki her şeyi yeniden imzalar.
+      - name: Mac tarama köprüsünü derle
+        if: runner.os == 'macOS'
+        run: bash ../kopru-mac/derle.sh
 
       # --- İmza bilgileri (yalnızca etiketli sürümde) ---
       - name: Windows imza bilgilerini hazırla
@@ -154,7 +161,11 @@ jobs:
       - run: npm ci
       - run: node --test test/guncelleme.test.cjs
       - run: npm run web
-      - run: dotnet build ../kopru/Kopru.csproj -c Release -o kopru-cikti
+      - run: |
+          dotnet build ../kopru/Kopru.csproj -c Release -o kopru-ara
+          mkdir kopru-cikti
+          cp kopru-ara/4D1A-Tarama-Kopru.exe kopru-ara/4D1A-Tarama-Kopru.exe.config kopru-ara/NTwain.dll kopru-cikti/
+        shell: bash
       - name: Kur, güncelle, yabancı imzayı reddet
         shell: pwsh
         run: ./test/guncelleme-denemesi/deneme.ps1

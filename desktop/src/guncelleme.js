@@ -4,7 +4,7 @@
 // bilgisayarı tanıtan bir kimlik gönderilmez.
 // İmzasız derlemede dosya indirilip kurulmaz: gelen paketin bizden geldiği doğrulanamaz, macOS da zaten reddeder.
 // O durumda yalnızca indirme sayfasına bağlantı gösterilir.
-const { app, dialog, shell, Notification } = require('electron');
+const { app, dialog, shell, Menu, Notification } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -110,6 +110,8 @@ async function baslat(win) {
     });
     s.otomatik = response === 0;
     writeSettings(s);
+    const item = Menu.getApplicationMenu()?.getMenuItemById('otomatik-guncelleme');
+    if (item) item.checked = s.otomatik;
   }
   if (s.otomatik) schedule();
 }

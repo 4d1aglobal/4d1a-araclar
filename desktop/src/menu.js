@@ -32,7 +32,7 @@ const bolumler = {
       { label: 'Bize yazın', click: () => shell.openExternal('mailto:bilgi@4d1a.com') },
       { type: 'separator' },
       { label: 'Güncellemeleri denetle…', click: (_m, w) => guncelleme.denetle(w) },
-      { label: 'Günde bir kez kendiliğinden denetle', type: 'checkbox', checked: guncelleme.otomatikMi(), click: (m) => guncelleme.otomatikAyarla(m.checked) },
+      { id: 'otomatik-guncelleme', label: 'Günde bir kez kendiliğinden denetle', type: 'checkbox', checked: guncelleme.otomatikMi(), click: (m) => guncelleme.otomatikAyarla(m.checked) },
       { type: 'separator' },
       {
         label: 'Hakkında', click: (_m, w) => dialog.showMessageBox(w, {

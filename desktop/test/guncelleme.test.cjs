@@ -17,7 +17,7 @@ Module._load = function (name, ...rest) {
 function setup({ imzali = false, cevap = 0, yeni = '1.1.0', hata = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gunc-'));
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ imzali }));
-  const s = { dir, kutular: [], acilan: [], bildirim: [], indirme: 0, kurulum: 0, denetim: 0 };
+  const s = { dir, kutular: [], acilan: [], bildirim: [], indirme: 0, kurulum: 0, denetim: 0, madde: { checked: null } };
   s.updater = {
     on() {},
     async checkForUpdates() { s.denetim++; if (hata) throw new Error('ağ yok'); return { isUpdateAvailable: !!yeni, updateInfo: { version: yeni || '1.0.0' } }; },
@@ -29,6 +29,7 @@ function setup({ imzali = false, cevap = 0, yeni = '1.1.0', hata = false } = {})
     app: { isPackaged: true, getPath: () => dir, getAppPath: () => dir, getVersion: () => '1.0.0' },
     dialog: { showMessageBox: async (_w, o) => { s.kutular.push(o); return { response: cevap }; } },
     shell: { openExternal: (u) => s.acilan.push(u) }, Notification,
+    Menu: { getApplicationMenu: () => ({ getMenuItemById: () => s.madde }) },
   };
   state = s;
   delete require.cache[require.resolve('../src/guncelleme')];
@@ -54,6 +55,7 @@ test('izin verilince denetler, menüden kapatılınca durur', async (t) => {
   await s.modul.baslat(win);
   t.mock.timers.tick(15000);
   assert.equal(s.denetim, 1);
+  assert.equal(s.madde.checked, true);
   s.modul.otomatikAyarla(false);
   t.mock.timers.tick(5 * 24 * 3600 * 1000);
   assert.equal(s.denetim, 1);

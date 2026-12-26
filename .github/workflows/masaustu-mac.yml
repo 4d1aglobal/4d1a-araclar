@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
   workflow_call:
 
+env:
+  OPTIK_GUNCELLEME: kapali   # ilk açılıştaki güncelleme sorusu denemeyi bölmesin
+
 permissions:
   contents: read
 
