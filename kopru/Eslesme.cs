@@ -30,16 +30,24 @@ namespace Kopru
         /// <summary>Kullanıcıya "bu sayfa tarayıcınızı kullanabilsin mi?" diye sorar (arayüz iş parçacığında).</summary>
         public Func<string, bool> Sor;
 
+        /// <summary>Kurulu programın bu oturum için verdiği anahtar; yalnızca programın kendi sayfasında geçer, diske yazılmaz.</summary>
+        public string OturumAnahtari;
+
         public bool Gecerli(string kaynak, string anahtar)
         {
             if (string.IsNullOrEmpty(kaynak) || string.IsNullOrEmpty(anahtar) || anahtar.Length > 128) return false;
+            if (OturumAnahtari != null && kaynak == Sunucu.ProgramKaynagi && Esit(Ozet(anahtar), Ozet(OturumAnahtari))) return true;
             string kayitli;
             using (var k = Registry.CurrentUser.OpenSubKey(Alt, false)) kayitli = k == null ? null : k.GetValue(kaynak.ToLowerInvariant()) as string;
             if (kayitli == null) return false;
-            var ozet = Ozet(anahtar);
-            if (ozet.Length != kayitli.Length) return false;
+            return Esit(Ozet(anahtar), kayitli);
+        }
+
+        private static bool Esit(string a, string b)
+        {
+            if (a.Length != b.Length) return false;
             int fark = 0;
-            for (int i = 0; i < ozet.Length; i++) fark |= ozet[i] ^ kayitli[i];
+            for (int i = 0; i < a.Length; i++) fark |= a[i] ^ b[i];
             return fark == 0;
         }
 

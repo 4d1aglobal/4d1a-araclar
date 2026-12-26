@@ -1,0 +1,24 @@
+/* Panel içi yardım: sağda duran, ekranı kilitlemeyen kılavuz. Renkler ba.css token'larından gelir. */
+.yd-satir { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.yd { position: fixed; inset: 0 0 0 auto; width: min(400px, 100%); z-index: 60; display: flex; flex-direction: column; background: var(--ba-surface); color: var(--ba-text); border-left: 1px solid var(--ba-border); box-shadow: var(--ba-shadow-pop); }
+.yd[hidden] { display: none; }
+.yd-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 4px; }
+.yd-baslik { font-size: 1.2rem; margin: 0; }
+.yd-ara { margin: 0; padding: 4px 16px 12px; border-bottom: 1px solid var(--ba-border); }
+.yd-ara input { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--ba-text); background: var(--ba-surface); border: 1px solid var(--ba-border); border-radius: var(--ba-radius-sm); }
+.yd-liste { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
+.yd-grup { font-size: .95rem; margin: 18px 0 4px; }
+.yd-konu { border-bottom: 1px solid var(--ba-border); }
+.yd-konu summary { cursor: pointer; padding: 11px 2px; font-weight: 600; font-size: .95rem; line-height: 1.4; }
+.yd-konu summary:focus-visible, .yd-git:focus-visible, .yd-ara input:focus-visible { outline: 2px solid var(--ba-primary); outline-offset: 2px; }
+.yd-konu ol { margin: 0 0 8px; padding-left: 1.4rem; }
+.yd-konu li, .yd-konu p, .yd-yok { font-size: .93rem; line-height: 1.5; }
+.yd-konu li { margin: 5px 0; }
+.yd-konu p { margin: 0 0 8px; }
+.yd-konu .yd-not { color: var(--ba-text-muted); }
+.yd-no { font-variant-numeric: tabular-nums; }
+.yd-git { font: inherit; font-size: .93rem; font-weight: 600; min-height: 44px; padding: 4px 0; margin-bottom: 6px; border: 0; background: none; color: var(--ba-primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.yd-alt { margin: 0; padding: 10px 16px; border-top: 1px solid var(--ba-border); font-size: .85rem; color: var(--ba-text-muted); }
+.yd-alt a { color: var(--ba-primary); text-decoration: underline; }
+@media (max-width: 720px) { .yd { width: 100%; border-left: 0; } }
+@media print { .yd, .yd-satir { display: none; } }

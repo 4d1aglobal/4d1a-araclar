@@ -29,27 +29,61 @@ function open() {
   return dbp;
 }
 const done = (req) => new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+/** Otomatik yedek bu olayı dinler (otoyedek.js). 'silindi': bütün veri silindi. */
+const yazildi = (ne) => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('kp-db-yazildi', { detail: ne })); };
 async function tx(store, mode, fn) {
   const db = await open(), t = db.transaction(store, mode), out = fn(t.objectStore(store));
   const val = out instanceof IDBRequest ? await done(out) : await out;
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  if (mode === 'readwrite') yazildi();
   return val;
 }
 
 export const all = (store) => tx(store, 'readonly', (s) => s.getAll());
 export const get = (store, id) => tx(store, 'readonly', (s) => s.get(id));
-export const put = (store, v) => tx(store, 'readwrite', (s) => s.put(v));
-export const del = (store, id) => tx(store, 'readwrite', (s) => s.delete(id));
+export const put = async (store, v) => { const id = await tx(store, 'readwrite', (s) => s.put(v)); if (store === 'sonuc') ozetYaz(id, v); return id; };
+export const del = async (store, id) => { const r = await tx(store, 'readwrite', (s) => s.delete(id)); if (store === 'sonuc') ozetYaz(id, null); return r; };
 export const byExam = (sinavId) => tx('sonuc', 'readonly', (s) => s.index('sinav').getAll(sinavId));
 
+/* Sınavın sonuçlarının görüntüsüz özeti. Yığın okunurken her kâğıtta bütün sonuçları (görüntüleriyle) depodan yeniden okumak
+   süreyi kâğıt sayısının karesiyle büyütür; özet bellekte tutulur ve her yazmada güncellenir. Başka sekme yazarsa atılır. */
+let ozet = null, ozetSurum = 0;
+const kanal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('optik-kurum-sonuc');
+const ozetAt = () => { ozet = null; ozetSurum++; };
+if (kanal) kanal.onmessage = ozetAt;
+const hafif = (v, id) => { const { gorsel, gorselGeo, ...r } = v; return { ...r, id }; };
+function ozetYaz(id, v) {
+  ozetSurum++; if (kanal) kanal.postMessage(1);
+  if (!ozet) return;
+  if (v && v.sinavId === ozet.sinavId) ozet.kayit.set(id, hafif(v, id)); else ozet.kayit.delete(id);
+}
+const topluDegisti = () => { ozetAt(); if (kanal) kanal.postMessage(1); };
+/** byExam ile aynı kayıtlar, kâğıt görüntüsü olmadan. Değiştirip yazmak için kaydın tamamını get ile alın. */
+export async function byExamLight(sinavId) {
+  if (!ozet || ozet.sinavId !== sinavId) {
+    const surum = ozetSurum, kayit = new Map((await byExam(sinavId)).map((r) => [r.id, hafif(r, r.id)]));
+    if (surum !== ozetSurum || !kanal) return [...kayit.values()]; // okurken başka yazma oldu: saklanmaz
+    ozet = { sinavId, kayit };
+  }
+  return [...ozet.kayit.values()];
+}
+/** Sonuçların kâğıt görüntüsünü siler. Kayıt işlem içinde yeniden okunur: bu arada silinen ya da değişen sonuç eski hâline dönmez. */
+export async function dropImages(ids) {
+  await tx('sonuc', 'readwrite', (s) => Promise.all(ids.map((id) => done(s.get(id)).then((r) => { if (!r) return null; const { gorsel, gorselGeo, ...rest } = r; return done(s.put(rest)); }))));
+  topluDegisti();
+}
+
 /** Birden çok kaydı tek işlemde yazar. Döner: yazılan anahtarlar. */
-export function putMany(store, list) {
-  return tx(store, 'readwrite', (s) => Promise.all(list.map((v) => done(s.put(v)))));
+export async function putMany(store, list) {
+  const ids = await tx(store, 'readwrite', (s) => Promise.all(list.map((v) => done(s.put(v)))));
+  if (store === 'sonuc') topluDegisti();
+  return ids;
 }
 /** Sınavı ve ona ait bütün sonuçları siler. */
 export async function deleteExam(id) {
   const rs = await byExam(id);
   await tx('sonuc', 'readwrite', (s) => Promise.all(rs.map((r) => done(s.delete(r.id)))));
+  topluDegisti();
   await del('sinav', id);
 }
 
@@ -67,10 +101,20 @@ async function keyOf(pw, salt) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-export async function encryptBackup(data, pw) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(pw, salt), new TextEncoder().encode(JSON.stringify(data))));
+/** Paroladan yeni bir yedek anahtarı türetir (anahtar dışarı aktarılamaz). */
+export async function backupKey(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)); return { key: await keyOf(pw, salt), salt };
+}
+export async function encryptBackup(data, pw) { const { key, salt } = await backupKey(pw); return encryptWithKey(data, key, salt); }
+export async function encryptWithKey(data, key, salt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data))));
   return { tur: '4d1a-optik-kurum-yedek-sifreli', surum: 1, tarih: data.tarih, kdf: 'PBKDF2-SHA256-310000', salt: b64(salt), iv: b64(iv), veri: b64(ct) };
+}
+/** Aynı tuzla türetilmiş anahtarla açar; tuz farklıysa null döner. */
+export async function decryptWithKey(enc, key, salt) {
+  if (enc.salt !== b64(salt)) return null;
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(enc.iv) }, key, unb64(enc.veri))));
 }
 export async function decryptBackup(enc, pw) {
   try {
@@ -107,10 +151,14 @@ export async function restore(data) {
     }
   } catch (err) { console.error(err); t.abort(); throw new Error('Yedek dosyasında bozuk kayıt var; mevcut veriler değiştirilmedi.'); }
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Yedek yüklenemedi; dosyadaki kayıtlar çakışıyor olabilir.')); });
+  topluDegisti();
+  yazildi();
 }
 /** Bütün kurum verisini siler. */
 export async function wipe() {
   const db = await open(), t = db.transaction(STORES, 'readwrite');
   for (const s of STORES) t.objectStore(s).clear();
   await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
+  topluDegisti();
+  yazildi('silindi');
 }

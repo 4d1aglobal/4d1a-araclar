@@ -272,7 +272,8 @@ export function readWithTemplate(g, w, h, tpl) {
   if (span < 40) return { ok: false, error: 'Taramanın karşıtlığı çok düşük; daha koyu ya da gri tonlamalı tarayın.' };
   const dk = (v) => { const t = (white - v) / span; return t < 0 ? 0 : t > 1 ? 1 : t; };
 
-  const at = (x, y) => { const p = project(H, x, y), ix = Math.round(p[0]), iy = Math.round(p[1]); return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 0 : dk(g[iy * w + ix]); };
+  const [h0, h1, h2, h3, h4, h5, h6, h7] = H; // project() ile aynı hesap; milyonlarca kez çağrılır
+  const at = (x, y) => { const z = h6 * x + h7 * y + 1, ix = Math.round((h0 * x + h1 * y + h2) / z), iy = Math.round((h3 * x + h4 * y + h5) / z); return (ix < 0 || iy < 0 || ix >= w || iy >= h) ? 0 : dk(g[iy * w + ix]); };
   // cevaplar: yuvarlak yerleri kâğıdın kıvrımına göre bölge bölge düzeltilir, koyuluk satırın kendi beyazına göre ölçülür
   // (gölge); eşik kâğıttaki kaleme uyar. Basılı harflerin koyuluğu şıktan şıka değiştiği için taban şık başınadır.
   const answers = new Array(info.n), geo = new Array(info.n), groups = new Map(); let shift = 0, cemberR = 0; // cemberR: ölçülen çember yarıçapı / yuvarlak aralığı

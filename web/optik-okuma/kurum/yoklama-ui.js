@@ -2,10 +2,12 @@
 // Formlar bu bilgisayarda okunur; kayıtlar tarayıcının deposunda (ayar deposu, 'yoklama:' kimliğiyle) durur.
 import { showError, friendlyError, loadScript, downloadBlob } from '../../assets/js/ba.js';
 import * as DB from './db.js';
+import { sheetOf } from './excel.js';
 import * as O from '../logic.js';
 import { makeCanvas, pagesPdf, qrModules } from '../form.js';
 import { grayOf, eachPage } from '../okuyucu.js';
 import { smsPhone } from './analiz.js';
+import { remaining, countSheets, licenseReady, limitMessage } from '../erisim.js';
 import { yoklamaPrims, readMarks, parseQr, qrText, pageCount, attendanceSummary, newCode, PER_PAGE, QRY, LABEL } from './yoklama.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +18,8 @@ const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 
 const fileSafe = (s) => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'yoklama';
 const dateTr = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('tr-TR') : '');
 const recName = (r) => `${dateTr(r.tarih)} · ${r.sinif || 'Bütün öğrenciler'}${r.ders ? ' · ' + r.ders : ''}`;
+// yerel gün (toISOString UTC verir; gece yarısından sonra bir önceki gün çıkar)
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 let students = [], recs = [], delArm = null;
 
 async function load() {
@@ -24,7 +28,7 @@ async function load() {
   const sel = $('yk-sinif'), keep = sel.value; sel.textContent = ''; sel.add(new Option('Bütün öğrenciler', ''));
   for (const c of [...new Set(students.map((s) => s.sinif).filter(Boolean))].sort(coll.compare)) sel.add(new Option(c, c));
   if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
-  if (!$('yk-tarih').value) $('yk-tarih').value = new Date().toISOString().slice(0, 10);
+  if (!$('yk-tarih').value) $('yk-tarih').value = today();
   const ks = $('yk-kayit'), kk = ks.value; ks.textContent = '';
   for (const r of recs) ks.add(new Option(`${recName(r)}${(r.okunan && r.okunan.length) || r.elle ? '' : ' (okunmadı)'}`, r.id));
   if ([...ks.options].some((o) => o.value === kk)) ks.value = kk;
@@ -42,7 +46,7 @@ export async function pageCanvas(rec, page, ppm = 300 / 25.4) {
     else if (p.t === 'circle') { x.beginPath(); x.arc(p.cx * ppm, p.cy * ppm, p.r * ppm, 0, Math.PI * 2); if (p.fill) { x.fillStyle = p.fill; x.fill(); } x.strokeStyle = p.stroke; x.lineWidth = p.sw * ppm; x.stroke(); }
     else {
       x.fillStyle = p.color; x.font = `${p.weight} ${p.size * ppm}px Arial, Helvetica, sans-serif`;
-      x.textAlign = p.anchor === 'end' ? 'right' : p.anchor === 'middle' ? 'center' : 'left'; x.fillText(p.s, p.x * ppm, p.y * ppm);
+      x.textAlign = p.anchor === 'end' ? 'right' : p.anchor === 'middle' ? 'center' : 'left'; if (p.max) x.fillText(p.s, p.x * ppm, p.y * ppm, p.max * ppm); else x.fillText(p.s, p.x * ppm, p.y * ppm);
     }
   }
   return c;
@@ -51,12 +55,12 @@ export async function pageCanvas(rec, page, ppm = 300 / 25.4) {
 async function makeForm() {
   const sinif = $('yk-sinif').value, list = students.filter((s) => !sinif || s.sinif === sinif).sort((a, b) => coll.compare(a.sinif || '', b.sinif || '') || coll.compare(a.ad, b.ad));
   if (!list.length) { $('yk-info').textContent = 'Bu şubede öğrenci yok. Önce öğrenci listesini alın.'; return; }
-  const rec = { id: '', kod: newCode(), tur: 'yoklama', sinif, tarih: $('yk-tarih').value || new Date().toISOString().slice(0, 10), ders: $('yk-ders').value.trim().slice(0, 40), nos: list.map((s) => String(s.no)), durum: {}, okunan: [], olustu: new Date().toISOString() };
+  const rec = { id: '', kod: newCode(), tur: 'yoklama', sinif, tarih: $('yk-tarih').value || today(), ders: $('yk-ders').value.trim().slice(0, 40), nos: list.map((s) => String(s.no)), durum: {}, okunan: [], olustu: new Date().toISOString() };
   rec.id = `yoklama:${rec.kod}`;
   const pages = []; for (let p = 0; p < pageCount(rec); p++) pages.push(await pageCanvas(rec, p));
   await DB.put('ayar', rec);
   downloadBlob(await pagesPdf(pages, 0.9), `yoklama-${fileSafe(sinif || 'tum')}-${rec.tarih}.pdf`);
-  $('yk-info').textContent = `${list.length} öğrencilik yoklama formu hazırlandı (${pages.length} sayfa). Doldurulup tarandıktan sonra aşağıdan okutun.`;
+  $('yk-info').textContent = `${list.length} öğrencilik yoklama formu hazırlandı (${pages.length} sayfa). Doldurulup tarandıktan sonra "Taranan formları oku" ile okutun.`;
   await load(); $('yk-kayit').value = rec.id; renderRec();
 }
 
@@ -72,9 +76,12 @@ async function decodeQr(g, w, h, H) {
 /** Taranan dosyalardaki yoklama sayfalarını okur ve kayıtlara yazar. */
 async function readFiles(files) {
   const byKod = new Map(recs.map((r) => [r.kod, r])), changed = new Set(), notes = [];
-  let ok = 0, bad = 0, sup = 0;
+  let ok = 0, bad = 0, sup = 0, limit = 0;
+  await licenseReady().catch(() => null);
+  if (remaining() < 1) { showError($('kp-error'), limitMessage()); return; }
   for (const f of files) {
     await eachPage(f, async (c, label) => {
+      if (remaining() < 1) { limit++; return; }
       const g = grayOf(c), r = O.readPage(g, c.width, c.height, { n: 1, choices: 4 });
       if (!r.ok) { bad++; notes.push(`${label}: ${r.error}`); return; }
       const q = await decodeQr(g, c.width, c.height, r.H);
@@ -89,11 +96,12 @@ async function readFiles(files) {
         if (m.supheli) { rec.supheli.push(no); sup++; }
       });
       rec.okunan = [...new Set([...(rec.okunan || []), q.page])].sort((a, b) => a - b);
-      changed.add(rec); ok++;
+      changed.add(rec); ok++; countSheets();
     });
   }
   for (const rec of changed) await DB.put('ayar', rec);
   $('yk-info').textContent = `${ok} yoklama sayfası okundu${bad ? `, ${bad} sayfa okunamadı` : ''}.${sup ? ` ${sup} satırda işaret belirsiz; aşağıdaki listede "kontrol" diye işaretlendi, durumu elle seçin.` : ''}${notes.length ? ' ' + notes.slice(0, 3).join(' ') : ''}`;
+  if (limit) showError($('kp-error'), `${limit} yoklama sayfası okunmadı. ${limitMessage()}`);
   await load();
   const last = [...changed].pop(); if (last) { $('yk-kayit').value = last.id; renderRec(); }
 }
@@ -126,7 +134,7 @@ function renderRec() {
 
 async function xlsxOf(aoa, name, sheet) {
   await loadScript(`${VENDOR}xlsx@0.20.3/xlsx.full.min.js`);
-  const X = window.XLSX, wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), sheet);
+  const X = window.XLSX, wb = X.utils.book_new(); X.utils.book_append_sheet(wb, sheetOf(X, aoa), sheet);
   downloadBlob(new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
 }
 
