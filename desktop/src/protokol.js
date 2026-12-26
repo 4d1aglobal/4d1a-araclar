@@ -8,8 +8,9 @@ const SEMA = 'app', KONAK = 'optik';
 const ADRES = `${SEMA}://${KONAK}`;
 const SITE = 'https://araclar.4d1a.com';
 const KOPRU = 'http://127.0.0.1:47115';
-// Sayfanın erişebileceği internet adresleri (ör. lisans sunucusu). Tam adres yazılır, joker kullanılmaz; şimdilik hiçbiri yok.
-const IZINLI_SUNUCULAR = [];
+// Sayfanın erişebileceği internet adresleri. Tam adres yazılır; *.workers.dev gibi joker kullanılmaz (orada herkes adres açabilir).
+// Lisans sunucusuna yalnızca lisans kodu ve rastgele bilgisayar kimliği gider; kod girilmemişse bağlanılmaz.
+const IZINLI_SUNUCULAR = ['https://optik-lisans.4d1a.workers.dev'];
 const WEB = path.join(__dirname, '..', 'web');
 
 const TUR = {
