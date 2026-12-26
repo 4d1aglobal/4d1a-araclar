@@ -39,4 +39,5 @@ Kopya `web/vendor/<paket>@<sürüm>/` altında; lisans dosyası yanında durur.
 | js-yaml | 4.3.2 | MIT | JSON YAML Dönüştürücü |
 | sql-formatter | 15.9.0 | MIT | SQL Biçimlendirici |
 | NTwain (NuGet, web dışı) | 3.7.6 | MIT | Windows Tarama Köprüsü (`kopru/`), lisans metni `kopru/UCUNCU_TARAF.txt` |
+| electron-updater (npm, web dışı) | 6.8.11 | MIT | Masaüstü programın güncellemesi (`desktop/`) |
 | Electron (npm, web dışı) | 45.8.2 | MIT; içindeki Chromium ve FFmpeg'in lisansları pakette `LICENSES.chromium.html` | Masaüstü programı (`desktop/`) |

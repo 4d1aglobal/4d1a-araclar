@@ -13,6 +13,9 @@ on:
       yapit: { type: string, required: true, description: 'Kurulum dosyasını taşıyan artifact adı' }
       desen: { type: string, required: true, description: 'Kurulum dosyasının adı ya da deseni' }
 
+env:
+  OPTIK_GUNCELLEME: kapali   # ilk açılıştaki güncelleme sorusu denemeyi bölmesin
+
 permissions:
   contents: read
 

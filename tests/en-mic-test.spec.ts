@@ -45,7 +45,7 @@ test.describe('Mic Test (EN)', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toContainText('Mic Test');
     await expect(page.locator('.ba-badges')).toContainText('Your audio never leaves your device');
-    await expect(page.locator('img[alt="4D1A"]')).toBeVisible();
+    await expect(page.locator('.ba-logo img[alt^="4D1A"]')).toBeVisible();
     await expect(page.locator('.ba-topbar')).toContainText('100% free');
 
     // Reklam: tam 3 alan, -a/-b/-c; araç kutusunun içinde hiç yok, A araç kutusundan sonra gelir
@@ -65,7 +65,7 @@ test.describe('Mic Test (EN)', () => {
     expect(summaries.length).toBeGreaterThanOrEqual(7);
 
     // JSON-LD: SoftwareApplication (en, USD 0) + FAQPage; sorular sayfadaki SSS ile aynı
-    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)));
+    const ld = await page.locator('script[type="application/ld+json"]').evaluateAll((els) => els.map((e) => JSON.parse(e.textContent!)).filter((o) => o['@type'] !== 'BreadcrumbList'));
     expect(ld.map((x) => x['@type']).sort()).toEqual(['FAQPage', 'SoftwareApplication']);
     const app = ld.find((x) => x['@type'] === 'SoftwareApplication');
     expect(app.inLanguage).toBe('en');
@@ -360,7 +360,7 @@ test.describe('known signals through the real audio pipeline', () => {
       };
       look();
     }), rgb);
-    for (const [scheme, want, not] of [['dark', [0xe0, 0x7a, 0x93], [0x7b, 0x23, 0x31]], ['light', [0x7b, 0x23, 0x31], [0xe0, 0x7a, 0x93]]] as const) {
+    for (const [scheme, want, not] of [['dark', [0x93, 0xb4, 0xff], [0x1e, 0x3a, 0x8a]], ['light', [0x1e, 0x3a, 0x8a], [0x93, 0xb4, 0xff]]] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(URL);
       await page.locator('#mic-start').click();

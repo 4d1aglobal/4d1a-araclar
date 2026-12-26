@@ -24,6 +24,8 @@
     .pw-row input:focus { border-color: var(--ba-primary); outline-offset: 0; }
     .pw-row .ba-btn { min-height: 44px; padding: 0 14px; flex: none; }
     .pw-full { grid-column: 1 / -1; }
+    /* Izgara öğeleri içeriğin en küçük genişliğine göre genişlemesin (360px taşma). */
+    #options > * { min-width: 0; }
     .pw-honest { margin-top: 14px; font-size: .9rem; color: var(--ba-text-muted); }
     .pw-warnbox { margin-top: 10px; padding: 10px 14px; border-radius: var(--ba-radius-sm); background: #fff4e0; color: #7a4a00; border: 1px solid #e8b964; font-size: .92rem; }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pw-warnbox { background: #3a2a10; color: #ffd48a; border-color: #8a6a2a; } }

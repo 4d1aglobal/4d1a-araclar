@@ -17,7 +17,7 @@ async function exam(page: Page, ad: string, tarih: string, kazanim = '') {
   await page.locator('#ex-n').fill('20');
   await page.locator('#ex-sections').fill('Türkçe 1-10\nMatematik 11-20');
   await page.locator('#ex-keyA').fill(KEY);
-  if (kazanim) await page.locator('#ex-kazanim').fill(kazanim);
+  if (kazanim) { await page.locator('#ex-more-kazanim summary').click(); await page.locator('#ex-kazanim').fill(kazanim); }
   await page.locator('#ex-form button[type=submit]').click();
   await expect(page.locator('#kp-status')).toContainText('kaydedildi');
 }

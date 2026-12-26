@@ -2,7 +2,8 @@
    Amaç: kurulu uygulama (PWA) çevrimdışı çalışsın. Ağ varsa her zaman ağdan alır (güncel içerik),
    ağ yoksa önbellekten sunar. Hiçbir kullanıcı dosyası önbelleğe girmez; yalnızca sitenin kendi
    HTML/CSS/JS/vendor dosyaları saklanır. Reklam istekleri (googlesyndication) hiç önbelleklenmez. */
-const VERSION = '4d1a-v1';
+// Ad değişince eski önbellek silinir. v2 (26.12.2026): sınırsız eski optik okuma sürümü çevrimdışı da açılmasın.
+const VERSION = '4d1a-v2';
 const ROOT = new URL('./', self.location.href).pathname;
 const SHELL = ['', 'index.html', 'assets/css/ba.css', 'assets/js/ba.js', 'assets/js/hub.js', 'assets/js/ads.js',
   'assets/js/pwa.js', 'assets/img/logo.svg', 'assets/img/favicon.svg', '404.html', 'cevrimdisi.html',

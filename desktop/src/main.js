@@ -6,6 +6,7 @@ const path = require('node:path');
 const { SEMA, ADRES, KOPRU, IZINLI_SUNUCULAR, dosyaYolu, sun, siteAdresi } = require('./protokol');
 const kopru = require('./kopru');
 const menu = require('./menu');
+const guncelleme = require('./guncelleme');
 
 const MAC = process.platform === 'darwin';
 // platforma özgü ek dosya henüz yoksa program onsuz çalışır
@@ -112,7 +113,7 @@ else {
     oturumuKur();
     menu.kur();
     kopru.baslat();
-    pencereAc();
+    guncelleme.baslat(pencereAc());
     if (mac) mac.kur({ app, menu, pencere: () => pencere, pencereAc });
     app.on('activate', () => { if (!pencere) pencereAc(); });
   });
